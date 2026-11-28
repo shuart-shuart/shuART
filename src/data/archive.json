@@ -6377,7 +6377,8 @@
               "title": "",
               "text": "Hong Shu-ying received the Kwek Leng Joo Prize of Excellence in Photography and was featured in the 6th Women in Film and Photography Showcase by Objectifs Centre for Photography and Film (SG). She has presented solo exhibitions at Esplanade (SG, 2024) and Yao Alternative Art Space 窯座 (TW, 2024), with an upcoming presentation at RM Gallery (NZ, 2026). Her work has also been shown at Three Shadows Xiamen Photography Art Centre and Pingyao International Photography Festival (CN); Jakarta International Photography Festival (IN); PRINTROOM (NL); CICA Museum (KR); Pon Ding 朋丁 (TW); and DECK, I_S_L_A_N_D_S Peninsula, Art Outreach, and ADM Gallery (SG). She holds a BFA (Hons) in Media Art (Photography) from the School of Art, Design and Media, Nanyang Technological University, Singapore. She was recently a resident at the Singapore Art Museum."
             }
-          ]
+          ],
+          "role": "biography"
         },
         {
           "id": "cv-links",
@@ -6420,11 +6421,30 @@
               "title": "6] Meaning does not simply move away from an origin.",
               "text": "It is continually adjusted by the people who need it to remain usable. What interests me are these quiet acts of maintenance, which let shared systems of knowing and working carry on as they pass through different hands, gathering small contradictions, adaptations and new ways of being understood."
             }
-          ]
+          ],
+          "role": "statement"
         }
       ],
       "contactTitle": "Contact",
-      "contactText": "[shuart.shuart@gmail.com](mailto:shuart.shuart@gmail.com)"
+      "contactText": "[shuart.shuart@gmail.com](mailto:shuart.shuart@gmail.com)",
+      "shortBiography": "Working across moving images, prints and printed matter, her practice begins with images, notations and other vernacular working documents in circulation. She grew up in amateur Chinese orchestras, where learning happened through photocopied scores, handwritten annotations and imitation.\n\nShe co-founded Part Time Book Club, an informal collective that widens public access to art books, and initiated | | on paper, a resource-lean residency centred on conversations and four sheets of A4 paper.",
+      "highlights": [
+        {
+          "id": "solo-exhibitions",
+          "title": "Solo exhibitions",
+          "text": "Esplanade (SG, 2024)\nYao Alternative Art Space 窯座 (TW, 2024)\nRM Gallery (NZ, 2026, upcoming)"
+        },
+        {
+          "id": "recognition",
+          "title": "Recognition",
+          "text": "Kwek Leng Joo Prize of Excellence in Photography\n6th Women in Film and Photography Showcase, Objectifs (SG)"
+        },
+        {
+          "id": "education-residency",
+          "title": "Education and residency",
+          "text": "BFA (Hons) Media Art (Photography), Nanyang Technological University\nRecent resident, Singapore Art Museum"
+        }
+      ]
     },
     "footer": {
       "artistName": "Hong Shu-ying 方舒颖",

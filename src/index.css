@@ -171,3 +171,18 @@
 .\[\&_button\:focus-visible\]\:text-black button:focus-visible {
   color: rgb(0 0 0 / 90%);
 }
+
+.about-statement-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 28px;
+  border-top: 1px solid rgb(0 0 0 / 10%);
+}
+@media (min-width: 1024px) {
+  .about-statement-row {
+    grid-template-columns: minmax(0, 420px) minmax(0, 560px);
+    column-gap: clamp(32px, 5vw, 80px);
+    align-items: start;
+  }
+}

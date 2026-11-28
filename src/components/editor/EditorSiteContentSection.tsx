@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { stageMediaFile } from '../../services/githubPublishing';
 import { AboutContent, Entry, FooterContent, IndexContent } from '../../types';
 import { FormattedField } from './FormattedField';
 
@@ -17,6 +18,9 @@ const inputClass = 'w-full border border-black/20 p-2 text-sm bg-white focus:bor
 const buttonClass = 'text-xs underline decoration-dotted underline-offset-4 hover:text-black/60';
 
 export const EditorSiteContentSection: React.FC<Props> = ({ index, onIndexChange, about, footer, entries, onAboutChange, onFooterChange }) => {
+  const [imageBusy, setImageBusy] = useState(false);
+  const [imageError, setImageError] = useState('');
+  const image = about.introImage ?? { id: 'about-score', url: '', alt: '', caption: '' };
   const field = (label: string, value: string, onChange: (value: string) => void, multiline = false) => (
     <FormattedField label={label} value={value} onChange={onChange} multiline={multiline} rows={multiline ? 5 : undefined} allEntries={entries} />
   );
@@ -35,8 +39,38 @@ export const EditorSiteContentSection: React.FC<Props> = ({ index, onIndexChange
         <h3 className="font-editorial text-xl text-black">About page</h3>
         <p className="text-xs text-black/60">Edit the biography, sections and contact information. Separate paragraphs with a blank line. Save using “Save All Settings”.</p>
         {field('Page title', about.title, title => onAboutChange({ ...about, title }))}
-        {field('Artist name on About page', about.artistName, artistName => onAboutChange({ ...about, artistName }))}
-        {field('Biography', about.biography, biography => onAboutChange({ ...about, biography }), true)}
+        {field('Tagline below the name', about.artistName, artistName => onAboutChange({ ...about, artistName }))}
+        {field('Short bio (shown by default)', about.shortBiography || '', shortBiography => onAboutChange({ ...about, shortBiography }), true)}
+        {field('Full biography (opening paragraphs)', about.biography, biography => onAboutChange({ ...about, biography }), true)}
+        <fieldset className="border border-black/15 p-4 space-y-3">
+          <legend className="px-1 text-sm">About image</legend>
+          <label className="block text-xs space-y-1">Image URL
+            <input className={inputClass} value={image.url} placeholder="https://… or /media/…" onChange={event => onAboutChange({ ...about, introImage: { ...image, url: event.target.value } })} />
+          </label>
+          <label className="block text-xs space-y-1">Upload annotated score
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" disabled={imageBusy} onChange={async event => {
+              const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
+              setImageBusy(true); setImageError('');
+              try { const url = await stageMediaFile(file); onAboutChange({ ...about, introImage: { ...image, url } }); }
+              catch (error) { setImageError(error instanceof Error ? error.message : 'Image upload failed.'); }
+              finally { setImageBusy(false); }
+            }} />
+          </label>
+          {imageBusy && <p role="status" className="text-xs">Preparing image…</p>}
+          {imageError && <p role="alert" className="text-xs text-red-700">{imageError}</p>}
+          {field('Image alternative text', image.alt || '', alt => onAboutChange({ ...about, introImage: { ...image, alt } }))}
+          {field('Image caption', image.caption || '', caption => onAboutChange({ ...about, introImage: { ...image, caption } }))}
+          {image.url && <button type="button" className={buttonClass} onClick={() => onAboutChange({ ...about, introImage: undefined })}>Remove About image</button>}
+        </fieldset>
+        <fieldset className="border border-black/15 p-4 space-y-4">
+          <legend className="px-1 text-sm">Background summary columns</legend>
+          {(about.highlights || []).map(item => <div key={item.id} className="space-y-3 border-b border-black/10 pb-4">
+            {field('Column heading', item.title, title => onAboutChange({ ...about, highlights: about.highlights!.map(value => value.id === item.id ? { ...value, title } : value) }))}
+            {field('Column text', item.text, text => onAboutChange({ ...about, highlights: about.highlights!.map(value => value.id === item.id ? { ...value, text } : value) }), true)}
+            <button type="button" className={buttonClass} onClick={() => onAboutChange({ ...about, highlights: about.highlights!.filter(value => value.id !== item.id) })}>Remove summary column</button>
+          </div>)}
+          <button type="button" className={buttonClass} onClick={() => onAboutChange({ ...about, highlights: [...(about.highlights || []), { id: newId(), title: '', text: '' }] })}>Add summary column</button>
+        </fieldset>
         {about.sections.map((section, index) => (
           <div key={section.id} className="border border-black/15 p-4 space-y-4">
             <div className="flex flex-wrap justify-between gap-3 items-center">
@@ -50,6 +84,11 @@ export const EditorSiteContentSection: React.FC<Props> = ({ index, onIndexChange
                 <button type="button" className={buttonClass} onClick={() => onAboutChange({ ...about, sections: about.sections.filter(s => s.id !== section.id) })}>Remove section</button>
               </div>
             </div>
+            <label className="block text-xs space-y-1">Section layout
+              <select className={inputClass} value={section.role || (section.id === 'structure' ? 'statement' : 'content')} onChange={event => updateSection(section.id, { role: event.target.value as 'biography' | 'statement' | 'content' })}>
+                <option value="content">Additional content</option><option value="biography">Full biography continuation (inside Read more)</option><option value="statement">Statement: heading and body rows</option>
+              </select>
+            </label>
             {field('Section heading', section.title, title => updateSection(section.id, { title }))}
             {field('Section text', section.text, text => updateSection(section.id, { text }), true)}
             {section.items.map((item, itemIndex) => (

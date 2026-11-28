@@ -13,6 +13,21 @@ let publishing = false;
 export const isGitHubConnected = () => Boolean(sessionToken);
 export function disconnectGitHub() { sessionToken = ''; }
 
+export function githubFailureMessage(status: number, detail: string, path: string, method: string, remaining: string | null, reset: string | null) {
+  const operation = method === 'GET' ? 'reading repository content' : path === '/git/blobs' ? 'uploading archive/media content' : path === '/git/trees' ? 'creating the content tree' : path === '/git/commits' ? 'creating the commit' : path === '/git/refs/heads/main' ? 'updating the main branch' : 'publishing content';
+  const safeDetail = detail.replace(/(?:github_pat_|gh[pousr]_)[A-Za-z0-9_]+/g, '[redacted token]').slice(0, 300);
+  const reason = safeDetail ? ` GitHub says: ${safeDetail}` : '';
+  if (status === 403 || status === 429) {
+    if (remaining === '0' || /rate limit|abuse detection/i.test(detail) || status === 429) {
+      const resetAt = reset && Number.isFinite(Number(reset)) ? ` Try again after ${new Date(Number(reset) * 1000).toLocaleString()}.` : ' Wait before retrying.';
+      return `GitHub rate limit blocked ${operation} (HTTP ${status}).${reason}${resetAt} Your draft is retained.`;
+    }
+    return `GitHub refused ${operation} (HTTP 403).${reason} Check that your fine-grained token selects shuart-shuart/shuART and Contents: Read and write, then reconnect. If those are correct, check main branch rules. Your draft is retained.`;
+  }
+  if (status === 409 || status === 422) return `GitHub changed during publishing or branch rules blocked the commit (HTTP ${status}, ${operation}).${reason} Your local draft is retained; check the repository before retrying.`;
+  return `GitHub request failed (HTTP ${status}, ${operation}).${reason} Your local draft is retained.`;
+}
+
 async function request(path: string, method = 'GET', body?: unknown) {
   if (!sessionToken) throw new Error('Connect GitHub before publishing.');
   const response = await fetch(`${API}${path}`, {
@@ -22,9 +37,9 @@ async function request(path: string, method = 'GET', body?: unknown) {
   });
   if (!response.ok) {
     if (response.status === 401) { disconnectGitHub(); throw new Error('GitHub token expired or was rejected. Reconnect to continue.'); }
-    if (response.status === 403) throw new Error('GitHub refused this operation. Check token expiry, repository access and Contents: read and write permission, or retry after the rate limit resets.');
-    if (response.status === 409 || response.status === 422) throw new Error('GitHub changed during publishing or branch rules blocked the commit. Your local draft is retained; check the repository before retrying.');
-    throw new Error(`GitHub request failed (${response.status}). Your local draft is retained.`);
+    let detail = '';
+    try { const failure = await response.json(); if (typeof failure.message === 'string') detail = failure.message; } catch { /* Preserve the status if GitHub returned no JSON. */ }
+    throw new Error(githubFailureMessage(response.status, detail, path, method, response.headers.get('x-ratelimit-remaining'), response.headers.get('x-ratelimit-reset')));
   }
   return response.status === 204 ? null : response.json();
 }
@@ -37,6 +52,9 @@ export function validateArchive(value: unknown): asserts value is ArchiveBundle 
   if (!bundle || !Array.isArray(bundle.entries) || !Array.isArray(bundle.tags) || !bundle.settings || typeof bundle.settings !== 'object') throw new Error('Invalid archive: entries, tags and settings are required.');
   const about = bundle.settings.about;
   if (about && (['title','artistName','biography','contactTitle','contactText'].some(key => typeof (about as any)[key] !== 'string') || !Array.isArray(about.sections) || about.sections.some(section => !section || typeof section.id !== 'string' || typeof section.title !== 'string' || typeof section.text !== 'string' || !Array.isArray(section.items) || section.items.some(item => !item || typeof item.id !== 'string' || typeof item.title !== 'string' || typeof item.text !== 'string')))) throw new Error('Invalid About page settings.');
+  if (about?.shortBiography !== undefined && typeof about.shortBiography !== 'string') throw new Error('Invalid short About biography.');
+  if (about?.introImage && (typeof about.introImage.url !== 'string' || (about.introImage.alt !== undefined && typeof about.introImage.alt !== 'string'))) throw new Error('Invalid About image.');
+  if (about?.highlights && (!Array.isArray(about.highlights) || about.highlights.some(item => !item || typeof item.id !== 'string' || typeof item.title !== 'string' || typeof item.text !== 'string'))) throw new Error('Invalid About summary columns.');
   const footer = bundle.settings.footer;
   if (footer && (typeof footer.artistName !== 'string' || typeof footer.description !== 'string' || !Array.isArray(footer.links) || footer.links.some(link => !link || typeof link.id !== 'string' || typeof link.label !== 'string' || typeof link.url !== 'string'))) throw new Error('Invalid footer settings.');
   const ids = new Set<string>();

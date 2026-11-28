@@ -193,7 +193,10 @@ export interface AboutContent {
   title: string;
   artistName: string;
   biography: string;
-  sections: { id: string; title: string; text: string; items: { id: string; title: string; text: string }[] }[];
+  shortBiography?: string;
+  introImage?: EntryImage;
+  highlights?: { id: string; title: string; text: string }[];
+  sections: { id: string; title: string; text: string; role?: 'biography' | 'statement' | 'content'; items: { id: string; title: string; text: string }[] }[];
   contactTitle: string;
   contactText: string;
 }
