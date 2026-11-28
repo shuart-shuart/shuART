@@ -8,7 +8,7 @@ import { githubFailureMessage } from '../src/services/githubPublishing';
 import type { SiteSettings } from '../src/types';
 
 test('About starts with a collapsed full biography, three summary columns, six statement rows and the existing CV', () => {
-  const html = renderToStaticMarkup(React.createElement(AboutView, { siteSettings: archive.settings as SiteSettings, onNavigateView() {} }));
+  const html = renderToStaticMarkup(React.createElement(AboutView, { siteSettings: { ...archive.settings, about: { ...archive.settings.about, introImage: undefined } } as SiteSettings, onNavigateView() {} }));
   assert.match(html, /aria-expanded="false"/);
   assert.match(html, /hidden="" class="space-y-6"/);
   assert.match(html, /Working across moving images, prints and printed matter/);

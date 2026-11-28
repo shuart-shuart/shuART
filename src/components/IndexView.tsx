@@ -148,11 +148,11 @@ export const IndexView: React.FC<IndexViewProps> = ({
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-8 sm:py-12 animate-fadeIn">
       {/* Intro Header */}
       <div className="mb-10 space-y-3">
-        <h1 className="font-editorial text-3xl sm:text-4xl text-black font-normal tracking-tight">
+        <h1 className="font-editorial text-[24px] sm:text-[26px] text-black font-normal tracking-tight">
           {renderFormattedText(indexContent.title, { allEntries: entries, onSelectEntry })}
           <span className="ml-2 inline-block align-baseline text-[13px] font-sans font-normal tracking-normal text-black/60" aria-live="polite">({filteredEntries.length} {filteredEntries.length === 1 ? 'entry' : 'entries'})</span>
         </h1>
-        <p className="font-editorial body-copy text-black/70 max-w-[65ch] whitespace-pre-line">
+        <p className="index-intro-copy font-sans text-black/85 max-w-[65ch] whitespace-pre-line">
           {renderFormattedText(indexContent.description, { allEntries: entries, onSelectEntry })}
         </p>
       </div>
@@ -197,12 +197,12 @@ export const IndexView: React.FC<IndexViewProps> = ({
             {searchQuery && <button type="button" onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs">Clear</button>}
           </div>
         </div>
-        <ul id="index-subjects" aria-label="Subjects, longest labels first" className="flex flex-wrap items-baseline gap-x-6 gap-y-1 pb-2 list-none" hidden={browsePanel !== 'subjects'} style={{ display: browsePanel === 'subjects' ? undefined : 'none' }}>
+        <ol id="index-subjects" aria-label="Subjects, longest labels first" className="list-decimal pl-5 pb-2 text-sm text-black/75" hidden={browsePanel !== 'subjects'} style={{ display: browsePanel === 'subjects' ? undefined : 'none' }}>
           {availableTags.map(item => <li key={item.id} className="max-w-full"><button type="button" onClick={() => { if (onFilterBySubject) onFilterBySubject(item.label); else onSelectTag?.(item.id); setBrowsePanel(null); }} aria-pressed={selectedSubject === item.label || selectedSubject === item.id}
-            className="inline-flex min-h-11 max-w-full items-baseline gap-1.5 py-2 text-left font-serif italic text-sm text-black/75 hover:text-black hover:underline underline-offset-4 aria-pressed:underline">
+            className="inline-flex min-h-9 max-w-full items-baseline gap-1.5 py-1.5 text-left font-serif italic text-sm text-black/75 hover:text-black hover:underline underline-offset-4 aria-pressed:underline">
             <span>{item.label}</span><span className="shrink-0 text-xs not-italic">{item.count}</span>
           </button></li>)}
-        </ul>
+        </ol>
 
         {/* Type filters (Clean typographic zero-pill discipline) */}
         <div className="flex items-center gap-x-3 sm:gap-x-5 gap-y-2 flex-wrap text-xs font-mono-quiet">
