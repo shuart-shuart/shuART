@@ -65,7 +65,6 @@ export const Header: React.FC<HeaderProps> = ({
                   aria-label="Shuffle — jump to a random entry"
                 >
                   <Shuffle size={18} strokeWidth={1.5} aria-hidden="true" className="shrink-0" />
-                  <span>Shuffle</span>
                 </button>
               );
             }

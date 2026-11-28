@@ -37,11 +37,11 @@ export const EditorSiteContentSection: React.FC<Props> = ({ index, onIndexChange
       </section>
       <section className="p-6 border border-black/15 bg-white space-y-6">
         <h3 className="font-editorial text-xl text-black">About page</h3>
-        <p className="text-xs text-black/60">Edit the biography, sections and contact information. Separate paragraphs with a blank line. Save using “Save All Settings”.</p>
+        <p className="text-xs text-black/60">Edit both bio versions below. The short bio appears by default; the long bio and its continuation paragraphs appear under “Read more”. Separate paragraphs with a blank line. Save using “Save All Settings”, then Publish to GitHub.</p>
         {field('Page title', about.title, title => onAboutChange({ ...about, title }))}
         {field('Tagline below the name', about.artistName, artistName => onAboutChange({ ...about, artistName }))}
         {field('Short bio (shown by default)', about.shortBiography || '', shortBiography => onAboutChange({ ...about, shortBiography }), true)}
-        {field('Full biography (opening paragraphs)', about.biography, biography => onAboutChange({ ...about, biography }), true)}
+        {field('Long bio (opening paragraphs — Read more)', about.biography, biography => onAboutChange({ ...about, biography }), true)}
         <fieldset className="border border-black/15 p-4 space-y-3">
           <legend className="px-1 text-sm">About image</legend>
           <label className="block text-xs space-y-1">Image URL
@@ -74,7 +74,7 @@ export const EditorSiteContentSection: React.FC<Props> = ({ index, onIndexChange
         {about.sections.map((section, index) => (
           <div key={section.id} className="border border-black/15 p-4 space-y-4">
             <div className="flex flex-wrap justify-between gap-3 items-center">
-              <h4 className="text-sm font-medium">Section {index + 1}</h4>
+              <h4 className="text-sm font-medium">{section.role === 'biography' ? 'Long bio — continuation paragraphs' : `Section ${index + 1}`}</h4>
               <div className="flex gap-4">
                 <button type="button" className={buttonClass} disabled={index === 0} onClick={() => {
                   const sections = [...about.sections];
@@ -98,7 +98,7 @@ export const EditorSiteContentSection: React.FC<Props> = ({ index, onIndexChange
                   <button type="button" className={buttonClass} onClick={() => updateSection(section.id, { items: section.items.filter(i => i.id !== item.id) })}>Remove item</button>
                 </div>
                 {field('Item heading', item.title, title => updateSection(section.id, { items: section.items.map(i => i.id === item.id ? { ...i, title } : i) }))}
-                {field('Item text', item.text, text => updateSection(section.id, { items: section.items.map(i => i.id === item.id ? { ...i, text } : i) }), true)}
+                {field(section.role === 'biography' ? `Long bio — continuation paragraph ${itemIndex + 1}` : 'Item text', item.text, text => updateSection(section.id, { items: section.items.map(i => i.id === item.id ? { ...i, text } : i) }), true)}
               </div>
             ))}
             <button type="button" className={buttonClass} onClick={() => updateSection(section.id, { items: [...section.items, { id: newId(), title: '', text: '' }] })}>Add column item</button>
