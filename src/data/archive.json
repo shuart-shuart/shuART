@@ -6444,7 +6444,13 @@
           "title": "Education and residency",
           "text": "BFA (Hons) Media Art (Photography), Nanyang Technological University\nRecent resident, Singapore Art Museum"
         }
-      ]
+      ],
+      "introImage": {
+        "id": "about-score",
+        "url": "https://drive.google.com/file/d/18gemsD-vtDfxDowRbs4_502PsaMkV_oY/view?usp=sharing",
+        "alt": "",
+        "caption": ""
+      }
     },
     "footer": {
       "artistName": "Hong Shu-ying 方舒颖",
@@ -6484,7 +6490,7 @@
         "visible": true
       }
     ],
-    "updatedAt": "2026-11-28T05:37:09.536Z",
+    "updatedAt": "2026-11-28T05:54:14.936Z",
     "updatedBy": "work@anotherunit.xyz",
     "index": {
       "title": "An evolving index:",
