@@ -55,7 +55,7 @@ test('CV sits beside About in navigation; repeated contact is hidden while custo
   const settings = { about, footer: { artistName: 'Artist', description: '', links: [{ id: 'email', label: 'hello@example.org', url: 'mailto:hello@example.org' }] } } as SiteSettings;
   const header = renderToStaticMarkup(React.createElement(Header, { currentView: 'entry', onNavigateView() {}, onRandomWander() {}, showWander: true, about }));
   assert.ok(header.indexOf('>About</button>') < header.indexOf('aria-label="View CV as PDF"'));
-  assert.ok(header.indexOf('aria-label="View CV as PDF"') < header.indexOf('aria-label="Wander'));
+  assert.ok(header.indexOf('aria-label="View CV as PDF"') < header.indexOf('aria-label="Shuffle'));
   assert.ok(header.includes('aria-label="View CV as PDF"'));
   const page = renderToStaticMarkup(React.createElement(AboutView, { siteSettings: settings, onNavigateView() {} }));
   assert.ok(!page.includes('mailto:hello@example.org'));

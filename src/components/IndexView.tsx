@@ -320,6 +320,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
             const thumbnail = getEntryBlocks(entry)
               .flatMap(block => block.type === 'image_gallery' ? block.images : [])
               .find(image => image.url);
+            const subjects = entryTags(entry, tags);
             return (
             <article
               key={entry.id}
@@ -363,18 +364,33 @@ export const IndexView: React.FC<IndexViewProps> = ({
               </div>
 
               {/* Subjects & Project Badges / Footer */}
-              <div className="pt-3 border-t border-black/10 flex flex-wrap justify-between items-baseline gap-2 text-xs font-mono-quiet text-black/55">
-                <div className="flex flex-wrap items-center gap-1.5 truncate max-w-[240px]">
+              <div className="pt-3 border-t border-black/10 flex flex-wrap items-baseline gap-x-3 gap-y-2 text-xs font-mono-quiet text-black/55">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2 min-w-0">
                   {entry.associatedProjectIds && entry.associatedProjectIds.length > 0 && (
                     <span className="text-xs uppercase tracking-wider text-black font-medium border border-black/25 px-1 py-0.2">
                       {projectLookup.get(entry.associatedProjectIds[0]) || 'Project'}
                     </span>
                   )}
-                  <span className="truncate text-black/65">
-                    {entryTags(entry, tags).slice(0, 3).map(tag => tag.label).join(', ')}
-                  </span>
+                  {subjects.slice(0, 2).map(tag => (
+                    <a key={tag.id} href={`#tag/${tag.id}`}
+                      onClick={event => {
+                        event.stopPropagation();
+                        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                        if (onSelectTag || onFilterBySubject) {
+                          event.preventDefault();
+                          if (onSelectTag) onSelectTag(tag.id);
+                          else onFilterBySubject?.(tag.label);
+                        }
+                      }}
+                      className="max-w-full text-black/65 underline decoration-dotted underline-offset-4 hover:text-black focus-visible:text-black [overflow-wrap:normal]">
+                      {tag.label}
+                    </a>
+                  ))}
+                  {subjects.length > 2 && <a href={`#entry/${entry.slug}`}
+                    onClick={event => followEntry(event, entry.slug)}
+                    aria-label={`View all ${subjects.length} subjects for ${formattedTextToPlainText(entry.title)}`}
+                    className="shrink-0 hover:text-black focus-visible:underline">+{subjects.length - 2}</a>}
                 </div>
-                <span className="group-hover:text-black shrink-0">Open →</span>
               </div>
             </article>
             );

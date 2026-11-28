@@ -130,3 +130,13 @@
     word-break: normal;
   }
 }
+
+/* Native crosshair on the public site; editing and image zoom retain their cues. */
+@media (hover: hover) and (pointer: fine) {
+  [data-public-site="true"],
+  [data-public-site="true"] :is(a, button, [role="button"], .cursor-pointer) { cursor: crosshair; }
+  [data-public-site="true"] :is(input, textarea, [contenteditable="true"]) { cursor: text; }
+  [data-public-site="true"] .cursor-zoom-in { cursor: zoom-in; }
+  [data-public-site="true"] .cursor-zoom-out { cursor: zoom-out; }
+  [data-public-site="true"] :disabled { cursor: not-allowed; }
+}

@@ -56,15 +56,16 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   key={item.id}
                   onClick={onRandomWander}
-                  className={`transition-colors py-0.5 relative focus:outline-none ${
+                  className={`transition-colors py-0.5 relative inline-flex items-center gap-1.5 focus-visible:underline ${
                     currentView === 'wander'
                       ? 'text-black font-medium border-b border-black'
                       : 'text-black/60 hover:text-black'
                   }`}
-                  title="Wander — jump to a random entry"
-                  aria-label="Wander — jump to a random entry"
+                  title="Shuffle — jump to a random entry"
+                  aria-label="Shuffle — jump to a random entry"
                 >
-                  <Shuffle size={18} strokeWidth={1.5} aria-hidden="true" className="inline-block align-middle" />
+                  <Shuffle size={18} strokeWidth={1.5} aria-hidden="true" className="shrink-0" />
+                  <span>Shuffle</span>
                 </button>
               );
             }
