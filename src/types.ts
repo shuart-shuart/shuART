@@ -17,6 +17,7 @@ export interface Tag {
 }
 
 export interface EntryImage {
+  crop?: { ratio: number; zoom: number; x: number; y: number };
   id: string;
   url: string;
   caption?: string;

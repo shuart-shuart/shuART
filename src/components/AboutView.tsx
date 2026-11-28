@@ -2,7 +2,7 @@ import React, { useId, useState } from 'react';
 import { Entry, SiteSettings, ViewMode } from '../types';
 import { DEFAULT_ABOUT } from '../data/siteContent';
 import { renderFormattedText } from '../services/formatting';
-import { ArtworkImage } from './ArtworkImage';
+import { ScoreImage } from './ScoreImage';
 import { CvLinks } from './CvLinks';
 
 interface AboutViewProps {
@@ -54,8 +54,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
             </section>}
           </div>
           <figure className="w-full max-w-[420px] lg:justify-self-end space-y-2">
-            {content.introImage?.url ? <ArtworkImage src={content.introImage.url} alt={content.introImage.alt || 'Annotated score'}
-              className="block w-full h-auto" sizes="(min-width: 1024px) 420px, 100vw" loading="eager" /> :
+            {content.introImage?.url ? <ScoreImage image={content.introImage} /> :
               <div className="aspect-[4/3] border border-black/10 bg-black/[0.025] flex items-center justify-center" aria-label="Annotated score image slot">
                 <span className="text-xs font-mono-quiet text-black/45">Annotated score</span>
               </div>}

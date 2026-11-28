@@ -161,7 +161,15 @@ export const IndexView: React.FC<IndexViewProps> = ({
       <div ref={controlsRef} className="sticky z-20 bg-white border-y border-black/10 py-2 sm:py-3 my-6 space-y-2 sm:space-y-3 font-sans text-sm" style={{top:'var(--site-header-height, 80px)'}}>
         {/* Shared compact browsing controls on desktop and mobile. */}
           <div className="flex items-center gap-2 md:gap-4 text-xs font-mono-quiet justify-end">
-            <button type="button" className="mr-auto flex min-h-11 items-center gap-2 text-xs font-sans text-left" aria-expanded={browsePanel === 'subjects'} aria-controls="index-subjects" onClick={() => setBrowsePanel(value => value === 'subjects' ? null : 'subjects')}>Browse subjects <ChevronDown size={14} aria-hidden="true" className={browsePanel === 'subjects' ? 'rotate-180' : ''} /></button>
+            <button type="button" className={`${browsePanel === 'search' ? 'hidden sm:flex' : 'flex'} mr-auto shrink-0 min-h-11 items-center gap-2 text-xs font-sans text-left`} aria-expanded={browsePanel === 'subjects'} aria-controls="index-subjects" onClick={() => setBrowsePanel(value => value === 'subjects' ? null : 'subjects')}>Browse subjects <ChevronDown size={14} aria-hidden="true" className={browsePanel === 'subjects' ? 'rotate-180' : ''} /></button>
+        <div id="index-search" className="min-w-0 flex-1 max-w-lg" hidden={browsePanel !== 'search'}>
+          <div className="relative w-full">
+            <input ref={searchRef} type="search" aria-label="Search entries" value={searchQuery} onChange={event => setSearchQuery(event.target.value)}
+              onKeyDown={event => { if (event.key === 'Escape') setBrowsePanel(null); }} placeholder="Search…"
+              className="w-full min-w-0 border border-black/20 bg-white px-3.5 py-2 pr-14 text-base font-sans text-black focus:border-black focus:outline-none" />
+            {searchQuery && <button type="button" onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs">Clear</button>}
+          </div>
+        </div>
             <button type="button" className="flex min-h-11 w-9 shrink-0 items-center justify-center" aria-label={browsePanel === 'search' ? 'Close search' : 'Open search'} aria-expanded={browsePanel === 'search'} aria-controls="index-search" onClick={() => setBrowsePanel(value => value === 'search' ? null : 'search')}><Search size={18} strokeWidth={1.5} aria-hidden="true" /></button>
             <div role="group" aria-label="Index view" className="flex items-center gap-1 md:gap-2 md:border-l border-black/15 md:pl-3">
               <button
@@ -189,20 +197,12 @@ export const IndexView: React.FC<IndexViewProps> = ({
             </div>
           </div>
 
-        <div id="index-search" hidden={browsePanel !== 'search'}>
-          <div className="relative max-w-lg">
-            <input ref={searchRef} type="search" aria-label="Search entries" value={searchQuery} onChange={event => setSearchQuery(event.target.value)}
-              onKeyDown={event => { if (event.key === 'Escape') setBrowsePanel(null); }} placeholder="Search by title, term or concept…"
-              className="w-full border border-black/20 bg-white px-3.5 py-2 pr-14 text-base font-sans text-black focus:border-black focus:outline-none" />
-            {searchQuery && <button type="button" onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs">Clear</button>}
-          </div>
-        </div>
-        <ol id="index-subjects" aria-label="Subjects, longest labels first" className="list-decimal pl-5 pb-2 text-sm text-black/75" hidden={browsePanel !== 'subjects'} style={{ display: browsePanel === 'subjects' ? undefined : 'none' }}>
+        <ul id="index-subjects" aria-label="Subjects, longest labels first" className="list-none pb-2 text-sm font-sans text-black/65" hidden={browsePanel !== 'subjects'} style={{ display: browsePanel === 'subjects' ? undefined : 'none' }}>
           {availableTags.map(item => <li key={item.id} className="max-w-full"><button type="button" onClick={() => { if (onFilterBySubject) onFilterBySubject(item.label); else onSelectTag?.(item.id); setBrowsePanel(null); }} aria-pressed={selectedSubject === item.label || selectedSubject === item.id}
-            className="inline-flex min-h-9 max-w-full items-baseline gap-1.5 py-1.5 text-left font-serif italic text-sm text-black/75 hover:text-black hover:underline underline-offset-4 aria-pressed:underline">
-            <span>{item.label}</span><span className="shrink-0 text-xs not-italic">{item.count}</span>
+            className="inline-flex min-h-7 max-w-full items-baseline gap-1.5 py-0.5 text-left font-sans text-sm text-black/65 hover:text-black underline decoration-dotted underline-offset-4 aria-pressed:decoration-solid">
+            <span>{item.label}</span><span className="shrink-0 text-xs">({item.count})</span>
           </button></li>)}
-        </ol>
+        </ul>
 
         {/* Type filters (Clean typographic zero-pill discipline) */}
         <div className="flex items-center gap-x-3 sm:gap-x-5 gap-y-2 flex-wrap text-xs font-mono-quiet">
