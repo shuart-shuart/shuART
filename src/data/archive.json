@@ -6447,9 +6447,15 @@
       ],
       "introImage": {
         "id": "about-score",
-        "url": "https://drive.google.com/file/d/18gemsD-vtDfxDowRbs4_502PsaMkV_oY/view?usp=sharing",
+        "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/e01645868c65f9ee6ba6c8f992088f02a3d9483787af703bf91a31cc4cab1fc5.jpg",
         "alt": "",
-        "caption": ""
+        "caption": "",
+        "crop": {
+          "ratio": 1.5,
+          "zoom": 1.25,
+          "x": 69,
+          "y": 42
+        }
       }
     },
     "footer": {
@@ -6490,7 +6496,7 @@
         "visible": true
       }
     ],
-    "updatedAt": "2026-11-28T05:54:14.936Z",
+    "updatedAt": "2026-11-28T14:33:45.548Z",
     "updatedBy": "work@anotherunit.xyz",
     "index": {
       "title": "An evolving index:",
