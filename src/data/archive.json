@@ -6484,11 +6484,11 @@
         "visible": true
       }
     ],
-    "updatedAt": "2026-10-17T21:14:13.108Z",
+    "updatedAt": "2026-11-28T04:51:30.553Z",
     "updatedBy": "work@anotherunit.xyz",
     "index": {
-      "title": "Index",
-      "description": "Rather than presenting a closed catalogue of finished monuments, this site functions as an evolving index. Developing ideas, found images, and working notes are catalogued alongside completed works, allowing connections between the various fragments to remain visible and active."
+      "title": "An evolving index:",
+      "description": "developing ideas, found images and working notes catalogued alongside completed works."
     },
     "fonts": {
       "body": "DM Sans",
