@@ -102,8 +102,11 @@
 [data-custom-fonts="true"] header nav { font-family: var(--font-mono); }
 [data-custom-fonts="true"] header nav a { font-family: inherit; }
 
-/* About has a slightly larger reading scale than individual entries. */
-.about-page .about-prose { font-size: 20px; line-height: 1.6; }
+/* About follows the same quiet reading scale as entry pages. */
+.about-page .about-prose { font-size: 17px; line-height: 1.65; }
+@media (min-width: 768px) {
+  .about-page .about-prose { font-size: 16px; }
+}
 
 /* Keep mobile directory titles readable and metadata intact. */
 @media (max-width: 767px) {

@@ -142,7 +142,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
 
   const sortedEntries = useMemo(() => sortIndexEntries(filteredEntries, sort), [filteredEntries, sort]);
 
-  const availableTags = useMemo(() => tagCounts(entries, tags), [entries, tags]);
+  const availableTags = useMemo(() => tagCounts(entries, tags).sort((a, b) => Array.from(b.label).length - Array.from(a.label).length || a.label.localeCompare(b.label)), [entries, tags]);
 
   return (
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-8 sm:py-12 animate-fadeIn">
@@ -197,12 +197,12 @@ export const IndexView: React.FC<IndexViewProps> = ({
             {searchQuery && <button type="button" onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs">Clear</button>}
           </div>
         </div>
-        <div id="index-subjects" className="flex flex-wrap gap-2 pb-2" hidden={browsePanel !== 'subjects'} style={{ display: browsePanel === 'subjects' ? undefined : 'none' }}>
-          {availableTags.map(item => <button key={item.id} type="button" onClick={() => { if (onFilterBySubject) onFilterBySubject(item.label); else onSelectTag?.(item.id); setBrowsePanel(null); }} aria-pressed={selectedSubject === item.label || selectedSubject === item.id}
-            className="inline-flex min-h-11 max-w-full items-baseline gap-1.5 rounded-md border border-black/20 px-3 py-2 text-left font-serif italic text-sm text-black/75 hover:text-black aria-pressed:bg-black aria-pressed:text-white">
+        <ul id="index-subjects" aria-label="Subjects, longest labels first" className="flex flex-wrap items-baseline gap-x-6 gap-y-1 pb-2 list-none" hidden={browsePanel !== 'subjects'} style={{ display: browsePanel === 'subjects' ? undefined : 'none' }}>
+          {availableTags.map(item => <li key={item.id} className="max-w-full"><button type="button" onClick={() => { if (onFilterBySubject) onFilterBySubject(item.label); else onSelectTag?.(item.id); setBrowsePanel(null); }} aria-pressed={selectedSubject === item.label || selectedSubject === item.id}
+            className="inline-flex min-h-11 max-w-full items-baseline gap-1.5 py-2 text-left font-serif italic text-sm text-black/75 hover:text-black hover:underline underline-offset-4 aria-pressed:underline">
             <span>{item.label}</span><span className="shrink-0 text-xs not-italic">{item.count}</span>
-          </button>)}
-        </div>
+          </button></li>)}
+        </ul>
 
         {/* Type filters (Clean typographic zero-pill discipline) */}
         <div className="flex items-center gap-x-3 sm:gap-x-5 gap-y-2 flex-wrap text-xs font-mono-quiet">
