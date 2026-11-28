@@ -5,9 +5,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { IndexView } from '../src/components/IndexView';
 import type { Entry, Tag } from '../src/types';
 
-test('tile subjects have separate links, complete labels and an entry link for remaining subjects', () => {
+test('tiles retain complete, independent subject links within a two-line container', () => {
   const tags = ['time and the durational', 'books and bookish things', 'archives and records'].map((label, index) => ({ id: `tag-${index}`, label } as Tag));
-  const entry = { id: 'test-work', slug: 'test-work', title: 'A work', type: 'work', status: 'published', tagIds: tags.map(tag => tag.id) } as Entry;
+  const entry = { id: 'test-work', slug: 'test-work', title: 'A work', type: 'work', status: 'published', images: [{ id: 'cover', url: 'https://example.org/cover.jpg' }], tagIds: tags.map(tag => tag.id) } as Entry;
   const page = renderToStaticMarkup(React.createElement(IndexView, {
     entries: [entry], tags, onSelectEntry() {}, onSelectTag() {},
     state: { searchQuery: '', selectedType: 'all', displayMode: 'cards', sort: null },
@@ -17,9 +17,17 @@ test('tile subjects have separate links, complete labels and an entry link for r
   assert.ok(card.includes('time and the durational'));
   assert.ok(card.includes('href="#tag/tag-1"'));
   assert.ok(card.includes('books and bookish things'));
-  assert.ok(!card.includes('href="#tag/tag-2"'));
-  assert.ok(card.includes('aria-label="View all 3 subjects for A work"'));
-  assert.ok(card.includes('>+1</a>'));
+  assert.ok(card.includes('href="#tag/tag-2"'));
+  assert.ok(card.includes('class="block w-full h-auto"'));
+  assert.ok(!card.includes('object-cover'));
+  assert.ok(!card.includes('aspect-[4/3]'));
+  assert.ok(card.includes('index-card-subjects'));
+  assert.ok(card.includes('max-h-[42px]'));
   assert.ok(!card.includes('truncate'));
   assert.ok(!card.includes('Open →'));
+  assert.ok(page.includes('(1 entry)'));
+  assert.ok(page.includes('aria-label="Open search" aria-expanded="false"'));
+  assert.ok(page.includes('Browse subjects'));
+  assert.ok(page.includes('id="mobile-index-subjects"'));
+  assert.ok(page.indexOf('Browse by subject') < page.indexOf('<article'));
 });
