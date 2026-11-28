@@ -161,7 +161,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
       <div ref={controlsRef} className="sticky z-20 bg-white border-y border-black/10 py-2 sm:py-3 my-6 space-y-2 sm:space-y-3 font-sans text-sm" style={{top:'var(--site-header-height, 80px)'}}>
         {/* Shared compact browsing controls on desktop and mobile. */}
           <div className="flex items-center gap-2 md:gap-4 text-xs font-mono-quiet justify-end">
-            <button type="button" className="mr-auto flex min-h-11 items-center gap-2 text-sm font-sans text-left" aria-expanded={browsePanel === 'subjects'} aria-controls="index-subjects" onClick={() => setBrowsePanel(value => value === 'subjects' ? null : 'subjects')}>Browse subjects <ChevronDown size={14} aria-hidden="true" className={browsePanel === 'subjects' ? 'rotate-180' : ''} /></button>
+            <button type="button" className="mr-auto flex min-h-11 items-center gap-2 text-xs font-sans text-left" aria-expanded={browsePanel === 'subjects'} aria-controls="index-subjects" onClick={() => setBrowsePanel(value => value === 'subjects' ? null : 'subjects')}>Browse subjects <ChevronDown size={14} aria-hidden="true" className={browsePanel === 'subjects' ? 'rotate-180' : ''} /></button>
             <button type="button" className="flex min-h-11 w-9 shrink-0 items-center justify-center" aria-label={browsePanel === 'search' ? 'Close search' : 'Open search'} aria-expanded={browsePanel === 'search'} aria-controls="index-search" onClick={() => setBrowsePanel(value => value === 'search' ? null : 'search')}><Search size={18} strokeWidth={1.5} aria-hidden="true" /></button>
             <div role="group" aria-label="Index view" className="flex items-center gap-1 md:gap-2 md:border-l border-black/15 md:pl-3">
               <button
@@ -199,7 +199,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
         </div>
         <div id="index-subjects" className="flex flex-wrap gap-2 pb-2" hidden={browsePanel !== 'subjects'} style={{ display: browsePanel === 'subjects' ? undefined : 'none' }}>
           {availableTags.map(item => <button key={item.id} type="button" onClick={() => { if (onFilterBySubject) onFilterBySubject(item.label); else onSelectTag?.(item.id); setBrowsePanel(null); }} aria-pressed={selectedSubject === item.label || selectedSubject === item.id}
-            className="inline-flex min-h-11 max-w-full items-baseline gap-1.5 rounded-full border border-black/20 px-3 py-2 text-left font-serif italic text-base text-black/75 hover:text-black aria-pressed:bg-black aria-pressed:text-white">
+            className="inline-flex min-h-11 max-w-full items-baseline gap-1.5 rounded-md border border-black/20 px-3 py-2 text-left font-serif italic text-sm text-black/75 hover:text-black aria-pressed:bg-black aria-pressed:text-white">
             <span>{item.label}</span><span className="shrink-0 text-xs not-italic">{item.count}</span>
           </button>)}
         </div>
@@ -349,7 +349,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
                     </div>
                     <div className="space-y-2">
                       {entry.isDevelopingWork && <p className="text-xs font-mono-quiet italic text-[#c18f32]">[study / fragment]</p>}
-                      <h3 className="index-type-title font-normal leading-[1.05] tracking-tight text-black group-hover:underline">
+                      <h3 className="index-type-title font-normal leading-[1.05] tracking-tight group-hover:underline">
                         <EntryTitle inline entry={entry} primaryClassName="font-editorial" chineseClassName="font-editorial text-black/70" />
                       </h3>
                     </div>

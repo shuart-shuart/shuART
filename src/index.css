@@ -14,7 +14,7 @@
 
   body {
     background-color: #ffffff;
-    color: #111111;
+    color: rgb(0 0 0 / 90%);
     font-family: var(--font-combo-a);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -152,12 +152,22 @@
 }
 .index-masonry-item { grid-row-end: span 500; }
 .index-type-card { background: color-mix(in srgb, var(--entry-hover) 92.5%, black 7.5%); }
-.index-type-title { font-size: 36px; text-wrap: balance; overflow-wrap: break-word; }
+.index-type-title { color: var(--entry-hover); font-size: 28.8px; text-wrap: balance; overflow-wrap: break-word; }
 @media (min-width: 640px) {
   .index-masonry { --index-card-gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .index-type-title { font-size: 32px; }
+  .index-type-title { font-size: 25.6px; }
 }
 @media (min-width: 1024px) {
   .index-masonry { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .index-type-title { font-size: 40px; }
+  .index-type-title { font-size: 32px; }
+}
+
+/* Cap full-black typography at 90%; preserve all existing lighter text shades. */
+.text-black,
+.hover\:text-black:hover,
+.focus-visible\:text-black:focus-visible,
+.group:hover .group-hover\:text-black,
+.\[\&_button\:hover\]\:text-black button:hover,
+.\[\&_button\:focus-visible\]\:text-black button:focus-visible {
+  color: rgb(0 0 0 / 90%);
 }

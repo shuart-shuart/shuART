@@ -425,7 +425,7 @@ export default function App() {
   const typographyClass = siteSettings.fonts || siteSettings.typography === 'c' ? 'font-combo-c' : 'font-combo-a';
 
   return (
-    <div data-public-site={currentView === 'editor' ? undefined : 'true'} data-custom-fonts={siteSettings.fonts ? 'true' : undefined} style={fontVariables(siteSettings.fonts)} className={`min-h-screen bg-white text-[#111111] flex flex-col justify-between selection:bg-black selection:text-white ${typographyClass}`}>
+    <div data-public-site={currentView === 'editor' ? undefined : 'true'} data-custom-fonts={siteSettings.fonts ? 'true' : undefined} style={fontVariables(siteSettings.fonts)} className={`min-h-screen bg-white text-black/90 flex flex-col justify-between selection:bg-black selection:text-white ${typographyClass}`}>
       <div>
         {/* Main Site Header */}
         <Header
