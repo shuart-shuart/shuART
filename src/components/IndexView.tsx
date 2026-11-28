@@ -7,6 +7,7 @@ import { publicAssetUrl } from '../services/publicAssetUrl';
 import { entryTags, tagCounts } from '../services/canonicalTags';
 import { EntryTitle } from './EntryTitle';
 import { IndexCardSubjects } from './IndexCardSubjects';
+import { IndexMasonryItem } from './IndexMasonryItem';
 import { useStickyHeight } from '../services/useStickyHeight';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { List, LayoutGrid, Search, ChevronDown } from 'lucide-react';
@@ -36,6 +37,8 @@ const TYPE_OPTIONS: { value: 'all' | EntryType; label: string }[] = [
   { value: 'note', label: 'Notes' },
 ];
 
+const TYPE_COLOUR: Record<EntryType, string> = { project: '#e9edf0', work: '#ededed', publication: '#efede7', note: '#eee9ed' };
+
 const TYPE_HOVER: Record<EntryType, string> = {
   project: 'hover:bg-[#e9edf0] focus-within:bg-[#e9edf0]',
   work: 'hover:bg-[#ededed] focus-within:bg-[#ededed]',
@@ -55,9 +58,9 @@ export const IndexView: React.FC<IndexViewProps> = ({
   initialType = 'all',
   state, onStateChange,
 }) => {
-  const [mobilePanel, setMobilePanel] = useState<'subjects' | 'search' | null>(null);
-  const mobileSearchRef = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (mobilePanel === 'search') mobileSearchRef.current?.focus(); }, [mobilePanel]);
+  const [browsePanel, setBrowsePanel] = useState<'subjects' | 'search' | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (browsePanel === 'search') searchRef.current?.focus(); }, [browsePanel]);
   const controlsRef = useStickyHeight<HTMLDivElement>('--index-controls-height');
   const followEntry = (event: React.MouseEvent<HTMLAnchorElement>, slug: string) => {
     event.stopPropagation();
@@ -147,7 +150,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
       <div className="mb-10 space-y-3">
         <h1 className="font-editorial text-3xl sm:text-4xl text-black font-normal tracking-tight">
           {renderFormattedText(indexContent.title, { allEntries: entries, onSelectEntry })}
-          <span className="md:hidden ml-2 inline-block align-baseline text-[13px] font-sans font-normal tracking-normal text-black/60" aria-live="polite">({filteredEntries.length} {filteredEntries.length === 1 ? 'entry' : 'entries'})</span>
+          <span className="ml-2 inline-block align-baseline text-[13px] font-sans font-normal tracking-normal text-black/60" aria-live="polite">({filteredEntries.length} {filteredEntries.length === 1 ? 'entry' : 'entries'})</span>
         </h1>
         <p className="font-editorial body-copy text-black/70 max-w-[65ch] whitespace-pre-line">
           {renderFormattedText(indexContent.description, { allEntries: entries, onSelectEntry })}
@@ -156,33 +159,10 @@ export const IndexView: React.FC<IndexViewProps> = ({
 
       {/* Controls & Filters Bar */}
       <div ref={controlsRef} className="sticky z-20 bg-white border-y border-black/10 py-2 sm:py-3 my-6 space-y-2 sm:space-y-3 font-sans text-sm" style={{top:'var(--site-header-height, 80px)'}}>
-        {/* Search input & layout mode switcher */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-4">
-          <div className="relative flex-1 max-w-lg hidden md:block">
-            <input
-              type="search"
-              aria-label="Search entries"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by title, term, medium, or concept…"
-              className="w-full bg-white border border-black/20 focus:border-black px-3.5 py-2 text-sm text-black placeholder:text-black/35 font-sans focus:outline-none transition-colors"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-mono-quiet text-black/60 hover:text-black"
-              >
-                Clear
-              </button>
-            )}
-          </div>
-
+        {/* Shared compact browsing controls on desktop and mobile. */}
           <div className="flex items-center gap-2 md:gap-4 text-xs font-mono-quiet justify-end">
-            <button type="button" className="md:hidden mr-auto flex min-h-11 items-center gap-2 text-sm font-sans text-left" aria-expanded={mobilePanel === 'subjects'} aria-controls="mobile-index-subjects" onClick={() => setMobilePanel(value => value === 'subjects' ? null : 'subjects')}>Browse subjects <ChevronDown size={14} aria-hidden="true" className={mobilePanel === 'subjects' ? 'rotate-180' : ''} /></button>
-            <button type="button" className="md:hidden flex min-h-11 w-9 shrink-0 items-center justify-center" aria-label={mobilePanel === 'search' ? 'Close search' : 'Open search'} aria-expanded={mobilePanel === 'search'} aria-controls="mobile-index-search" onClick={() => setMobilePanel(value => value === 'search' ? null : 'search')}><Search size={18} strokeWidth={1.5} aria-hidden="true" /></button>
-            <div className="hidden md:block text-black/65">
-              {filteredEntries.length} {filteredEntries.length === 1 ? 'entry' : 'entries'}
-            </div>
+            <button type="button" className="mr-auto flex min-h-11 items-center gap-2 text-sm font-sans text-left" aria-expanded={browsePanel === 'subjects'} aria-controls="index-subjects" onClick={() => setBrowsePanel(value => value === 'subjects' ? null : 'subjects')}>Browse subjects <ChevronDown size={14} aria-hidden="true" className={browsePanel === 'subjects' ? 'rotate-180' : ''} /></button>
+            <button type="button" className="flex min-h-11 w-9 shrink-0 items-center justify-center" aria-label={browsePanel === 'search' ? 'Close search' : 'Open search'} aria-expanded={browsePanel === 'search'} aria-controls="index-search" onClick={() => setBrowsePanel(value => value === 'search' ? null : 'search')}><Search size={18} strokeWidth={1.5} aria-hidden="true" /></button>
             <div role="group" aria-label="Index view" className="flex items-center gap-1 md:gap-2 md:border-l border-black/15 md:pl-3">
               <button
                 onClick={() => setDisplayMode('directory')}
@@ -208,18 +188,17 @@ export const IndexView: React.FC<IndexViewProps> = ({
               </button>
             </div>
           </div>
-        </div>
 
-        <div id="mobile-index-search" className="md:hidden" hidden={mobilePanel !== 'search'}>
-          <div className="relative">
-            <input ref={mobileSearchRef} type="search" aria-label="Search entries on mobile" value={searchQuery} onChange={event => setSearchQuery(event.target.value)}
-              onKeyDown={event => { if (event.key === 'Escape') setMobilePanel(null); }} placeholder="Search by title, term or concept…"
+        <div id="index-search" hidden={browsePanel !== 'search'}>
+          <div className="relative max-w-lg">
+            <input ref={searchRef} type="search" aria-label="Search entries" value={searchQuery} onChange={event => setSearchQuery(event.target.value)}
+              onKeyDown={event => { if (event.key === 'Escape') setBrowsePanel(null); }} placeholder="Search by title, term or concept…"
               className="w-full border border-black/20 bg-white px-3.5 py-2 pr-14 text-base font-sans text-black focus:border-black focus:outline-none" />
             {searchQuery && <button type="button" onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs">Clear</button>}
           </div>
         </div>
-        <div id="mobile-index-subjects" className="md:hidden flex flex-wrap gap-2 pb-2" hidden={mobilePanel !== 'subjects'} style={{ display: mobilePanel === 'subjects' ? undefined : 'none' }}>
-          {availableTags.map(item => <button key={item.id} type="button" onClick={() => { if (onFilterBySubject) onFilterBySubject(item.label); else onSelectTag?.(item.id); setMobilePanel(null); }} aria-pressed={selectedSubject === item.label || selectedSubject === item.id}
+        <div id="index-subjects" className="flex flex-wrap gap-2 pb-2" hidden={browsePanel !== 'subjects'} style={{ display: browsePanel === 'subjects' ? undefined : 'none' }}>
+          {availableTags.map(item => <button key={item.id} type="button" onClick={() => { if (onFilterBySubject) onFilterBySubject(item.label); else onSelectTag?.(item.id); setBrowsePanel(null); }} aria-pressed={selectedSubject === item.label || selectedSubject === item.id}
             className="inline-flex min-h-11 max-w-full items-baseline gap-1.5 rounded-full border border-black/20 px-3 py-2 text-left font-serif italic text-base text-black/75 hover:text-black aria-pressed:bg-black aria-pressed:text-white">
             <span>{item.label}</span><span className="shrink-0 text-xs not-italic">{item.count}</span>
           </button>)}
@@ -268,34 +247,6 @@ export const IndexView: React.FC<IndexViewProps> = ({
             </button>
           </div>
         )}
-      </div>
-
-      {/* Desktop subject vocabulary */}
-      <div className="hidden md:block mb-8 pb-6 border-b border-black/10">
-        <h3 className="font-mono-quiet text-xs uppercase tracking-wider text-black/60 mb-3">
-          Browse by subject
-        </h3>
-        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-3 text-black/70">
-          {availableTags.map((item, idx) => (
-            <React.Fragment key={item.id}>
-              <button
-                onClick={() => {
-                  if (onSelectTag) {
-                    onSelectTag(item.id);
-                  } else if (onFilterBySubject) {
-                    onFilterBySubject(item.label);
-                  }
-                }}
-                className={`inline-flex items-baseline gap-1.5 max-w-full text-left hover:text-black font-serif italic text-base sm:text-lg ${
-                  selectedSubject === item.label || selectedSubject === item.id ? 'text-black font-medium underline' : 'text-black/75'
-                }`}
-                title={`Open subject view for ${item.label}`}
-              >
-                <span>{item.label}</span><span className="shrink-0 font-mono-quiet text-xs text-black/65 not-italic">({item.count})</span>
-              </button>
-            </React.Fragment>
-          ))}
-        </div>
       </div>
 
       {/* Directory Mode (Table / Clean Line Format) */}
@@ -366,20 +317,21 @@ export const IndexView: React.FC<IndexViewProps> = ({
         </div>
       ) : (
         /* Thumbnail Tiles Mode */
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 pt-4">
+        <div className="index-masonry pt-4">
           {sortedEntries.map((entry, index) => {
             const thumbnail = getEntryBlocks(entry)
               .flatMap(block => block.type === 'image_gallery' ? block.images : [])
               .find(image => image.url);
             const subjects = entryTags(entry, tags);
             return (
-            <article
-              key={entry.id}
+            <IndexMasonryItem key={entry.id}><article
+              data-entry-type={entry.type}
+              style={{ '--entry-hover': TYPE_COLOUR[entry.type] } as React.CSSProperties}
               onClick={() => onSelectEntry(entry.slug)}
-              className={`group cursor-pointer p-4 border border-black/10 hover:border-black transition-colors flex flex-col justify-between overflow-hidden bg-white ${TYPE_HOVER[entry.type]}`}
+              className={`group cursor-pointer p-4 border border-black/10 hover:border-black transition-colors flex flex-col overflow-hidden bg-white ${TYPE_HOVER[entry.type]}`}
             >
               <div>
-                {thumbnail && (
+                {thumbnail ? (
                   <a href={`#entry/${entry.slug}`} onClick={event => followEntry(event, entry.slug)} className="block -mx-4 -mt-4 mb-4" aria-label={`Open ${entry.title}`}>
                     <ArtworkImage
                       thumbnail
@@ -389,8 +341,21 @@ export const IndexView: React.FC<IndexViewProps> = ({
                       loading={index < 3 ? 'eager' : 'lazy'}
                     />
                   </a>
+                ) : (
+                  <a href={`#entry/${entry.slug}`} onClick={event => followEntry(event, entry.slug)} aria-label={`Open ${formattedTextToPlainText(entry.title)}`}
+                    className="index-type-card -mx-4 -mt-4 flex aspect-[4/3] flex-col justify-between gap-5 p-6 focus-visible:underline">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 text-[11px] font-mono-quiet tracking-wider text-black/65">
+                      <span className="uppercase">{entry.type}</span>{entry.date && <span>{entry.date}</span>}
+                    </div>
+                    <div className="space-y-2">
+                      {entry.isDevelopingWork && <p className="text-xs font-mono-quiet italic text-[#c18f32]">[study / fragment]</p>}
+                      <h3 className="index-type-title font-normal leading-[1.05] tracking-tight text-black group-hover:underline">
+                        <EntryTitle inline entry={entry} primaryClassName="font-editorial" chineseClassName="font-editorial text-black/70" />
+                      </h3>
+                    </div>
+                  </a>
                 )}
-                <div className="flex items-center gap-2 text-xs font-mono-quiet text-black/65">
+                {thumbnail && <><div className="flex items-center gap-2 text-xs font-mono-quiet text-black/65">
                   <span className="capitalize text-black font-medium">{entry.type}</span>
                   {entry.date && (
                     <>
@@ -410,7 +375,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
                   <a href={`#entry/${entry.slug}`} onClick={event=>followEntry(event,entry.slug)} className="block focus-visible:underline underline-offset-2">
                     <EntryTitle inline entry={entry} primaryClassName="font-editorial text-[15px] sm:text-base text-black group-hover:underline" chineseClassName="font-editorial text-[15px] sm:text-base text-black/70 group-hover:underline" />
                   </a>
-                </h3>
+                </h3></>}
 
               </div>
 
@@ -431,14 +396,14 @@ export const IndexView: React.FC<IndexViewProps> = ({
                     }
                   }} />
               </div>
-            </article>
+            </article></IndexMasonryItem>
             );
           })}
 
           {filteredEntries.length === 0 && (
-            <div className="col-span-full py-16 text-center text-sm font-editorial text-black/65 italic">
+            <IndexMasonryItem className="col-span-full"><div className="py-16 text-center text-sm font-editorial text-black/65 italic">
               No entries found matching current filter or search criteria.
-            </div>
+            </div></IndexMasonryItem>
           )}
         </div>
       )}
