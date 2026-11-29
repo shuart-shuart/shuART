@@ -1,5 +1,6 @@
 import { canonicalizeEntryIds } from './entryIdentity';
 import legacyMediaUrls from '../data/legacyMediaUrls.json';
+import { summarizePublication } from './publishSummary';
 import { mergeArchive } from './archiveMerge';
 import type { Entry, SiteSettings, Tag } from '../types';
 
@@ -132,7 +133,7 @@ export async function prepareArchiveMedia(bundle: ArchiveBundle): Promise<{ bund
   return { bundle: await visit(publicBundle), media: [...media.values()] };
 }
 
-export async function publishArchive(bundle: ArchiveBundle, expectedContentSha: string, onProgress: (message: string) => void = () => {}) {
+export async function publishArchive(bundle: ArchiveBundle, expectedContentSha: string, onProgress: (message: string) => void = () => {}, confirmChanges?: (changes: string[]) => boolean) {
   if (publishing) throw new Error('A publish is already running.');
   if (!expectedContentSha) throw new Error('Missing draft baseline. Reload the repository content before publishing.');
   publishing = true;
@@ -158,7 +159,10 @@ export async function publishArchive(bundle: ArchiveBundle, expectedContentSha: 
     }) };
     const content = JSON.stringify(prepared.bundle, null, 2) + '\n';
     if (new TextEncoder().encode(content).length > 900 * 1024) throw new Error('Archive text exceeds the 900 KB editor limit. Split the archive before publishing.');
-    if (!prepared.media.length && JSON.stringify(current.bundle) === JSON.stringify(prepared.bundle)) return { bundle: localBundle, contentSha: current.sha, commitSha: parentSha, changed: false };
+    if (!prepared.media.length && JSON.stringify(current.bundle) === JSON.stringify(prepared.bundle)) return { bundle: localBundle, contentSha: current.sha, commitSha: parentSha, changed: false, publicBundle: prepared.bundle };
+    if (confirmChanges && !confirmChanges(summarizePublication(current.bundle, prepared.bundle))) {
+      throw new Error('Publishing cancelled. Your draft is still saved.');
+    }
     const parent = await request(`/git/commits/${parentSha}`);
     const elements: {path: string; mode: string; type: string; sha: string}[] = [];
     for (const [index, file] of prepared.media.entries()) {
@@ -172,6 +176,6 @@ export async function publishArchive(bundle: ArchiveBundle, expectedContentSha: 
     const tree = await request('/git/trees', 'POST', {base_tree:parent.tree.sha,tree:elements});
     const commit = await request('/git/commits', 'POST', {message:'Publish archive content from website editor',tree:tree.sha,parents:[parentSha]});
     await request('/git/refs/heads/main','PATCH',{sha:commit.sha,force:false});
-    return { bundle:localBundle, contentSha:archiveBlob.sha, commitSha:commit.sha, changed:true };
+    return { bundle:localBundle, contentSha:archiveBlob.sha, commitSha:commit.sha, changed:true, publicBundle: prepared.bundle };
   } finally { publishing = false; }
 }

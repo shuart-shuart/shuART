@@ -51,6 +51,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
   onReturnToPublic,
 }) => {
   const [activeTab, setActiveTab] = useState<EditorTab>('entries');
+  const [unsavedSettings, setUnsavedSettings] = useState(false);
   const importInputRef = useRef<HTMLInputElement>(null);
   const [importBusy, setImportBusy] = useState(false);
   const [importMessage, setImportMessage] = useState('');
@@ -197,7 +198,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
 
       <p className="text-xs text-black/60 mt-3">Import Backup restores missing drafts and keeps your current entries and settings.</p>
       {importMessage && <p role="status" className="text-sm mt-2">{importMessage}</p>}
-      <GitHubPublishPanel entries={entries} tags={tags} settings={siteSettings} onPublished={onArchivePublished} />
+      <GitHubPublishPanel unsavedSettings={unsavedSettings} entries={entries} tags={tags} settings={siteSettings} onPublished={onArchivePublished} />
 
       {/* Editor section navigation */}
       <div className="border-b border-black/15 my-6 flex flex-wrap items-center justify-between gap-4 font-mono-quiet text-xs">
@@ -492,15 +493,16 @@ export const EditorView: React.FC<EditorViewProps> = ({
       )}
 
       {/* About and Settings share the site draft. */}
-      {(activeTab === 'about' || activeTab === 'settings') && (
+      <div hidden={activeTab !== 'about' && activeTab !== 'settings'}>
         <EditorSettingsSection
-          section={activeTab}
+          section={activeTab === 'about' ? 'about' : 'settings'}
+          onDirtyChange={setUnsavedSettings}
           tags={tags}
           siteSettings={siteSettings}
           entries={entries}
           onUpdateSiteSettings={onUpdateSiteSettings}
         />
-      )}
+      </div>
 
       {/* Entry Deletion Confirmation Modal */}
       {entryToDelete && (

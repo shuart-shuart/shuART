@@ -1,12 +1,12 @@
 import { canonicalizeEntryIds } from './entryIdentity';
 import type { ArchiveBundle } from './githubPublishing';
 
-function equal(a: any, b: any): boolean {
+export function equalArchiveValue(a: any, b: any): boolean {
   if (a === b) return true;
-  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((value, i) => equal(value, b[i]));
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((value, i) => equalArchiveValue(value, b[i]));
   if (a && b && typeof a === 'object' && typeof b === 'object') {
     const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-    return [...keys].every(key => equal(a[key], b[key]));
+    return [...keys].every(key => equalArchiveValue(a[key], b[key]));
   }
   return false;
 }
@@ -20,9 +20,9 @@ export function mergeArchive(base: ArchiveBundle, local: ArchiveBundle, remote: 
   remote = canonicalizeEntryIds(remote);
   const conflicts: string[] = [];
   function merge(old: any, draft: any, latest: any, path: string): any {
-    if (equal(draft, latest)) return draft;
-    if (equal(draft, old)) return latest;
-    if (equal(latest, old)) return draft;
+    if (equalArchiveValue(draft, latest)) return draft;
+    if (equalArchiveValue(draft, old)) return latest;
+    if (equalArchiveValue(latest, old)) return draft;
     if (path.endsWith('.updatedAt')) return [draft, latest].filter(value => typeof value === 'string').sort().at(-1);
     if (object(old) && object(draft) && object(latest)) {
       const result: Record<string, any> = {};
@@ -40,7 +40,7 @@ export function mergeArchive(base: ArchiveBundle, local: ArchiveBundle, remote: 
     const draft = new Map(local[key].map(value => [value.id, value] as const));
     const latest = new Map(remote[key].map(value => [value.id, value] as const));
     const ids = (values: {id: string}[]) => values.map(value => value.id);
-    const order = equal(ids(local[key]), ids(base[key])) ? remote[key] : local[key];
+    const order = equalArchiveValue(ids(local[key]), ids(base[key])) ? remote[key] : local[key];
     const result: any[] = [];
     for (const id of new Set([...ids(order), ...ids(remote[key]), ...ids(local[key]), ...ids(base[key])])) {
       const label = (draft.get(id) as any)?.title || (latest.get(id) as any)?.title || id;

@@ -7,11 +7,13 @@ import { DEFAULT_ABOUT, DEFAULT_FOOTER, DEFAULT_INDEX } from '../../data/siteCon
 import { EditorSiteContentSection } from './EditorSiteContentSection';
 import { footerLinkHref } from '../Footer';
 import { SettingsGroup } from './SettingsGroup';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { SiteSettings, NavItemConfig, Entry } from '../../types';
+import { equalArchiveValue } from '../../services/archiveMerge';
 import { DESIGNATED_EDITOR_EMAIL } from '../../services/mediaUploads';
 
 interface EditorSettingsSectionProps {
+  onDirtyChange: (dirty: boolean) => void;
   section: 'about' | 'settings';
   siteSettings: SiteSettings;
   entries: Entry[];
@@ -21,6 +23,7 @@ interface EditorSettingsSectionProps {
 
 export const EditorSettingsSection: React.FC<EditorSettingsSectionProps> = ({
   section,
+  onDirtyChange,
   siteSettings,
   entries,
   tags=[],
@@ -38,7 +41,10 @@ export const EditorSettingsSection: React.FC<EditorSettingsSectionProps> = ({
   const [about, setAbout] = useState(() => siteSettings.about ?? DEFAULT_ABOUT);
   const [footer, setFooter] = useState(() => siteSettings.footer ?? DEFAULT_FOOTER);
 
+  const previousSettings = useRef(siteSettings);
   useEffect(() => {
+    if (equalArchiveValue(previousSettings.current, siteSettings)) return;
+    previousSettings.current = siteSettings;
     setGlossary(siteSettings.glossary??DEFAULT_GLOSSARY);
     setIndex(siteSettings.index ?? DEFAULT_INDEX);
     setAbout(siteSettings.about ?? DEFAULT_ABOUT);
@@ -47,6 +53,18 @@ export const EditorSettingsSection: React.FC<EditorSettingsSectionProps> = ({
     setShowWander(siteSettings.showWander ?? true);
     setShowAbout(siteSettings.navOrder?.find(item => item.id === 'about')?.visible ?? true);
   }, [siteSettings]);
+
+  useEffect(() => {
+    onDirtyChange(
+      !equalArchiveValue(index, siteSettings.index ?? DEFAULT_INDEX) ||
+      !equalArchiveValue(about, siteSettings.about ?? DEFAULT_ABOUT) ||
+      !equalArchiveValue(footer, siteSettings.footer ?? DEFAULT_FOOTER) ||
+      !equalArchiveValue(glossary, siteSettings.glossary ?? DEFAULT_GLOSSARY) ||
+      !equalArchiveValue(fonts, resolveFonts(siteSettings.fonts)) ||
+      showWander !== (siteSettings.showWander ?? true) ||
+      showAbout !== (siteSettings.navOrder?.find(item => item.id === 'about')?.visible ?? true)
+    );
+  }, [index, about, footer, glossary, fonts, showWander, showAbout, siteSettings, onDirtyChange]);
 
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);

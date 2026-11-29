@@ -581,6 +581,7 @@ export default function App() {
             setEntryBeingEdited(null);
           }}
           onSave={handleSaveEntry}
+          onOpenEntry={handleEditEntry}
         />
       )}
       </Suspense>

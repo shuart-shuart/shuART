@@ -9,7 +9,7 @@ import {
   PresentationRecord,
   CreditRole,
 } from '../types';
-import { slugify } from '../services/wiki';
+import { findBacklinks, slugify } from '../services/wiki';
 import { getEntryBlocks, syncEntryFromBlocks } from '../services/blockUtils';
 import { getLocalTags, saveTag, exportArchiveAsJSON } from '../services/storage';
 import { BlockEditorItem } from './editor/BlockEditorItem';
@@ -21,6 +21,7 @@ interface EntryEditorModalProps {
   allEntries: Entry[];
   tags?: Tag[];
   onClose: () => void;
+  onOpenEntry: (entry: Entry) => void;
   onSave: (entry: Entry) => Promise<void> | void;
   onDelete?: (id: string) => Promise<void> | void;
 }
@@ -31,6 +32,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
   allEntries,
   tags: propTags,
   onClose,
+  onOpenEntry,
   onSave,
   onDelete,
 }) => {
@@ -294,6 +296,12 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
       setIsDeletingModal(false);
     }
   };
+
+  const incomingLinks = useMemo(() => {
+    if (!entryToEdit) return [];
+    const sourceIds = new Set(findBacklinks(entryToEdit, allEntries).map(link => link.id));
+    return allEntries.filter(entry => sourceIds.has(entry.id));
+  }, [entryToEdit, allEntries]);
 
   if (!isOpen) return null;
 
@@ -1079,6 +1087,33 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
                 </div>
               </div>
             </div>
+
+            {entryToEdit && (
+              <section aria-label="Linked from" className="space-y-2 border-t border-black/10 pt-4">
+                <h3 className="text-sm font-medium">Linked from ({incomingLinks.length})</h3>
+                {incomingLinks.length ? (
+                  <ul className="max-h-44 space-y-2 overflow-y-auto text-xs">
+                    {incomingLinks.map(source => (
+                      <li key={source.id} className="flex flex-wrap items-baseline gap-2">
+                        <button
+                          type="button"
+                          disabled={isSaving || !!saveSuccessMsg}
+                          className="text-left underline decoration-dotted underline-offset-4"
+                          onClick={() => {
+                            if (window.confirm('Open this entry? Save your current entry first if you want to keep any unsaved edits.')) {
+                              onOpenEntry(source);
+                            }
+                          }}
+                        >
+                          {source.titleZh && <span lang="zh">{source.titleZh} </span>}{source.title}
+                        </button>
+                        {source.status !== 'published' && <span className="text-black/60">Draft</span>}
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="text-xs text-black/60">No incoming links from other entries.</p>}
+              </section>
+            )}
 
             {/* Explicit Relationships Picker */}
             <div className="space-y-2 pt-2">
