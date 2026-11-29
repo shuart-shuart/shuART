@@ -69,9 +69,11 @@ test('directory is the default, years remain per entry and counts belong only to
  assert.ok(!page.includes('index-group-row'));
  assert.ok(!page.includes('index-entry-count'));
  assert.ok(!page.includes('index-sort-trigger'));
- assert.ok(page.includes('>Directory</button>'));
- assert.ok(page.includes('>Tiles</button>'));
- assert.ok(page.includes('>An evolving index</h1>'));
+ assert.ok(!page.includes('>Directory</button>'));
+ assert.ok(!page.includes('>Tiles</button>'));
+ assert.equal((page.match(/role="tooltip"/g)||[]).length,2);
+ assert.ok(page.includes('An evolving index<span aria-hidden="true"> · </span>'));
+ assert.ok(page.includes('cataloguing developing ideas, found images, working notes and completed works.'));
  assert.ok(page.includes('index-title-italic" aria-hidden="true"'));
  assert.ok(!page.includes('<article'));
  const projects=render('project');

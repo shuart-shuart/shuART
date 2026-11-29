@@ -3,10 +3,11 @@ import {IndexSortMenu} from './IndexSortMenu';
 import {useReducedMotion} from '../services/useReducedMotion';
 import React,{useState,useMemo,useEffect,useCallback} from 'react';
 import {AnimatePresence,motion} from 'motion/react';
-import {ChevronDown,Search} from 'lucide-react';
+import {List,LayoutGrid,ChevronDown,Search} from 'lucide-react';
 import {ArtworkImage} from './ArtworkImage';
 import {EntryTitle} from './EntryTitle';
 import {SubjectTag} from './SubjectTag';
+import {IconButton} from './IconButton';
 import {IndexCardSubjects} from './IndexCardSubjects';
 import {IndexFilterSheet} from './IndexFilterSheet';
 import {routePath} from '../services/routes';
@@ -57,7 +58,7 @@ export const IndexView:React.FC<Props>=({entries,tags=[],indexContent=DEFAULT_IN
  const subjectSummary=selectedSubjects.length?`${selectedSubjects[0].label}${selectedSubjects.length>1?` +${selectedSubjects.length-1}`:''}`:'All';
  const subjectTrigger=<button type="button" className="index-subjects-trigger" aria-label={`Subjects: ${selectedSubjects.map(tag=>tag.label).join(', ')||'All'}`} aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={()=>setSheetOpen(true)}><span>Subjects: {subjectSummary}</span><ChevronDown size={14} strokeWidth={1.5} aria-hidden="true"/></button>;
  const count=<span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{filtered.length} {filtered.length===1?'entry':'entries'}</span>;
- const viewToggle=<div role="group" aria-label="Index view" className="index-view-toggle"><button type="button" aria-label="Directory view" aria-pressed={displayMode==='directory'} onClick={()=>setDisplayMode('directory')}>Directory</button><span aria-hidden="true">/</span><button type="button" aria-label="Tiles view" aria-pressed={displayMode==='cards'} onClick={()=>setDisplayMode('cards')}>Tiles</button></div>;
+ const viewToggle=<div role="group" aria-label="Index view" className="index-view-toggle"><IconButton label="Directory view" aria-pressed={displayMode==='directory'} onClick={()=>setDisplayMode('directory')}><List size={18} strokeWidth={1.5} aria-hidden="true"/></IconButton><IconButton label="Tiles view" aria-pressed={displayMode==='cards'} onClick={()=>setDisplayMode('cards')}><LayoutGrid size={18} strokeWidth={1.5} aria-hidden="true"/></IconButton></div>;
  const title=(entry:Entry)=><><EntryTitle inline entry={entry} primaryClassName="font-editorial" chineseClassName="font-editorial"/>{entry.isDevelopingWork&&<small className="index-study-label"> [study / fragment]</small>}</>;
  const subjects=(entry:Entry,maxVisible=Infinity)=><IndexCardSubjects subjects={entryTags(entry,tags)} maxVisible={maxVisible} entryTitle={formattedTextToPlainText(entry.title)} entrySlug={entry.slug} onEntryClick={event=>followEntry(event,entry.slug)} onSubjectClick={subjectClick}/>;
  const header=(key:IndexSortKey,label:string)=><button type="button" onClick={()=>changeSort(key,true)} aria-label={`Sort by ${label.toLowerCase()}${filters.sort.key===key?`, currently ${filters.sort.direction}`:''}`}>{label}<span aria-hidden="true"> {filters.sort.key===key?(filters.sort.direction==='ascending'?'↑':'↓'):'↕'}</span></button>;
@@ -67,7 +68,7 @@ export const IndexView:React.FC<Props>=({entries,tags=[],indexContent=DEFAULT_IN
   <td className="index-type">{entry.type}</td><td className="index-medium">{entry.medium||entry.shortDescription||'—'}</td><td className="index-row-subjects">{subjects(entry)}</td>
  </motion.tr>);
  return <div className="index-refinement max-w-7xl mx-auto px-5 sm:px-8 py-8 sm:py-12">
-  <div className="index-intro"><h1 className="font-editorial">An evolving index</h1><p className="index-intro-copy">{renderFormattedText(intro,{allEntries:entries,onSelectEntry})}</p></div>
+  <div className="index-intro"><h1>{renderFormattedText(indexContent.title.replace(/:$/,'')||'An evolving index',{allEntries:entries,onSelectEntry})}<span aria-hidden="true"> · </span><span className="index-intro-copy">{renderFormattedText(intro,{allEntries:entries,onSelectEntry})}</span></h1></div>
   <div ref={controlsRef} className="index-controls">
    <div className="index-control-bar">
     <label className="index-search-field"><input className="index-visible-search" type="search" aria-label="Search entries" placeholder="Search the archive" value={filters.searchQuery} onChange={event=>update({searchQuery:event.target.value},true)}/><Search className="index-search-icon" size={18} strokeWidth={1.5} aria-hidden="true"/></label>

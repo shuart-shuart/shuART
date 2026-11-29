@@ -434,8 +434,8 @@
 }
 
 /* Compact Index introduction and grouped archive controls. */
-.index-refinement .index-intro h1 { font-family:var(--font-display-serif); font-size:22px; line-height:1.4; letter-spacing:0; text-transform:none; color:var(--page-text); margin-bottom:6px; }
-.index-refinement .index-intro-copy { font-size:14px; line-height:1.6; letter-spacing:0; }
+.index-refinement .index-intro h1 { font-family:var(--font-sans); font-size:12px; font-weight:400; line-height:1.65; letter-spacing:.02em; text-transform:none; color:var(--page-muted); margin-bottom:0; }
+.index-refinement .index-intro-copy { font:inherit; letter-spacing:inherit; }
 .index-filter-group { display:contents; }
 .index-view-toggle { align-items:center; gap:6px; font:400 13px/1.5 var(--font-sans); }
 .index-view-toggle button { min-width:44px; min-height:44px; padding:0 6px; border-bottom:1px solid transparent; text-underline-offset:4px; }
@@ -451,7 +451,6 @@
 @media(min-width:860px) {
  .index-refinement { padding-top:24px; }
  .index-intro { margin-bottom:16px; }
- .index-refinement .index-intro h1 { font-size:24px; }
  .index-controls { margin-bottom:8px; }
  .index-control-bar { grid-template-columns:minmax(0,1fr) auto; gap:0 16px; padding:0; border:0; }
  .index-search-field { grid-column:1 / -1; grid-row:1; }
@@ -491,3 +490,11 @@
  .index-directory-row:hover .index-title-upright { opacity:0; }
  .index-directory-row:hover .index-title-italic { opacity:1; }
 }
+
+/* Quiet dotted underlines for Index links and selected controls. */
+.index-refinement a,.index-refinement .index-type-tabs button,.index-refinement .index-sort-options button { text-decoration-style:dotted; }
+.index-refinement .subject-tag .subject-label,.index-filter-sheet .subject-tag .subject-label { text-decoration-style:dotted; }
+.index-refinement .index-view-toggle button { border-bottom-style:dotted; }
+.index-refinement .index-visible-search { border-bottom-style:dotted; }
+.index-refinement .index-visible-search:focus-visible { box-shadow:none; border-bottom-width:2px; }
+.index-refinement :is(.index-directory-row,.index-mobile-directory li,.index-natural-grid article) .index-entry-link { text-decoration-style:dotted; }
