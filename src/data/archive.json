@@ -1395,7 +1395,7 @@
       "connectionThumbnail": {
         "imageId": "26ffc34b-8c6b-48f0-bdc6-a4bac63ba8da",
         "crop": {
-          "zoom": 1,
+          "zoom": 2.1,
           "x": 50,
           "y": 50
         }
@@ -1403,7 +1403,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-01-10T10:00:00Z",
-      "updatedAt": "2026-11-29T16:20:09.715Z"
+      "updatedAt": "2026-11-29T16:27:36.235Z"
     },
     {
       "id": "part-time-book-club",
@@ -1492,13 +1492,24 @@
         "ss-between-books-and-libraries"
       ],
       "relatedEntryIds": [],
+      "connectionThumbnail": {
+        "imageId": "78a5b134-21c5-4113-b5bc-a6fff684ff38",
+        "crop": {
+          "zoom": 1,
+          "x": 2,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-01-25T14:00:00Z",
-      "updatedAt": "2026-10-11T17:43:41.126Z"
+      "updatedAt": "2026-11-29T16:28:00.941Z"
     },
     {
       "id": "onpaper",
+      "aliases": [
+        "parallel-on-paper"
+      ],
       "slug": "onpaper",
       "title": "|​​      | on paper",
       "type": "project",
@@ -1884,13 +1895,18 @@
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [],
+      "connectionThumbnail": {
+        "imageId": "0bd96120-cd17-4d72-b24f-5bd93fcd5675",
+        "crop": {
+          "zoom": 1.95,
+          "x": 97,
+          "y": 0
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-02-01T16:00:00Z",
-      "updatedAt": "2026-10-11T17:39:37.931Z",
-      "aliases": [
-        "parallel-on-paper"
-      ]
+      "updatedAt": "2026-11-29T16:28:35.901Z"
     },
     {
       "id": "asm",
@@ -2112,13 +2128,24 @@
         "asm-book",
         "on-telling-time-in-the-mall"
       ],
+      "connectionThumbnail": {
+        "imageId": "b7f4515e-42ea-4e2f-abef-2c5c11554c87",
+        "crop": {
+          "zoom": 1,
+          "x": 50,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-17T18:45:47.872Z"
+      "updatedAt": "2026-11-29T16:28:55.238Z"
     },
     {
       "id": "things-we-held-and-grazed",
+      "aliases": [
+        "entry-things-we-held-and-grazed"
+      ],
       "slug": "things-we-held-and-grazed",
       "title": "things we held and grazed",
       "type": "work",
@@ -2265,13 +2292,18 @@
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [],
+      "connectionThumbnail": {
+        "imageId": "adf9b476-edb9-4b80-97c2-a2c903463373",
+        "crop": {
+          "zoom": 1.25,
+          "x": 41,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-11T17:49:38.756Z",
-      "aliases": [
-        "entry-things-we-held-and-grazed"
-      ]
+      "updatedAt": "2026-11-29T16:29:19.861Z"
     },
     {
       "id": "hu",
@@ -2343,13 +2375,24 @@
       "relatedEntryIds": [
         "linmo-lapping-emulations"
       ],
+      "connectionThumbnail": {
+        "imageId": "1798e176-49ba-4ac6-85d7-10bd97b3c6ab",
+        "crop": {
+          "zoom": 3,
+          "x": 100,
+          "y": 16
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-17T20:38:01.795Z"
+      "updatedAt": "2026-11-29T16:29:55.412Z"
     },
     {
       "id": "linmo-lapping-emulations",
+      "aliases": [
+        "entry-linmo-lapping-emulations"
+      ],
       "slug": "linmo-lapping-emulations",
       "title": "lapping emulations",
       "titleZh": "临摹",
@@ -2524,16 +2567,24 @@
         "linmo-sketches",
         "hu"
       ],
+      "connectionThumbnail": {
+        "imageId": "5fcbdf8b-5b7a-46c2-92ed-df4687aa6682",
+        "crop": {
+          "zoom": 1.15,
+          "x": 56,
+          "y": 14
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-16T20:48:10.461Z",
-      "aliases": [
-        "entry-linmo-lapping-emulations"
-      ]
+      "updatedAt": "2026-11-29T16:30:35.378Z"
     },
     {
       "id": "national-flower",
+      "aliases": [
+        "entry-national-flower-work"
+      ],
       "slug": "national-flower",
       "title": "national flower",
       "type": "work",
@@ -2762,16 +2813,24 @@
         "national-flower-ed1",
         "national-flower-ed2"
       ],
+      "connectionThumbnail": {
+        "imageId": "6ccb2007-2810-436b-9b86-54c9c3d385b9",
+        "crop": {
+          "zoom": 1.3,
+          "x": 58,
+          "y": 16
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-17T14:55:43.374Z",
-      "aliases": [
-        "entry-national-flower-work"
-      ]
+      "updatedAt": "2026-11-29T16:31:15.714Z"
     },
     {
       "id": "kuala",
+      "aliases": [
+        "entry-hui-kuala"
+      ],
       "slug": "kuala",
       "title": "kuala",
       "titleZh": "回",
@@ -2864,16 +2923,24 @@
         "hu",
         "national-flower-ed1"
       ],
+      "connectionThumbnail": {
+        "imageId": "e4a969a3-4d74-495d-aefe-fec62129f437",
+        "crop": {
+          "zoom": 1.6,
+          "x": 50,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-11T19:40:01.279Z",
-      "aliases": [
-        "entry-hui-kuala"
-      ]
+      "updatedAt": "2026-11-29T16:32:11.373Z"
     },
     {
       "id": "moqi",
+      "aliases": [
+        "entry-moqi-sync"
+      ],
       "slug": "moqi",
       "title": "sync",
       "titleZh": "默契",
@@ -2932,16 +2999,24 @@
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [],
+      "connectionThumbnail": {
+        "imageId": "de0564c2-9795-485b-a6a8-89a0b5cd4cf8",
+        "crop": {
+          "zoom": 1.2,
+          "x": 75,
+          "y": 0
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-11T18:28:24.384Z",
-      "aliases": [
-        "entry-moqi-sync"
-      ]
+      "updatedAt": "2026-11-29T16:33:10.908Z"
     },
     {
       "id": "who-is-abing",
+      "aliases": [
+        "entry-who-is-abing"
+      ],
       "slug": "who-is-abing",
       "title": "who is abing?",
       "titleZh": "再见阿炳",
@@ -3085,16 +3160,24 @@
         "yinying"
       ],
       "relatedEntryIds": [],
+      "connectionThumbnail": {
+        "imageId": "e38bfdec-f6b0-4a37-99d4-d04238abfb25",
+        "crop": {
+          "zoom": 1,
+          "x": 35,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-16T17:43:10.521Z",
-      "aliases": [
-        "entry-who-is-abing"
-      ]
+      "updatedAt": "2026-11-29T16:33:29.838Z"
     },
     {
       "id": "phases",
+      "aliases": [
+        "entry-phases"
+      ],
       "slug": "phases",
       "title": "phases",
       "titleZh": "音情圆缺",
@@ -3343,16 +3426,24 @@
       "relatedEntryIds": [
         "linmo-lapping-emulations"
       ],
+      "connectionThumbnail": {
+        "imageId": "87b9293c-9a86-44c9-8285-51b0e5df4cce",
+        "crop": {
+          "zoom": 1,
+          "x": 50,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-16T17:42:43.621Z",
-      "aliases": [
-        "entry-phases"
-      ]
+      "updatedAt": "2026-11-29T16:33:49.630Z"
     },
     {
       "id": "sight-reading",
+      "aliases": [
+        "entry-sight-reading"
+      ],
       "slug": "sight-reading",
       "title": "sight reading",
       "titleZh": "视奏",
@@ -3631,16 +3722,24 @@
         "bichu",
         "scores"
       ],
+      "connectionThumbnail": {
+        "imageId": "0758baa7-71e8-4804-89d4-0d870127cfbe",
+        "crop": {
+          "zoom": 1,
+          "x": 50,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-17T16:11:28.873Z",
-      "aliases": [
-        "entry-sight-reading"
-      ]
+      "updatedAt": "2026-11-29T16:34:05.782Z"
     },
     {
       "id": "creak-of-dawn",
+      "aliases": [
+        "entry-creak-of-dawn"
+      ],
       "slug": "creak-of-dawn",
       "title": "乍鸣 creak of dawn",
       "titleZh": "乍鸣",
@@ -3705,16 +3804,24 @@
       "subjects": [],
       "associatedProjectIds": [],
       "relatedEntryIds": [],
+      "connectionThumbnail": {
+        "imageId": "400e533b-cb71-4e9f-bb83-c2926459ebdc",
+        "crop": {
+          "zoom": 1.2,
+          "x": 6,
+          "y": 0
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-11T18:11:27.764Z",
-      "aliases": [
-        "entry-creak-of-dawn"
-      ]
+      "updatedAt": "2026-11-29T16:34:24.816Z"
     },
     {
       "id": "on-notes",
+      "aliases": [
+        "entry-on-notes"
+      ],
       "slug": "on-notes",
       "title": "简谱简介 on notes",
       "titleZh": "简谱简介",
@@ -3835,13 +3942,18 @@
         "bichu"
       ],
       "relatedEntryIds": [],
+      "connectionThumbnail": {
+        "imageId": "dfb3a489-5c31-413e-befa-a595792b6673",
+        "crop": {
+          "zoom": 1,
+          "x": 50,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-11T20:24:14.559Z",
-      "aliases": [
-        "entry-on-notes"
-      ]
+      "updatedAt": "2026-11-29T16:34:38.759Z"
     },
     {
       "id": "on-telling-time-in-the-mall",
@@ -4026,6 +4138,9 @@
     },
     {
       "id": "linmo-sketches",
+      "aliases": [
+        "entry-linmo-sketches"
+      ],
       "slug": "linmo-sketches",
       "title": "(linmo – sketches)",
       "titleZh": "临摹 – 序",
@@ -4125,13 +4240,18 @@
         "hu",
         "kuala"
       ],
+      "connectionThumbnail": {
+        "imageId": "f4a436d4-7c05-421c-913d-d05be30aa3fb",
+        "crop": {
+          "zoom": 1,
+          "x": 73,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-11T20:24:27.407Z",
-      "aliases": [
-        "entry-linmo-sketches"
-      ]
+      "updatedAt": "2026-11-29T16:34:53.415Z"
     },
     {
       "id": "ss-between-books-and-libraries",
@@ -4197,13 +4317,24 @@
         "collected-on-paper",
         "b-side-books"
       ],
+      "connectionThumbnail": {
+        "imageId": "016d0430-c56f-4df1-91b0-8edf05894dfa",
+        "crop": {
+          "zoom": 1.2,
+          "x": 72,
+          "y": 4
+        }
+      },
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-01-01T08:00:00Z",
-      "updatedAt": "2026-10-17T16:21:28.505Z"
+      "updatedAt": "2026-11-29T16:35:11.204Z"
     },
     {
       "id": "chen-dian-found-on-paper",
+      "aliases": [
+        "entry-chen-dian-found-on-paper"
+      ],
       "slug": "chen-dian-found-on-paper",
       "title": "chen dian (found on paper, made in minds)",
       "titleZh": "尘惦",
@@ -4474,13 +4605,18 @@
         "on-notes",
         "chen-dian-after-scans"
       ],
+      "connectionThumbnail": {
+        "imageId": "e61d902f-8cc9-4ec1-9483-bea092c96264",
+        "crop": {
+          "zoom": 1,
+          "x": 49,
+          "y": 74
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-16T20:33:39.890Z",
-      "aliases": [
-        "entry-chen-dian-found-on-paper"
-      ]
+      "updatedAt": "2026-11-29T16:36:43.438Z"
     },
     {
       "id": "shifting-springs",
@@ -4667,13 +4803,24 @@
         "who-is-abing",
         "phases"
       ],
+      "connectionThumbnail": {
+        "imageId": "e5150c1f-df29-4212-912f-08804244297c",
+        "crop": {
+          "zoom": 1,
+          "x": 50,
+          "y": 100
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-17T18:53:07.933Z"
+      "updatedAt": "2026-11-29T16:36:57.522Z"
     },
     {
       "id": "in-two-strokes",
+      "aliases": [
+        "entry-in-two-strokes"
+      ],
       "slug": "in-two-strokes",
       "title": "一笔一勾 in two strokes",
       "titleZh": "一笔一勾",
@@ -4830,19 +4977,21 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-16T19:47:11.876Z",
-      "aliases": [
-        "entry-in-two-strokes"
-      ]
+      "updatedAt": "2026-11-29T16:37:08.631Z"
     },
     {
       "id": "keeping-count",
+      "aliases": [
+        "entry-keeping-count"
+      ],
       "slug": "keeping-count",
       "title": "keeping count",
       "titleZh": "横竖横竖横",
       "type": "work",
       "date": "2024",
       "datePlaceholder": false,
+      "medium": "found texts",
+      "dimensions": "?",
       "shortDescription": "横竖横竖横 keeping count begins with 正, a five-stroke character commonly used as a tally.",
       "credits": [],
       "presentationHistory": [],
@@ -4893,13 +5042,18 @@
         "dblspce",
         "in-two-strokes"
       ],
+      "connectionThumbnail": {
+        "imageId": "0460ac92-4f42-414d-be8d-a9eb8422d554",
+        "crop": {
+          "zoom": 3,
+          "x": 99,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-17T14:23:11.660Z",
-      "aliases": [
-        "entry-keeping-count"
-      ]
+      "updatedAt": "2026-11-29T16:37:50.775Z"
     },
     {
       "id": "asm-book",
@@ -5033,13 +5187,24 @@
       "relatedEntryIds": [
         "asm"
       ],
+      "connectionThumbnail": {
+        "imageId": "cb9f2177-22ad-4a1c-a778-429cd9c89f09",
+        "crop": {
+          "zoom": 1,
+          "x": 50,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-17T18:46:09.125Z"
+      "updatedAt": "2026-11-29T16:38:07.593Z"
     },
     {
       "id": "national-flower-ed1",
+      "aliases": [
+        "entry-national-flower-book"
+      ],
       "slug": "national-flower-ed1",
       "title": "national flower (edition 1)",
       "type": "publication",
@@ -5179,16 +5344,24 @@
         "shifting-springs",
         "national-flower-ed2"
       ],
+      "connectionThumbnail": {
+        "imageId": "fe5b966e-7ddf-4b64-98b2-665f945b4f59",
+        "crop": {
+          "zoom": 1,
+          "x": 3,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-17T14:57:16.641Z",
-      "aliases": [
-        "entry-national-flower-book"
-      ]
+      "updatedAt": "2026-11-29T16:38:22.796Z"
     },
     {
       "id": "chen-dian-after-scans",
+      "aliases": [
+        "entry-chen-dian-after-scans"
+      ],
       "slug": "chen-dian-after-scans",
       "title": "chéndiàn; after scans and lingering dust",
       "titleZh": "尘惦",
@@ -5441,13 +5614,18 @@
         "biji",
         "chen-dian-found-on-paper"
       ],
+      "connectionThumbnail": {
+        "imageId": "068a6bdb-4d04-4d84-9ee9-492eb751b292",
+        "crop": {
+          "zoom": 1,
+          "x": 50,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-17T14:11:56.617Z",
-      "aliases": [
-        "entry-chen-dian-after-scans"
-      ]
+      "updatedAt": "2026-11-29T16:38:35.905Z"
     },
     {
       "id": "ive-never-met-yoko-ono",
@@ -5668,6 +5846,9 @@
     },
     {
       "id": "what-used-to-be-in-the-mall",
+      "aliases": [
+        "entry-what-used-to-be-in-the-mall"
+      ],
       "slug": "what-used-to-be-in-the-mall",
       "title": "what used to be in the mall",
       "type": "publication",
@@ -5861,16 +6042,24 @@
         "on-telling-time-in-the-mall",
         "b-side-books"
       ],
+      "connectionThumbnail": {
+        "imageId": "107b96f7-a59a-4162-a61f-a7922358c972",
+        "crop": {
+          "zoom": 1,
+          "x": 50,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-16T19:28:13.179Z",
-      "aliases": [
-        "entry-what-used-to-be-in-the-mall"
-      ]
+      "updatedAt": "2026-11-29T16:38:46.407Z"
     },
     {
       "id": "flower-vases-paintings",
+      "aliases": [
+        "entry-flower-vases-paintings"
+      ],
       "slug": "flower-vases-paintings",
       "title": "花·瓶·画 flower, vases, paintings and other observations",
       "titleZh": "花·瓶·画",
@@ -6167,16 +6356,24 @@
       "relatedEntryIds": [
         "b-side-books"
       ],
+      "connectionThumbnail": {
+        "imageId": "c2e6a2f9-b611-4e92-9339-600f897cd36f",
+        "crop": {
+          "zoom": 1,
+          "x": 50,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-10-17T15:16:59.664Z",
-      "aliases": [
-        "entry-flower-vases-paintings"
-      ]
+      "updatedAt": "2026-11-29T16:39:14.842Z"
     },
     {
       "id": "national-flower-ed2",
+      "aliases": [
+        "entry-national-flower-copy-9be66c122f"
+      ],
       "slug": "national-flower-ed2",
       "title": "national flower (edition 2)",
       "type": "publication",
@@ -6330,13 +6527,18 @@
         "kuala",
         "shifting-springs"
       ],
+      "connectionThumbnail": {
+        "imageId": "7b7ec66e-7da7-4c0e-863b-5013d4d6ce07",
+        "crop": {
+          "zoom": 1.15,
+          "x": 59,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-17T14:43:47.685566Z",
-      "updatedAt": "2026-10-17T14:54:49.162Z",
-      "aliases": [
-        "entry-national-flower-copy-9be66c122f"
-      ]
+      "updatedAt": "2026-11-29T16:39:39.483Z"
     }
   ],
   "tags": [
@@ -6478,22 +6680,22 @@
       ],
       "contactTitle": "Contact",
       "contactText": "[shuart.shuart@gmail.com](mailto:shuart.shuart@gmail.com)",
-      "shortBiography": "Working across moving images, prints and printed matter, her practice begins with images, notations and other vernacular working documents in circulation. She grew up in amateur Chinese orchestras, where learning happened through photocopied scores, handwritten annotations and imitation.\n\nShe co-founded Part Time Book Club, an informal collective that widens public access to art books, and initiated | | on paper, a resource-lean residency centred on conversations and four sheets of A4 paper.",
+      "shortBiography": "Working across moving images, prints and printed matter, her practice begins with images, notations and other vernacular working documents in circulation. She grew up in amateur Chinese orchestras, where learning happened through photocopied scores, handwritten annotations and imitation.\n\nShe co-founded Part Time Book Club, an informal collective that widens public access to art books, and initiated |      | on paper, a resource-lean residency centred on conversations and four sheets of A4 paper.",
       "highlights": [
         {
           "id": "solo-exhibitions",
           "title": "Solo exhibitions",
-          "text": "[title]after notation: copies, notes and traces[/title], RM Gallery (NZ, 2026)\n[title]day in - day out: on telling time in a mall[/title], Queensway Television (SG, 2025)\n[title]彼觸 collecting ciphers[/title], Yao Alternative Art Space 窯座 (TW, 2024)\n[title]印映 reflections impressions[/title], Esplanade (SG, 2024)"
+          "text": "[title]after notation: copies, notes and traces[/title], \nRM Gallery (NZ, 2026)\n[title]day in - day out: on telling time in a mall[/title], \nQueensway Television (SG, 2025)\n[title]彼觸 collecting ciphers[/title], \nYao Alternative Art Space 窯座 (TW, 2024)\n[title]印映 reflections impressions[/title], \nEsplanade, Theatres by the Bay (SG, 2024)"
         },
         {
           "id": "recognition",
           "title": "Education & Recognition",
-          "text": "Kwek Leng Joo Prize of Excellence in Photography\n[title]Inheritance[/title], Women in Film and Photography Showcase, Objectifs - Centre for Photography & Film\n\nBFA (Hons) Media Art (Photography), Nanyang Technological University"
+          "text": "Kwek Leng Joo Prize of Excellence in Photography\n\n[title]Inheritance[/title], Women in Film and Photography Showcase, \nObjectifs - Centre for Photography & Film\n\nBFA (Hons) Media Art (Photography), Nanyang Technological University"
         },
         {
           "id": "education-residency",
           "title": "Residencies and Projects",
-          "text": "Community & Education Residency, Singapore Art Museum (2026, SG)\nPatra Artist-in-Residence Programme (2026, TH, Chiang Mai)\ndblspce Residency, Cycle #4: In Proximities (2024, SG)\nNational Arts Council, Traditional Arts Residency (2024, SG)\n\n|      | on paper, alternative creative residency (since 2025, co-initiator)\nPart Time Book Club, Singapore (since 2024, co-founder)\ndingdongbeep! (2023, artist-initiator)"
+          "text": "Community & Education Residency, Singapore Art Museum (2026, SG)\nPatra Artist-in-Residence Programme, Chiang Mai (2026, TH)\n#4: In Proximities, dblspce Residency  (2024, SG)\nTraditional Arts Residency, National Arts Council (2024, SG)\n\n|      | on paper, alternative creative residency (since 2025, co-initiator)\nPart Time Book Club, Singapore (since 2024, co-founder)\ndingdongbeep! (2023, artist-initiator)"
         }
       ],
       "introImage": {
@@ -6547,7 +6749,7 @@
         "visible": true
       }
     ],
-    "updatedAt": "2026-11-29T11:34:35.927Z",
+    "updatedAt": "2026-11-29T16:48:22.140Z",
     "updatedBy": "work@anotherunit.xyz",
     "index": {
       "title": "An evolving index",
@@ -6558,6 +6760,81 @@
       "title": "Libre Baskerville",
       "label": "Work Sans",
       "chinese": "Noto Sans SC"
-    }
+    },
+    "glossary": [
+      {
+        "id": "scores",
+        "destination": "tag/tag-score",
+        "aliases": [
+          "jianpu",
+          "简谱",
+          "musical scores",
+          "photocopied scores"
+        ]
+      },
+      {
+        "id": "sight-reading",
+        "destination": "entry/sight-reading",
+        "aliases": [
+          "视奏 sight reading",
+          "sight reading",
+          "视奏"
+        ]
+      },
+      {
+        "id": "copying",
+        "destination": "tag/tag-copy",
+        "aliases": [
+          "photocopying",
+          "overprinting",
+          "linmo",
+          "临摹"
+        ]
+      },
+      {
+        "id": "book-club",
+        "destination": "entry/part-time-book-club",
+        "aliases": [
+          "Part Time Book Club"
+        ]
+      },
+      {
+        "id": "on-paper",
+        "destination": "entry/onpaper",
+        "aliases": [
+          "| | on paper",
+          "|| on paper"
+        ]
+      },
+      {
+        "id": "working-notes",
+        "destination": "tag/tag-working-notes",
+        "aliases": [
+          "working notes"
+        ]
+      },
+      {
+        "id": "archives",
+        "destination": "tag/tag-archives",
+        "aliases": [
+          "working documents",
+          "archives"
+        ]
+      },
+      {
+        "id": "art-books",
+        "destination": "tag/tag-books",
+        "aliases": [
+          "art books"
+        ]
+      },
+      {
+        "id": "libraries",
+        "destination": "tag/tag-libraries",
+        "aliases": [
+          "libraries"
+        ]
+      }
+    ]
   }
 }
