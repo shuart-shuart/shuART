@@ -40,12 +40,11 @@ function FontPicker({role,value,onChange}: {role:FontRole;value:string;onChange:
 }
 
 export function EditorTypographySection({fonts,onChange}:{fonts:FontSettings;onChange:(fonts:FontSettings)=>void}) {
-  return <section aria-label="Typography settings" className="p-6 border border-black/15 bg-white space-y-5">
+  return <section aria-label="Typography settings" className="space-y-5">
     <div className="flex flex-wrap justify-between gap-3 items-baseline">
-      <h3 className="font-editorial text-lg">2. Typography</h3>
       <button type="button" onClick={()=>onChange({...DEFAULT_FONTS})} className="text-xs underline decoration-dotted">Restore default fonts</button>
     </div>
-    <p className="text-sm text-black/65">Choose a font for each role, or enter a family name from <a href="https://fonts.google.com/" target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">Google Fonts</a>. Preview changes here, save your settings, then publish to GitHub.</p>
+    <p className="text-sm text-black/65">Choose a font for each role, or enter a family name from <a href="https://fonts.google.com/" target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">Google Fonts</a>.</p>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
       {(Object.keys(labels) as FontRole[]).map(role=><FontPicker key={role} role={role} value={fonts[role]} onChange={value=>onChange({...fonts,[role]:value})}/>)}
     </div>
