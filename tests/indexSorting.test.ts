@@ -25,3 +25,16 @@ test('type sorting groups entries alphabetically and keeps titles ordered within
   assert.deepEqual(ids(sortIndexEntries(entries, { key: 'type', direction: 'ascending' })), ['Note', 'Publication', 'A', 'Z']);
   assert.deepEqual(ids(sortIndexEntries(entries, { key: 'type', direction: 'descending' })), ['A', 'Z', 'Publication', 'Note']);
 });
+
+test('Chinese-first titles sort on their Latin part, preserving numeric prefixes and ignoring leading punctuation',async()=>{
+ const {indexSortTitle,indexGroup}=await import('../src/services/indexSorting');
+ const a={...entry('cipher','2024'),title:'彼觸 collecting cipher'};
+ const b={...entry('paper','2024'),title:'| | on paper'};
+ const c={...entry('alpha','2024'),title:'一 alpha'};
+ const override={...entry('override','2024'),title:'后 Zulu',sortTitle:'Beta'};
+ assert.equal(indexSortTitle(a),'collecting cipher');assert.equal(indexSortTitle(b),'on paper');
+ assert.equal(indexSortTitle({...a,title:'141%: copies towards the original'}),'141%: copies towards the original');
+ assert.deepEqual(ids(sortIndexEntries([b,a,c,override],{key:'year',direction:'descending'})),['alpha','override','cipher','paper']);
+ assert.equal(indexSortTitle({...a,title:'简谱'}),'简谱');assert.equal(indexGroup(a,'title'),'C');assert.equal(indexGroup(a,'year'),'2024');assert.equal(indexGroup(a,'type'),'Works');
+ assert.equal(indexGroup({...a,title:'Épreuves'},'title'),'E');assert.equal(indexGroup({...a,title:'Øresund'},'title'),'O');
+});

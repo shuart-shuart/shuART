@@ -17,20 +17,21 @@ test('tiles retain complete, independent subject links within a two-line contain
   assert.ok(card.includes('time and the durational'));
   assert.ok(card.includes('href="/tag/tag-1/"'));
   assert.ok(card.includes('books and bookish things'));
-  assert.ok(card.includes('href="/tag/tag-2/"')); // Width fitting runs after browser layout.
+  assert.ok(!card.includes('href="/tag/tag-2/"'));
+  assert.ok(card.includes('+1'));
 
-  assert.ok(card.includes('class="block w-full h-auto"'));
+  assert.ok(card.includes('class="block w-full h-full object-contain"'));
   assert.ok(!card.includes('object-cover'));
   assert.ok(!card.includes('aspect-[4/3]'));
   assert.ok(card.includes('index-card-subjects'));
 
   assert.ok(!card.includes('truncate'));
   assert.ok(!card.includes('Open →'));
-  assert.ok(page.includes('(1 entry)'));
-  assert.ok(page.includes('aria-label="Open search" aria-expanded="false"'));
-  assert.ok(page.includes('Browse subjects'));
+  assert.ok(page.includes('1 entry'));
+  assert.ok(page.includes('placeholder="Search title, term, medium or concept…"'));
+  assert.ok(page.includes('Browse by subject'));
   assert.ok(page.includes('id="index-subjects"'));
-  assert.ok(page.indexOf('Browse subjects') < page.indexOf('<article'));
+  assert.ok(page.indexOf('Browse by subject') < page.indexOf('<article'));
   assert.ok(!page.includes('Search entries on mobile'));
   assert.equal((page.match(/type="search"/g) || []).length, 1);
 });
@@ -48,5 +49,5 @@ test('image-less tiles have one hybrid title, their type/date and the matching h
   assert.equal((card.match(/<h3\b/g) || []).length, 1);
   assert.ok(!card.includes('<img'));
   assert.ok(page.includes('index-card-grid'));
-  assert.ok(page.includes('Browse subjects'));
+  assert.ok(page.includes('Browse by subject'));
 });

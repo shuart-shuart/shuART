@@ -1,6 +1,8 @@
+import {useReducedMotion} from '../services/useReducedMotion';
+import {motion} from 'motion/react';
 import {DEFAULT_GLOSSARY} from '../data/glossary';
 import {createGlossaryLinker,pageAuthoredLinks,aboutTextFields,type GlossaryMatch} from '../services/glossary';
-import React, { useId, useRef, useState } from 'react';
+import React, { useId, useRef, useState, useEffect, useLayoutEffect } from 'react';
 import { Entry, SiteSettings, ViewMode, Tag } from '../types';
 import { DEFAULT_ABOUT } from '../data/siteContent';
 import { renderFormattedText } from '../services/formatting';
@@ -11,6 +13,41 @@ interface AboutViewProps { siteSettings: SiteSettings; allEntries?: Entry[]; onN
 export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries = [],tags=[],onGlossaryMatch,initialBioExpanded=false }) => {
   const content = siteSettings.about ?? DEFAULT_ABOUT;
   const [expanded, setExpanded] = useState(initialBioExpanded);
+  const reduced=useReducedMotion();
+  const sidebarRef=useRef<HTMLElement>(null);
+  const bioContentRef=useRef<HTMLDivElement>(null);
+  const [sidebarFits,setSidebarFits]=useState(false);
+  const [bioHeight,setBioHeight]=useState<number>();
+  const [bioTransition,setBioTransition]=useState(false);
+  const bioTimer=useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(()=>()=>{if(bioTimer.current)clearTimeout(bioTimer.current);},[]);
+  useEffect(()=>{
+    const sidebar=sidebarRef.current;if(!sidebar)return;
+    let active=true;
+    const measure=()=>{
+      const header=document.querySelector('header');
+      const top=(header?.getBoundingClientRect().height||80)+24;
+      setSidebarFits(window.innerWidth>=860&&sidebar.scrollHeight<=window.innerHeight-top-24);
+    };
+    measure();const observer=new ResizeObserver(measure);observer.observe(sidebar);
+    const header=document.querySelector('header');if(header)observer.observe(header);
+    window.addEventListener('resize',measure);document.fonts?.ready.then(()=>{if(active)measure();});
+    return ()=>{active=false;observer.disconnect();window.removeEventListener('resize',measure);};
+  },[]);
+  useLayoutEffect(()=>{
+    const element=bioContentRef.current;if(!element)return;
+    const measure=()=>setBioHeight(element.getBoundingClientRect().height);
+    measure();const observer=new ResizeObserver(measure);observer.observe(element);return ()=>observer.disconnect();
+  },[]);
+  const toggleBio=()=>{
+    const top=bioRef.current?.getBoundingClientRect().top;
+    const headerHeight=document.querySelector('header')?.getBoundingClientRect().height||80;
+    if(top!==undefined&&(expanded||top<headerHeight))bioRef.current?.scrollIntoView({block:'start',behavior:'instant'});
+    setBioTransition(true);
+    if(bioTimer.current)clearTimeout(bioTimer.current);
+    bioTimer.current=setTimeout(()=>setBioTransition(false),250);
+    setExpanded(value=>!value);
+  };
   const bioId = useId();
   const bioRef = useRef<HTMLElement>(null);
   const render = (text: string) => text.split(/(\*\*[\s\S]+?\*\*)/g).map((part,i) => part.startsWith('**') && part.endsWith('**') ? <strong key={i} className="font-medium text-black/90">{renderFormattedText(part.slice(2,-2),{allEntries})}</strong> : <React.Fragment key={i}>{renderFormattedText(part,{allEntries})}</React.Fragment>);
@@ -28,7 +65,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
   </section>;
   return <div className="max-w-7xl mx-auto px-5 sm:px-8 about-container animate-fadeIn">
     <article className="about-page about-layout">
-      <aside className="about-sidebar" tabIndex={0} aria-label="Image and selected background">
+      <aside ref={sidebarRef} className={`about-sidebar${sidebarFits?' is-sticky':''}`} aria-label="Image and selected background">
         <figure className="about-photo space-y-2">
           {content.introImage?.url?<ScoreImage image={content.introImage}/>:<div className="h-full bg-[#f5f5f3]" aria-label="Annotated score image slot"/>}
           {(content.introImage?.caption||content.introImage?.credit)&&<figcaption className="text-xs text-black/65">{render([content.introImage.caption,content.introImage.credit].filter(Boolean).join(' · '))}</figcaption>}
@@ -40,6 +77,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
         <h1 className="font-editorial font-normal text-black/90">{render(lead)}</h1>
       </header>
       <section ref={bioRef} aria-label="Biography" className="about-bio about-prose">
+        <motion.div className="about-bio-height" initial={false} animate={{height:bioHeight??'auto'}} transition={{duration:reduced||!bioTransition?0:.2}}><div ref={bioContentRef}>
         {hasShortBio&&<div hidden={expanded} className="space-y-5">{paragraphs(content.shortBiography!,!expanded)}</div>}
         <div id={bioId} hidden={hasShortBio&&!expanded} className="space-y-5">
           {paragraphs(content.biography,!hasShortBio||expanded)}
@@ -48,7 +86,8 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
             {section.items.map(item=><div key={item.id} className="space-y-3">{item.title.trim()&&<h3>{render(item.title)}</h3>}{paragraphs(item.text,!hasShortBio||expanded)}</div>)}
           </React.Fragment>)}
         </div>
-        {hasShortBio&&<button type="button" className="mt-4 text-[15px] underline underline-offset-4" aria-expanded={expanded} aria-controls={bioId} onClick={()=>{if(expanded)bioRef.current?.scrollIntoView({block:'start',behavior:'instant'});setExpanded(!expanded);}}>{expanded?'Show less ↑':'Read more ↓'}</button>}
+        </div></motion.div>
+        {hasShortBio&&<button type="button" className="mt-4 text-[15px] underline underline-offset-4" aria-expanded={expanded} aria-controls={bioId} onClick={toggleBio}>{expanded?'Show less ↑':'Read more ↓'}</button>}
       </section>
       <div className="about-statements">
         {content.sections.filter(s=>s.id!=='cv-links'&&s.role!=='biography').map(section=><section key={section.id} className="mb-8">

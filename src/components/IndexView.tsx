@@ -1,421 +1,101 @@
+import {useReducedMotion} from '../services/useReducedMotion';
+import React,{useState,useMemo,useEffect,useCallback} from 'react';
+import {AnimatePresence,motion} from 'motion/react';
+import {List,LayoutGrid,ChevronDown} from 'lucide-react';
+import {ArtworkImage} from './ArtworkImage';
+import {EntryTitle} from './EntryTitle';
+import {SubjectTag} from './SubjectTag';
+import {IconButton} from './IconButton';
+import {IndexCardSubjects} from './IndexCardSubjects';
+import {IndexFilterSheet} from './IndexFilterSheet';
 import {routePath} from '../services/routes';
-import { ArtworkImage } from './ArtworkImage';
-import { sortIndexEntries, type IndexSort, type IndexSortKey } from '../services/indexSorting';
-import { DEFAULT_INDEX } from '../data/siteContent';
-import { formattedTextToPlainText, renderFormattedText } from '../services/formatting';
-import { getEntryBlocks } from '../services/blockUtils';
-import { publicAssetUrl } from '../services/publicAssetUrl';
-import { entryTags, tagCounts } from '../services/canonicalTags';
-import { EntryTitle } from './EntryTitle';
-import { IndexCardSubjects } from './IndexCardSubjects';
-import { IndexMasonryItem } from './IndexMasonryItem';
-import { useStickyHeight } from '../services/useStickyHeight';
-import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { List, LayoutGrid, Search, ChevronDown } from 'lucide-react';
-import { Entry, EntryType, Tag, IndexContent } from '../types';
-
-export interface IndexViewState { searchQuery: string; selectedType: 'all' | EntryType; displayMode: 'directory' | 'cards'; sort: IndexSort | null }
-
-interface IndexViewProps {
-  state?: IndexViewState;
-  onStateChange?: (state: IndexViewState) => void;
-  entries: Entry[];
-  indexContent?: IndexContent;
-  tags?: Tag[];
-  onSelectEntry: (slugOrId: string) => void;
-  selectedSubject?: string | null;
-  onClearSubjectFilter?: () => void;
-  onFilterBySubject?: (subject: string) => void;
-  onSelectTag?: (tagId: string) => void;
-  initialType?: 'all' | EntryType;
-}
-
-const TYPE_OPTIONS: { value: 'all' | EntryType; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'work', label: 'Works' },
-  { value: 'project', label: 'Projects' },
-  { value: 'publication', label: 'Publications' },
-  { value: 'note', label: 'Notes' },
-];
-
-const TYPE_COLOUR: Record<EntryType, string> = { project: '#e9edf0', work: '#ededed', publication: '#efede7', note: '#eee9ed' };
-
-const TYPE_HOVER: Record<EntryType, string> = {
-  project: 'hover:bg-[#e9edf0] focus-within:bg-[#e9edf0]',
-  work: 'hover:bg-[#ededed] focus-within:bg-[#ededed]',
-  publication: 'hover:bg-[#efede7] focus-within:bg-[#efede7]',
-  note: 'hover:bg-[#eee9ed] focus-within:bg-[#eee9ed]',
-};
-
-export const IndexView: React.FC<IndexViewProps> = ({
-  entries,
-  indexContent = DEFAULT_INDEX,
-  tags = [],
-  onSelectEntry,
-  selectedSubject,
-  onClearSubjectFilter,
-  onFilterBySubject,
-  onSelectTag,
-  initialType = 'all',
-  state, onStateChange,
-}) => {
-  const [browsePanel, setBrowsePanel] = useState<'subjects' | 'search' | null>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (browsePanel === 'search') searchRef.current?.focus(); }, [browsePanel]);
-  const controlsRef = useStickyHeight<HTMLDivElement>('--index-controls-height');
-  const followEntry = (event: React.MouseEvent<HTMLAnchorElement>, slug: string) => {
-    event.stopPropagation();
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    onSelectEntry(slug);
-  };
-  const [searchQuery, setSearchQuery] = useState(state?.searchQuery || '');
-  const [selectedType, setSelectedType] = useState<'all' | EntryType>(state?.selectedType || initialType);
-  const [displayMode, setDisplayMode] = useState<'directory' | 'cards'>(() =>
-    state?.displayMode || (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches ? 'cards' : 'directory')
-  );
-
-  const [sort, setSort] = useState<IndexSort | null>(state?.sort ?? { key: 'year', direction: 'descending' });
-  useEffect(() => { onStateChange?.({ searchQuery, selectedType, displayMode, sort }); }, [searchQuery, selectedType, displayMode, sort, onStateChange]);
-  const toggleSort = (key: IndexSortKey) => setSort(current => ({
-    key,
-    direction: current?.key === key
-      ? (current.direction === 'ascending' ? 'descending' : 'ascending')
-      : key === 'year' ? 'descending' : 'ascending',
-  }));
-  const sortControl = (key: IndexSortKey, label: string) => (
-    <button
-      type="button"
-      onClick={() => toggleSort(key)}
-      className="inline-flex items-center gap-1.5 uppercase hover:text-black focus-visible:text-black transition-colors"
-      aria-label={`Sort by ${label.toLowerCase()}${sort?.key === key ? `, currently ${sort.direction}` : ''}`}
-    >
-      {label}
-      <span aria-hidden="true" className={sort?.key === key ? 'text-black/60' : 'text-black/25'}>
-        {sort?.key === key ? (sort.direction === 'ascending' ? '↑' : '↓') : '↕'}
-      </span>
-    </button>
-  );
-
-  // Build project title lookup
-  const projectLookup = useMemo(() => {
-    const map = new Map<string, string>();
-    entries.filter((e) => e.type === 'project').forEach((p) => {
-      map.set(p.id, p.title);
-    });
-    return map;
-  }, [entries]);
-
-  // Filter entries
-  const filteredEntries = useMemo(() => {
-    return entries.filter((entry) => {
-      // Type filter
-      if (selectedType !== 'all' && entry.type !== selectedType) {
-        return false;
-      }
-
-      // Subject / Tag filter
-      if (selectedSubject) {
-        const matchesSubject = entryTags(entry, tags).some(tag => tag.label === selectedSubject);
-        const matchesTagId = entry.tagIds?.includes(selectedSubject) || entry.tagIds?.includes('tag-' + selectedSubject);
-        if (!matchesSubject && !matchesTagId) {
-          return false;
-        }
-      }
-
-      // Text search
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchTitle = entry.title.toLowerCase().includes(q);
-        const matchTitleZh = entry.titleZh?.toLowerCase().includes(q) || false;
-        const matchDesc = entry.shortDescription?.toLowerCase().includes(q) || false;
-        const matchFull = entry.fullText?.toLowerCase().includes(q) || false;
-        const matchMedium = entry.medium?.toLowerCase().includes(q) || false;
-        const matchSubject = entry.subjects?.some((s) => s.toLowerCase().includes(q)) || false;
-        if (!matchTitle && !matchTitleZh && !matchDesc && !matchFull && !matchMedium && !matchSubject) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [entries, tags, selectedType, selectedSubject, searchQuery]);
-
-  const sortedEntries = useMemo(() => sortIndexEntries(filteredEntries, sort), [filteredEntries, sort]);
-
-  const availableTags = useMemo(() => tagCounts(entries, tags).sort((a, b) => Array.from(b.label).length - Array.from(a.label).length || a.label.localeCompare(b.label)), [entries, tags]);
-
-  return (
-    <div className="max-w-7xl mx-auto px-5 sm:px-8 py-8 sm:py-12 animate-fadeIn">
-      {/* Intro Header */}
-      <div className="mb-10 space-y-3">
-        <h1 className="font-editorial text-[24px] sm:text-[26px] text-black font-normal tracking-tight">
-          {renderFormattedText(indexContent.title, { allEntries: entries, onSelectEntry })}
-          <span className="ml-2 inline-block align-baseline text-[13px] font-sans font-normal tracking-normal text-black/60" aria-live="polite">({filteredEntries.length} {filteredEntries.length === 1 ? 'entry' : 'entries'})</span>
-        </h1>
-        <p className="index-intro-copy font-sans text-black/85 max-w-[65ch] whitespace-pre-line">
-          {renderFormattedText(indexContent.description, { allEntries: entries, onSelectEntry })}
-        </p>
-      </div>
-
-      {/* Controls & Filters Bar */}
-      <div ref={controlsRef} className="sticky z-20 bg-white border-y border-black/10 py-2 sm:py-3 my-6 space-y-2 sm:space-y-3 font-sans text-sm" style={{top:'var(--site-header-height, 80px)'}}>
-        {/* Shared compact browsing controls on desktop and mobile. */}
-          <div className="flex items-center gap-2 md:gap-4 text-[13px] font-mono-quiet justify-end">
-
-            <button type="button" className={`${browsePanel === 'search' ? 'hidden sm:flex' : 'flex'} mr-auto shrink-0 min-h-11 items-center gap-2 text-[13px] font-sans text-left`} aria-expanded={browsePanel === 'subjects'} aria-controls="index-subjects" onClick={() => setBrowsePanel(value => value === 'subjects' ? null : 'subjects')}>Browse subjects <ChevronDown size={14} aria-hidden="true" className={browsePanel === 'subjects' ? 'rotate-180' : ''} /></button>
-        <div id="index-search" className="min-w-0 flex-1 max-w-lg" hidden={browsePanel !== 'search'}>
-          <div className="relative w-full">
-            <input ref={searchRef} type="search" aria-label="Search entries" value={searchQuery} onChange={event => setSearchQuery(event.target.value)}
-              onKeyDown={event => { if (event.key === 'Escape') setBrowsePanel(null); }} placeholder="Search…"
-              className="w-full min-w-0 index-search-input border-0 border-b border-black/25 bg-transparent px-1 py-2 pr-14 text-base font-sans text-black" />
-            {searchQuery && <button type="button" onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs">Clear</button>}
-          </div>
-        </div>
-            <button type="button" className="flex min-h-11 w-9 shrink-0 items-center justify-center" aria-label={browsePanel === 'search' ? 'Close search' : 'Open search'} aria-expanded={browsePanel === 'search'} aria-controls="index-search" onClick={() => setBrowsePanel(value => value === 'search' ? null : 'search')}><Search size={18} strokeWidth={1.5} aria-hidden="true" /></button>
-            <div role="group" aria-label="Index view" className="flex items-center gap-1 md:gap-2">
-              <button
-                onClick={() => setDisplayMode('directory')}
-                aria-label="Directory view"
-                aria-pressed={displayMode === 'directory'}
-                title="Directory view"
-                className={`p-2 border-b transition-colors focus-visible:outline focus-visible:outline-1 ${
-                  displayMode === 'directory' ? 'text-black border-black' : 'text-black/60 border-transparent hover:text-black'
-                }`}
-              >
-                <List size={18} strokeWidth={1.5} aria-hidden="true" />
-              </button>
-              <button
-                onClick={() => setDisplayMode('cards')}
-                aria-label="Tiles view"
-                aria-pressed={displayMode === 'cards'}
-                title="Tiles view"
-                className={`p-2 border-b transition-colors focus-visible:outline focus-visible:outline-1 ${
-                  displayMode === 'cards' ? 'text-black border-black' : 'text-black/60 border-transparent hover:text-black'
-                }`}
-              >
-                <LayoutGrid size={18} strokeWidth={1.5} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-        {/* Type filters (Clean typographic zero-pill discipline) */}
-        <div className="flex items-center gap-x-3 sm:gap-x-5 gap-y-2 flex-wrap text-[13px] font-mono-quiet">
-          <span className="text-black/60 uppercase tracking-wider text-xs">Type:</span>
-          {TYPE_OPTIONS.map((opt) => {
-            const isActive = selectedType === opt.value;
-            return (
-              <button
-                key={opt.value}
-                onClick={() => setSelectedType(opt.value)}
-                className={`transition-colors ${
-                  isActive
-                    ? 'text-black font-medium underline underline-offset-4 decoration-black'
-                    : 'text-black/65 hover:text-black'
-                }`}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {displayMode === 'cards' && (
-          <div className="flex flex-wrap items-center gap-4 text-[13px] font-mono-quiet text-black/60">
-            <span>Sort:</span>
-            {sortControl('title', 'Title')}
-            {sortControl('year', 'Year')}
-            {sortControl('type', 'Type')}
-          </div>
-        )}
-
-        {/* Active subject indicator */}
-        {selectedSubject && (
-          <div className="flex items-center gap-2 pt-1 text-[13px] font-mono-quiet text-black/80">
-            <span>Filtered by subject:</span>
-            <span className="font-editorial italic text-black font-medium">"{selectedSubject}"</span>
-            <button
-              onClick={onClearSubjectFilter}
-              className="text-black/65 hover:text-black underline ml-2"
-            >
-              (show all subjects)
-            </button>
-          </div>
-        )}
-      </div>
-
-      <section className="mb-6" aria-label="Browse by subject">
-
-        <ul id="index-subjects" aria-label="Subjects, longest labels first" className="list-none pb-2 text-sm font-sans text-black/75" hidden={browsePanel !== 'subjects'} style={{ display: browsePanel === 'subjects' ? undefined : 'none' }}>
-          {availableTags.map(item => <li key={item.id} className="max-w-full"><button type="button" onClick={() => { if (onFilterBySubject) onFilterBySubject(item.label); else onSelectTag?.(item.id); setBrowsePanel(null); }} aria-pressed={selectedSubject === item.label || selectedSubject === item.id}
-            className="inline-flex min-h-7 max-w-full items-baseline gap-1.5 py-0.5 text-left font-sans text-sm text-black/75 hover:text-black underline decoration-dotted underline-offset-4 aria-pressed:decoration-solid">
-            <span>{item.label}</span><span className="shrink-0 text-xs">({item.count})</span>
-          </button></li>)}
-        </ul>
-
-      </section>
-
-      {/* Directory Mode (Table / Clean Line Format) */}
-      {displayMode === 'directory' ? (
-        <div>
-          <table className="w-full table-fixed text-left text-sm font-sans border-collapse index-directory">
-            <thead>
-              <tr className="border-b border-black/20 text-[13px] font-mono-quiet text-black/60 uppercase tracking-wider">
-                <th aria-sort={sort?.key === 'title' ? sort.direction : 'none'} className="py-3 px-4 font-normal w-[60%] sm:w-[50%] md:w-[50%] lg:w-[38%]">{sortControl('title', 'Title')}</th>
-                <th aria-sort={sort?.key === 'type' ? sort.direction : 'none'} className="py-3 px-1 sm:px-4 font-normal w-[20%] sm:w-[25%] md:w-[15%] lg:w-[12%]">{sortControl('type', 'Type')}</th>
-                <th aria-sort={sort?.key === 'year' ? sort.direction : 'none'} className="py-3 px-1 sm:px-4 font-normal w-[20%] sm:w-[25%] md:w-[15%] lg:w-[12%]">{sortControl('year', 'Year')}</th>
-                <th className="py-3 px-4 font-normal hidden lg:table-cell lg:w-[23%]">Medium / Scope</th>
-                <th className="py-3 px-4 font-normal text-right hidden md:table-cell md:w-[20%] lg:w-[15%]">Reference</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-black/10">
-              {sortedEntries.map((entry) => (
-                <tr
-                  key={entry.id}
-                  onClick={() => onSelectEntry(entry.slug)}
-                  className={`group cursor-pointer transition-colors ${TYPE_HOVER[entry.type]}`}
-                >
-                  {/* Title & Chinese */}
-                  <td className="py-4 px-4 align-baseline">
-                    <div>
-                      <a href={routePath(`#entry/${entry.slug}`)} onClick={event=>followEntry(event,entry.slug)} className="block leading-[1.2] focus-visible:underline underline-offset-2">
-                        <EntryTitle inline entry={entry} primaryClassName="font-editorial text-[15px] sm:text-base text-black group-hover:underline" chineseClassName="font-editorial text-[15px] sm:text-base text-black/70 group-hover:underline" />
-                      </a>
-                      {entry.isDevelopingWork && (
-                        <div className="text-[13px] font-mono-quiet text-[#c18f32] italic mt-1">
-                          [study / fragment]
-                        </div>
-                      )}
-                    </div>
-                  </td>
-
-                  {/* Type */}
-                  <td className="py-4 px-1 sm:px-4 align-baseline text-xs sm:text-[13px] font-mono-quiet text-black/60 capitalize index-entry-type">
-                    {entry.type}
-                  </td>
-
-                  {/* Date */}
-                  <td className="py-4 px-1 sm:px-4 align-baseline text-xs sm:text-[13px] font-mono-quiet text-black/60 index-entry-year">
-                    {entry.date || '—'}
-                  </td>
-
-                  {/* Medium / Scope */}
-                  <td className="py-4 px-4 align-baseline text-xs text-black/60 hidden lg:table-cell max-w-xs truncate">
-                    {entry.medium || entry.shortDescription || '—'}
-                  </td>
-
-                  {/* Link */}
-                  <td className="py-4 px-4 align-baseline text-right hidden md:table-cell">
-                    <span className="font-mono-quiet text-xs text-black/60 group-hover:text-black">
-                      View →
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {filteredEntries.length === 0 && (
-            <div className="py-16 text-center text-sm font-editorial text-black/65 italic">
-              No entries found matching current filter or search criteria.
-            </div>
-          )}
-        </div>
-      ) : (
-        /* Thumbnail Tiles Mode */
-        <div className="index-card-grid index-masonry pt-4">
-          {sortedEntries.map((entry, index) => {
-            const thumbnail = getEntryBlocks(entry)
-              .flatMap(block => block.type === 'image_gallery' ? block.images : [])
-              .find(image => image.url);
-            const subjects = entryTags(entry, tags);
-            return (
-            <IndexMasonryItem key={entry.id}><article
-              data-entry-type={entry.type}
-              style={{ '--entry-hover': TYPE_COLOUR[entry.type] } as React.CSSProperties}
-              onClick={() => onSelectEntry(entry.slug)}
-              className={`group cursor-pointer p-4 transition-colors flex flex-col overflow-hidden bg-white ${TYPE_HOVER[entry.type]}`}
-            >
-              <div>
-                {thumbnail ? (
-                  <a href={routePath(`#entry/${entry.slug}`)} onClick={event => followEntry(event, entry.slug)} className="index-image-area block -mx-4 -mt-4 mb-4" aria-label={`Open ${entry.title}`}>
-                    <ArtworkImage
-                      thumbnail
-                      src={thumbnail.url}
-                      alt={formattedTextToPlainText(thumbnail.alt || thumbnail.caption || entry.title)}
-                      className="block w-full h-auto"
-                      sizes="(min-width: 1024px) 390px, (min-width: 640px) 46vw, 100vw"
-                      loading={index < 3 ? 'eager' : 'lazy'}
-                    />
-                  </a>
-                ) : (
-                  <a href={routePath(`#entry/${entry.slug}`)} onClick={event => followEntry(event, entry.slug)} aria-label={`Open ${formattedTextToPlainText(entry.title)}`}
-                    className="index-type-card index-image-area -mx-4 -mt-4 mb-4 flex flex-col justify-between gap-5 p-6 focus-visible:underline">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2 text-[11px] font-mono-quiet tracking-wider text-black/65">
-                      <span className="capitalize">{entry.type}{entry.date ? ` · ${entry.date}` : ''}</span>
-                    </div>
-                    <div className="space-y-2">
-                      {entry.isDevelopingWork && <p className="text-[13px] font-mono-quiet italic text-[#c18f32]">[study / fragment]</p>}
-                      <h3 className="index-type-title font-normal leading-[1.05] tracking-tight group-hover:underline">
-                        <EntryTitle inline entry={entry} primaryClassName="font-editorial" chineseClassName="font-editorial text-black/70" />
-                      </h3>
-                    </div>
-                  </a>
-                )}
-                {thumbnail && <><div className="flex items-center gap-2 text-[13px] font-mono-quiet text-black/65">
-                  <span className="capitalize text-black font-medium">{entry.type}</span>
-                  {entry.date && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span>{entry.date}</span>
-                    </>
-                  )}
-                  {entry.isDevelopingWork && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="italic text-[#c18f32]">[study / fragment]</span>
-                    </>
-                  )}
-                </div>
-
-                <h3 className="leading-[1.2] mt-2">
-                  <a href={routePath(`#entry/${entry.slug}`)} onClick={event=>followEntry(event,entry.slug)} className="block focus-visible:underline underline-offset-2">
-                    <EntryTitle inline entry={entry} primaryClassName="font-editorial text-[15px] sm:text-base text-black group-hover:underline" chineseClassName="font-editorial text-[15px] sm:text-base text-black/70 group-hover:underline" />
-                  </a>
-                </h3></>}
-
-              </div>
-
-              {/* The footer grows up to two lines of complete subject links. */}
-              <div className="mt-4 pt-3 border-t border-black/10 space-y-2 text-[13px] font-mono-quiet text-black/55">
-                {!!entry.associatedProjectIds?.length && <span className="inline-block max-w-full text-xs uppercase tracking-wider text-black font-medium border border-black/25 px-1">
-                  {projectLookup.get(entry.associatedProjectIds[0]) || 'Project'}
-                </span>}
-                <IndexCardSubjects subjects={subjects} entryTitle={formattedTextToPlainText(entry.title)} entrySlug={entry.slug}
-                  onEntryClick={event => followEntry(event, entry.slug)}
-                  onSubjectClick={(event, tag) => {
-                    event.stopPropagation();
-                    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                    if (onSelectTag || onFilterBySubject) {
-                      event.preventDefault();
-                      if (onSelectTag) onSelectTag(tag.id);
-                      else onFilterBySubject?.(tag.label);
-                    }
-                  }} />
-              </div>
-            </article></IndexMasonryItem>
-            );
-          })}
-
-          {filteredEntries.length === 0 && (
-            <div className="col-span-full"><div className="py-16 text-center text-sm font-editorial text-black/65 italic">
-              No entries found matching current filter or search criteria.
-            </div></div>
-          )}
-        </div>
-      )}
-
-
+import {getEntryBlocks} from '../services/blockUtils';
+import {entryTags,tagCounts} from '../services/canonicalTags';
+import {formattedTextToPlainText,renderFormattedText} from '../services/formatting';
+import {sortIndexEntries,indexGroup,DEFAULT_INDEX_SORT,type IndexSort,type IndexSortKey} from '../services/indexSorting';
+import {filterIndexEntries,readIndexFilters,indexFilterQuery,type IndexFilters} from '../services/indexFilters';
+import {useStickyHeight} from '../services/useStickyHeight';
+import {DEFAULT_INDEX} from '../data/siteContent';
+import type {Entry,EntryType,Tag,IndexContent} from '../types';
+export interface IndexViewState {searchQuery:string;selectedType:'all'|EntryType;displayMode:'directory'|'cards';sort:IndexSort|null;subjectIds?:string[];}
+interface Props {state?:IndexViewState;onStateChange?:(state:IndexViewState)=>void;entries:Entry[];indexContent?:IndexContent;tags?:Tag[];onSelectEntry:(slug:string)=>void;selectedSubject?:string|null;onClearSubjectFilter?:()=>void;onFilterBySubject?:(subject:string)=>void;onSelectTag?:(id:string)=>void;initialType?:'all'|EntryType;}
+const TYPES=[{value:'all',label:'All'},{value:'work',label:'Works'},{value:'project',label:'Projects'},{value:'publication',label:'Publications'},{value:'note',label:'Notes'}] as const;
+const TYPE_COLOUR:Record<EntryType,string>={project:'#e9edf0',work:'#ededed',publication:'#efede7',note:'#eee9ed'};
+export const IndexView:React.FC<Props>=({entries,tags=[],indexContent=DEFAULT_INDEX,onSelectEntry,state,onStateChange,selectedSubject,initialType='all'})=>{
+ const reduced=useReducedMotion();
+ const controlsRef=useStickyHeight<HTMLDivElement>('--index-controls-height');
+ const [filters,setFilters]=useState<IndexFilters>(()=>typeof window!=='undefined'?readIndexFilters(window.location.search,tags):{searchQuery:state?.searchQuery||'',selectedType:state?.selectedType||initialType,subjectIds:state?.subjectIds||[],sort:state?.sort||DEFAULT_INDEX_SORT});
+ const [displayMode,setDisplayMode]=useState<'directory'|'cards'>(state?.displayMode||'cards');
+ const [subjectsOpen,setSubjectsOpen]=useState(true);
+ const [sheetOpen,setSheetOpen]=useState(false);
+ const closeSheet=useCallback(()=>setSheetOpen(false),[]);
+ useEffect(()=>{
+  const restore=()=>setFilters(readIndexFilters(window.location.search,tags));
+  window.addEventListener('popstate',restore);return ()=>window.removeEventListener('popstate',restore);
+ },[tags]);
+ useEffect(()=>{if(selectedSubject){const tag=tags.find(t=>t.id===selectedSubject||t.label===selectedSubject);if(tag)setFilters(current=>({...current,subjectIds:[tag.id]}));}},[selectedSubject,tags]);
+ useEffect(()=>{onStateChange?.({...filters,displayMode});},[filters,displayMode,onStateChange]);
+ const update=(patch:Partial<IndexFilters>,replace=false)=>{
+  const next={...filters,...patch};setFilters(next);
+  const url=window.location.pathname+indexFilterQuery(window.location.search,next,tags)+window.location.hash;
+  if(url!==window.location.pathname+window.location.search+window.location.hash){
+   window.history.replaceState({...window.history.state,archiveScroll:[window.scrollX,window.scrollY]},'',window.location.href);
+   window.history[replace?'replaceState':'pushState']({...window.history.state},'',url);
+  }
+ };
+ const toggleSubject=(tag:Tag)=>update({subjectIds:filters.subjectIds.includes(tag.id)?filters.subjectIds.filter(id=>id!==tag.id):[...filters.subjectIds,tag.id]});
+ const subjectClick=(event:React.MouseEvent<HTMLAnchorElement|HTMLButtonElement>,tag:Tag)=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();event.stopPropagation();toggleSubject(tag);};
+ const changeSort=(key:IndexSortKey,toggle=false)=>update({sort:{key,direction:toggle&&filters.sort.key===key?(filters.sort.direction==='ascending'?'descending':'ascending'):key==='year'?'descending':'ascending'}});
+ const followEntry=(event:React.MouseEvent<HTMLAnchorElement>,slug:string)=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onSelectEntry(slug);};
+ const availableTags=useMemo(()=>tagCounts(entries,tags).sort((a,b)=>Array.from(b.label).length-Array.from(a.label).length||a.label.localeCompare(b.label)),[entries,tags]);
+ const filtered=useMemo(()=>filterIndexEntries(entries,tags,filters),[entries,tags,filters]);
+ const sorted=useMemo(()=>sortIndexEntries(filtered,filters.sort),[filtered,filters.sort]);
+ const sortKey=`${filters.sort.key}-${filters.sort.direction}`;
+ const clearAll=()=>update({searchQuery:'',selectedType:'all',subjectIds:[],sort:DEFAULT_INDEX_SORT});
+ const intro=/^An evolving index:/i.test(indexContent.description)?indexContent.description:`An evolving index: ${indexContent.description}`;
+ const count=<span className="index-entry-count" role="status" aria-live="polite" aria-atomic="true"><span className="sr-only">{filtered.length} {filtered.length===1?'entry':'entries'}</span><span className="index-count-visual" aria-hidden="true"><AnimatePresence initial={false} mode="popLayout"><motion.span key={filtered.length} initial={reduced?false:{opacity:0}} animate={{opacity:1}} exit={{opacity:reduced?1:0}} transition={{duration:reduced?0:.08}}>{filtered.length} {filtered.length===1?'entry':'entries'}</motion.span></AnimatePresence></span></span>;
+ const viewToggle=<div role="group" aria-label="Index view" className="index-view-toggle"><IconButton label="Directory view" aria-pressed={displayMode==='directory'} onClick={()=>setDisplayMode('directory')}><List size={18} strokeWidth={1.5} aria-hidden="true"/></IconButton><IconButton label="Tiles view" aria-pressed={displayMode==='cards'} onClick={()=>setDisplayMode('cards')}><LayoutGrid size={18} strokeWidth={1.5} aria-hidden="true"/></IconButton></div>;
+ const title=(entry:Entry)=><><EntryTitle inline entry={entry} primaryClassName="font-editorial" chineseClassName="font-editorial"/>{entry.isDevelopingWork&&<small className="index-study-label"> [study / fragment]</small>}</>;
+ const subjects=(entry:Entry,maxVisible=Infinity)=><IndexCardSubjects subjects={entryTags(entry,tags)} maxVisible={maxVisible} entryTitle={formattedTextToPlainText(entry.title)} entrySlug={entry.slug} onEntryClick={event=>followEntry(event,entry.slug)} onSubjectClick={subjectClick}/>;
+ const header=(key:IndexSortKey,label:string)=><button type="button" onClick={()=>changeSort(key,true)} aria-label={`Sort by ${label.toLowerCase()}${filters.sort.key===key?`, currently ${filters.sort.direction}`:''}`}>{label}<span aria-hidden="true"> {filters.sort.key===key?(filters.sort.direction==='ascending'?'↑':'↓'):'↕'}</span></button>;
+ let previousGroup='';
+ const directoryRows=sorted.flatMap(entry=>{
+  const group=indexGroup(entry,filters.sort.key);const first=group!==previousGroup;previousGroup=group;
+  return [first?<motion.tr key={'group-'+group} className="index-group-row" aria-hidden="true" initial={false} exit={{opacity:reduced?1:0}} transition={{duration:reduced?0:.12}}><td colSpan={5}><span>{group}</span></td></motion.tr>:null,
+   <motion.tr key={entry.id} className="index-directory-row" initial={false} animate={{opacity:1}} exit={{opacity:reduced?1:0}} transition={{duration:reduced?0:.12}}>
+    <td className="index-year">{entry.date||'—'}</td>
+    <td className="index-row-title"><a href={routePath('entry/'+entry.slug)} onClick={event=>followEntry(event,entry.slug)} className="index-entry-link">{title(entry)}</a></td>
+    <td className="index-type">{entry.type}</td><td className="index-medium">{entry.medium||entry.shortDescription||'—'}</td><td className="index-row-subjects">{subjects(entry)}</td>
+   </motion.tr>];
+ }).filter(Boolean);
+ return <div className="index-refinement max-w-7xl mx-auto px-5 sm:px-8 py-8 sm:py-12">
+  <div className="index-intro"><h1 className="font-editorial">{indexContent.title==='An evolving index:'?'Index':renderFormattedText(indexContent.title||'Index',{allEntries:entries,onSelectEntry})}</h1><p className="index-intro-copy">{renderFormattedText(intro,{allEntries:entries,onSelectEntry})}</p></div>
+  <div ref={controlsRef} className="index-controls">
+   <div className="index-control-bar">
+    <input className="index-visible-search" type="search" aria-label="Search entries" placeholder="Search title, term, medium or concept…" value={filters.searchQuery} onChange={event=>update({searchQuery:event.target.value},true)}/>
+    <div className="index-type-tabs" role="group" aria-label="Filter by type">{TYPES.map(type=><button key={type.value} type="button" aria-pressed={filters.selectedType===type.value} onClick={()=>update({selectedType:type.value})}>{type.label}</button>)}</div>
+    <div className="index-control-actions"><button type="button" className="index-filters-trigger" aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={()=>setSheetOpen(true)}>Filters{filters.subjectIds.length?` · ${filters.subjectIds.length}`:''}</button>{count}
+     <label className="index-sort-menu"><span>Sort</span><select aria-label="Sort entries" value={filters.sort.key} onChange={event=>changeSort(event.target.value as IndexSortKey)}><option value="year">Year</option><option value="title">Title</option><option value="type">Type</option></select></label>{viewToggle}
     </div>
-  );
+   </div>
+   <section className="index-subjects-desktop" aria-label="Browse by subject"><div className="index-subjects-heading"><span className="index-control-label">Subjects</span><button type="button" aria-label={subjectsOpen?'Collapse subjects':'Expand subjects'} aria-expanded={subjectsOpen} aria-controls="index-subjects" onClick={()=>setSubjectsOpen(value=>!value)}><ChevronDown size={14} strokeWidth={1.5} aria-hidden="true" className={subjectsOpen?'rotate-180':''}/></button></div>
+    <div id="index-subjects" className="index-subject-list" hidden={!subjectsOpen}>{availableTags.map(tag=><SubjectTag key={tag.id} tag={tag} count={tag.count} selected={filters.subjectIds.includes(tag.id)} onClick={event=>subjectClick(event,tag)}/>)}</div>
+   </section>
+   {!!filters.subjectIds.length&&<div className="index-active-subjects" aria-label="Active subject filters">{filters.subjectIds.map(id=>tags.find(tag=>tag.id===id)).filter((tag):tag is Tag=>!!tag).map(tag=><SubjectTag key={tag.id} tag={tag} selected removable onClick={()=>toggleSubject(tag)}/>)}</div>}
+  </div>
+  {displayMode==='directory'?<>
+   <div className="index-desktop-directory" data-sort={filters.sort.key}><table className="index-directory"><colgroup><col className="col-year"/><col/><col className="col-type"/><col className="col-medium"/><col className="col-subjects"/></colgroup><thead><tr><th aria-sort={filters.sort.key==='year'?filters.sort.direction:'none'}>{header('year','Year')}</th><th aria-sort={filters.sort.key==='title'?filters.sort.direction:'none'}>{header('title','Title')}</th><th aria-sort={filters.sort.key==='type'?filters.sort.direction:'none'}>{header('type','Type')}</th><th>Medium</th><th>Subjects</th></tr></thead>
+    <AnimatePresence initial={false} mode="wait"><motion.tbody key={sortKey} initial={reduced?false:{opacity:0}} animate={{opacity:1}} exit={{opacity:reduced?1:0}} transition={{duration:reduced?0:.09}}><AnimatePresence initial={false}>{directoryRows}</AnimatePresence></motion.tbody></AnimatePresence>
+   </table></div>
+   <AnimatePresence initial={false} mode="wait"><motion.ul className="index-mobile-directory" key={sortKey} initial={reduced?false:{opacity:0}} animate={{opacity:1}} exit={{opacity:reduced?1:0}} transition={{duration:reduced?0:.09}}><AnimatePresence initial={false}>{sorted.map(entry=><motion.li key={entry.id} initial={false} animate={{opacity:1}} exit={{opacity:reduced?1:0}} transition={{duration:reduced?0:.12}}><div className="index-mobile-title-row"><a className="index-entry-link" href={routePath('entry/'+entry.slug)} onClick={event=>followEntry(event,entry.slug)}>{title(entry)}</a><span className="index-year">{entry.date||'—'}</span></div><p className="index-mobile-meta"><span className="index-type">{entry.type}</span>{' · '}{entry.medium||'—'}</p></motion.li>)}</AnimatePresence></motion.ul></AnimatePresence>
+  </>:<AnimatePresence initial={false} mode="wait"><motion.div key={sortKey} className="index-card-grid index-aligned-grid" initial={reduced?false:{opacity:0}} animate={{opacity:1}} exit={{opacity:reduced?1:0}} transition={{duration:reduced?0:.09}}><AnimatePresence initial={false}>{sorted.map((entry,index)=>{
+   const image=getEntryBlocks(entry).flatMap(block=>block.type==='image_gallery'?block.images:[]).find(image=>image.url);
+   return <motion.article key={entry.id} data-entry-type={entry.type} style={{'--entry-hover':TYPE_COLOUR[entry.type]} as React.CSSProperties} initial={false} animate={{opacity:1}} exit={{opacity:reduced?1:0}} transition={{duration:reduced?0:.12}}>
+    <div className={`index-tile-image ${image?'':'index-type-card'}`}>{image?<ArtworkImage thumbnail src={image.url} alt={formattedTextToPlainText(image.alt||image.caption||entry.title)} loading={index<3?'eager':'lazy'} sizes="(min-width: 1280px) 390px, (min-width: 860px) 30vw, 45vw" className="block w-full h-full object-contain"/>:<h3 className="index-type-title"><a className="index-entry-link" href={routePath('entry/'+entry.slug)} onClick={event=>followEntry(event,entry.slug)}>{title(entry)}</a></h3>}</div>
+    <div className="index-tile-copy">{image&&<h3 className="index-tile-title"><a className="index-entry-link" href={routePath('entry/'+entry.slug)} onClick={event=>followEntry(event,entry.slug)}>{title(entry)}</a></h3>}<p className="index-tile-meta"><span className="index-type">{entry.type}</span>{entry.date?` · ${entry.date}`:''}</p><div className="index-tile-subjects">{subjects(entry,2)}</div></div>
+   </motion.article>;
+  })}</AnimatePresence></motion.div></AnimatePresence>}
+  {!filtered.length&&<p className="index-no-results" role="status">No entries found matching the current filters.</p>}
+  <IndexFilterSheet open={sheetOpen} onClose={closeSheet} onClear={clearAll} tags={availableTags} selected={filters.subjectIds} onToggle={toggleSubject} sort={filters.sort.key} onSort={changeSort} count={filtered.length}/>
+ </div>;
 };

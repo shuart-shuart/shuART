@@ -1,0 +1,39 @@
+import {useReducedMotion} from '../services/useReducedMotion';
+import React,{useEffect,useRef} from 'react';
+import {createPortal} from 'react-dom';
+import {AnimatePresence,motion} from 'motion/react';
+import {SubjectTag} from './SubjectTag';
+import type {Tag} from '../types';
+import type {IndexSortKey} from '../services/indexSorting';
+interface Props {open:boolean;onClose:()=>void;onClear:()=>void;tags:(Tag&{count:number})[];selected:string[];onToggle:(tag:Tag)=>void;sort:IndexSortKey;onSort:(key:IndexSortKey)=>void;count:number;}
+export function IndexFilterSheet({open,onClose,onClear,tags,selected,onToggle,sort,onSort,count}:Props){
+ const dialog=useRef<HTMLDivElement>(null);const reduced=useReducedMotion();
+ useEffect(()=>{
+  if(!open)return;
+  const previous=document.activeElement as HTMLElement|null;const bodyOverflow=document.body.style.overflow;
+  const content=document.querySelector('.index-refinement')?.closest('main');const header=document.querySelector('header');const footer=document.querySelector('footer');
+  const backgrounds=[content,header,footer].filter(Boolean) as HTMLElement[];const states=backgrounds.map(el=>el.inert);
+  backgrounds.forEach(el=>{el.inert=true;});document.body.style.overflow='hidden';
+  const frame=requestAnimationFrame(()=>dialog.current?.querySelector<HTMLElement>('button')?.focus());
+  const keydown=(event:KeyboardEvent)=>{
+   if(event.key==='Escape'){event.preventDefault();onClose();return;}
+   if(event.key!=='Tab')return;
+   const items=[...dialog.current?.querySelectorAll<HTMLElement>('button,a[href],input,select,[tabindex="0"]')||[]].filter(el=>!el.hasAttribute('disabled'));
+   const first=items[0],last=items.at(-1);if(!first){event.preventDefault();return;}
+   if(event.shiftKey&&(document.activeElement===first||!dialog.current?.contains(document.activeElement))){event.preventDefault();last?.focus();}
+   else if(!event.shiftKey&&(document.activeElement===last||!dialog.current?.contains(document.activeElement))){event.preventDefault();first.focus();}
+  };
+  document.addEventListener('keydown',keydown);
+  return ()=>{cancelAnimationFrame(frame);document.removeEventListener('keydown',keydown);backgrounds.forEach((el,i)=>{el.inert=states[i];});document.body.style.overflow=bodyOverflow;previous?.focus();};
+ },[open,onClose]);
+ if(typeof document==='undefined')return null;
+ return createPortal(<AnimatePresence>{open&&<motion.div className="index-sheet-backdrop" initial={reduced?false:{opacity:0}} animate={{opacity:1}} exit={{opacity:reduced?1:0}} transition={{duration:reduced?0:.2}} onClick={event=>{if(event.target===event.currentTarget)onClose();}}>
+  <motion.div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="index-sheet-title" className="index-filter-sheet" initial={{y:reduced?0:'100%'}} animate={{y:0}} exit={{y:reduced?0:'100%'}} transition={{duration:reduced?0:.2}}>
+   <div className="index-sheet-grabber" aria-hidden="true"/>
+   <div className="index-sheet-heading"><h2 id="index-sheet-title">Filters</h2><button type="button" onClick={onClear} className="underline underline-offset-4">Clear all</button><button type="button" onClick={onClose} aria-label="Close filters">×</button></div>
+   <div className="index-sheet-scroll"><h3 className="index-control-label">Subjects</h3><div className="index-sheet-subjects">{tags.map(tag=><SubjectTag key={tag.id} tag={tag} count={tag.count} selected={selected.includes(tag.id)} onClick={event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onToggle(tag);}}/>)}</div>
+    <fieldset className="index-sheet-sort"><legend className="index-control-label">Sort</legend>{(['year','title','type'] as const).map(key=><label key={key}><input type="radio" name="index-sheet-sort" checked={sort===key} onChange={()=>onSort(key)}/>{key==='year'?'Year · newest first':key==='title'?'Title · A–Z':'Type'}</label>)}</fieldset>
+   </div><p className="sr-only" role="status" aria-live="polite">{count} {count===1?'entry matches':'entries match'}</p><button type="button" className="index-sheet-apply" onClick={onClose}>Show {count} {count===1?'entry':'entries'}</button>
+  </motion.div>
+ </motion.div>}</AnimatePresence>,document.querySelector('[data-public-site="true"]')||document.body);
+}

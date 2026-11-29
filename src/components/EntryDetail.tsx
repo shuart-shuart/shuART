@@ -1,3 +1,4 @@
+import {SubjectTag} from './SubjectTag';
 import {DEFAULT_GLOSSARY} from '../data/glossary';
 import {createGlossaryLinker,entryAuthoredLinks,parsedHtml,type GlossaryMatch} from '../services/glossary';
 import type {GlossaryRecord} from '../types';
@@ -302,19 +303,12 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
             {entryTags.map((tItem, idx) => (
               <React.Fragment key={tItem.id}>
                 {idx > 0 && <span aria-hidden="true" className="text-black/35">·</span>}
-                <button
-                  onClick={() => {
-                    if (onSelectTag) {
-                      onSelectTag(tItem.id);
-                    } else {
-                      onFilterBySubject(tItem.label);
-                    }
-                  }}
-                  className="hover:text-black hover:underline cursor-pointer entry-tag font-serif italic text-black/80"
-                  title={`View subject view for ${tItem.label}`}
-                >
-                  {tItem.label}
-                </button>
+                <SubjectTag tag={tItem} className="entry-tag" onClick={event=>{
+                  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+                  event.preventDefault();
+                  if(onSelectTag)onSelectTag(tItem.id);else onFilterBySubject(tItem.label);
+                }}/>
+
               </React.Fragment>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import {IconButton} from './IconButton';
 import {routePath} from '../services/routes';
 import React from 'react';
 import { Shuffle } from 'lucide-react';
@@ -48,25 +49,15 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Navigation: Quiet text links rendered in custom order, wraps cleanly to second row on narrow screens */}
-        <nav className="flex items-baseline flex-wrap gap-x-6 sm:gap-x-7 gap-y-1.5 text-[15px] font-sans tracking-tight">
+        <nav className="site-navigation flex items-center flex-wrap gap-x-6 sm:gap-x-7 gap-y-1.5 text-[15px] font-sans tracking-tight">
           {items.map((item) => {
             // For wander, check both item.visible and showWander
             if (item.id === 'wander') {
               if (!showWander || !item.visible) return null;
               return (
-                <button
-                  key={item.id}
-                  onClick={onRandomWander}
-                  className={`transition-colors py-0.5 relative inline-flex items-center gap-1.5 focus-visible:underline ${
-                    currentView === 'wander'
-                      ? 'text-black font-medium border-b border-black'
-                      : 'text-black/60 hover:text-black'
-                  }`}
-                  title="Shuffle — jump to a random entry"
-                  aria-label="Shuffle — jump to a random entry"
-                >
-                  <Shuffle size={18} strokeWidth={1.5} aria-hidden="true" className="shrink-0" />
-                </button>
+                <IconButton key={item.id} label="Shuffle — jump to a random entry" onClick={onRandomWander}>
+                  <Shuffle size={18} strokeWidth={1.5} aria-hidden="true" />
+                </IconButton>
               );
             }
 
