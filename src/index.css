@@ -432,3 +432,62 @@
   /* Title leads the directory; Year sits directly before Type. */
   .index-directory :is(th,td):first-child { padding-left:0; }
 }
+
+/* Compact Index introduction and grouped archive controls. */
+.index-refinement .index-intro h1 { font-family:var(--font-display-serif); font-size:22px; line-height:1.4; letter-spacing:0; text-transform:none; color:var(--page-text); margin-bottom:6px; }
+.index-refinement .index-intro-copy { font-size:14px; line-height:1.6; letter-spacing:0; }
+.index-filter-group { display:contents; }
+.index-view-toggle { align-items:center; gap:6px; font:400 13px/1.5 var(--font-sans); }
+.index-view-toggle button { min-width:44px; min-height:44px; padding:0 6px; border-bottom:1px solid transparent; text-underline-offset:4px; }
+.index-view-toggle button[aria-pressed="true"] { border-bottom-color:currentColor; font-weight:500; }
+.index-refinement .index-view-toggle button:focus-visible { outline:1px solid var(--page-control-text); outline-offset:2px; }
+.connection-thumb:has(img) { padding:0; background:transparent; border:0; }
+@media(max-width:859px) {
+ .index-control-bar { grid-template-columns:minmax(0,1fr) auto; }
+ .index-search-field,.index-type-tabs { grid-column:1 / -1; }
+ .index-subject-control { grid-column:1; grid-row:3; }
+ .index-control-actions { grid-column:2; grid-row:3; }
+}
+@media(min-width:860px) {
+ .index-refinement { padding-top:24px; }
+ .index-intro { margin-bottom:16px; }
+ .index-refinement .index-intro h1 { font-size:24px; }
+ .index-controls { margin-bottom:8px; }
+ .index-control-bar { grid-template-columns:minmax(0,1fr) auto; gap:0 16px; padding:0; border:0; }
+ .index-search-field { grid-column:1 / -1; grid-row:1; }
+ .index-filter-group { display:flex; align-items:center; gap:18px; min-width:0; grid-column:1; grid-row:2; }
+ .index-type-tabs { grid-area:auto; gap:14px; }
+ .index-subject-control { grid-area:auto; flex:0 1 auto; margin:0; padding:0; border:0; }
+ .index-subjects-trigger span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:22ch; }
+ .index-control-actions { display:flex; grid-column:2; grid-row:2; border:0; }
+ .index-sort-and-view { grid-area:auto; }
+ .index-active-subjects { padding:4px 0; border:0; }
+ .index-directory .col-year { width:104px; }
+ .index-directory .col-type { width:100px; }
+ .index-directory .col-medium { width:clamp(150px,18vw,250px); }
+ .index-directory .col-subjects { width:clamp(180px,22vw,290px); }
+ .index-directory thead th { padding-top:8px; padding-bottom:8px; }
+ .index-directory .index-year { white-space:nowrap; }
+ .index-row-subjects .subject-tag { display:inline-block; max-width:100%; vertical-align:top; overflow-wrap:anywhere; }
+ .index-directory-row:is(:hover,:focus-within) { background:transparent; }
+ .index-row-title .index-entry-link { display:grid; grid-template-columns:minmax(0,1fr); }
+ /* Reserve both title styles in the same cell so italic hover cannot resize rows. */
+ .index-title-upright,.index-title-italic { grid-area:1 / 1; }
+ .index-title-italic { font-style:italic; opacity:0; }
+ .index-row-title .index-study-label { font-style:normal; }
+ .index-directory-row:has(.index-row-title .index-entry-link:focus-visible) { background:#EFEEE9; }
+ .index-directory-row:has(.index-row-title .index-entry-link:focus-visible) .index-title-upright { opacity:0; }
+ .index-directory-row:has(.index-row-title .index-entry-link:focus-visible) .index-title-italic { opacity:1; }
+ .index-refinement .index-row-title .index-entry-link:focus-visible { outline:1px solid var(--page-control-text); outline-offset:3px; }
+}
+@media(min-width:1100px) {
+ .index-control-bar { grid-template-columns:minmax(180px,1fr) auto auto; }
+ .index-search-field { grid-column:1; grid-row:1; }
+ .index-filter-group { grid-column:2; grid-row:1; }
+ .index-control-actions { grid-column:3; grid-row:1; }
+}
+@media(min-width:860px) and (hover:hover) {
+ .index-directory-row:hover { background:#EFEEE9; }
+ .index-directory-row:hover .index-title-upright { opacity:0; }
+ .index-directory-row:hover .index-title-italic { opacity:1; }
+}

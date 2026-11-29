@@ -28,7 +28,7 @@ test('tiles retain complete, independent subject links within a two-line contain
   assert.ok(!card.includes('truncate'));
   assert.ok(!card.includes('Open →'));
   assert.ok(page.includes('1 entry'));
-  assert.ok(page.includes('placeholder="Search title, term, medium or concept…"'));
+  assert.ok(page.includes('placeholder="Search the archive"'));
   assert.ok(page.includes('Subjects: All'));
   assert.ok(page.includes('aria-haspopup="dialog"'));
   assert.ok(page.indexOf('Subjects: All') < page.indexOf('<article'));
@@ -49,6 +49,7 @@ test('image-less tiles have one hybrid title, their type/date and the matching h
   assert.equal((card.match(/<h3\b/g) || []).length, 1);
   assert.ok(!card.includes('<img'));
   assert.ok(page.includes('index-card-grid'));
+  assert.ok(page.includes('index-sort-trigger'));
   assert.ok(page.includes('Subjects: All'));
 });
 
@@ -62,15 +63,20 @@ test('directory is the default, years remain per entry and counts belong only to
  const page = render('all');
  assert.ok(page.includes('aria-label="All (2)"'));
  assert.ok(page.includes('aria-label="Projects"'));
- assert.ok(/<button[^>]*aria-pressed="true"[^>]*aria-label="Directory view"/.test(page));
+ assert.ok(/<button(?=[^>]*aria-pressed="true")(?=[^>]*aria-label="Directory view")/.test(page));
  assert.equal((page.match(/class="index-directory-row"/g)||[]).length,2);
  assert.equal((page.match(/<td class="index-year">2024<\/td>/g)||[]).length,2);
  assert.ok(!page.includes('index-group-row'));
  assert.ok(!page.includes('index-entry-count'));
+ assert.ok(!page.includes('index-sort-trigger'));
+ assert.ok(page.includes('>Directory</button>'));
+ assert.ok(page.includes('>Tiles</button>'));
+ assert.ok(page.includes('>An evolving index</h1>'));
+ assert.ok(page.includes('index-title-italic" aria-hidden="true"'));
  assert.ok(!page.includes('<article'));
  const projects=render('project');
  assert.ok(projects.includes('aria-label="Projects (1)"'));
  assert.ok(projects.includes('aria-label="All"'));
  const defaultPage=renderToStaticMarkup(React.createElement(IndexView,{entries,onSelectEntry(){}}));
- assert.ok(/<button[^>]*aria-pressed="true"[^>]*aria-label="Directory view"/.test(defaultPage));
+ assert.ok(/<button(?=[^>]*aria-pressed="true")(?=[^>]*aria-label="Directory view")/.test(defaultPage));
 });
