@@ -205,8 +205,8 @@
 .about-layout { display:grid; grid-template-areas:'photo' 'lead' 'bio' 'credentials' 'statement'; gap:28px; }
 .about-sidebar { display:contents; }
 .about-photo { grid-area:photo; margin-bottom:12px; }
-.about-photo > div { height:240px; }
-.about-photo img { width:100%; height:100%; object-fit:contain; }
+.about-photo > div { height:auto; aspect-ratio:3/2; }
+.about-photo img { width:100%; height:100%; object-fit:cover; }
 .about-credentials { grid-area:credentials; display:flex; flex-direction:column; gap:20px; }
 .about-lead { grid-area:lead; }
 .about-label { font-size:12px; line-height:1.5; letter-spacing:.08em; text-transform:uppercase; color:#595959; font-weight:400; }
@@ -223,7 +223,7 @@
  .about-container { padding-top:56px; }
  .about-layout { grid-template-columns:360px minmax(0,1fr); column-gap:96px; row-gap:28px; grid-template-areas:'sidebar lead' 'sidebar bio' 'sidebar statement'; align-items:start; }
  .about-sidebar { display:flex; flex-direction:column; gap:28px; grid-area:sidebar; position:sticky; top:24px; max-height:calc(100vh - 48px); overflow-y:auto; }
- .about-photo > div { height:300px; }
+ .about-photo > div { height:auto; aspect-ratio:3/2; }
  .about-lead h1 { font-size:30px; }
  .credential-copy { font-size:14px; }
  .about-statement-row { grid-template-columns:48px minmax(0,1fr); padding:28px 0; }

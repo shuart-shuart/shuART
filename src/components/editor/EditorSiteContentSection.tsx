@@ -22,6 +22,7 @@ export const EditorSiteContentSection: React.FC<Props> = ({ index, onIndexChange
   const [imageBusy, setImageBusy] = useState(false);
   const [imageError, setImageError] = useState('');
   const image = about.introImage ?? { id: 'about-score', url: '', alt: '', caption: '' };
+  const crop = { zoom: 1, x: 50, y: 50, ...image.crop, ratio: 3 / 2 };
   const field = (label: string, value: string, onChange: (value: string) => void, multiline = false) => (
     <FormattedField label={label} value={value} onChange={onChange} multiline={multiline} rows={multiline ? 5 : undefined} allEntries={entries} />
   );
@@ -58,18 +59,14 @@ export const EditorSiteContentSection: React.FC<Props> = ({ index, onIndexChange
           {imageError && <p role="alert" className="text-xs text-red-700">{imageError}</p>}
           {image.url && <div className="space-y-3">
             <div className="max-w-sm border border-black/10"><ScoreImage image={image} /></div>
-            <label className="block text-xs space-y-1">Crop shape
-              <select className={inputClass} value={image.crop?.ratio || 'original'} onChange={event => onAboutChange({ ...about, introImage: { ...image, crop: event.target.value === 'original' ? undefined : { ratio: Number(event.target.value), zoom: 1, x: 50, y: 50 } } })}>
-                <option value="original">Original proportions (no crop)</option><option value={4/3}>Landscape 4:3</option><option value={3/2}>Landscape 3:2</option><option value={1}>Square</option><option value={3/4}>Portrait 3:4</option>
-              </select>
-            </label>
-            {image.crop && <>
+            <p className="text-xs">Landscape crop · 3:2</p>
+            {image.url && <>
               {([{ key: 'zoom', label: 'Zoom', min: 1, max: 3, step: 0.05 }, { key: 'x', label: 'Horizontal position', min: 0, max: 100, step: 1 }, { key: 'y', label: 'Vertical position', min: 0, max: 100, step: 1 }] as const).map(control => <label key={control.key} className="block text-xs space-y-1">{control.label}
-                <input type="range" className="block w-full" min={control.min} max={control.max} step={control.step} value={image.crop![control.key]} onChange={event => onAboutChange({ ...about, introImage: { ...image, crop: { ...image.crop!, [control.key]: Number(event.target.value) } } })} />
+                <input type="range" className="block w-full" min={control.min} max={control.max} step={control.step} value={crop[control.key]} onChange={event => onAboutChange({ ...about, introImage: { ...image, crop: { ...crop, [control.key]: Number(event.target.value) } } })} />
               </label>)}
-              <button type="button" className={buttonClass} onClick={() => onAboutChange({ ...about, introImage: { ...image, crop: { ...image.crop!, zoom: 1, x: 50, y: 50 } } })}>Reset framing</button>
+              <button type="button" className={buttonClass} onClick={() => onAboutChange({ ...about, introImage: { ...image, crop: { ...crop, zoom: 1, x: 50, y: 50 } } })}>Reset framing</button>
             </>}
-            <p className="text-xs text-black/60">Choose a shape, then adjust zoom and position. The original image is kept so you can change the crop later. Save All Settings, then Publish to GitHub.</p>
+            <p className="text-xs text-black/60">Adjust zoom and position within the responsive 3:2 landscape frame. The original image is kept so you can change the crop later. Save All Settings, then Publish to GitHub.</p>
           </div>}
           {field('Image alternative text', image.alt || '', alt => onAboutChange({ ...about, introImage: { ...image, alt } }))}
           {field('Image caption', image.caption || '', caption => onAboutChange({ ...about, introImage: { ...image, caption } }))}

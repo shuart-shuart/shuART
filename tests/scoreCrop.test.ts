@@ -6,13 +6,14 @@ import archive from '../src/data/archive.json';
 import {ScoreImage} from '../src/components/ScoreImage';
 import {prepareArchiveMedia,validateArchive} from '../src/services/githubPublishing';
 
-test('score framing preserves the source, applies matching position and zoom, and can return to natural proportions',()=>{
+test('score framing preserves the source, applies matching position and zoom, and defaults to a 3:2 landscape crop',()=>{
   const image={id:'score',url:'https://example.com/score.png',crop:{ratio:4/3,zoom:1.5,x:25,y:75}};
   const html=renderToStaticMarkup(React.createElement(ScoreImage,{image}));
   assert.match(html,/object-position:25% 75%/);assert.match(html,/scale\(1.5\)/);assert.match(html,/object-cover/);
-  assert.match(html,/aspect-ratio:1.333/);
+  assert.match(html,/aspect-ratio:1.5/);
   const natural=renderToStaticMarkup(React.createElement(ScoreImage,{image:{...image,crop:undefined}}));
-  assert.doesNotMatch(natural,/object-cover|scale\(/);
+  assert.match(natural,/aspect-ratio:1.5/);
+  assert.match(natural,/scale\(1\)/);
 });
 test('uploaded score and crop survive public media preparation, with invalid framing rejected',async()=>{
   const bundle=structuredClone(archive) as any;
