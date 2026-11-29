@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { IndexSubjectDisclosure } from '../src/components/IndexSubjectDisclosure';
 import { IndexView } from '../src/components/IndexView';
 import type { Entry, Tag } from '../src/types';
 
@@ -29,9 +30,9 @@ test('tiles retain complete, independent subject links within a two-line contain
   assert.ok(!card.includes('Open →'));
   assert.ok(page.includes('1 entry'));
   assert.ok(page.includes('placeholder="Search the archive"'));
-  assert.ok(page.includes('Subjects: All'));
+  assert.ok(page.includes('>Subjects</span>'));
   assert.ok(page.includes('aria-haspopup="dialog"'));
-  assert.ok(page.indexOf('Subjects: All') < page.indexOf('<article'));
+  assert.ok(page.indexOf('>Subjects</span>') < page.indexOf('<article'));
   assert.ok(!page.includes('Search entries on mobile'));
   assert.equal((page.match(/type="search"/g) || []).length, 1);
 });
@@ -50,7 +51,7 @@ test('image-less tiles have one hybrid title, their type/date and the matching h
   assert.ok(!card.includes('<img'));
   assert.ok(page.includes('index-card-grid'));
   assert.ok(page.includes('index-sort-trigger'));
-  assert.ok(page.includes('Subjects: All'));
+  assert.ok(page.includes('>Subjects</span>'));
 });
 
 
@@ -81,4 +82,19 @@ test('directory is the default, years remain per entry and counts belong only to
  assert.ok(projects.includes('aria-label="All"'));
  const defaultPage=renderToStaticMarkup(React.createElement(IndexView,{entries,onSelectEntry(){}}));
  assert.ok(/<button(?=[^>]*aria-pressed="true")(?=[^>]*aria-label="Directory view")/.test(defaultPage));
+});
+
+
+test('inline subjects expose padded toggle semantics and counts without modal or apply controls', () => {
+ const tags=[{id:'scores',label:'scores and notation',count:8},{id:'copies',label:'copying and copies',count:10}] as (Tag&{count:number})[];
+ const page=renderToStaticMarkup(React.createElement(IndexSubjectDisclosure,{id:'subjects',open:true,tags,selected:['scores'],onToggle(){}}));
+ assert.ok(page.includes('aria-label="Filter by subject"'));
+ assert.equal((page.match(/aria-pressed="true"/g)||[]).length,1);
+ assert.equal((page.match(/aria-pressed="false"/g)||[]).length,1);
+ assert.ok(page.includes('aria-hidden="true">✓</span>'));
+ assert.ok(page.includes('class="subject-count">(8)</small>'));
+ assert.ok(!page.includes('role="dialog"'));
+ assert.ok(!page.includes('Show '));
+ const collapsed=renderToStaticMarkup(React.createElement(IndexSubjectDisclosure,{id:'subjects',open:false,tags,selected:[],onToggle(){}}));
+ assert.ok(collapsed.includes('hidden=""'));
 });

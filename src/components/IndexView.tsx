@@ -1,7 +1,7 @@
 import {IndexMasonryItem} from './IndexMasonryItem';
 import {IndexSortMenu} from './IndexSortMenu';
 import {useReducedMotion} from '../services/useReducedMotion';
-import React,{useState,useMemo,useEffect,useCallback} from 'react';
+import React,{useState,useMemo,useEffect,useCallback,useId,useRef} from 'react';
 import {AnimatePresence,motion} from 'motion/react';
 import {List,LayoutGrid,ChevronDown,Search} from 'lucide-react';
 import {ArtworkImage} from './ArtworkImage';
@@ -10,6 +10,7 @@ import {SubjectTag} from './SubjectTag';
 import {IconButton} from './IconButton';
 import {IndexCardSubjects} from './IndexCardSubjects';
 import {IndexFilterSheet} from './IndexFilterSheet';
+import {IndexSubjectDisclosure} from './IndexSubjectDisclosure';
 import {routePath} from '../services/routes';
 import {getEntryBlocks} from '../services/blockUtils';
 import {entryTags,tagCounts} from '../services/canonicalTags';
@@ -29,7 +30,17 @@ export const IndexView:React.FC<Props>=({entries,tags=[],indexContent=DEFAULT_IN
  const [filters,setFilters]=useState<IndexFilters>(()=>typeof window!=='undefined'?readIndexFilters(window.location.search,tags):{searchQuery:state?.searchQuery||'',selectedType:state?.selectedType||initialType,subjectIds:state?.subjectIds||[],sort:state?.sort||DEFAULT_INDEX_SORT});
  const [displayMode,setDisplayMode]=useState<'directory'|'cards'>(state?.displayMode||'directory');
  const [sheetOpen,setSheetOpen]=useState(false);
+ const [subjectsOpen,setSubjectsOpen]=useState(false);
+ const subjectPanelId=useId();
+ const subjectTriggerRef=useRef<HTMLButtonElement>(null);
+ const mobileSubjectTriggerRef=useRef<HTMLButtonElement>(null);
  const closeSheet=useCallback(()=>setSheetOpen(false),[]);
+ useEffect(()=>{
+  const media=window.matchMedia('(min-width:860px)');
+  const closeOnDesktop=()=>{if(media.matches)setSheetOpen(false);};
+  media.addEventListener('change',closeOnDesktop);
+  return ()=>media.removeEventListener('change',closeOnDesktop);
+ },[]);
  useEffect(()=>{
   const restore=()=>setFilters(readIndexFilters(window.location.search,tags));
   window.addEventListener('popstate',restore);return ()=>window.removeEventListener('popstate',restore);
@@ -53,10 +64,13 @@ export const IndexView:React.FC<Props>=({entries,tags=[],indexContent=DEFAULT_IN
  const sorted=useMemo(()=>sortIndexEntries(filtered,filters.sort),[filtered,filters.sort]);
  const sortKey=`${filters.sort.key}-${filters.sort.direction}`;
  const clearAll=()=>update({subjectIds:[]});
+ const focusSubjectTrigger=()=>{(window.matchMedia('(min-width:860px)').matches?subjectTriggerRef:mobileSubjectTriggerRef).current?.focus();};
  const intro=indexContent.description.replace(/^An evolving index\s*:?\s*/i,'');
- const selectedSubjects=tags.filter(tag=>filters.subjectIds.includes(tag.id));
- const subjectSummary=selectedSubjects.length?`${selectedSubjects[0].label}${selectedSubjects.length>1?` +${selectedSubjects.length-1}`:''}`:'All';
- const subjectTrigger=<button type="button" className="index-subjects-trigger" aria-label={`Subjects: ${selectedSubjects.map(tag=>tag.label).join(', ')||'All'}`} aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={()=>setSheetOpen(true)}><span>Subjects: {subjectSummary}</span><ChevronDown size={14} strokeWidth={1.5} aria-hidden="true"/></button>;
+ const subjectLabel=`Subjects${filters.subjectIds.length?` (${filters.subjectIds.length})`:''}`;
+ const subjectTrigger=<>
+  <button ref={subjectTriggerRef} type="button" className="index-subjects-trigger index-subjects-desktop-trigger" aria-expanded={subjectsOpen} aria-controls={subjectPanelId} onClick={()=>setSubjectsOpen(open=>!open)}><span>{subjectLabel}</span><ChevronDown size={14} strokeWidth={1.5} aria-hidden="true"/></button>
+  <button ref={mobileSubjectTriggerRef} type="button" className="index-subjects-trigger index-subjects-mobile-trigger" aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={()=>setSheetOpen(true)}><span>{subjectLabel}</span><ChevronDown size={14} strokeWidth={1.5} aria-hidden="true"/></button>
+ </>;
  const count=<span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{filtered.length} {filtered.length===1?'entry':'entries'}</span>;
  const viewToggle=<div role="group" aria-label="Index view" className="index-view-toggle"><IconButton label="Directory view" aria-pressed={displayMode==='directory'} onClick={()=>setDisplayMode('directory')}><List size={18} strokeWidth={1.5} aria-hidden="true"/></IconButton><IconButton label="Tiles view" aria-pressed={displayMode==='cards'} onClick={()=>setDisplayMode('cards')}><LayoutGrid size={18} strokeWidth={1.5} aria-hidden="true"/></IconButton></div>;
  const title=(entry:Entry)=><><EntryTitle inline entry={entry} primaryClassName="font-editorial" chineseClassName="font-editorial"/>{entry.isDevelopingWork&&<small className="index-study-label"> [study / fragment]</small>}</>;
@@ -75,8 +89,9 @@ export const IndexView:React.FC<Props>=({entries,tags=[],indexContent=DEFAULT_IN
     <div className="index-filter-group"><div className="index-type-tabs" role="group" aria-label="Filter by type">{TYPES.map(type=>{const active=filters.selectedType===type.value;return <button key={type.value} type="button" aria-label={`${type.label}${active?` (${filtered.length})`:''}`} aria-pressed={active} onClick={()=>update({selectedType:type.value})}>{type.label}{active&&<span className="index-type-count" aria-hidden="true"> ({filtered.length})</span>}</button>;})}</div><div className="index-subject-control">{subjectTrigger}</div></div>{count}
     <div className="index-control-actions"><div className="index-sort-and-view">{displayMode==='cards'&&<IndexSortMenu value={filters.sort.key} onChange={changeSort}/>}{viewToggle}</div></div>
    </div>
-   {!!filters.subjectIds.length&&<div className="index-active-subjects" aria-label="Active subject filters">{filters.subjectIds.map(id=>tags.find(tag=>tag.id===id)).filter((tag):tag is Tag=>!!tag).map(tag=><SubjectTag key={tag.id} tag={tag} selected removable onClick={()=>toggleSubject(tag)}/>)}</div>}
+   {!!filters.subjectIds.length&&<div className="index-active-subjects" aria-label="Active subject filters">{filters.subjectIds.map(id=>tags.find(tag=>tag.id===id)).filter((tag):tag is Tag=>!!tag).map(tag=><SubjectTag key={tag.id} tag={tag} selected removable onClick={()=>{toggleSubject(tag);focusSubjectTrigger();}}/>)}<button type="button" className="index-clear-subjects" onClick={()=>{clearAll();focusSubjectTrigger();}}>Clear subjects</button></div>}
   </div>
+  <IndexSubjectDisclosure id={subjectPanelId} open={subjectsOpen} tags={availableTags} selected={filters.subjectIds} onToggle={toggleSubject}/>
   {displayMode==='directory'?<>
    <div className="index-desktop-directory" data-sort={filters.sort.key}><table className="index-directory"><colgroup><col/><col className="col-year"/><col className="col-type"/><col className="col-medium"/><col className="col-subjects"/></colgroup><thead><tr><th aria-sort={filters.sort.key==='title'?filters.sort.direction:'none'}>{header('title','Title')}</th><th aria-sort={filters.sort.key==='year'?filters.sort.direction:'none'}>{header('year','Year')}</th><th aria-sort={filters.sort.key==='type'?filters.sort.direction:'none'}>{header('type','Type')}</th><th>Medium</th><th>Subjects</th></tr></thead>
     <AnimatePresence initial={false} mode="wait"><motion.tbody key={sortKey} initial={reduced?false:{opacity:0}} animate={{opacity:1}} exit={{opacity:reduced?1:0}} transition={{duration:reduced?0:.09}}><AnimatePresence initial={false}>{directoryRows}</AnimatePresence></motion.tbody></AnimatePresence>
