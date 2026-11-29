@@ -6800,6 +6800,7 @@
         {
           "id": "block-mx22gx03-hmkz",
           "type": "document_reader",
+          "displayMode": "download_only",
           "title": "some annotated notes",
           "sourceType": "pdf",
           "pageType": "individual_pages",
