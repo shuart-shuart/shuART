@@ -1,3 +1,4 @@
+import { documentDownloadUrl } from './DocumentDownload';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Entry,
@@ -542,6 +543,13 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
 
     if (!title.trim()) {
       setValidationError('Title is required.');
+      return;
+    }
+
+    const missingDownload = blocks.find(block => block.type === 'document_reader'
+      && block.displayMode === 'download_only' && !documentDownloadUrl(block));
+    if (missingDownload && missingDownload.type === 'document_reader') {
+      setValidationError(`Add a PDF or a download URL for “${missingDownload.title}”.`);
       return;
     }
 

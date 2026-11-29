@@ -90,6 +90,7 @@ export interface DocumentReaderBlock {
   originalFileUrl?: string;
   originalFileName?: string;
   description?: string;
+  displayMode?: 'inline' | 'download_only';
   // File download toggle:
   allowDownload?: boolean; // Toggled on/off in the editor depending on uploaded files
 }
