@@ -5,7 +5,7 @@ const spacing = /^(?:auto|0|\d+(?:\.\d+)?(?:px|em|rem|%))(?:\s+(?:auto|0|\d+(?:\
 const colour = /^(?:#[a-f\d]{3,8}|[a-z]+|rgba?\([\d\s.,%]+\))$/i;
 export function sanitizeContentHtml(content: string): string {
   return sanitizeHtml(content, {
-    allowedTags: ['div','section','p','br','hr','h2','h3','h4','h5','h6','strong','b','em','i','u','s','span','small','sup','sub','blockquote','ul','ol','li','dl','dt','dd','a','img','figure','figcaption','table','thead','tbody','tfoot','tr','th','td','caption','pre','code','details','summary'],
+    allowedTags: ['nav','div','section','p','br','hr','h2','h3','h4','h5','h6','strong','b','em','i','u','s','span','small','sup','sub','blockquote','ul','ol','li','dl','dt','dd','a','img','figure','figcaption','table','thead','tbody','tfoot','tr','th','td','caption','pre','code','details','summary'],
     allowedAttributes: {'*':['style'], a:['href','title','target','rel'], img:['src','alt','width','height','loading'], th:['colspan','rowspan','scope'], td:['colspan','rowspan'], ol:['start'], details:['open']},
     allowedSchemes: ['http','https','mailto','tel'],
     allowProtocolRelative: false,
@@ -18,7 +18,7 @@ export function sanitizeContentHtml(content: string): string {
       width:[length], 'max-width':[length], height:[length], 'max-height':[length],
       margin:[spacing], padding:[spacing], 'margin-top':[length], 'margin-bottom':[length],
     }},
-    transformTags: {a: (tagName, attribs) => ({tagName, attribs:{...attribs, ...(attribs.target === '_blank' ? {rel:'noopener noreferrer'} : {})}})},
+    transformTags: {h1: 'h2', a: (tagName, attribs) => ({tagName, attribs:{...attribs, ...(attribs.target === '_blank' ? {rel:'noopener noreferrer'} : {})}})},
   });
 }
 export function htmlContentToText(content: string): string {

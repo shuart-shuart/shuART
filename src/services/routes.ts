@@ -13,7 +13,22 @@ export function currentRoute():string {
 export function navigateRoute(route:string):void {
  const path=routePath(route);
  if(window.location.pathname+window.location.hash!==path){
-  window.history.pushState(null,'',path);
+  window.history.replaceState({...window.history.state,archiveScroll:[window.scrollX||0,window.scrollY||0]},'',window.location.href);
+  window.history.pushState({archiveScroll:[0,0]},'',path);
   window.dispatchEvent(new PopStateEvent('popstate'));
  }
+}
+
+/** Save each history entry separately, including navigation between two works. */
+export function installRouteScrollMemory():()=>void {
+ const previous=window.history.scrollRestoration;
+ window.history.scrollRestoration='manual';
+ const remember=()=>window.history.replaceState({...window.history.state,archiveScroll:[window.scrollX,window.scrollY]},'',window.location.href);
+ window.addEventListener('scroll',remember,{passive:true});
+ return ()=>{window.removeEventListener('scroll',remember);window.history.scrollRestoration=previous;};
+}
+
+export function restoreRouteScroll():void {
+ const position=window.history.state?.archiveScroll;
+ if(Array.isArray(position)&&position.length===2&&position.every(Number.isFinite))window.scrollTo({left:position[0],top:position[1],behavior:'instant'});
 }

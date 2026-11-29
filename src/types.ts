@@ -216,7 +216,15 @@ export interface IndexContent {
 export type FontRole = 'body' | 'title' | 'label' | 'chinese';
 export type FontSettings = Record<FontRole, string>;
 
+export interface GlossaryRecord {
+  id:string;
+  destination:string; // entry/{slug} or tag/{id}
+  aliases:string[];
+  suppressedPages?:string[]; // about or entry/{slug}
+}
+
 export interface SiteSettings {
+  glossary?:GlossaryRecord[];
   fonts?: FontSettings;
   index?: IndexContent;
   about?: AboutContent;

@@ -1,3 +1,6 @@
+import {EditorGlossarySection} from './EditorGlossarySection';
+import {DEFAULT_GLOSSARY} from '../../data/glossary';
+import type {Tag} from '../../types';
 import { EditorTypographySection } from './EditorTypographySection';
 import { cleanFontFamily, resolveFonts } from '../../services/siteFonts';
 import { DEFAULT_ABOUT, DEFAULT_FOOTER, DEFAULT_INDEX } from '../../data/siteContent';
@@ -10,14 +13,17 @@ import { DESIGNATED_EDITOR_EMAIL } from '../../services/mediaUploads';
 interface EditorSettingsSectionProps {
   siteSettings: SiteSettings;
   entries: Entry[];
+  tags?:Tag[];
   onUpdateSiteSettings: (settings: SiteSettings) => Promise<void> | void;
 }
 
 export const EditorSettingsSection: React.FC<EditorSettingsSectionProps> = ({
   siteSettings,
   entries,
+  tags=[],
   onUpdateSiteSettings,
 }) => {
+  const [glossary,setGlossary]=useState(()=>siteSettings.glossary??DEFAULT_GLOSSARY);
   const [fonts, setFonts] = useState(() => resolveFonts(siteSettings.fonts));
   const [showWander, setShowWander] = useState<boolean>(siteSettings.showWander ?? true);
   const [showAbout, setShowAbout] = useState<boolean>(() => {
@@ -30,6 +36,7 @@ export const EditorSettingsSection: React.FC<EditorSettingsSectionProps> = ({
   const [footer, setFooter] = useState(() => siteSettings.footer ?? DEFAULT_FOOTER);
 
   useEffect(() => {
+    setGlossary(siteSettings.glossary??DEFAULT_GLOSSARY);
     setIndex(siteSettings.index ?? DEFAULT_INDEX);
     setAbout(siteSettings.about ?? DEFAULT_ABOUT);
     setFooter(siteSettings.footer ?? DEFAULT_FOOTER);
@@ -62,6 +69,7 @@ export const EditorSettingsSection: React.FC<EditorSettingsSectionProps> = ({
     const updated: SiteSettings = {
       ...siteSettings,
       index,
+      glossary:glossary.map(record=>({...record,aliases:record.aliases.map(alias=>alias.trim()).filter(Boolean)})),
       about,
       footer,
       showWander,
@@ -119,6 +127,8 @@ export const EditorSettingsSection: React.FC<EditorSettingsSectionProps> = ({
 
       <p className="text-xs text-black/60">Save these settings to your draft, then use Publish to GitHub in the editor header.</p>
       <EditorSiteContentSection index={index} onIndexChange={setIndex} about={about} footer={footer} entries={entries} onAboutChange={setAbout} onFooterChange={setFooter} />
+
+      <EditorGlossarySection records={glossary} entries={entries} tags={tags} onChange={setGlossary}/>
 
       {/* 1. Public Navigation Visibility */}
       <section className="p-6 border border-black/15 bg-white space-y-4">

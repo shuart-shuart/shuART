@@ -1,3 +1,5 @@
+import {DEFAULT_GLOSSARY} from '../src/data/glossary';
+import {validateGlossary,type GlossaryMatch} from '../src/services/glossary';
 import React from 'react';
 import {renderToString} from 'react-dom/server';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
@@ -18,16 +20,20 @@ const tags=allTags.filter(tag=>entries.some(entry=>entry.tagIds?.includes(tag.id
 const template=readFileSync('dist/index.html','utf8');
 const noop=()=>{};
 const escape=(value:string)=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const pages:[string,React.ReactNode][]=[['',<IndexView entries={entries} tags={tags} indexContent={settings.index} onSelectEntry={noop} state={{displayMode:'cards',selectedType:'all',searchQuery:'',sort:{key:'year',direction:'descending'}}}/>],['about',<AboutView siteSettings={settings} allEntries={entries} onNavigateView={noop}/>]];
-for(const entry of entries)pages.push(['entry/'+entry.slug,<EntryDetail entry={entry} allEntries={entries} tags={tags} onSelectEntry={noop} onFilterBySubject={noop} onNavigateBack={noop} onRandomWander={noop} showWander={!!settings.showWander} isEditorLoggedIn={false} onEditEntry={noop}/>]);
+const pages:[string,React.ReactNode][]=[['',<IndexView entries={entries} tags={tags} indexContent={settings.index} onSelectEntry={noop} state={{displayMode:'cards',selectedType:'all',searchQuery:'',sort:{key:'year',direction:'descending'}}}/>],['about',<AboutView tags={tags} siteSettings={settings} allEntries={entries} onNavigateView={noop}/>]];
+for(const entry of entries)pages.push(['entry/'+entry.slug,<EntryDetail glossary={settings.glossary} entry={entry} allEntries={entries} tags={tags} onSelectEntry={noop} onFilterBySubject={noop} onNavigateBack={noop} onRandomWander={noop} showWander={!!settings.showWander} isEditorLoggedIn={false} onEditEntry={noop}/>]);
 for(const tag of tags)pages.push(['tag/'+tag.id,<TagView tag={tag} tags={tags} linkedNote={entries.find(e=>e.id===tag.linkedNoteId)||null} associatedEntries={entries.filter(e=>e.tagIds?.includes(tag.id))} allEntries={entries} onSelectEntry={noop} onSelectTag={noop} onNavigateBack={noop}/>]);
-for(const [route,component] of pages){
+const report:{page:string;view:string;matches:GlossaryMatch[]}[]=[];
+for(const [route,originalComponent] of pages){
+ const matches:GlossaryMatch[]=[];
+ const component=(route==='about'||route.startsWith('entry/'))?React.cloneElement(originalComponent as React.ReactElement<any>,{onGlossaryMatch:(match:GlossaryMatch)=>matches.push(match)}):originalComponent;
  const data=pageMetadata(route,entries,tags,settings);
  let html=template.replace(/<title>[\s\S]*?<\/title>/,'').replace(/<meta\b[^>]*(?:name="(?:description|twitter:[^"]*)"|property="og:[^"]*")[^>]*>/g,'');
  const meta=(key:string,value:string,property=false)=>`<meta ${property?'property':'name'}="${key}" content="${escape(value)}">`;
  const head=`<title>${escape(data.title)}</title><link rel="canonical" href="${escape(data.url)}">`+meta('description',data.description)+meta('robots','index, follow, max-image-preview:large')+Object.entries({'og:title':data.title,'og:description':data.description,'og:url':data.url,'og:type':'website','og:site_name':ARTIST,...(data.image?{'og:image':data.image,'og:image:alt':data.imageAlt}:{})}).map(([k,v])=>meta(k,v,true)).join('')+meta('twitter:card',data.image?'summary_large_image':'summary')+meta('twitter:title',data.title)+meta('twitter:description',data.description)+(data.image?meta('twitter:image',data.image):'')+`<script id="page-schema" type="application/ld+json">${JSON.stringify(data.schema).replace(/</g,'\\u003c')}</script>`;
  const content=renderToString(<div data-public-site="true" style={fontVariables(settings.fonts)} className="font-combo-c"><header className="max-w-7xl mx-auto px-5 sm:px-8 py-5"><a href="/">{ARTIST}</a><nav><a href="/">Index</a> · <a href="/about/">About</a></nav></header><main>{component}</main><Footer siteSettings={settings} onNavigateView={noop}/></div>);
  html=html.replace('</head>',head+'<noscript><style>.index-masonry {grid-auto-rows:auto;row-gap:24px}.index-masonry-item {grid-row-end:auto}</style></noscript></head>').replace('<div id="root"></div>',`<div id="root">${content}</div>`);
+ if(route==='about'||route.startsWith('entry/'))report.push({page:route,view:route==='about'?'About — short biography':'Entry',matches});
  const dir=join('dist',route);mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'index.html'),html);
 }
 writeFileSync('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(([route])=>`<url><loc>${escape(SITE_ORIGIN+routePath(route))}</loc></url>`).join('')}</urlset>`);
@@ -35,3 +41,11 @@ writeFileSync('dist/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${SITE_ORIGIN
 console.log(`Generated ${pages.length} published pages and sitemap; drafts excluded.`);
 
 writeFileSync('dist/404.html','<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found — Hong Shu-ying</title></head><body><h1>Page not found</h1><p>This page may have moved.</p><a href="/">Return to the index</a></body></html>');
+
+const expandedMatches:GlossaryMatch[]=[];
+renderToString(<AboutView tags={tags} siteSettings={settings} allEntries={entries} onNavigateView={noop} initialBioExpanded onGlossaryMatch={match=>expandedMatches.push(match)}/>);
+report.splice(1,0,{page:'about',view:'About — expanded biography',matches:expandedMatches});
+const records=settings.glossary??DEFAULT_GLOSSARY;
+const warnings=validateGlossary(records,entries,tags).warnings;
+writeFileSync('dist/glossary-report.html',`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Inline-link review — Hong Shu-ying</title><style>body{font:16px/1.6 system-ui;color:#242424;max-width:960px;margin:40px auto;padding:0 20px}a{color:inherit;text-decoration:underline dotted;text-underline-offset:4px}a:focus-visible{outline:2px solid #444;outline-offset:4px}td,th{text-align:left;padding:8px 16px 8px 0;vertical-align:top}section{margin:40px 0}li{margin:8px 0}</style></head><body><h1>Inline-link review</h1><p>Generated from the actual published page render. About is listed separately for its short and expanded biographies. Existing hand-authored links, curated destinations, self-links and suppressed records take priority and are excluded below. Text and Connections remain unchanged.</p><p>Edit the glossary in <a href="/#editor">Editor → Settings → Inline-link glossary</a>. This report updates after publishing.</p><h2>Validation</h2>${warnings.length?'<ul>'+warnings.map(w=>'<li>'+escape(w)+'</li>').join('')+'</ul>':'<p>No missing destinations or ambiguous aliases.</p>'}<h2>Glossary</h2><ul>${records.map(r=>'<li><a href="'+escape(routePath(r.destination))+'">'+escape(r.destination)+'</a>: '+r.aliases.map(escape).join(' · ')+(r.suppressedPages?.length?' — suppressed on '+r.suppressedPages.map(escape).join(', '):'')+'</li>').join('')}</ul><h2>Matches by page</h2>${report.map(row=>'<section><h3><a href="'+escape(routePath(row.page))+'">'+escape(row.page)+'</a> — '+escape(row.view)+'</h3>'+(row.matches.length?'<table><thead><tr><th>Matched phrase</th><th>Destination</th></tr></thead><tbody>'+row.matches.map(m=>'<tr><td>'+escape(m.phrase)+'</td><td><a href="'+escape(routePath(m.destination))+'">'+escape(m.destination)+'</a></td></tr>').join('')+'</tbody></table>':'<p>No automatic links.</p>')+'</section>').join('')}</body></html>`);
+console.log(`Glossary review: ${report.reduce((sum,row)=>sum+row.matches.length,0)} matches across ${report.length} page views; ${warnings.length} warnings.`);

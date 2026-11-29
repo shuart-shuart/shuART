@@ -481,6 +481,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
       {/* Tab 3: Settings Section */}
       {activeTab === 'settings' && (
         <EditorSettingsSection
+          tags={tags}
           siteSettings={siteSettings}
           entries={entries}
           onUpdateSiteSettings={onUpdateSiteSettings}

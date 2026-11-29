@@ -1,5 +1,5 @@
 import {pageMetadata,updatePageMetadata} from './services/seo';
-import {currentRoute, navigateRoute, routePath} from './services/routes';
+import {currentRoute, navigateRoute, routePath, installRouteScrollMemory, restoreRouteScroll} from './services/routes';
 import { fontVariables, loadGoogleFont, resolveFonts } from './services/siteFonts';
 import { entryMatches, canonicalizeEntryIds } from './services/entryIdentity';
 import { ArchiveBundle } from './services/githubPublishing';
@@ -418,6 +418,13 @@ export default function App() {
     });
   }, [currentActiveTag, visibleEntries]);
 
+  useEffect(()=>installRouteScrollMemory(),[]);
+  useLayoutEffect(()=>{
+    if(!isLoading&&currentView!=='index'){
+      restoreRouteScroll();
+    }
+  },[isLoading,currentView,selectedEntrySlug,selectedTagId]);
+
   useEffect(()=>{
     if(!isLoading)updatePageMetadata(pageMetadata(currentView==='entry'?`entry/${selectedEntrySlug}`:currentView==='tag'?`tag/${selectedTagId}`:currentView,entries,tags,siteSettings));
   },[isLoading,currentView,selectedEntrySlug,selectedTagId,entries,tags,siteSettings]);
@@ -465,6 +472,7 @@ export default function App() {
 
           {currentView === 'about' && (
             <AboutView
+              tags={tags}
               siteSettings={siteSettings}
               allEntries={visibleEntries}
               onNavigateView={navigateToView}
@@ -486,6 +494,7 @@ export default function App() {
 
           {currentView === 'entry' && currentActiveEntry && (
             <EntryDetail
+              glossary={siteSettings.glossary}
               entry={currentActiveEntry}
               allEntries={visibleEntries}
               tags={tags}

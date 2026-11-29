@@ -1,18 +1,21 @@
+import {DEFAULT_GLOSSARY} from '../data/glossary';
+import {createGlossaryLinker,pageAuthoredLinks,aboutTextFields,type GlossaryMatch} from '../services/glossary';
 import React, { useId, useRef, useState } from 'react';
-import { Entry, SiteSettings, ViewMode } from '../types';
+import { Entry, SiteSettings, ViewMode, Tag } from '../types';
 import { DEFAULT_ABOUT } from '../data/siteContent';
 import { renderFormattedText } from '../services/formatting';
 import { ScoreImage } from './ScoreImage';
 import { CvLinks } from './CvLinks';
 
-interface AboutViewProps { siteSettings: SiteSettings; allEntries?: Entry[]; onNavigateView: (view: ViewMode) => void; }
-export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries = [] }) => {
+interface AboutViewProps { siteSettings: SiteSettings; allEntries?: Entry[]; onNavigateView: (view: ViewMode) => void; tags?:Tag[]; onGlossaryMatch?:(match:GlossaryMatch)=>void; initialBioExpanded?:boolean; }
+export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries = [],tags=[],onGlossaryMatch,initialBioExpanded=false }) => {
   const content = siteSettings.about ?? DEFAULT_ABOUT;
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(initialBioExpanded);
   const bioId = useId();
   const bioRef = useRef<HTMLElement>(null);
   const render = (text: string) => text.split(/(\*\*[\s\S]+?\*\*)/g).map((part,i) => part.startsWith('**') && part.endsWith('**') ? <strong key={i} className="font-medium text-black/90">{renderFormattedText(part.slice(2,-2),{allEntries})}</strong> : <React.Fragment key={i}>{renderFormattedText(part,{allEntries})}</React.Fragment>);
-  const paragraphs = (text: string) => text.split(/\n\s*\n/).filter(p=>p.trim()).map((p,i)=><p key={i} className="whitespace-pre-line">{render(p)}</p>);
+  const glossary=createGlossaryLinker({records:siteSettings.glossary??DEFAULT_GLOSSARY,entries:allEntries,tags,page:'about',authored:pageAuthoredLinks(aboutTextFields(content),[],allEntries,tags),onMatch:onGlossaryMatch});
+  const paragraphs = (text: string,auto=false) => text.split(/\n\s*\n/).filter(p=>p.trim()).map((p,i)=><p key={i} className="whitespace-pre-line">{auto?glossary.link(render(p)):render(p)}</p>);
   const biographySections=content.sections.filter(s=>s.role==='biography');
   const hasShortBio=!!content.shortBiography?.trim();
   const name=content.title.replace(/\s*\(b\.\s*\d{4}\)\s*/i,' ').trim();
@@ -37,12 +40,12 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
         <h1 className="font-editorial font-normal text-black/90">{render(lead)}</h1>
       </header>
       <section ref={bioRef} aria-label="Biography" className="about-bio about-prose">
-        {hasShortBio&&<div hidden={expanded} className="space-y-5">{paragraphs(content.shortBiography!)}</div>}
+        {hasShortBio&&<div hidden={expanded} className="space-y-5">{paragraphs(content.shortBiography!,!expanded)}</div>}
         <div id={bioId} hidden={hasShortBio&&!expanded} className="space-y-5">
-          {paragraphs(content.biography)}
+          {paragraphs(content.biography,!hasShortBio||expanded)}
           {biographySections.map(section=><React.Fragment key={section.id}>
-            {section.title&&<h2>{render(section.title)}</h2>}{paragraphs(section.text)}
-            {section.items.map(item=><div key={item.id} className="space-y-3">{item.title.trim()&&<h3>{render(item.title)}</h3>}{paragraphs(item.text)}</div>)}
+            {section.title&&<h2>{render(section.title)}</h2>}{paragraphs(section.text,!hasShortBio||expanded)}
+            {section.items.map(item=><div key={item.id} className="space-y-3">{item.title.trim()&&<h3>{render(item.title)}</h3>}{paragraphs(item.text,!hasShortBio||expanded)}</div>)}
           </React.Fragment>)}
         </div>
         {hasShortBio&&<button type="button" className="mt-4 text-[15px] underline underline-offset-4" aria-expanded={expanded} aria-controls={bioId} onClick={()=>{if(expanded)bioRef.current?.scrollIntoView({block:'start',behavior:'instant'});setExpanded(!expanded);}}>{expanded?'Show less ↑':'Read more ↓'}</button>}
@@ -50,11 +53,11 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
       <div className="about-statements">
         {content.sections.filter(s=>s.id!=='cv-links'&&s.role!=='biography').map(section=><section key={section.id} className="mb-8">
           {section.title&&<h2 className="about-label mb-5">{render(section.title)}</h2>}
-          {section.text.trim()&&<div className="about-prose mb-6 space-y-5">{paragraphs(section.text)}</div>}
+          {section.text.trim()&&<div className="about-prose mb-6 space-y-5">{paragraphs(section.text,true)}</div>}
           <div className="about-statement">
             {section.items.map((item,i)=><div key={item.id} className="about-statement-row">
               <span className="statement-number font-editorial" aria-hidden="true">{i+1}</span>
-              <div><h3 className="statement-heading font-editorial"><span className="sr-only">{i+1}. </span>{render(item.title.replace(/^\s*\d+\]\s*/,'').replace(/\s*\n\s*/g,' '))}</h3><div className="about-prose mt-3 space-y-5">{paragraphs(item.text)}</div></div>
+              <div><h3 className="statement-heading font-editorial"><span className="sr-only">{i+1}. </span>{render(item.title.replace(/^\s*\d+\]\s*/,'').replace(/\s*\n\s*/g,' '))}</h3><div className="about-prose mt-3 space-y-5">{paragraphs(item.text,true)}</div></div>
             </div>)}
           </div>
         </section>)}

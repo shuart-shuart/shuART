@@ -1,3 +1,6 @@
+import {DEFAULT_GLOSSARY} from '../data/glossary';
+import {createGlossaryLinker,entryAuthoredLinks,parsedHtml,type GlossaryMatch} from '../services/glossary';
+import type {GlossaryRecord} from '../types';
 import {routePath} from '../services/routes';
 import { connectionDescription } from '../services/connectionDescription';
 import { ArtworkImage } from './ArtworkImage';
@@ -17,6 +20,8 @@ import { VideoPlayer } from './VideoPlayer';
 import { EntryHistory } from './EntryHistory';
 
 interface EntryDetailProps {
+  glossary?:GlossaryRecord[];
+  onGlossaryMatch?:(match:GlossaryMatch)=>void;
   entry: Entry;
   allEntries: Entry[];
   tags?: Tag[];
@@ -33,6 +38,8 @@ interface EntryDetailProps {
 
 export const EntryDetail: React.FC<EntryDetailProps> = ({
   entry,
+  glossary:glossaryRecords=DEFAULT_GLOSSARY,
+  onGlossaryMatch,
   allEntries,
   tags = [],
   onSelectEntry,
@@ -77,6 +84,10 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
   backlinks.forEach(link => addConnection(allEntries.find(item => item.id === link.id)));
   const connections = [...connectionMap.values()];
 
+  const bodyBlocks=getEntryBlocks(entry);
+  const authored=entryAuthoredLinks(entry,allEntries,tags);
+  const glossary=createGlossaryLinker({records:glossaryRecords,entries:allEntries,tags,page:'entry/'+entry.slug,authored,onMatch:onGlossaryMatch});
+  const renderBody=(text:string)=>glossary.link(renderFormattedText(text,{allEntries,onSelectEntry}));
   const renderWikiText = (text: string) => renderFormattedText(text, { allEntries, onSelectEntry });
 
   return (
@@ -167,7 +178,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
       {/* Short Description / Lead paragraph */}
       {entry.shortDescription && (
         <div className="entry-reading-column font-editorial body-copy text-black/80 leading-[1.6] mb-8 border-b border-black/5 pb-8">
-          {renderWikiText(entry.shortDescription)}
+          {renderBody(entry.shortDescription)}
         </div>
       )}
 
@@ -187,14 +198,14 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
                     return (
                       <ul key={index} className="list-disc pl-5 space-y-2 my-4 text-black/85">
                         {items.map((it, i) => (
-                          <li key={i}>{renderWikiText(it.replace(/^- /, ''))}</li>
+                          <li key={i}>{renderBody(it.replace(/^- /, ''))}</li>
                         ))}
                       </ul>
                     );
                   }
                   return (
                     <p key={index} className="whitespace-pre-line">
-                      {renderWikiText(paragraph)}
+                      {renderBody(paragraph)}
                     </p>
                   );
                 })}
@@ -202,7 +213,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
             );
           }
 
-          if (block.type === 'html') return <section key={block.id} className="entry-reading-column"><HtmlContent content={block.content} /></section>;
+          if (block.type === 'html') return <section key={block.id} className="entry-reading-column"><div className="html-content font-sans body-copy leading-[1.6] text-black/90 break-words">{glossary.link(parsedHtml(block.content))}</div></section>;
           if (block.type === 'website') return <section key={block.id}><WebsiteEmbed block={block} /></section>;
 
           if (block.type === 'image_gallery') {

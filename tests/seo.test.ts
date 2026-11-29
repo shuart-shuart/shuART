@@ -30,7 +30,7 @@ test('clean routes, legacy bookmarks and navigation dispatch stay compatible',as
  const oldEvent=Object.getOwnPropertyDescriptor(globalThis,'PopStateEvent');
  let pushed='',event='';
  const location={pathname:'/about/',hash:''};
- Object.defineProperty(globalThis,'window',{configurable:true,value:{location,history:{pushState(_state:unknown,_title:string,url:string){pushed=url;}},dispatchEvent(e:Event){event=e.type;}}});
+ Object.defineProperty(globalThis,'window',{configurable:true,value:{location,history:{replaceState(){},pushState(_state:unknown,_title:string,url:string){pushed=url;}},dispatchEvent(e:Event){event=e.type;}}});
  Object.defineProperty(globalThis,'PopStateEvent',{configurable:true,value:class extends Event{}});
  try{
   assert.equal(currentRoute(),'about');location.hash='#entry/old-bookmark';assert.equal(currentRoute(),'entry/old-bookmark');

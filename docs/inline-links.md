@@ -1,0 +1,13 @@
+# Inline archive links
+
+Edit **Editor → Settings → Inline-link glossary**, then Save All Settings and Publish to GitHub. Settings store records under `settings.glossary`; older archives use the nine defaults in `src/data/glossary.ts`. An explicit empty list disables the feature. Records have a stable `id`, canonical `destination` (`entry/{slug}` or `tag/{id}`), exact `aliases`, and optional `suppressedPages` (`about` or `entry/{slug}`). Changing a destination updates every alias in that record.
+
+Review `/glossary-report.html` after publishing. It is a noindex page generated from actual public renders, with short/expanded About views, matched phrases, canonical destinations, suppressions and validation warnings. Draft pages never enter the report. The build regenerates it whenever content or settings change. No Mentioned in section is added in this first pass.
+
+Only visible biography/statement prose, entry descriptions and text/HTML body blocks receive automatic links. Headings, captions, navigation, metadata, code, existing anchors and curated Connections are excluded. The source text is never rewritten. About's collapsed and expanded biography are separate reading states; each gets at most one automatic link per destination with the statement following it.
+
+The renderer pre-scans hand-authored formatted/HTML links and reserved curated work destinations, so even a later existing link suppresses an earlier automatic one. Missing/unpublished destinations and aliases assigned to competing destinations are flagged and excluded. Aliases pointing to the same canonical destination share first-use tracking. Self-links and per-record page suppressions are skipped. English alias edges require complete words; Chinese aliases match literally without space boundaries. Overlaps prefer the longest eligible phrase; emphasis spanning text nodes is retained. Block/heading/anchor boundaries are never crossed.
+
+Links use actual canonical hrefs, dotted underlines, keyboard focus styles, native modified-click/new-tab behavior, and the existing route events for normal clicks. Per-history-entry scroll positions supplement the existing Index restoration. Browser Back between prose pages restores the previous position.
+
+Tests cover English boundaries/case, Chinese and bilingual aliases, repeated destinations, cross-node formatting, overlap priority, late authored links, missing/ambiguous destinations, self-links, per-page suppression, sanitized HTML, About modes, entry text/HTML scopes, settings persistence and navigation/history state. Real browser visual/navigation checks remain separate from these automated render/history checks.

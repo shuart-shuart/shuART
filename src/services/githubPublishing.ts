@@ -50,6 +50,8 @@ function decodeUtf8(base64: string) {
 export function validateArchive(value: unknown): asserts value is ArchiveBundle {
   const bundle = value as ArchiveBundle;
   if (!bundle || !Array.isArray(bundle.entries) || !Array.isArray(bundle.tags) || !bundle.settings || typeof bundle.settings !== 'object') throw new Error('Invalid archive: entries, tags and settings are required.');
+  const glossary=bundle.settings.glossary;
+  if(glossary!==undefined&&(!Array.isArray(glossary)||glossary.some(record=>!record||typeof record.id!=='string'||typeof record.destination!=='string'||!Array.isArray(record.aliases)||record.aliases.some(alias=>typeof alias!=='string')||record.suppressedPages!==undefined&&(!Array.isArray(record.suppressedPages)||record.suppressedPages.some(page=>typeof page!=='string')))))throw new Error('Invalid inline-link glossary settings.');
   const about = bundle.settings.about;
   if (about && (['title','artistName','biography','contactTitle','contactText'].some(key => typeof (about as any)[key] !== 'string') || !Array.isArray(about.sections) || about.sections.some(section => !section || typeof section.id !== 'string' || typeof section.title !== 'string' || typeof section.text !== 'string' || !Array.isArray(section.items) || section.items.some(item => !item || typeof item.id !== 'string' || typeof item.title !== 'string' || typeof item.text !== 'string')))) throw new Error('Invalid About page settings.');
   if (about?.shortBiography !== undefined && typeof about.shortBiography !== 'string') throw new Error('Invalid short About biography.');
