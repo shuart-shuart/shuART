@@ -2,16 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import archive from '../src/data/archive.json';
+// Fixed test data: artist-edited archive content must never break deployment checks.
+const archive = { settings: { about: {
+  title: 'Hong Shu-ying 方舒颖 (b. 1997)', artistName: 'hoards images and stories to make sense of how things are learned and passed on.',
+  biography: 'Existing full biography.', shortBiography: 'Short biography shown by default.',
+  contactTitle: 'Contact', contactText: '',
+  highlights: ['Solo exhibitions','Recognition','Education and residency'].map((title,i)=>({id:`highlight-${i}`,title,text:'Editable credentials.'})),
+  sections: [
+    {id:'cv-links',title:'CV',text:'[View CV](https://example.org/cv.pdf)',items:[]},
+    {id:'structure',role:'statement',title:'Statement',text:'',items:Array.from({length:6},(_,i)=>({id:`point-${i}`,title:`${i+1}] A statement heading`,text:'Statement body.'}))}
+  ]
+} } };
 import { AboutView } from '../src/components/AboutView';
 import { githubFailureMessage } from '../src/services/githubPublishing';
 import type { SiteSettings } from '../src/types';
 
 test('About starts with a collapsed full biography, three summary columns, six statement rows and the existing CV', () => {
-  const html = renderToStaticMarkup(React.createElement(AboutView, { siteSettings: { ...archive.settings, about: { ...archive.settings.about, introImage: undefined } } as SiteSettings, onNavigateView() {} }));
+  const html = renderToStaticMarkup(React.createElement(AboutView, { siteSettings: { ...archive.settings, about: { ...archive.settings.about, introImage: undefined } } as unknown as SiteSettings, onNavigateView() {} }));
   assert.match(html, /aria-expanded="false"/);
   assert.match(html, /hidden="" class="space-y-5"/);
-  assert.match(html, /Working across moving images, prints and printed matter/);
+  assert.match(html, /Short biography shown by default/);
   assert.match(html, /Annotated score image slot/);
   assert.match(html, /Solo exhibitions/);
   assert.match(html, /Recognition/);
@@ -33,7 +43,7 @@ test('GitHub failures identify the blocked operation, retain the draft, distingu
 });
 
 test('About has one lead h1, separate statement numbers, preserved credentials and safe emphasis', () => {
-  const settings = structuredClone(archive.settings) as SiteSettings;
+  const settings = structuredClone(archive.settings) as unknown as SiteSettings;
   settings.about!.sections.find(s=>s.id==='structure')!.items[0].text='A **shared system** stays useful.';
   const html=renderToStaticMarkup(React.createElement(AboutView,{siteSettings:settings,onNavigateView(){}}));
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
@@ -45,4 +55,13 @@ test('About has one lead h1, separate statement numbers, preserved credentials a
   assert.match(html,/Read more ↓/);
   assert.match(html,/aria-controls=/);
   assert.match(html,/about-sidebar/);
+});
+
+
+test('editing credential labels or emptying a credential block remains valid', () => {
+  const settings=structuredClone(archive.settings) as unknown as SiteSettings;
+  settings.about!.highlights![2]={id:'education',title:'Education & Recognition',text:''};
+  const html=renderToStaticMarkup(React.createElement(AboutView,{siteSettings:settings,onNavigateView(){}}));
+  assert.match(html,/Education &amp; Recognition/);
+  assert.equal((html.match(/<h1\b/g)||[]).length,1);
 });
