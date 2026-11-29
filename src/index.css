@@ -702,3 +702,9 @@
 .tag-entry-subjects .subject-tag { position:relative; z-index:1; }
 [lang="zh-Hans"] { font-family:var(--font-sans); }
 .font-editorial[lang="zh-Hans"],.font-editorial [lang="zh-Hans"] { font-family:var(--font-display-serif); }
+@media(min-width:860px) {
+ .site-navigation > a { min-height:32px; padding-bottom:4px; }
+}
+@media(min-width:860px) and (max-width:1390px) {
+ .index-group-label { position:absolute; right:calc(100% + 4px); top:12px; max-width:28px; text-align:right; font-size:10px; line-height:14px; margin:0; overflow-wrap:anywhere; }
+}
