@@ -1,5 +1,6 @@
 import React, { useState, useRef, useId } from 'react';
 import { Entry } from '../../types';
+import {TEXT_TREATMENTS,toggleTextTreatment,selectionHasTreatment,type TextTreatment} from '../../services/textTreatments';
 import {
   toggleTitleStyle,
   applyHyperlink,
@@ -14,6 +15,7 @@ interface FormattedFieldProps {
   onChange: (val: string) => void;
   placeholder?: string;
   multiline?: boolean;
+  basicFormatting?:boolean;
   rows?: number;
   required?: boolean;
   allEntries?: Entry[];
@@ -27,6 +29,7 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
   onChange,
   placeholder,
   multiline = false,
+  basicFormatting = false,
   rows = 3,
   required = false,
   allEntries = [],
@@ -56,6 +59,19 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
     }
   };
 
+  const handleTreatment=(style:TextTreatment)=>{
+    const el=inputRef.current;
+    const result=toggleTextTreatment(value,el?.selectionStart??selectionRange.start,el?.selectionEnd??selectionRange.end,style);
+    onChange(result.newText);
+    setSelectionRange({start:result.newStart,end:result.newEnd});
+    requestAnimationFrame(()=>{inputRef.current?.focus();inputRef.current?.setSelectionRange(result.newStart,result.newEnd);});
+  };
+  const handleShortcut=(event:React.KeyboardEvent<HTMLInputElement|HTMLTextAreaElement>)=>{
+    if(!basicFormatting||(!event.ctrlKey&&!event.metaKey)||event.altKey)return;
+    const treatment=TEXT_TREATMENTS.find(item=>item.shortcut&&item.shortcut===event.key.toLowerCase());
+    if(treatment){event.preventDefault();handleTreatment(treatment.id);}
+  };
+
   const handleTitleClick = () => {
     const el = inputRef.current;
     const start = el ? el.selectionStart || 0 : selectionRange.start;
@@ -79,7 +95,7 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
     setSelectionRange({ start, end });
 
     const selectedSnippet = value.slice(start, end);
-    const linkMatch = selectedSnippet.match(/^\[((?:\[title\][\s\S]*?\[\/title\]|[^\]])+)\]\(((?:[^()]|\([^()]*\))+)\)$/);
+    const linkMatch = selectedSnippet.match(/^\[((?:\[\/?(?:title|bold|italic|underline|strike|code)\]|[^\]])+)\]\(((?:[^()]|\([^()]*\))+)\)$/);
 
     if (linkMatch) {
       setLinkText(linkMatch[1]);
@@ -143,7 +159,7 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
   const selectedSubstring = value.slice(selectionRange.start, selectionRange.end);
   const isSelectionTitle =
     selectedSubstring.startsWith('[title]') && selectedSubstring.endsWith('[/title]');
-  const isSelectionLink = /^\[((?:\[title\][\s\S]*?\[\/title\]|[^\]])+)\]\(((?:[^()]|\([^()]*\))+)\)$/.test(selectedSubstring);
+  const isSelectionLink = /^\[((?:\[\/?(?:title|bold|italic|underline|strike|code)\]|[^\]])+)\]\(((?:[^()]|\([^()]*\))+)\)$/.test(selectedSubstring);
 
   return (
     <div className={`space-y-1.5 ${className}`}>
@@ -156,7 +172,8 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
         )}
 
         {/* Quiet formatting toolbar */}
-        <div className="flex items-center gap-1 text-[11px] font-mono-quiet bg-black/[0.03] p-0.5 border border-black/10">
+        <div role="group" aria-label="Text formatting" className={`flex flex-wrap items-center gap-1 text-[11px] font-mono-quiet bg-black/[0.03] p-0.5 border border-black/10 ${basicFormatting?'formatted-body-toolbar':''}`}>
+          {basicFormatting&&TEXT_TREATMENTS.map(treatment=><button key={treatment.id} type="button" aria-label={treatment.label} disabled={showPreview} aria-pressed={selectionHasTreatment(value,selectionRange.start,selectionRange.end,treatment.id)} title={`${treatment.label}${treatment.shortcut?' (Ctrl/Cmd+'+treatment.shortcut.toUpperCase()+')':''}`} onMouseDown={event=>event.preventDefault()} onClick={()=>handleTreatment(treatment.id)} className="px-2 hover:bg-black/10 disabled:opacity-40"><span className={treatment.id==='bold'?'font-bold':treatment.id==='italic'?'italic':treatment.id==='underline'?'underline':treatment.id==='strike'?'line-through':'font-mono-quiet'}>{treatment.symbol}</span></button>)}
           <button
             type="button"
             onMouseDown={e => e.preventDefault()}
@@ -212,7 +229,7 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
 
       {/* Editor or Preview */}
       {showPreview ? (
-        <div className="p-3 bg-black/[0.02] border border-black/20 min-h-[60px] text-sm text-black font-sans leading-relaxed">
+        <div className="p-3 bg-black/[0.02] border border-black/20 min-h-[60px] text-sm text-black font-sans leading-relaxed whitespace-pre-line">
           {value ? (
             renderFormattedText(value, { allEntries })
           ) : (
@@ -227,6 +244,7 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
           ref={inputRef as React.RefObject<HTMLTextAreaElement>}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          onKeyDown={handleShortcut}
           onSelect={updateSelection}
           onKeyUp={updateSelection}
           onClick={updateSelection}
@@ -242,6 +260,7 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          onKeyDown={handleShortcut}
           onSelect={updateSelection}
           onKeyUp={updateSelection}
           onClick={updateSelection}

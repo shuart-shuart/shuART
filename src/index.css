@@ -607,3 +607,11 @@
 }
 
 @media(max-width:859px) { .index-natural-grid { grid-template-columns:minmax(0,1fr); } }
+
+/* Entry authoring controls are scoped to body fields. */
+.formatted-body-toolbar > button,.body-editor-mode { min-width:44px; min-height:44px; }
+.formatted-body-toolbar > button[aria-pressed="true"] { background:var(--page-text); color:var(--page-background); }
+.formatted-body-toolbar button:focus-visible,.body-editor-mode:focus-visible { outline:1px dotted var(--page-control-text); outline-offset:2px; }
+.html-content .title-style { font-family:var(--font-display-serif); font-style:italic; }
+.body-html-source,.body-inline-code,.html-content :not(pre) > code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+.body-inline-code,.html-content :not(pre) > code { font-size:.9em; }

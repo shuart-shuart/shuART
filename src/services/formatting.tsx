@@ -13,7 +13,8 @@ import { Entry } from '../types';
  *    and clear hover/focus states.
  * 3. Wiki links: `[[identifier]]` or `[[identifier|label]]`
  *    Resolves against existing archive entries.
- * 4. Safe rendering:
+ * 4. Body treatments: [bold], [italic], [underline], [strike], [code] with matching closing tags.
+ * 5. Safe rendering:
  *    All plain text is rendered safely as React text nodes without accepting arbitrary HTML.
  */
 
@@ -54,7 +55,7 @@ export function renderFormattedText(
   // 2. [link text](url)
   // 3. [[wikilink]] or [[wikilink|label]]
   const combinedRegex =
-    /\[title\]([\s\S]*?)\[\/title\]|\[((?:\[title\][\s\S]*?\[\/title\]|[^\]])+)\]\(((?:[^()]|\([^()]*\))+)\)|\[\[(.*?)\]\]/g;
+    /\[title\]([\s\S]*?)\[\/title\]|\[((?:\[\/?(?:title|bold|italic|underline|strike|code)\]|[^\]])+)\]\(((?:[^()]|\([^()]*\))+)\)|\[\[(.*?)\]\]|\[(bold|italic|underline|strike|code)\]([\s\S]*?)\[\/\5\]/g;
 
   const elements: React.ReactNode[] = [];
   let lastIndex = 0;
@@ -107,7 +108,7 @@ export function renderFormattedText(
             className={linkClassName}
             title={`Go to entry: ${resolvedSlug}`}
           >
-            {renderFormattedText(label, { ...options, linkClassName: '' })}
+            {renderFormattedText(label, { ...options, disableLinks:true, linkClassName: '' })}
           </button>
         );
       } else if (isInternal) {
@@ -118,7 +119,7 @@ export function renderFormattedText(
             className={linkClassName}
             title={`Go to entry: ${resolvedSlug}`}
           >
-            {renderFormattedText(label, { ...options, linkClassName: '' })}
+            {renderFormattedText(label, { ...options, disableLinks:true, linkClassName: '' })}
           </a>
         );
       } else {
@@ -145,7 +146,7 @@ export function renderFormattedText(
             className={linkClassName}
             title={`Open external link: ${safeHref}`}
           >
-            {renderFormattedText(label, { ...options, linkClassName: '' })}
+            {renderFormattedText(label, { ...options, disableLinks:true, linkClassName: '' })}
           </a>
         );
       }
@@ -203,6 +204,14 @@ export function renderFormattedText(
           </span>
         );
       }
+    }
+
+    else if (match[5] !== undefined) {
+      const content=match[6];
+      const children=match[5]==='code'?content:renderFormattedText(content,options);
+      const element=match[5]==='bold'?'strong':match[5]==='italic'?'em':match[5]==='underline'?'u':match[5]==='strike'?'s':'code';
+      const className=match[5]==='bold'?'font-semibold':match[5]==='underline'?'underline underline-offset-2':match[5]==='strike'?'line-through':match[5]==='code'?'body-inline-code':undefined;
+      elements.push(React.createElement(element,{key:`treatment-${keyCounter++}`,className},children));
     }
 
     lastIndex = combinedRegex.lastIndex;
@@ -320,7 +329,7 @@ export function applyHyperlink(
   const cleanUrl = url.trim();
 
   // If selection is already a markdown link [old](url)
-  const linkRegex = /^\[((?:\[title\][\s\S]*?\[\/title\]|[^\]])+)\]\(((?:[^()]|\([^()]*\))+)\)$/;
+  const linkRegex = /^\[((?:\[\/?(?:title|bold|italic|underline|strike|code)\]|[^\]])+)\]\(((?:[^()]|\([^()]*\))+)\)$/;
   if (linkRegex.test(selected)) {
     const replacement = `[${label}](${cleanUrl})`;
     const newText = fullText.slice(0, start) + replacement + fullText.slice(end);
@@ -349,7 +358,7 @@ export function removeHyperlink(
   end: number
 ): { newText: string; newStart: number; newEnd: number } {
   const selected = fullText.slice(start, end);
-  const linkRegex = /^\[((?:\[title\][\s\S]*?\[\/title\]|[^\]])+)\]\(((?:[^()]|\([^()]*\))+)\)$/;
+  const linkRegex = /^\[((?:\[\/?(?:title|bold|italic|underline|strike|code)\]|[^\]])+)\]\(((?:[^()]|\([^()]*\))+)\)$/;
   const match = selected.match(linkRegex);
 
   if (match) {
@@ -367,7 +376,7 @@ export function removeHyperlink(
 
 /** Plain text for image alt text, tooltips, and other text-only attributes. */
 export function formattedTextToPlainText(text: string | undefined | null): string {
-  return (text || '').replace(/\[title\]|\[\/title\]/g, '')
+  return (text || '').replace(/\[\/?(?:title|bold|italic|underline|strike|code)\]/g, '')
     .replace(/\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)/g, '$1')
     .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_match, target, label) => label || target);
 }

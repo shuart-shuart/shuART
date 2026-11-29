@@ -1,11 +1,10 @@
 import { videoAspectRatio, videoFrameStyle } from '../../services/videoAspectRatio';
-import { HtmlContent } from '../HtmlContent';
+import { BodyTextEditor } from './BodyTextEditor';
 import { WebsiteEmbed } from '../WebsiteEmbed';
 import { websiteEmbedUrl } from '../../services/websiteEmbed';
 import React, { useState } from 'react';
 import {
   ContentBlock,
-  TextBlock,
   ImageGalleryBlock,
   DocumentReaderBlock,
   VideoBlock,
@@ -41,14 +40,6 @@ export const BlockEditorItem: React.FC<BlockEditorItemProps> = ({
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadProgressMsg, setUploadProgressMsg] = useState<string | null>(null);
-
-  // ---------------- Handlers for Text Block ----------------
-  const handleTextChange = (content: string) => {
-    onUpdateBlock({
-      ...block,
-      content,
-    } as TextBlock);
-  };
 
   // ---------------- Handlers for Gallery Block ----------------
   const handleGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -328,26 +319,7 @@ export const BlockEditorItem: React.FC<BlockEditorItemProps> = ({
       )}
 
       {/* ---------------- 1. TEXT BLOCK EDITOR ---------------- */}
-      {block.type === 'text' && (
-        <FormattedField
-          label="Text Content (Paragraphs, bullet points, and [[Wiki Links]])"
-          helperText="Select text to apply Title Style or insert Hyperlinks (external URLs or internal entry links)."
-          value={(block as TextBlock).content}
-          onChange={handleTextChange}
-          placeholder="Write entry commentary, transcription notes, or project score instructions here. Use [[Target Entry Title]] or [text](url) to create connections."
-          multiline
-          rows={6}
-          allEntries={allEntries}
-        />
-      )}
-
-      {block.type === 'html' && <div className="space-y-3">
-        <label className="block text-xs font-mono-quiet space-y-2">HTML code
-          <textarea value={block.content} onChange={e => onUpdateBlock({...block, content:e.target.value})} rows={10} spellCheck={false} className="w-full border border-black/25 p-3 text-xs font-mono-quiet" placeholder={'<p>Your content <em>here</em>.</p>'} />
-        </label>
-        <p className="text-xs text-black/60">Supports headings, lists, links, image URLs, tables and simple inline layout styles. Scripts, forms and iframes are removed. Use Website or Video blocks for embeds.</p>
-        <details className="text-sm"><summary className="cursor-pointer">Preview HTML</summary><div className="mt-3 p-3 border border-black/10"><HtmlContent content={block.content} /></div></details>
-      </div>}
+      {(block.type === 'text'||block.type === 'html')&&<BodyTextEditor block={block} entries={allEntries} onChange={onUpdateBlock}/>}
 
       {block.type === 'website' && <div className="space-y-4">
         <FormattedField label="Website title" value={block.title || ''} onChange={title => onUpdateBlock({ ...block, title })} allEntries={allEntries} />
