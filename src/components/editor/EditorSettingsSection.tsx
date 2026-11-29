@@ -12,6 +12,7 @@ import { SiteSettings, NavItemConfig, Entry } from '../../types';
 import { DESIGNATED_EDITOR_EMAIL } from '../../services/mediaUploads';
 
 interface EditorSettingsSectionProps {
+  section: 'about' | 'settings';
   siteSettings: SiteSettings;
   entries: Entry[];
   tags?:Tag[];
@@ -19,6 +20,7 @@ interface EditorSettingsSectionProps {
 }
 
 export const EditorSettingsSection: React.FC<EditorSettingsSectionProps> = ({
+  section,
   siteSettings,
   entries,
   tags=[],
@@ -96,8 +98,8 @@ export const EditorSettingsSection: React.FC<EditorSettingsSectionProps> = ({
     <div className="max-w-4xl space-y-6 animate-fadeIn font-sans">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-black/10 pb-4">
         <div>
-          <h2 className="font-editorial text-2xl text-black">Site settings</h2>
-          <p className="mt-1 text-xs text-black/60">Save to your draft, then use Publish to GitHub to make it public.</p>
+          <h2 className="font-editorial text-2xl text-black">{section === 'about' ? 'About page' : 'Site settings'}</h2>
+          <p className="mt-1 text-xs text-black/60">Save About and Settings to the site draft, then use Publish to GitHub.</p>
         </div>
         <button
           type="button"
@@ -105,7 +107,7 @@ export const EditorSettingsSection: React.FC<EditorSettingsSectionProps> = ({
           disabled={isSaving}
           className="shrink-0 bg-black px-4 py-2 text-xs text-white hover:bg-black/85 disabled:opacity-50"
         >
-          {isSaving ? 'Saving…' : 'Save settings'}
+          {isSaving ? 'Saving…' : 'Save site draft'}
         </button>
       </div>
 
@@ -119,28 +121,32 @@ export const EditorSettingsSection: React.FC<EditorSettingsSectionProps> = ({
       )}
 
       <div className="divide-y divide-black/10 border-y border-black/10">
-        <EditorSiteContentSection index={index} onIndexChange={setIndex} about={about} footer={footer} entries={entries} onAboutChange={setAbout} onFooterChange={setFooter} />
+        <EditorSiteContentSection section={section} index={index} onIndexChange={setIndex} about={about} footer={footer} entries={entries} onAboutChange={setAbout} onFooterChange={setFooter} />
 
-        <SettingsGroup title="Navigation" description="About and Wander in the public header">
-          <div className="space-y-3">
-            <label className="flex items-center gap-3 text-sm">
-              <input type="checkbox" checked={showAbout} onChange={event => setShowAbout(event.target.checked)} />
-              Show About
-            </label>
-            <label className="flex items-center gap-3 text-sm">
-              <input type="checkbox" checked={showWander} onChange={event => setShowWander(event.target.checked)} />
-              Enable Wander
-            </label>
-          </div>
-        </SettingsGroup>
+        {section === 'settings' && (
+          <>
+            <SettingsGroup title="Navigation" description="About and Wander in the public header">
+              <div className="space-y-3">
+                <label className="flex items-center gap-3 text-sm">
+                  <input type="checkbox" checked={showAbout} onChange={event => setShowAbout(event.target.checked)} />
+                  Show About
+                </label>
+                <label className="flex items-center gap-3 text-sm">
+                  <input type="checkbox" checked={showWander} onChange={event => setShowWander(event.target.checked)} />
+                  Enable Wander
+                </label>
+              </div>
+            </SettingsGroup>
 
-        <SettingsGroup title="Inline links" description="Automatic links and phrase aliases">
-          <EditorGlossarySection records={glossary} entries={entries} tags={tags} onChange={setGlossary} />
-        </SettingsGroup>
+            <SettingsGroup title="Inline links" description="Automatic links and phrase aliases">
+              <EditorGlossarySection records={glossary} entries={entries} tags={tags} onChange={setGlossary} />
+            </SettingsGroup>
 
-        <SettingsGroup title="Typography" description="Font choices and preview">
-          <EditorTypographySection fonts={fonts} onChange={setFonts} />
-        </SettingsGroup>
+            <SettingsGroup title="Typography" description="Font choices and preview">
+              <EditorTypographySection fonts={fonts} onChange={setFonts} />
+            </SettingsGroup>
+          </>
+        )}
       </div>
     </div>
   );

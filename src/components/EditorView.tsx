@@ -28,7 +28,7 @@ interface EditorViewProps {
   onReturnToPublic?: () => void;
 }
 
-type EditorTab = 'entries' | 'tags' | 'settings';
+type EditorTab = 'entries' | 'tags' | 'about' | 'settings';
 
 export const EditorView: React.FC<EditorViewProps> = ({
   onArchivePublished,
@@ -199,9 +199,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
       {importMessage && <p role="status" className="text-sm mt-2">{importMessage}</p>}
       <GitHubPublishPanel entries={entries} tags={tags} settings={siteSettings} onPublished={onArchivePublished} />
 
-      {/* Editor Section Navigation Tabs: Entries, Tags, Settings */}
+      {/* Editor section navigation */}
       <div className="border-b border-black/15 my-6 flex flex-wrap items-center justify-between gap-4 font-mono-quiet text-xs">
-        <nav className="flex items-center gap-6 sm:gap-8">
+        <nav aria-label="Editor sections" className="flex flex-wrap items-center gap-x-5 sm:gap-x-8">
           <button
             onClick={() => setActiveTab('entries')}
             className={`py-3 relative transition-colors ${
@@ -223,7 +223,20 @@ export const EditorView: React.FC<EditorViewProps> = ({
             Tags ({tags.length})
           </button>
           <button
+            type="button"
+            onClick={() => setActiveTab('about')}
+            aria-current={activeTab === 'about' ? 'page' : undefined}
+            className={`py-3 relative transition-colors ${
+              activeTab === 'about'
+                ? 'text-black font-medium border-b-2 border-black -mb-px'
+                : 'text-black/50 hover:text-black'
+            }`}
+          >
+            About
+          </button>
+          <button
             onClick={() => setActiveTab('settings')}
+            aria-current={activeTab === 'settings' ? 'page' : undefined}
             className={`py-3 relative transition-colors ${
               activeTab === 'settings'
                 ? 'text-black font-medium border-b-2 border-black -mb-px'
@@ -478,9 +491,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
         />
       )}
 
-      {/* Tab 3: Settings Section */}
-      {activeTab === 'settings' && (
+      {/* About and Settings share the site draft. */}
+      {(activeTab === 'about' || activeTab === 'settings') && (
         <EditorSettingsSection
+          section={activeTab}
           tags={tags}
           siteSettings={siteSettings}
           entries={entries}
