@@ -351,7 +351,7 @@
  .index-subjects-heading { display:flex; align-items:center; gap:4px; flex-shrink:0; }
  .index-subjects-heading button { display:inline-flex; align-items:center; justify-content:center; min-width:32px; min-height:32px; }
  .index-subject-list:not([hidden]) { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:baseline; font-size:13px; padding:4px 0; }
- .index-desktop-directory { display:block; padding-left:0; margin-left:calc(-1 * var(--index-year-gutter)); width:calc(100% + var(--index-year-gutter)); }
+ .index-desktop-directory { display:block; padding-left:0; margin-left:0; width:100%; }
  .index-mobile-directory { display:none; }
  .index-refinement .index-type-card { min-height:260px; }
  .index-refinement .index-type-title { font-size:30px; }
@@ -400,7 +400,6 @@
 .index-filter-sheet input:focus-visible { outline:1px dotted rgb(0 0 0 / .55); outline-offset:3px; }
 .index-filter-sheet .index-sheet-apply:focus-visible { outline:0; box-shadow:inset 0 -3px 0 white; text-decoration:underline; }
 @media(min-width:860px) {
- .index-refinement { --index-year-gutter:82px; padding-left:max(32px,calc(114px - max(0px,(100vw - 80rem) / 2))); }
  .index-control-bar { row-gap:0; }
  .index-search-field { grid-column:1; grid-row:1; }
  .index-type-tabs { grid-column:2; grid-row:1; }
@@ -430,10 +429,6 @@
   color:var(--page-muted);
 }
 @media(min-width:860px) {
-  /* Years occupy the margin; titles and rules begin on the main text axis. */
-  .index-directory .col-year { width:var(--index-year-gutter); }
-  .index-directory :is(th,td):nth-child(2) { padding-left:0; }
-  .index-directory-row { border-bottom:0; }
-  .index-directory-row td:not(:first-child) { border-bottom:1px solid var(--page-rule); }
-  .index-directory thead th:first-child { box-shadow:none; }
+  /* Title leads the directory; Year sits directly before Type. */
+  .index-directory :is(th,td):first-child { padding-left:0; }
 }
