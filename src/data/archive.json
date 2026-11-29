@@ -120,10 +120,18 @@
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [],
+      "connectionThumbnail": {
+        "imageId": "929e1413-c35b-4df3-b763-29840dd61c64",
+        "crop": {
+          "zoom": 1.1,
+          "x": 50,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-17T20:10:37.853Z",
-      "updatedAt": "2026-11-29T15:00:46.519Z"
+      "updatedAt": "2026-11-29T16:16:12.263Z"
     },
     {
       "id": "dingdongbeep",
@@ -260,10 +268,18 @@
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [],
+      "connectionThumbnail": {
+        "imageId": "c89e5c68-9c47-4f8c-b2a7-e2d01acd70a6",
+        "crop": {
+          "zoom": 1.45,
+          "x": 100,
+          "y": 28
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-17T16:49:00.404Z",
-      "updatedAt": "2026-11-29T15:00:35.010Z"
+      "updatedAt": "2026-11-29T16:17:12.713Z"
     },
     {
       "id": "collected-on-paper",
@@ -536,10 +552,18 @@
         "who-is-abing",
         "phases"
       ],
+      "connectionThumbnail": {
+        "imageId": "acf1e603-5748-4f25-8a2c-a074c1cdf3d4",
+        "crop": {
+          "zoom": 1.35,
+          "x": 2,
+          "y": 0
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-11T19:12:20.515Z",
-      "updatedAt": "2026-11-29T15:01:19.078Z"
+      "updatedAt": "2026-11-29T16:18:32.422Z"
     },
     {
       "id": "dblspce",
@@ -904,10 +928,18 @@
         "biji",
         "moqi"
       ],
+      "connectionThumbnail": {
+        "imageId": "3fdc2985-5d3e-46e1-a1bd-dc7068f5610a",
+        "crop": {
+          "zoom": 1.75,
+          "x": 76,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-11T18:44:12.571Z",
-      "updatedAt": "2026-10-17T20:00:54.277Z"
+      "updatedAt": "2026-11-29T16:19:08.552Z"
     },
     {
       "id": "bichu",
@@ -1164,13 +1196,24 @@
         "on-notes",
         "in-two-strokes"
       ],
+      "connectionThumbnail": {
+        "imageId": "1362c422-24fe-446a-bbce-3872a123216a",
+        "crop": {
+          "zoom": 2.1,
+          "x": 97,
+          "y": 38
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-11T18:35:13.102Z",
-      "updatedAt": "2026-11-29T15:01:39.158Z"
+      "updatedAt": "2026-11-29T16:19:55.180Z"
     },
     {
       "id": "biji",
+      "aliases": [
+        "script-notes"
+      ],
       "slug": "biji",
       "title": "script/notes",
       "titleZh": "笔迹",
@@ -1349,13 +1392,18 @@
       "relatedEntryIds": [
         "scores"
       ],
+      "connectionThumbnail": {
+        "imageId": "26ffc34b-8c6b-48f0-bdc6-a4bac63ba8da",
+        "crop": {
+          "zoom": 1,
+          "x": 50,
+          "y": 50
+        }
+      },
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-01-10T10:00:00Z",
-      "updatedAt": "2026-10-11T20:23:38.696Z",
-      "aliases": [
-        "script-notes"
-      ]
+      "updatedAt": "2026-11-29T16:20:09.715Z"
     },
     {
       "id": "part-time-book-club",
