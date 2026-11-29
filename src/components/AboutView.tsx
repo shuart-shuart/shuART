@@ -53,8 +53,8 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
           {section.text.trim()&&<div className="about-prose mb-6 space-y-5">{paragraphs(section.text)}</div>}
           <div className="about-statement">
             {section.items.map((item,i)=><div key={item.id} className="about-statement-row">
-              <span className="statement-number" aria-hidden="true">{i+1}</span>
-              <div><h3 className="statement-heading"><span className="sr-only">{i+1}. </span>{render(item.title.replace(/^\s*\d+\]\s*/,'').replace(/\s*\n\s*/g,' '))}</h3><div className="about-prose mt-3 space-y-5">{paragraphs(item.text)}</div></div>
+              <span className="statement-number font-editorial" aria-hidden="true">{i+1}</span>
+              <div><h3 className="statement-heading font-editorial"><span className="sr-only">{i+1}. </span>{render(item.title.replace(/^\s*\d+\]\s*/,'').replace(/\s*\n\s*/g,' '))}</h3><div className="about-prose mt-3 space-y-5">{paragraphs(item.text)}</div></div>
             </div>)}
           </div>
         </section>)}

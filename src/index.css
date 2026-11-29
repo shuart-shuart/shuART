@@ -217,8 +217,8 @@
 .about-statements { grid-area:statement; min-width:0; }
 .about-statement-row { display:grid; grid-template-columns:32px minmax(0,1fr); gap:0; padding:24px 0; border-top:1px solid #e2e2e2; }
 .about-statement-row:last-child { border-bottom:1px solid #e2e2e2; }
-.statement-number { font-family:var(--font-editorial); font-size:20px; color:#666; }
-.statement-heading { font-family:var(--font-editorial); font-size:18px; line-height:1.4; text-wrap:balance; font-weight:400; }
+.statement-number { font-size:20px; color:#666; }
+.statement-heading { font-size:18px; line-height:1.4; text-wrap:balance; font-weight:400; }
 @media(min-width:860px) {
  .about-container { padding-top:56px; }
  .about-layout { grid-template-columns:360px minmax(0,1fr); column-gap:96px; row-gap:28px; grid-template-areas:'sidebar lead' 'sidebar bio' 'sidebar statement'; align-items:start; }
