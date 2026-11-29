@@ -1,3 +1,4 @@
+import { DocumentDownload } from './DocumentDownload';
 import { renderFormattedText, formattedTextToPlainText } from '../services/formatting';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
@@ -35,8 +36,6 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ block }) => {
 
   // Download capability toggle: controlled from editor
   const isDownloadAllowed = Boolean(block.allowDownload ?? true);
-  const downloadUrl = publicAssetUrl(block.originalFileUrl || block.pdfUrl);
-  const downloadFileName = block.originalFileName || block.pdfFileName || 'document.pdf';
 
   // ---------------- PDF.js In-Memory Document State ----------------
   const [pdfDoc, setPdfDoc] = useState<pdfjsLib.PDFDocumentProxy | null>(null);
@@ -302,25 +301,22 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ block }) => {
     <section
       ref={containerRef}
       tabIndex={0}
-      className={`border border-black/20 bg-white font-sans transition-all focus:outline-none flex flex-col justify-between ${
+      className={`bg-[var(--page-background)] font-sans transition-all focus-visible:outline focus-visible:outline-1 flex flex-col justify-between ${
         isFullscreen
           ? 'fixed inset-0 z-50 p-3 sm:p-5 w-screen h-screen'
-          : 'my-6 p-3 sm:p-5 w-full h-[calc(100dvh-5.5rem)] sm:h-[calc(100dvh-6.5rem)] min-h-[460px] max-h-[920px]'
+          : 'my-6 w-full h-[calc(100dvh-5.5rem)] sm:h-[calc(100dvh-6.5rem)] min-h-[460px] max-h-[920px]'
       }`}
       aria-label={`Document reader for ${formattedTextToPlainText(block.title)}`}
     >
       {/* 1. Header Toolbar */}
-      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-2 border-b border-black/10">
+      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
         {/* Document Title & Type */}
         <div className="space-y-0.5 min-w-0 pr-2">
-          <div className="text-[11px] font-mono-quiet uppercase tracking-wider text-black/40 truncate">
-            Document Reader · {isPdf ? 'PDF Facsimile' : isPrecomposedSpread ? 'Pre-composed Spreads' : 'Page Sequence'}
-          </div>
-          <h4 className="font-editorial text-lg sm:text-2xl text-black font-normal truncate">
+          <h3 className="font-editorial text-lg sm:text-2xl text-black font-normal">
             {renderFormattedText(block.title)}
-          </h4>
+          </h3>
           {block.description && (
-            <p className="text-[11px] font-mono-quiet text-black/55 line-clamp-1 pt-0.5" title={formattedTextToPlainText(block.description)}>
+            <p className="text-sm text-black/65 pt-1">
               {renderFormattedText(block.description)}
             </p>
           )}
@@ -499,22 +495,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ block }) => {
             )}
           </button>
 
-          {/* Download Original File Button - Explicit user action only, never triggered automatically */}
-          {isDownloadAllowed && downloadUrl && (
-            <a
-              href={downloadUrl}
-              download={downloadFileName}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-2 py-1 bg-black/[0.03] border border-black/25 hover:border-black text-black inline-flex items-center gap-1 transition-colors cursor-pointer"
-              title={`Download ${downloadFileName}`}
-            >
-              <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75">
-                <path d="M10 3v10m0 0l-3.5-3.5M10 13l3.5-3.5M4 17h12" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span>Download {block.pdfFileSize ? `(${block.pdfFileSize})` : ''}</span>
-            </a>
-          )}
+          {isDownloadAllowed && <DocumentDownload block={block} />}
         </div>
       </div>
 

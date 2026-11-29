@@ -510,18 +510,33 @@ export const BlockEditorItem: React.FC<BlockEditorItemProps> = ({
                 }
                 className="w-full p-2 border border-black/25 text-xs font-mono-quiet bg-white focus:outline-none focus:border-black"
               >
-                <option value="pdf">PDF Document (Facsimile with selectable text)</option>
+                <option value="pdf">PDF document</option>
                 <option value="page_images">Ordered Page Images (Zine / Scans)</option>
               </select>
             </div>
           </div>
+
+          <label className="block space-y-1 text-xs">
+            <span>Display</span>
+            <select className="w-full border border-black/25 bg-white p-2 text-sm"
+              value={block.displayMode === 'download_only' ? 'download_only' : block.allowDownload === false ? 'view_only' : 'inline'}
+              onChange={event => onUpdateBlock({
+                ...block,
+                displayMode: event.target.value === 'download_only' ? 'download_only' : 'inline',
+                allowDownload: event.target.value !== 'view_only',
+              })}>
+              <option value="inline">Reader and download</option>
+              <option value="view_only">Reader only</option>
+              <option value="download_only">Download only</option>
+            </select>
+          </label>
 
           {/* Sub-form 3A: PDF Document Upload */}
           {(block as DocumentReaderBlock).sourceType === 'pdf' && (
             <div className="p-4 border border-black/15 bg-black/[0.015] space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <label className="inline-flex items-center px-4 py-2 border border-black text-xs font-mono-quiet cursor-pointer hover:bg-black hover:text-white transition-colors">
-                  <span>Upload PDF File (up to 50MB)</span>
+                  <span>Upload PDF (up to 2 MB)</span>
                   <input
                     type="file"
                     accept="application/pdf,.pdf"
@@ -552,7 +567,7 @@ export const BlockEditorItem: React.FC<BlockEditorItemProps> = ({
                     onUpdateBlock({
                       ...block,
                       pdfUrl: e.target.value,
-                      originalFileUrl: (block as DocumentReaderBlock).originalFileUrl || e.target.value,
+                      originalFileUrl: block.originalFileUrl === block.pdfUrl ? undefined : block.originalFileUrl,
                     } as DocumentReaderBlock)
                   }
                   placeholder="https://.../document.pdf"
@@ -563,7 +578,7 @@ export const BlockEditorItem: React.FC<BlockEditorItemProps> = ({
           )}
 
           {/* Sub-form 3B: Page Images Upload */}
-          {(block as DocumentReaderBlock).sourceType === 'page_images' && (
+          {block.sourceType === 'page_images' && block.displayMode !== 'download_only' && (
             <div className="p-4 border border-black/15 bg-black/[0.015] space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -667,144 +682,24 @@ export const BlockEditorItem: React.FC<BlockEditorItemProps> = ({
             </div>
           )}
 
-          {/* Sub-form 3C: Dedicated Download File Function (Toggled on/off depending on uploaded files) */}
-          <div className="p-4 border border-black/20 bg-white space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/10 pb-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono-quiet font-bold uppercase tracking-wider text-black">
-                    Download File Function
-                  </span>
-                  <span
-                    className={`px-2 py-0.5 text-[10px] font-mono-quiet font-medium ${
-                      ((block as DocumentReaderBlock).allowDownload ?? true)
-                        ? 'bg-black text-white'
-                        : 'bg-black/10 text-black/60'
-                    }`}
-                  >
-                    {((block as DocumentReaderBlock).allowDownload ?? true)
-                      ? 'DOWNLOAD ENABLED'
-                      : 'DOWNLOAD DISABLED (VIEW-ONLY)'}
-                  </span>
-                </div>
-                <p className="text-[11px] font-mono-quiet text-black/60 mt-0.5">
-                  Toggle whether visitors can download the uploaded document file, or keep it view-only in the reader.
-                </p>
-              </div>
-
-              {/* Download toggle button */}
-              <button
-                type="button"
-                onClick={() => {
-                  const current = (block as DocumentReaderBlock).allowDownload ?? true;
-                  onUpdateBlock({
-                    ...block,
-                    allowDownload: !current,
-                  } as DocumentReaderBlock);
-                }}
-                className={`px-3 py-1.5 text-xs font-mono-quiet border transition-colors flex items-center gap-2 cursor-pointer ${
-                  ((block as DocumentReaderBlock).allowDownload ?? true)
-                    ? 'border-black bg-black text-white hover:bg-black/85'
-                    : 'border-black/30 text-black/70 hover:border-black hover:text-black bg-black/[0.02]'
-                }`}
-                title="Toggle file download capability for readers"
-              >
-                <span>
-                  {((block as DocumentReaderBlock).allowDownload ?? true)
-                    ? '✓ Download File: Enabled'
-                    : '✕ Download File: Disabled'}
-                </span>
-              </button>
+          {(block.displayMode === 'download_only' || block.allowDownload !== false) && (
+            <div className="space-y-3">
+              {block.sourceType === 'page_images' && (
+                <label className="inline-flex cursor-pointer items-center border border-black/25 px-3 py-2 text-xs">
+                  Upload download file (up to 2 MB)
+                  <input type="file" onChange={handleOriginalDownloadUpload} disabled={isUploading} className="sr-only" />
+                </label>
+              )}
+              {block.originalFileName && <p className="text-xs text-black/65">{block.originalFileName}</p>}
+              <label className="block space-y-1 text-xs">
+                <span>Download URL{block.pdfUrl ? ' (optional override)' : ''}</span>
+                <input type="text" value={block.originalFileUrl || ''}
+                  onChange={event => onUpdateBlock({ ...block, originalFileUrl: event.target.value })}
+                  placeholder="https://…/document.pdf"
+                  className="w-full border border-black/20 bg-white p-2 text-xs" />
+              </label>
             </div>
-
-            {/* State details & file association */}
-            {((block as DocumentReaderBlock).allowDownload ?? true) ? (
-              <div className="space-y-3">
-                {/* Active download status */}
-                {((block as DocumentReaderBlock).originalFileUrl || (block as DocumentReaderBlock).pdfUrl) ? (
-                  <div className="p-3 bg-black/[0.02] border border-black/15 text-xs font-mono-quiet space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-black/60 text-[11px]">Active Downloadable File:</span>
-                      <span className="font-semibold text-black">
-                        {(block as DocumentReaderBlock).originalFileName ||
-                          (block as DocumentReaderBlock).pdfFileName ||
-                          'document.pdf'}
-                      </span>
-                    </div>
-                    {((block as DocumentReaderBlock).pdfFileSize) && (
-                      <div className="text-[11px] text-black/50">
-                        File Size: {(block as DocumentReaderBlock).pdfFileSize}
-                      </div>
-                    )}
-                    <div className="text-[11px] text-green-800 flex items-center gap-1 pt-1">
-                      <span>✓</span>
-                      <span>
-                        The “↓ Download” button is active in the public reader for visitors to download this file.
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs font-mono-quiet">
-                    <span className="font-medium">File Needed:</span> Download is toggled ON, but no file is attached yet.
-                    Upload a file or provide a link below to make it available to visitors.
-                  </div>
-                )}
-
-                {/* For Page Images, offer companion file upload */}
-                {(block as DocumentReaderBlock).sourceType === 'page_images' && (
-                  <div className="p-3 border border-black/10 bg-black/[0.01] space-y-2">
-                    <label className="block text-[11px] font-mono-quiet text-black/70 font-medium">
-                      Upload Companion Download File (PDF or Archive for this zine/book):
-                    </label>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <label className="inline-flex items-center px-3 py-1.5 border border-black text-xs font-mono-quiet cursor-pointer hover:bg-black hover:text-white transition-colors">
-                        <span>+ Upload Downloadable File</span>
-                        <input
-                          type="file"
-                          onChange={handleOriginalDownloadUpload}
-                          disabled={isUploading}
-                          className="hidden"
-                        />
-                      </label>
-                      {(block as DocumentReaderBlock).originalFileName && (
-                        <span className="text-xs font-mono-quiet text-black/70">
-                          Attached: <strong>{(block as DocumentReaderBlock).originalFileName}</strong>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {/* Optional external/direct download link override */}
-                <div>
-                  <label className="block text-[11px] font-mono-quiet text-black/60">
-                    Custom Download Link / URL (Optional):
-                  </label>
-                  <input
-                    type="text"
-                    value={(block as DocumentReaderBlock).originalFileUrl || ''}
-                    onChange={(e) =>
-                      onUpdateBlock({
-                        ...block,
-                        originalFileUrl: e.target.value,
-                      } as DocumentReaderBlock)
-                    }
-                    placeholder="https://.../download.pdf"
-                    className="w-full p-1.5 border border-black/20 text-xs font-mono-quiet bg-white"
-                  />
-                </div>
-              </div>
-            ) : (
-              <div className="p-3 bg-black/[0.02] border border-black/15 text-xs font-mono-quiet text-black/70 space-y-1">
-                <div className="font-semibold text-black">
-                  View-Only Protection Enabled
-                </div>
-                <p className="text-[11px]">
-                  The download button is hidden in the public reader. Readers can only inspect the facsimile online and cannot download the original file.
-                </p>
-              </div>
-            )}
-          </div>
+          )}
 
           {/* Description / Colophon field */}
           <div>
