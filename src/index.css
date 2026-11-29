@@ -215,8 +215,8 @@
 .about-page .about-prose { font-size:16px; line-height:1.7; max-width:620px; color:#333; }
 .credential-copy { font-size:15px; line-height:1.6; color:#333; }
 .about-statements { grid-area:statement; min-width:0; }
-.about-statement-row { display:grid; grid-template-columns:32px minmax(0,1fr); gap:0; padding:24px 0; border-top:1px solid #e2e2e2; }
-.about-statement-row:last-child { border-bottom:1px solid #e2e2e2; }
+.about-statement-row { display:grid; grid-template-columns:32px minmax(0,1fr); gap:0; padding:24px 0; }
+.about-credentials, .about-statements { border-top:1px solid #e2e2e2; padding-top:24px; }
 .statement-number { font-size:20px; color:#666; }
 .statement-heading { font-size:18px; line-height:1.4; text-wrap:balance; font-weight:400; }
 @media(min-width:860px) {
