@@ -6,12 +6,10 @@ import { publicAssetUrl } from '../services/publicAssetUrl';
 export function documentDownloadUrl(block: DocumentReaderBlock) {
   const source = block.originalFileUrl?.trim() || block.pdfUrl?.trim();
   if (!source) return undefined;
-  const localMedia = /^https:\/\/raw\.githubusercontent\.com\/shuart-shuart\/shuART\/main\/public\/media\/([^/?#]+)$/i.exec(source);
-  const path = localMedia ? `/media/${localMedia[1]}` : source;
-  const url = publicAssetUrl(path);
+  const url = publicAssetUrl(source);
   try {
     const resolved = new URL(url || '', 'https://hongshuying.art');
-    return ['http:', 'https:'].includes(resolved.protocol) || /^data:application\/pdf;base64,/i.test(path) ? url : undefined;
+    return ['http:', 'https:'].includes(resolved.protocol) || /^data:application\/pdf;base64,/i.test(source) ? url : undefined;
   } catch {
     return undefined;
   }
