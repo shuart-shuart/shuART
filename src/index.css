@@ -403,3 +403,29 @@
  .index-filter-sheet { max-width:520px; max-height:80dvh; border-radius:6px; padding:20px 24px 24px; transform:none!important; }
  .index-sheet-grabber,.index-sheet-sort { display:none; }
 }
+
+/* Keep the Index introduction as quiet as the About kicker. */
+.index-refinement .index-intro h1 {
+  font-family:var(--font-sans);
+  font-size:12px;
+  font-weight:400;
+  line-height:1.5;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#595959;
+  margin-bottom:8px;
+}
+.index-refinement .index-intro-copy {
+  font-size:12px;
+  line-height:1.65;
+  letter-spacing:.02em;
+  color:#595959;
+}
+@media(min-width:860px) {
+  /* Years occupy the margin; titles and rules begin on the main text axis. */
+  .index-directory .col-year { width:var(--index-year-gutter); }
+  .index-directory :is(th,td):nth-child(2) { padding-left:0; }
+  .index-directory-row { border-bottom:0; }
+  .index-directory-row td:not(:first-child) { border-bottom:1px solid rgb(0 0 0 / .1); }
+  .index-directory thead th:first-child { box-shadow:none; }
+}
