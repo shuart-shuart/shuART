@@ -25,7 +25,7 @@ export function EntryTitle({ entry, primaryClassName, chineseClassName, inline =
 }) {
   const { chinese, english } = splitEntryTitle(entry);
   return <>
-    {chinese && <span lang={entry.titleZhLang || (/[觸窯臨摹]/u.test(chinese)?'zh-Hant':'zh-Hans')} className={`${inline ? 'inline' : 'block'} break-words ${english ? chineseClassName : primaryClassName}`}>{chinese}</span>}
+    {chinese && <span lang={entry.titleZhLang || (/[觸窯臨]/u.test(chinese)?'zh-Hant':'zh-Hans')} className={`${inline ? 'inline' : 'block'} break-words ${english ? chineseClassName : primaryClassName}`}>{chinese}</span>}
     {inline && chinese && english && ' '}
     {english && <span className={`${inline ? 'inline' : 'block'} break-words ${primaryClassName}`}>{english}</span>}
   </>;

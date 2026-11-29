@@ -47,6 +47,7 @@ test('footer uses contact links and content-publish dates, without duplicating a
  assert.equal(contentPublishDate('invalid'),'');
 });
 test('traditional title overrides and known traditional titles select the correct language',()=>{
+ assert.match(render(React.createElement(EntryTitle,{entry:{title:'临摹 copying'},inline:true,primaryClassName:'font-editorial',chineseClassName:'font-editorial'})),/lang="zh-Hans"/);
  for(const entry of [{title:'彼觸 collecting cipher'},{title:'临摹 copying',titleZhLang:'zh-Hant' as const}]) {
   assert.match(render(React.createElement(EntryTitle,{entry,inline:true,primaryClassName:'font-editorial',chineseClassName:'font-editorial'})),/lang="zh-Hant"/);
  }
