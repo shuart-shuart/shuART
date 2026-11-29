@@ -2,6 +2,86 @@
   "version": 3,
   "entries": [
     {
+      "id": "after-notation",
+      "slug": "after-notation",
+      "title": "after notation:  copies, notes and traces",
+      "type": "project",
+      "date": "2026",
+      "datePlaceholder": false,
+      "medium": "solo exhibition",
+      "dimensions": "RM Gallery, Auckland",
+      "shortDescription": "",
+      "credits": [],
+      "presentationHistory": [],
+      "fullText": "RM Poster_HONG Shu-ying\n\n[to be updated]\n\nRoom Sheet",
+      "images": [
+        {
+          "id": "e787f506-062b-4ae7-891f-b94838f09392",
+          "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/2accaf9cf4b7712e3da871aa86d8abd291ce90bfbd93b943806787266c39caf5.jpg",
+          "caption": "",
+          "alt": "RM Poster_HONG Shu-ying",
+          "credit": ""
+        }
+      ],
+      "blocks": [
+        {
+          "id": "block-mx26t3n4-daw7",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "e787f506-062b-4ae7-891f-b94838f09392",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/2accaf9cf4b7712e3da871aa86d8abd291ce90bfbd93b943806787266c39caf5.jpg",
+              "caption": "",
+              "alt": "RM Poster_HONG Shu-ying",
+              "credit": ""
+            }
+          ],
+          "layout": "stacked"
+        },
+        {
+          "id": "text-1795840873925-1",
+          "type": "text",
+          "content": "[to be updated]"
+        },
+        {
+          "id": "block-mx1r02ny-y8mi",
+          "type": "document_reader",
+          "title": "Room Sheet",
+          "sourceType": "pdf",
+          "pageType": "individual_pages",
+          "pages": [],
+          "pdfUrl": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/3ed89e5ac9d36d4e73337476e3c327cf0fbfcb43019b74eea4a211ea8a409b67.pdf",
+          "pdfFileName": "RM Room Sheet - Shu-ying Hong (Space R).pdf",
+          "pdfFileSize": "277 KB",
+          "originalFileUrl": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/3ed89e5ac9d36d4e73337476e3c327cf0fbfcb43019b74eea4a211ea8a409b67.pdf",
+          "originalFileName": "RM Room Sheet - Shu-ying Hong (Space R).pdf",
+          "allowDownload": true
+        }
+      ],
+      "tagIds": [
+        "tag-score",
+        "tag-learning",
+        "tag-jianpu",
+        "tag-archives"
+      ],
+      "subjects": [
+        "scores and notation",
+        "learning? pedagogy?",
+        "jianpu",
+        "archives and records"
+      ],
+      "associatedProjectIds": [],
+      "relatedEntryIds": [
+        "bichu",
+        "biji"
+      ],
+      "status": "published",
+      "isDevelopingWork": false,
+      "createdAt": "2026-11-28T04:41:44.440Z",
+      "updatedAt": "2026-11-29T18:45:28.627Z"
+    },
+    {
       "id": "process-roving-ideas",
       "slug": "process-roving-ideas",
       "title": "Process: Roving Ideas",
