@@ -4,7 +4,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import type { Tag } from '../types';
 interface Props { subjects:Tag[]; maxVisible?:number; entryTitle:string; entrySlug:string; onSubjectClick:(event:React.MouseEvent<HTMLAnchorElement>,tag:Tag)=>void; onEntryClick:(event:React.MouseEvent<HTMLAnchorElement>)=>void; }
 /** Fit whole labels and the overflow link, without clipping text or focus targets. */
-export function IndexCardSubjects({subjects,entryTitle,entrySlug,onSubjectClick,onEntryClick,maxVisible=2}:Props){
+export function IndexCardSubjects({subjects,entryTitle,entrySlug,onSubjectClick,onEntryClick,maxVisible=Infinity}:Props){
  const container=useRef<HTMLDivElement>(null);
  const [visible,setVisible]=useState(Math.min(subjects.length,maxVisible,2));
  const [revision,setRevision]=useState(0);
