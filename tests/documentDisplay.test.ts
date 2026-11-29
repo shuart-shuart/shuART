@@ -20,7 +20,7 @@ test('download-only documents render a file link without mounting the inline rea
   const html = renderToStaticMarkup(createElement(DocumentReader, { block: { ...document, displayMode: 'download_only' } }));
   assert.match(html, /some annotated notes/);
   assert.match(html, /Download a copy/);
-  assert.match(html, /href="\/media\/notes\.pdf" download="notes\.pdf"/);
+  assert.match(html, /href="https:\/\/raw\.githubusercontent\.com\/shuart-shuart\/shuART\/main\/public\/media\/notes\.pdf" download="notes\.pdf"/);
   assert.doesNotMatch(html, /Loading document|Document reader for|iframe|canvas/);
   assert.match(renderToStaticMarkup(createElement(DocumentReader, { block: document })), /Loading document/);
 });
