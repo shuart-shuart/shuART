@@ -47,7 +47,8 @@ test('About has one lead h1, separate statement numbers, preserved credentials a
   settings.about!.sections.find(s=>s.id==='structure')!.items[0].text='A **shared system** stays useful.';
   const html=renderToStaticMarkup(React.createElement(AboutView,{siteSettings:settings,onNavigateView(){}}));
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
-  assert.match(html,/About · b\. 1997/);
+  assert.ok(html.includes('class="about-label mb-4">About</p>'));
+  assert.doesNotMatch(html, /b\. 1997/);
   assert.ok(html.includes('hoards images and stories'));
   assert.doesNotMatch(html,/>1\] I think/);
   assert.match(html,/<strong[^>]*font-medium[^>]*>shared system<\/strong>/);

@@ -28,7 +28,7 @@ test('tiles retain complete, independent subject links within a two-line contain
   assert.ok(!card.includes('truncate'));
   assert.ok(!card.includes('Open →'));
   assert.ok(page.replace(/<[^>]+>/g,'').includes('1 entry'));
-  assert.ok(page.includes('placeholder="Search the archive"'));
+  assert.ok(page.includes('placeholder="search the index"'));
   assert.ok(page.includes('Filter by subjects'));
   assert.ok(page.includes('aria-haspopup="dialog"'));
   assert.ok(page.indexOf('Filter by subjects') < page.indexOf('<article'));

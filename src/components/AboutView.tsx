@@ -80,7 +80,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
         {credentials}
       </aside>
       <header className="about-lead">
-        <p className="about-label mb-4">About · b. 1997</p>
+        <p className="about-label mb-4">About</p>
         <h1 className="font-editorial font-normal text-black/90">{chineseText(render(lead))}</h1>
       </header>
       <section ref={bioRef} aria-label="Biography" className="about-bio about-prose">
