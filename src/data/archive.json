@@ -7439,7 +7439,7 @@
         "visible": true
       }
     ],
-    "updatedAt": "2026-11-29T17:13:55.613Z",
+    "updatedAt": "2026-11-29T20:03:50.943Z",
     "updatedBy": "work@anotherunit.xyz",
     "index": {
       "title": "An evolving index",
@@ -7515,7 +7515,12 @@
         "id": "art-books",
         "destination": "tag/tag-books",
         "aliases": [
-          "art books"
+          "art books",
+          "artist books",
+          "photo book",
+          "photobooks",
+          "zines",
+          "publication"
         ]
       },
       {
