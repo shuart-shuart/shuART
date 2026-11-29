@@ -94,6 +94,27 @@ test('changed content stops before any writes; unchanged content creates no comm
   assert.equal(calls.some(c=>c.method!=='GET'),false);
 });
 
+test('reviews the merged public changes before any writes and leaves a cancelled draft intact', async () => {
+  setup(); await connect(); calls = [];
+  contentSha = 'someone-else-updated';
+  remote.entries[1].title = 'Remote title';
+  const draft = bundle();
+  draft.entries[0].title = 'Edited title';
+  draft.entries[0].notesForArtist = 'Private note';
+  draft.entries.push({ ...draft.entries[0], id: 'private', slug: 'private', title: 'Private draft', status: 'draft' });
+  draft.tags[0].label = 'Copies';
+  draft.settings.about!.title = 'Updated About';
+  await assert.rejects(publishArchive(draft, 'content-old', undefined, changes => {
+    assert.deepEqual(changes, ['1 entry updated · Edited title', '1 subject updated · Copies', 'About updated']);
+    assert.equal(calls.some(call => call.method !== 'GET'), false);
+    return false;
+  }), /Publishing cancelled/);
+  assert.equal(calls.some(call => call.method !== 'GET'), false);
+  assert.equal(draft.entries[0].notesForArtist, 'Private note');
+  await publishArchive(draft, 'content-old');
+  assert.equal(calls.at(-1)?.method, 'PATCH');
+});
+
 test('ref rejection never forces an update and does not modify caller draft', async () => {
   setup(); await connect(); rejectRef=true;
   const draft=bundle(); draft.entries[0].title='new';
