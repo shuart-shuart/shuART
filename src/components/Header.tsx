@@ -1,3 +1,4 @@
+import {routePath} from '../services/routes';
 import React from 'react';
 import { Shuffle } from 'lucide-react';
 import { CvLinks } from './CvLinks';
@@ -36,14 +37,14 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="max-w-7xl mx-auto px-5 sm:px-8 py-4 sm:py-5 flex flex-col min-[860px]:flex-row flex-wrap items-baseline justify-between gap-x-8 gap-y-2.5">
         {/* Left: Artist Name (no subtitle) */}
         <div>
-          <button
-            onClick={() => onNavigateView('index')}
+          <a href="/"
+            onClick={event => { if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();onNavigateView('index');} }}
             className="text-left"
           >
             <span className="font-editorial text-2xl text-black tracking-tight">
               Hong Shu-ying <span lang="zh-Hans" className="font-normal text-black/80 whitespace-nowrap">方舒颖</span>
             </span>
-          </button>
+          </a>
         </div>
 
         {/* Navigation: Quiet text links rendered in custom order, wraps cleanly to second row on narrow screens */}
@@ -77,8 +78,8 @@ export const Header: React.FC<HeaderProps> = ({
 
             return (
               <React.Fragment key={item.id}>
-              <button
-                onClick={() => onNavigateView(item.view)}
+              <a href={routePath(item.view)}
+                onClick={event => {if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();onNavigateView(item.view);}}}
                 className={`transition-colors py-0.5 relative ${
                   isNoWrap ? 'whitespace-nowrap' : ''
                 } ${
@@ -88,7 +89,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 {item.label}
-              </button>
+              </a>
               {item.view === 'about' && about && <CvLinks content={about} />}
               </React.Fragment>
             );

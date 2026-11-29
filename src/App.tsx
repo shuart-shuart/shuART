@@ -1,3 +1,5 @@
+import {pageMetadata,updatePageMetadata} from './services/seo';
+import {currentRoute, navigateRoute, routePath} from './services/routes';
 import { fontVariables, loadGoogleFont, resolveFonts } from './services/siteFonts';
 import { entryMatches, canonicalizeEntryIds } from './services/entryIdentity';
 import { ArchiveBundle } from './services/githubPublishing';
@@ -123,20 +125,20 @@ export default function App() {
         setSelectedEntrySlug(null);
         setSelectedTagId(null);
         setCurrentView('entry');
-        window.location.hash = `#entry/${slugOrId}`;
+        navigateRoute(`#entry/${slugOrId}`);
         return;
       }
 
       setSelectedEntrySlug(target.slug);
       setSelectedTagId(null);
       setCurrentView('entry');
-      window.location.hash = `#entry/${target.slug}`;
+      navigateRoute(`#entry/${target.slug}`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       setSelectedEntrySlug(slugOrId);
       setSelectedTagId(null);
       setCurrentView('entry');
-      window.location.hash = `#entry/${slugOrId}`;
+      navigateRoute(`#entry/${slugOrId}`);
     }
   }, [entries, isEditorLoggedIn]);
 
@@ -152,7 +154,7 @@ export default function App() {
     setSelectedTagId(targetId);
     setSelectedEntrySlug(null);
     setCurrentView('tag');
-    window.location.hash = `#tag/${targetId}`;
+    navigateRoute(`#tag/${targetId}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [tags]);
 
@@ -174,7 +176,8 @@ export default function App() {
   // URL Hash Routing with Show Wander protection & redirects
   useEffect(() => {
     const handleHash = () => {
-      const hash = window.location.hash.replace(/^#\/?/, '');
+      const hash = currentRoute();
+      if(window.location.hash && hash!=='editor' && hash!=='wander' && hash!=='ss') window.history.replaceState(null,'',routePath(hash));
       if (!hash || hash === 'index') {
         setCurrentView('index');
         setSelectedEntrySlug(null);
@@ -184,7 +187,7 @@ export default function App() {
         setCurrentView('index');
         setSelectedEntrySlug(null);
         setSelectedTagId(null);
-        window.location.hash = '#index';
+        navigateRoute('#index');
       } else if (hash === 'ss') {
         // Redirect legacy #ss route to the SS project entry
         handleSelectEntry('ss-between-books-and-libraries');
@@ -201,7 +204,7 @@ export default function App() {
           setCurrentView('index');
           setSelectedEntrySlug(null);
           setSelectedTagId(null);
-          window.location.hash = '';
+          navigateRoute('');
         }
       } else if (hash === 'editor') {
         if (isEditorLoggedIn) {
@@ -228,14 +231,15 @@ export default function App() {
         setSelectedTagId(tagId);
         setSelectedEntrySlug(null);
         setCurrentView('tag');
-        window.location.hash = `#tag/${tagId}`;
+        navigateRoute(`#tag/${tagId}`);
       }
     };
 
     window.addEventListener('hashchange', handleHash);
+    window.addEventListener('popstate', handleHash);
     handleHash();
 
-    return () => window.removeEventListener('hashchange', handleHash);
+    return () => {window.removeEventListener('hashchange', handleHash);window.removeEventListener('popstate', handleHash);};
   }, [isEditorLoggedIn, siteSettings.showWander, handleRandomWander, handleSelectEntry]);
 
   const navigateToView = (view: ViewMode) => {
@@ -244,7 +248,7 @@ export default function App() {
     setCurrentView(view);
     setSelectedEntrySlug(null);
     setSelectedTagId(null);
-    window.location.hash = view === 'index' ? '' : `#${view}`;
+    navigateRoute(view === 'index' ? '' : `#${view}`);
     if (view !== 'index') window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -261,7 +265,7 @@ export default function App() {
     setSiteSettings(draft.settings);
     setIsEditorLoggedIn(true);
     setCurrentView('editor');
-    window.location.hash = '#editor';
+    navigateRoute('#editor');
   };
 
   const handleEditorSignOut = () => {
@@ -304,7 +308,7 @@ export default function App() {
 
       if (isCurrentViewedEntry) {
         setSelectedEntrySlug(savedEntry.slug);
-        window.location.hash = `#entry/${savedEntry.slug}`;
+        navigateRoute(`#entry/${savedEntry.slug}`);
       }
     }
   };
@@ -413,6 +417,10 @@ export default function App() {
       return hasTagId;
     });
   }, [currentActiveTag, visibleEntries]);
+
+  useEffect(()=>{
+    if(!isLoading)updatePageMetadata(pageMetadata(currentView==='entry'?`entry/${selectedEntrySlug}`:currentView==='tag'?`tag/${selectedTagId}`:currentView,entries,tags,siteSettings));
+  },[isLoading,currentView,selectedEntrySlug,selectedTagId,entries,tags,siteSettings]);
 
   if (isLoading) {
     return (

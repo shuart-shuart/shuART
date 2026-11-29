@@ -1,3 +1,4 @@
+import {routePath} from '../services/routes';
 import { connectionDescription } from '../services/connectionDescription';
 import { ArtworkImage } from './ArtworkImage';
 import { HtmlContent } from './HtmlContent';
@@ -325,7 +326,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
                 </span>
                 <div>
                   <a
-                    href={`#entry/${item.slug}`}
+                    href={routePath(`#entry/${item.slug}`)}
                     onClick={event => {
                       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                       event.preventDefault();

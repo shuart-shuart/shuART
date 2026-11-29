@@ -1,3 +1,4 @@
+import {routePath} from '../services/routes';
 import { ArtworkImage } from './ArtworkImage';
 import { sortIndexEntries, type IndexSort, type IndexSortKey } from '../services/indexSorting';
 import { DEFAULT_INDEX } from '../data/siteContent';
@@ -277,7 +278,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
                   {/* Title & Chinese */}
                   <td className="py-4 px-4 align-baseline">
                     <div>
-                      <a href={`#entry/${entry.slug}`} onClick={event=>followEntry(event,entry.slug)} className="block leading-[1.2] focus-visible:underline underline-offset-2">
+                      <a href={routePath(`#entry/${entry.slug}`)} onClick={event=>followEntry(event,entry.slug)} className="block leading-[1.2] focus-visible:underline underline-offset-2">
                         <EntryTitle inline entry={entry} primaryClassName="font-editorial text-[15px] sm:text-base text-black group-hover:underline" chineseClassName="font-editorial text-[15px] sm:text-base text-black/70 group-hover:underline" />
                       </a>
                       {entry.isDevelopingWork && (
@@ -337,7 +338,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
             >
               <div>
                 {thumbnail ? (
-                  <a href={`#entry/${entry.slug}`} onClick={event => followEntry(event, entry.slug)} className="index-image-area block -mx-4 -mt-4 mb-4" aria-label={`Open ${entry.title}`}>
+                  <a href={routePath(`#entry/${entry.slug}`)} onClick={event => followEntry(event, entry.slug)} className="index-image-area block -mx-4 -mt-4 mb-4" aria-label={`Open ${entry.title}`}>
                     <ArtworkImage
                       thumbnail
                       src={thumbnail.url}
@@ -348,7 +349,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
                     />
                   </a>
                 ) : (
-                  <a href={`#entry/${entry.slug}`} onClick={event => followEntry(event, entry.slug)} aria-label={`Open ${formattedTextToPlainText(entry.title)}`}
+                  <a href={routePath(`#entry/${entry.slug}`)} onClick={event => followEntry(event, entry.slug)} aria-label={`Open ${formattedTextToPlainText(entry.title)}`}
                     className="index-type-card index-image-area -mx-4 -mt-4 mb-4 flex flex-col justify-between gap-5 p-6 focus-visible:underline">
                     <div className="flex flex-wrap items-baseline justify-between gap-2 text-[11px] font-mono-quiet tracking-wider text-black/65">
                       <span className="capitalize">{entry.type}{entry.date ? ` · ${entry.date}` : ''}</span>
@@ -378,7 +379,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
                 </div>
 
                 <h3 className="leading-[1.2] mt-2">
-                  <a href={`#entry/${entry.slug}`} onClick={event=>followEntry(event,entry.slug)} className="block focus-visible:underline underline-offset-2">
+                  <a href={routePath(`#entry/${entry.slug}`)} onClick={event=>followEntry(event,entry.slug)} className="block focus-visible:underline underline-offset-2">
                     <EntryTitle inline entry={entry} primaryClassName="font-editorial text-[15px] sm:text-base text-black group-hover:underline" chineseClassName="font-editorial text-[15px] sm:text-base text-black/70 group-hover:underline" />
                   </a>
                 </h3></>}

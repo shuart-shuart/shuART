@@ -13,11 +13,11 @@ test('tiles retain complete, independent subject links within a two-line contain
     state: { searchQuery: '', selectedType: 'all', displayMode: 'cards', sort: null },
   }));
   const card = page.match(/<article\b[\s\S]*?<\/article>/)?.[0] || '';
-  assert.ok(card.includes('href="#tag/tag-0"'));
+  assert.ok(card.includes('href="/tag/tag-0/"'));
   assert.ok(card.includes('time and the durational'));
-  assert.ok(card.includes('href="#tag/tag-1"'));
+  assert.ok(card.includes('href="/tag/tag-1/"'));
   assert.ok(card.includes('books and bookish things'));
-  assert.ok(card.includes('href="#tag/tag-2"')); // Width fitting runs after browser layout.
+  assert.ok(card.includes('href="/tag/tag-2/"')); // Width fitting runs after browser layout.
 
   assert.ok(card.includes('class="block w-full h-auto"'));
   assert.ok(!card.includes('object-cover'));

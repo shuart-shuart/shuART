@@ -5,8 +5,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    // Hash routes allow relative assets on both a custom domain and /shuART/.
-    base: './',
+    // Absolute assets also resolve on generated entry and subject pages.
+    base: '/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

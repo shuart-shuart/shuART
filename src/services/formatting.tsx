@@ -1,3 +1,4 @@
+import {routePath} from './routes';
 import { entryMatches } from './entryIdentity';
 import React from 'react';
 import { Entry } from '../types';
@@ -113,7 +114,7 @@ export function renderFormattedText(
         elements.push(
           <a
             key={`link-${keyCounter++}`}
-            href={rawUrl.startsWith('#') ? rawUrl : `#entry/${resolvedSlug}`}
+            href={routePath(rawUrl.startsWith('#') ? rawUrl : `#entry/${resolvedSlug}`)}
             className={linkClassName}
             title={`Go to entry: ${resolvedSlug}`}
           >
@@ -185,7 +186,7 @@ export function renderFormattedText(
         elements.push(
           <a
             key={`wiki-${keyCounter++}`}
-            href={`#entry/${found.slug}`}
+            href={routePath(`#entry/${found.slug}`)}
             className={linkClassName}
             title={`Go to entry: ${found.title}`}
           >

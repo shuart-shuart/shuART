@@ -1,3 +1,4 @@
+import {routePath} from '../services/routes';
 import { HtmlContent } from './HtmlContent';
 import { WebsiteEmbed } from './WebsiteEmbed';
 import { entryTags } from '../services/canonicalTags';
@@ -149,7 +150,7 @@ export const TagView: React.FC<TagViewProps> = ({
             {associatedEntries.map((entry) => (
               <a
                 key={entry.id}
-                href={`#entry/${entry.slug}`}
+                href={routePath(`#entry/${entry.slug}`)}
                 onClick={event => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); onSelectEntry(entry.slug); }}
                 className="group cursor-pointer p-6 border border-black/10 hover:border-black transition-all bg-white flex flex-col justify-between space-y-3"
               >
