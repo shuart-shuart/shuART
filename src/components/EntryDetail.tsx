@@ -81,7 +81,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
   return (
     <article className="max-w-4xl mx-auto px-5 sm:px-8 py-5 sm:py-7 animate-fadeIn">
       {/* Top Back / Action bar */}
-      <div className="flex flex-wrap justify-between items-center gap-3 mb-6 text-xs font-mono-quiet text-black/65">
+      <div className="entry-back sticky z-20 bg-white py-3 flex flex-wrap justify-between items-center gap-3 mb-6 text-sm font-mono-quiet text-black/65">
         <button
           onClick={onNavigateBack}
           className="hover:text-black flex items-center gap-1"
@@ -318,7 +318,8 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
           <ul className={`grid grid-cols-1 ${connections.length > 1 ? 'md:grid-cols-2' : ''} gap-x-8 gap-y-4`}>
             {connections.map(item => {
               const description = connectionDescription(item);
-              return <li key={item.id} className="px-3 py-3 hover:bg-black/5 focus-within:bg-black/5 transition-colors space-y-1">
+              const image = getEntryBlocks(item).flatMap(block => block.type === 'image_gallery' ? block.images : []).find(image=>image.url);
+              return <li key={item.id} className="connection-card px-3 py-3 hover:bg-black/5 focus-within:bg-black/5 transition-colors space-y-1">
                 <span className="block reference-label font-mono-quiet text-black/60 capitalize">
                   {item.type}
                 </span>
@@ -332,7 +333,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
                     }}
                     className="group leading-tight focus-visible:underline underline-offset-2"
                   >
-                    <EntryTitle inline entry={item} primaryClassName="connection-title font-editorial text-black group-hover:underline" chineseClassName="connection-title font-editorial text-black/70 group-hover:underline" />
+                    <span className="connection-thumb">{image ? <ArtworkImage thumbnail src={image.url} alt="" loading="lazy" className="w-full h-full object-contain"/> : <span className="font-editorial text-sm">{formattedTextToPlainText(item.titleZh || item.title)}</span>}</span><EntryTitle inline entry={item} primaryClassName="connection-title font-editorial text-black group-hover:underline" chineseClassName="connection-title font-editorial text-black/70 group-hover:underline" />
                   </a>
                 </div>
                 {description && (

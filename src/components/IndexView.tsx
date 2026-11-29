@@ -58,7 +58,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
   initialType = 'all',
   state, onStateChange,
 }) => {
-  const [browsePanel, setBrowsePanel] = useState<'subjects' | 'search' | null>(null);
+  const [browsePanel, setBrowsePanel] = useState<'subjects' | 'search' | null>('subjects');
   const searchRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (browsePanel === 'search') searchRef.current?.focus(); }, [browsePanel]);
   const controlsRef = useStickyHeight<HTMLDivElement>('--index-controls-height');
@@ -160,8 +160,8 @@ export const IndexView: React.FC<IndexViewProps> = ({
       {/* Controls & Filters Bar */}
       <div ref={controlsRef} className="sticky z-20 bg-white border-y border-black/10 py-2 sm:py-3 my-6 space-y-2 sm:space-y-3 font-sans text-sm" style={{top:'var(--site-header-height, 80px)'}}>
         {/* Shared compact browsing controls on desktop and mobile. */}
-          <div className="flex items-center gap-2 md:gap-4 text-xs font-mono-quiet justify-end">
-            <button type="button" className={`${browsePanel === 'search' ? 'hidden sm:flex' : 'flex'} mr-auto shrink-0 min-h-11 items-center gap-2 text-xs font-sans text-left`} aria-expanded={browsePanel === 'subjects'} aria-controls="index-subjects" onClick={() => setBrowsePanel(value => value === 'subjects' ? null : 'subjects')}>Browse subjects <ChevronDown size={14} aria-hidden="true" className={browsePanel === 'subjects' ? 'rotate-180' : ''} /></button>
+          <div className="flex items-center gap-2 md:gap-4 text-[13px] font-mono-quiet justify-end">
+
         <div id="index-search" className="min-w-0 flex-1 max-w-lg" hidden={browsePanel !== 'search'}>
           <div className="relative w-full">
             <input ref={searchRef} type="search" aria-label="Search entries" value={searchQuery} onChange={event => setSearchQuery(event.target.value)}
@@ -181,7 +181,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
                   displayMode === 'directory' ? 'text-black border-black' : 'text-black/60 border-transparent hover:text-black'
                 }`}
               >
-                <List size={18} strokeWidth={1.5} aria-hidden="true" />
+                List
               </button>
               <button
                 onClick={() => setDisplayMode('cards')}
@@ -192,20 +192,13 @@ export const IndexView: React.FC<IndexViewProps> = ({
                   displayMode === 'cards' ? 'text-black border-black' : 'text-black/60 border-transparent hover:text-black'
                 }`}
               >
-                <LayoutGrid size={18} strokeWidth={1.5} aria-hidden="true" />
+                Tiles
               </button>
             </div>
           </div>
 
-        <ul id="index-subjects" aria-label="Subjects, longest labels first" className="list-none pb-2 text-sm font-sans text-black/65" hidden={browsePanel !== 'subjects'} style={{ display: browsePanel === 'subjects' ? undefined : 'none' }}>
-          {availableTags.map(item => <li key={item.id} className="max-w-full"><button type="button" onClick={() => { if (onFilterBySubject) onFilterBySubject(item.label); else onSelectTag?.(item.id); setBrowsePanel(null); }} aria-pressed={selectedSubject === item.label || selectedSubject === item.id}
-            className="inline-flex min-h-7 max-w-full items-baseline gap-1.5 py-0.5 text-left font-sans text-sm text-black/65 hover:text-black underline decoration-dotted underline-offset-4 aria-pressed:decoration-solid">
-            <span>{item.label}</span><span className="shrink-0 text-xs">({item.count})</span>
-          </button></li>)}
-        </ul>
-
         {/* Type filters (Clean typographic zero-pill discipline) */}
-        <div className="flex items-center gap-x-3 sm:gap-x-5 gap-y-2 flex-wrap text-xs font-mono-quiet">
+        <div className="flex items-center gap-x-3 sm:gap-x-5 gap-y-2 flex-wrap text-[13px] font-mono-quiet">
           <span className="text-black/60 uppercase tracking-wider text-xs">Type:</span>
           {TYPE_OPTIONS.map((opt) => {
             const isActive = selectedType === opt.value;
@@ -226,7 +219,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
         </div>
 
         {displayMode === 'cards' && (
-          <div className="flex flex-wrap items-center gap-4 text-xs font-mono-quiet text-black/60">
+          <div className="flex flex-wrap items-center gap-4 text-[13px] font-mono-quiet text-black/60">
             <span>Sort:</span>
             {sortControl('title', 'Title')}
             {sortControl('year', 'Year')}
@@ -236,7 +229,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
 
         {/* Active subject indicator */}
         {selectedSubject && (
-          <div className="flex items-center gap-2 pt-1 text-xs font-mono-quiet text-black/80">
+          <div className="flex items-center gap-2 pt-1 text-[13px] font-mono-quiet text-black/80">
             <span>Filtered by subject:</span>
             <span className="font-editorial italic text-black font-medium">"{selectedSubject}"</span>
             <button
@@ -249,12 +242,23 @@ export const IndexView: React.FC<IndexViewProps> = ({
         )}
       </div>
 
+      <section className="mb-6" aria-label="Browse by subject">
+            <button type="button" className="flex items-center gap-2 text-sm font-sans text-left mb-3" aria-expanded={browsePanel === 'subjects'} aria-controls="index-subjects" onClick={() => setBrowsePanel(value => value === 'subjects' ? null : 'subjects')}>Browse by subject <ChevronDown size={14} aria-hidden="true" className={browsePanel === 'subjects' ? 'rotate-180' : ''} /></button>
+        <ul id="index-subjects" aria-label="Subjects, longest labels first" className="flex flex-wrap gap-2 pb-2 list-none text-sm font-sans text-black/75" hidden={browsePanel !== 'subjects'} style={{ display: browsePanel === 'subjects' ? undefined : 'none' }}>
+          {availableTags.map(item => <li key={item.id} className="max-w-full"><button type="button" onClick={() => { if (onFilterBySubject) onFilterBySubject(item.label); else onSelectTag?.(item.id); setBrowsePanel(null); }} aria-pressed={selectedSubject === item.label || selectedSubject === item.id}
+            className="inline-flex min-h-9 max-w-full items-baseline gap-1.5 px-3 py-1.5 rounded border border-black/25 text-left font-sans text-sm text-black/75 hover:text-black aria-pressed:bg-black/5">
+            <span>{item.label}</span><span className="shrink-0 text-xs">({item.count})</span>
+          </button></li>)}
+        </ul>
+
+      </section>
+
       {/* Directory Mode (Table / Clean Line Format) */}
       {displayMode === 'directory' ? (
         <div>
           <table className="w-full table-fixed text-left text-sm font-sans border-collapse index-directory">
             <thead>
-              <tr className="border-b border-black/20 text-xs font-mono-quiet text-black/60 uppercase tracking-wider">
+              <tr className="border-b border-black/20 text-[13px] font-mono-quiet text-black/60 uppercase tracking-wider">
                 <th aria-sort={sort?.key === 'title' ? sort.direction : 'none'} className="py-3 px-4 font-normal w-[60%] sm:w-[50%] md:w-[50%] lg:w-[38%]">{sortControl('title', 'Title')}</th>
                 <th aria-sort={sort?.key === 'type' ? sort.direction : 'none'} className="py-3 px-1 sm:px-4 font-normal w-[20%] sm:w-[25%] md:w-[15%] lg:w-[12%]">{sortControl('type', 'Type')}</th>
                 <th aria-sort={sort?.key === 'year' ? sort.direction : 'none'} className="py-3 px-1 sm:px-4 font-normal w-[20%] sm:w-[25%] md:w-[15%] lg:w-[12%]">{sortControl('year', 'Year')}</th>
@@ -276,7 +280,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
                         <EntryTitle inline entry={entry} primaryClassName="font-editorial text-[15px] sm:text-base text-black group-hover:underline" chineseClassName="font-editorial text-[15px] sm:text-base text-black/70 group-hover:underline" />
                       </a>
                       {entry.isDevelopingWork && (
-                        <div className="text-xs font-mono-quiet text-[#c18f32] italic mt-1">
+                        <div className="text-[13px] font-mono-quiet text-[#c18f32] italic mt-1">
                           [study / fragment]
                         </div>
                       )}
@@ -284,12 +288,12 @@ export const IndexView: React.FC<IndexViewProps> = ({
                   </td>
 
                   {/* Type */}
-                  <td className="py-4 px-1 sm:px-4 align-baseline text-xs sm:text-xs font-mono-quiet text-black/60 capitalize index-entry-type">
+                  <td className="py-4 px-1 sm:px-4 align-baseline text-xs sm:text-[13px] font-mono-quiet text-black/60 capitalize index-entry-type">
                     {entry.type}
                   </td>
 
                   {/* Date */}
-                  <td className="py-4 px-1 sm:px-4 align-baseline text-xs sm:text-xs font-mono-quiet text-black/60 index-entry-year">
+                  <td className="py-4 px-1 sm:px-4 align-baseline text-xs sm:text-[13px] font-mono-quiet text-black/60 index-entry-year">
                     {entry.date || '—'}
                   </td>
 
@@ -317,14 +321,14 @@ export const IndexView: React.FC<IndexViewProps> = ({
         </div>
       ) : (
         /* Thumbnail Tiles Mode */
-        <div className="index-masonry pt-4">
+        <div className="index-card-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 pt-4">
           {sortedEntries.map((entry, index) => {
             const thumbnail = getEntryBlocks(entry)
               .flatMap(block => block.type === 'image_gallery' ? block.images : [])
               .find(image => image.url);
             const subjects = entryTags(entry, tags);
             return (
-            <IndexMasonryItem key={entry.id}><article
+            <article key={entry.id}
               data-entry-type={entry.type}
               style={{ '--entry-hover': TYPE_COLOUR[entry.type] } as React.CSSProperties}
               onClick={() => onSelectEntry(entry.slug)}
@@ -332,30 +336,30 @@ export const IndexView: React.FC<IndexViewProps> = ({
             >
               <div>
                 {thumbnail ? (
-                  <a href={`#entry/${entry.slug}`} onClick={event => followEntry(event, entry.slug)} className="block -mx-4 -mt-4 mb-4" aria-label={`Open ${entry.title}`}>
+                  <a href={`#entry/${entry.slug}`} onClick={event => followEntry(event, entry.slug)} className="index-image-area block -mx-4 -mt-4 mb-4" aria-label={`Open ${entry.title}`}>
                     <ArtworkImage
                       thumbnail
                       src={thumbnail.url}
                       alt={formattedTextToPlainText(thumbnail.alt || thumbnail.caption || entry.title)}
-                      className="block w-full h-auto"
+                      className="block w-full h-full object-contain"
                       loading={index < 3 ? 'eager' : 'lazy'}
                     />
                   </a>
                 ) : (
                   <a href={`#entry/${entry.slug}`} onClick={event => followEntry(event, entry.slug)} aria-label={`Open ${formattedTextToPlainText(entry.title)}`}
-                    className="index-type-card -mx-4 -mt-4 flex aspect-[4/3] flex-col justify-between gap-5 p-6 focus-visible:underline">
+                    className="index-type-card index-image-area -mx-4 -mt-4 mb-4 flex flex-col justify-between gap-5 p-6 focus-visible:underline">
                     <div className="flex flex-wrap items-baseline justify-between gap-2 text-[11px] font-mono-quiet tracking-wider text-black/65">
-                      <span className="uppercase">{entry.type}</span>{entry.date && <span>{entry.date}</span>}
+                      <span className="capitalize">{entry.type}{entry.date ? ` · ${entry.date}` : ''}</span>
                     </div>
                     <div className="space-y-2">
-                      {entry.isDevelopingWork && <p className="text-xs font-mono-quiet italic text-[#c18f32]">[study / fragment]</p>}
+                      {entry.isDevelopingWork && <p className="text-[13px] font-mono-quiet italic text-[#c18f32]">[study / fragment]</p>}
                       <h3 className="index-type-title font-normal leading-[1.05] tracking-tight group-hover:underline">
                         <EntryTitle inline entry={entry} primaryClassName="font-editorial" chineseClassName="font-editorial text-black/70" />
                       </h3>
                     </div>
                   </a>
                 )}
-                {thumbnail && <><div className="flex items-center gap-2 text-xs font-mono-quiet text-black/65">
+                {thumbnail && <><div className="flex items-center gap-2 text-[13px] font-mono-quiet text-black/65">
                   <span className="capitalize text-black font-medium">{entry.type}</span>
                   {entry.date && (
                     <>
@@ -380,7 +384,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
               </div>
 
               {/* The footer grows up to two lines of complete subject links. */}
-              <div className="mt-4 pt-3 border-t border-black/10 space-y-2 text-xs font-mono-quiet text-black/55">
+              <div className="mt-4 pt-3 border-t border-black/10 space-y-2 text-[13px] font-mono-quiet text-black/55">
                 {!!entry.associatedProjectIds?.length && <span className="inline-block max-w-full text-xs uppercase tracking-wider text-black font-medium border border-black/25 px-1">
                   {projectLookup.get(entry.associatedProjectIds[0]) || 'Project'}
                 </span>}
@@ -396,14 +400,14 @@ export const IndexView: React.FC<IndexViewProps> = ({
                     }
                   }} />
               </div>
-            </article></IndexMasonryItem>
+            </article>
             );
           })}
 
           {filteredEntries.length === 0 && (
-            <IndexMasonryItem className="col-span-full"><div className="py-16 text-center text-sm font-editorial text-black/65 italic">
+            <div className="col-span-full"><div className="py-16 text-center text-sm font-editorial text-black/65 italic">
               No entries found matching current filter or search criteria.
-            </div></IndexMasonryItem>
+            </div></div>
           )}
         </div>
       )}

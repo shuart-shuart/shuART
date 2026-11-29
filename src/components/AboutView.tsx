@@ -1,95 +1,65 @@
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { Entry, SiteSettings, ViewMode } from '../types';
 import { DEFAULT_ABOUT } from '../data/siteContent';
 import { renderFormattedText } from '../services/formatting';
 import { ScoreImage } from './ScoreImage';
 import { CvLinks } from './CvLinks';
 
-interface AboutViewProps {
-  siteSettings: SiteSettings;
-  allEntries?: Entry[];
-  onNavigateView: (view: ViewMode) => void;
-}
-
+interface AboutViewProps { siteSettings: SiteSettings; allEntries?: Entry[]; onNavigateView: (view: ViewMode) => void; }
 export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries = [] }) => {
   const content = siteSettings.about ?? DEFAULT_ABOUT;
   const [expanded, setExpanded] = useState(false);
-  const biographyId = useId();
-  const proseClassName = 'about-prose font-sans text-black/85';
-  const contactEmail = content.contactText.trim().match(/^\[[^\]]+\]\((mailto:[^)]+)\)$/i)?.[1];
-  const contactInFooter = contactEmail && siteSettings.footer?.links.some(link => link.label.trim() && link.url.trim().toLowerCase() === contactEmail.toLowerCase());
-  const render = (text: string) => renderFormattedText(text, { allEntries });
-  const paragraphs = (text: string) => text.split(/\n\s*\n/).filter(p => p.trim()).map((p, i) => (
-    <p key={i} className="whitespace-pre-line">{render(p)}</p>
-  ));
-  const biographySections = content.sections.filter(section => section.role === 'biography');
-  const hasShortBio = !!content.shortBiography?.trim();
-
-  return (
-    <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-8 sm:pt-14 pb-4 sm:pb-6 animate-fadeIn">
-      <article className="about-page space-y-12">
-        <div className="about-intro grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(240px,420px)] gap-8 lg:gap-12 items-start">
-          <div className="min-w-0 space-y-8">
-            <header className="space-y-3">
-              <h1 className="font-editorial text-[24px] sm:text-[26px] text-black font-normal tracking-tight">{render(content.title)}</h1>
-              <p className={proseClassName}>{render(content.artistName)}</p>
-            </header>
-            {(content.biography.trim() || hasShortBio || biographySections.length > 0) && <section aria-label="Biography" className={`${proseClassName} max-w-[65ch] space-y-5`}>
-              {hasShortBio && <div hidden={expanded} className="space-y-6">{paragraphs(content.shortBiography!)}</div>}
-              <div id={biographyId} hidden={hasShortBio && !expanded} className="space-y-6">
-                {paragraphs(content.biography)}
-                {biographySections.map(section => <React.Fragment key={section.id}>
-                  {section.title && <h2 className="font-editorial text-[20px] font-normal">{render(section.title)}</h2>}
-                  {section.text.trim() && <div className="space-y-6">{paragraphs(section.text)}</div>}
-                  {section.items.map(item => <div key={item.id} className="space-y-3">
-                    {item.title.trim() && <h3 className="font-sans text-[18px] font-normal">{render(item.title)}</h3>}
-                    <div className="space-y-6">{paragraphs(item.text)}</div>
-                  </div>)}
-                </React.Fragment>)}
-              </div>
-              {hasShortBio && <button type="button" aria-expanded={expanded} aria-controls={biographyId} onClick={() => setExpanded(value => !value)}
-                className="text-sm font-sans text-black/65 underline decoration-dotted underline-offset-4 hover:text-black focus-visible:outline focus-visible:outline-1">
-                {expanded ? 'Show less' : 'Read more'}
-              </button>}
-            </section>}
-          </div>
-          <figure className="w-full max-w-[420px] lg:justify-self-end space-y-2">
-            {content.introImage?.url ? <ScoreImage image={content.introImage} /> :
-              <div className="aspect-[4/3] border border-black/10 bg-black/[0.025] flex items-center justify-center" aria-label="Annotated score image slot">
-                <span className="text-xs font-mono-quiet text-black/45">Annotated score</span>
-              </div>}
-            {content.introImage?.caption && <figcaption className="text-xs font-mono-quiet text-black/60">{render(content.introImage.caption)}</figcaption>}
-          </figure>
+  const bioId = useId();
+  const bioRef = useRef<HTMLElement>(null);
+  const render = (text: string) => text.split(/(\*\*[\s\S]+?\*\*)/g).map((part,i) => part.startsWith('**') && part.endsWith('**') ? <strong key={i} className="font-medium text-black/90">{renderFormattedText(part.slice(2,-2),{allEntries})}</strong> : <React.Fragment key={i}>{renderFormattedText(part,{allEntries})}</React.Fragment>);
+  const paragraphs = (text: string) => text.split(/\n\s*\n/).filter(p=>p.trim()).map((p,i)=><p key={i} className="whitespace-pre-line">{render(p)}</p>);
+  const biographySections=content.sections.filter(s=>s.role==='biography');
+  const hasShortBio=!!content.shortBiography?.trim();
+  const name=content.title.replace(/\s*\(b\.\s*\d{4}\)\s*/i,' ').trim();
+  const lead=`${name} ${content.artistName.trim()}`;
+  const credentials=<section aria-label="Selected background" className="about-credentials">
+    {(content.highlights||[]).filter(item=>item.title.trim()||item.text.trim()).map(item=><div key={item.id} className="space-y-2">
+      {item.title.trim()&&<h2 className="about-label">{render(item.title)}</h2>}
+      {item.text.trim()&&<div className="credential-copy space-y-3">{paragraphs(item.text)}</div>}
+    </div>)}<CvLinks content={content} label="Full CV" />
+  </section>;
+  return <div className="max-w-7xl mx-auto px-5 sm:px-8 about-container animate-fadeIn">
+    <article className="about-page about-layout">
+      <aside className="about-sidebar">
+        <figure className="about-photo space-y-2">
+          {content.introImage?.url?<ScoreImage image={content.introImage}/>:<div className="h-full bg-[#f5f5f3]" aria-label="Annotated score image slot"/>}
+          {(content.introImage?.caption||content.introImage?.credit)&&<figcaption className="text-xs text-black/65">{render([content.introImage.caption,content.introImage.credit].filter(Boolean).join(' · '))}</figcaption>}
+        </figure>
+        {credentials}
+      </aside>
+      <header className="about-lead">
+        <p className="about-label mb-4">About · b. 1997</p>
+        <h1 className="font-editorial font-normal text-black/90">{render(lead)}</h1>
+      </header>
+      <section ref={bioRef} aria-label="Biography" className="about-bio about-prose">
+        {hasShortBio&&<div hidden={expanded} className="space-y-5">{paragraphs(content.shortBiography!)}</div>}
+        <div id={bioId} hidden={hasShortBio&&!expanded} className="space-y-5">
+          {paragraphs(content.biography)}
+          {biographySections.map(section=><React.Fragment key={section.id}>
+            {section.title&&<h2>{render(section.title)}</h2>}{paragraphs(section.text)}
+            {section.items.map(item=><div key={item.id} className="space-y-3">{item.title.trim()&&<h3>{render(item.title)}</h3>}{paragraphs(item.text)}</div>)}
+          </React.Fragment>)}
         </div>
-
-        {!!content.highlights?.length && <section aria-label="Selected background" className="border-t border-black/10 pt-8 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {content.highlights.map(item => <div key={item.id} className="space-y-3">
-              <h2 className="text-xs font-mono-quiet uppercase tracking-wider text-black/60">{render(item.title)}</h2>
-              <div className="font-sans text-base leading-relaxed text-black/85 space-y-4">{paragraphs(item.text)}</div>
+        {hasShortBio&&<button type="button" className="mt-4 text-[15px] underline underline-offset-4" aria-expanded={expanded} aria-controls={bioId} onClick={()=>{if(expanded)bioRef.current?.scrollIntoView({block:'start',behavior:'instant'});setExpanded(!expanded);}}>{expanded?'Show less ↑':'Read more ↓'}</button>}
+      </section>
+      <div className="about-statements">
+        {content.sections.filter(s=>s.id!=='cv-links'&&s.role!=='biography').map(section=><section key={section.id} className="mb-8">
+          {section.title&&<h2 className="about-label mb-5">{render(section.title)}</h2>}
+          {section.text.trim()&&<div className="about-prose mb-6 space-y-5">{paragraphs(section.text)}</div>}
+          <div className="about-statement">
+            {section.items.map((item,i)=><div key={item.id} className="about-statement-row">
+              <span className="statement-number" aria-hidden="true">{i+1}</span>
+              <div><h3 className="statement-heading"><span className="sr-only">{i+1}. </span>{render(item.title.replace(/^\s*\d+\]\s*/,'').replace(/\s*\n\s*/g,' '))}</h3><div className="about-prose mt-3 space-y-5">{paragraphs(item.text)}</div></div>
             </div>)}
           </div>
-          <CvLinks content={content} label="Full CV" />
-        </section>}
-
-        {content.sections.filter(section => section.id !== 'cv-links' && section.role !== 'biography').map(section => {
-          const statement = section.role === 'statement' || section.id === 'structure';
-          return <section key={section.id} className={`${proseClassName} pt-8 border-t border-black/10 space-y-6`}>
-            {section.title && <h2 className="font-editorial text-[18px] sm:text-[20px] text-black font-normal">{render(section.title)}</h2>}
-            {section.text.trim() && <div className="space-y-6 max-w-[65ch]">{paragraphs(section.text)}</div>}
-            {section.items.length > 0 && <div className={statement ? 'about-statement' : 'space-y-8 max-w-[65ch]'}>
-              {section.items.map(item => <div key={item.id} className={statement ? 'about-statement-row' : 'space-y-3.5'}>
-                {item.title.trim() && <h3 className="font-sans text-[18px] leading-[1.4] font-normal tracking-[-0.015em] text-black">{render(item.title)}</h3>}
-                <div className="space-y-6">{paragraphs(item.text)}</div>
-              </div>)}
-            </div>}
-          </section>;
-        })}
-        {content.contactText.trim() && !contactInFooter && <section className={`${proseClassName} pt-8 border-t border-black/10 space-y-3`}>
-          <h2 className="font-mono-quiet text-[14px] uppercase tracking-wider text-black/60">{render(content.contactTitle)}</h2>
-          <div className="space-y-6">{paragraphs(content.contactText)}</div>
-        </section>}
-      </article>
-    </div>
-  );
+        </section>)}
+        {content.contactText.trim() && !siteSettings.footer?.links.some(link=>content.contactText.includes(link.url)) && <section className="about-prose"><h2 className="about-label">{content.contactTitle}</h2>{paragraphs(content.contactText)}</section>}
+      </div>
+    </article>
+  </div>;
 };

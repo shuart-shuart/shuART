@@ -33,12 +33,12 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header ref={headerRef} className="border-b border-black/10 bg-white sticky top-0 z-30 transition-colors">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-4 sm:py-5 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2.5">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-4 sm:py-5 flex flex-col min-[860px]:flex-row flex-wrap items-baseline justify-between gap-x-8 gap-y-2.5">
         {/* Left: Artist Name (no subtitle) */}
         <div>
           <button
             onClick={() => onNavigateView('index')}
-            className="text-left focus:outline-none"
+            className="text-left"
           >
             <span className="font-editorial text-2xl text-black tracking-tight">
               Hong Shu-ying <span lang="zh-Hans" className="font-normal text-black/80 whitespace-nowrap">方舒颖</span>
@@ -47,7 +47,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Navigation: Quiet text links rendered in custom order, wraps cleanly to second row on narrow screens */}
-        <nav className="flex items-baseline flex-wrap gap-x-6 sm:gap-x-7 gap-y-1.5 text-sm font-sans tracking-tight">
+        <nav className="flex items-baseline flex-wrap gap-x-6 sm:gap-x-7 gap-y-1.5 text-[15px] font-sans tracking-tight">
           {items.map((item) => {
             // For wander, check both item.visible and showWander
             if (item.id === 'wander') {
@@ -64,7 +64,7 @@ export const Header: React.FC<HeaderProps> = ({
                   title="Shuffle — jump to a random entry"
                   aria-label="Shuffle — jump to a random entry"
                 >
-                  <Shuffle size={18} strokeWidth={1.5} aria-hidden="true" className="shrink-0" />
+                  <Shuffle size={18} strokeWidth={1.5} aria-hidden="true" className="shrink-0" /><span>Shuffle</span>
                 </button>
               );
             }
@@ -79,7 +79,7 @@ export const Header: React.FC<HeaderProps> = ({
               <React.Fragment key={item.id}>
               <button
                 onClick={() => onNavigateView(item.view)}
-                className={`transition-colors py-0.5 relative focus:outline-none ${
+                className={`transition-colors py-0.5 relative ${
                   isNoWrap ? 'whitespace-nowrap' : ''
                 } ${
                   isActive
