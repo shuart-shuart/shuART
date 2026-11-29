@@ -56,7 +56,8 @@
           "pdfFileSize": "277 KB",
           "originalFileUrl": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/3ed89e5ac9d36d4e73337476e3c327cf0fbfcb43019b74eea4a211ea8a409b67.pdf",
           "originalFileName": "RM Room Sheet - Shu-ying Hong (Space R).pdf",
-          "allowDownload": true
+          "allowDownload": false,
+          "displayMode": "inline"
         }
       ],
       "tagIds": [
@@ -79,7 +80,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-11-28T04:41:44.440Z",
-      "updatedAt": "2026-11-29T18:48:16.204Z"
+      "updatedAt": "2026-11-29T18:59:10.093Z"
     },
     {
       "id": "process-roving-ideas",
@@ -6652,7 +6653,7 @@
           "attribution": "organised"
         }
       ],
-      "fullText": "[title]some annotated notes[/title] is both an artist reflection note and evolving library of responses from audiences in an attempt to expand and clarify the vocabulary surrounding how we learn and circulate media and knowledge. Audiences are invited to annotate the text, agree or dispute, anything goes. After which, they can choose to bring their copy of the annotation home, leave a photocopy or leave the original with the artist.\n\nAnnotations collected during SAMres Open Studios and Spring Reprise I (Sep/Oct 2026)\n\nsome annotated notes\n\ndownload a copy, leave some annotated notes and share your copy with me!",
+      "fullText": "[title]some annotated notes[/title] is both an artist reflection note and evolving library of responses from audiences in an attempt to expand and clarify the vocabulary surrounding how we learn and circulate media and knowledge. Audiences are invited to annotate the text, agree or dispute, anything goes. After which, they can choose to bring their copy of the annotation home, leave a photocopy or leave the original with the artist.\n\nAnnotations collected during SAMres Open Studios and Spring Reprise I (Sep/Oct 2026)\n\ndownload a copy\n\nleave some annotated notes and share your copy with me!",
       "images": [
         {
           "id": "ab68a1a2-d57a-4204-8cd9-e50da883d4b2",
@@ -6800,8 +6801,7 @@
         {
           "id": "block-mx22gx03-hmkz",
           "type": "document_reader",
-          "displayMode": "download_only",
-          "title": "some annotated notes",
+          "title": "download a copy",
           "sourceType": "pdf",
           "pageType": "individual_pages",
           "pages": [],
@@ -6811,7 +6811,8 @@
           "originalFileUrl": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/6c47cce4b0c4f50d118b00db53507033b2d0989145fac6077fa7eccd27da19ea.pdf",
           "originalFileName": "annotation text_v3.pdf",
           "allowDownload": true,
-          "description": "download a copy, leave some annotated notes and share your copy with me!"
+          "description": "leave some annotated notes and share your copy with me!",
+          "displayMode": "download_only"
         }
       ],
       "tagIds": [
@@ -6843,7 +6844,391 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-11-29T11:41:35.930254Z",
-      "updatedAt": "2026-11-29T18:48:55.684Z"
+      "updatedAt": "2026-11-29T19:27:29.692Z"
+    },
+    {
+      "id": "spring-reprise",
+      "slug": "spring-reprise",
+      "title": "spring reprise: variations after 141pp",
+      "titleZh": "春风吹",
+      "type": "work",
+      "date": "2026",
+      "datePlaceholder": false,
+      "medium": "Toner on recycled paper; collection of artist books",
+      "dimensions": "42 × 29.7 cm; 144 pages each (141 printed pages)",
+      "shortDescription": "A series of books recomposing a conductor’s score through enlargement, overprinting, copying and resequencing, treating reproduction as variation and improvisation.",
+      "credits": [
+        {
+          "id": "credit-mx28g6eu-cf9m",
+          "role": "custom",
+          "name": "SAM Residencies",
+          "link": "https://www.singaporeartmuseum.sg/Residencies",
+          "customRole": "Developed during"
+        },
+        {
+          "id": "credit-mx28gvib-306j",
+          "role": "custom",
+          "name": "Angela Pinto, Haeju Kim, Seline Teo",
+          "link": "",
+          "customRole": "Special Thanks"
+        }
+      ],
+      "presentationHistory": [
+        {
+          "id": "spring-reprise-rm-2026",
+          "action": "shown",
+          "title": "after notation: copies, notes and traces",
+          "venue": "RM Gallery, Space R",
+          "location": "Auckland, New Zealand",
+          "date": "4 November–12 December 2026",
+          "link": "https://www.rm.org.nz/"
+        }
+      ],
+      "fullText": "Beginning again with 《大地回春》, [title]春风吹 spring reprise: variations after 141pp[/title]combines enlargement, overprinting, copying and re-sequencing to generate a new 141-page printed document.\n\nUnlike the linear succession of [title]141%: copies towards the original[/title], earlier copies here can return, overlap, be enlarged, rearranged and copied again. Images become material for subsequent images, producing a recursive process closer to sampling, variation and improvisation than faithful reproduction.\n\nThe resulting 144-page book contains 141 printed pages: a new sequence assembled from repeated encounters with the same source. 春风吹 [italic]chūnfēng chuī[/italic]—“the spring wind blows”—extends the language of 《大地回春》 while suggesting movement and circulation; [title]spring reprise[/title] describes a return in which the source reappears altered by what has happened since.\n\n[more images to follow]",
+      "images": [
+        {
+          "id": "1ac14884-40cf-4121-b6d1-9881743ebee8",
+          "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/8ea8d76f91b6a97b011822e7509fb03b881a086b78ee6d7754c8e50ce6b1c63b.jpg",
+          "caption": "",
+          "alt": "",
+          "credit": ""
+        },
+        {
+          "id": "874128e2-2277-49cd-a5d6-c8ae372188c7",
+          "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/a62be28fad4f57763cb70f0de14cb289c6c15985439fb509765f65c3b7c4c8af.jpg",
+          "caption": "",
+          "alt": "[more images to follow]",
+          "credit": ""
+        }
+      ],
+      "blocks": [
+        {
+          "id": "block-mx2906lq-uf2k",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "1ac14884-40cf-4121-b6d1-9881743ebee8",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/8ea8d76f91b6a97b011822e7509fb03b881a086b78ee6d7754c8e50ce6b1c63b.jpg",
+              "caption": "",
+              "alt": "",
+              "credit": ""
+            }
+          ],
+          "layout": "stacked"
+        },
+        {
+          "id": "spring-reprise-text",
+          "type": "text",
+          "content": "Beginning again with 《大地回春》, [title]春风吹 spring reprise: variations after 141pp[/title]combines enlargement, overprinting, copying and re-sequencing to generate a new 141-page printed document.\n\nUnlike the linear succession of [title]141%: copies towards the original[/title], earlier copies here can return, overlap, be enlarged, rearranged and copied again. Images become material for subsequent images, producing a recursive process closer to sampling, variation and improvisation than faithful reproduction.\n\nThe resulting 144-page book contains 141 printed pages: a new sequence assembled from repeated encounters with the same source. 春风吹 [italic]chūnfēng chuī[/italic]—“the spring wind blows”—extends the language of 《大地回春》 while suggesting movement and circulation; [title]spring reprise[/title] describes a return in which the source reappears altered by what has happened since."
+        },
+        {
+          "id": "spring-reprise-images",
+          "type": "image_gallery",
+          "images": [
+            {
+              "id": "874128e2-2277-49cd-a5d6-c8ae372188c7",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/a62be28fad4f57763cb70f0de14cb289c6c15985439fb509765f65c3b7c4c8af.jpg",
+              "caption": "",
+              "alt": "[more images to follow]",
+              "credit": ""
+            }
+          ],
+          "layout": "stacked"
+        }
+      ],
+      "tagIds": [
+        "tag-score",
+        "tag-copy",
+        "tag-books",
+        "tag-archives"
+      ],
+      "subjects": [
+        "scores and notation",
+        "copying and copies",
+        "books and bookish things",
+        "archives and records"
+      ],
+      "associatedProjectIds": [
+        "after-notation"
+      ],
+      "relatedEntryIds": [
+        "141-percent",
+        "128-views",
+        "after-notation"
+      ],
+      "connectionThumbnail": {
+        "imageId": "874128e2-2277-49cd-a5d6-c8ae372188c7",
+        "crop": {
+          "zoom": 3,
+          "x": 42,
+          "y": 13
+        }
+      },
+      "status": "published",
+      "isDevelopingWork": false,
+      "createdAt": "2026-11-29T11:41:35.930254Z",
+      "updatedAt": "2026-11-29T19:45:10.162Z"
+    },
+    {
+      "id": "141-percent",
+      "aliases": [
+        "141-percent-copies-towards-the-original"
+      ],
+      "slug": "141-percent",
+      "title": "141%: copies towards the original",
+      "titleZh": "大地回春·春回大地",
+      "type": "work",
+      "date": "2026",
+      "datePlaceholder": false,
+      "medium": "Toner overprinting on Cartridge Paper",
+      "dimensions": "1,023 sheets in ten stacks",
+      "shortDescription": "Ten generations of enlargements use each photocopy as the master for the next, tracing copying as inheritance while the image moves towards blankness.",
+      "credits": [
+        {
+          "id": "credit-mx28rlsu-7gkj",
+          "role": "custom",
+          "name": "SAM Residencies",
+          "link": "",
+          "customRole": "Developed during"
+        },
+        {
+          "id": "credit-mx28s3ch-7gqn",
+          "role": "custom",
+          "name": "Angela Pinto, Haeju Kim, Seline Teo",
+          "link": "",
+          "customRole": "Special Thanks"
+        }
+      ],
+      "presentationHistory": [
+        {
+          "id": "141-percent-copies-towards-the-original-rm-2026",
+          "action": "shown",
+          "title": "after notation: copies, notes and traces",
+          "venue": "RM Gallery, Space R",
+          "location": "Auckland, New Zealand",
+          "date": "4 November–12 December 2026",
+          "link": "https://www.rm.org.nz/"
+        }
+      ],
+      "fullText": "To enlarge an A4 document to A3, a photocopier uses the standard enlargement ratio of 141%. Beginning with the conductor’s score of 《大地回春》, the work repeatedly enlarges the score at 141%, using each resulting photocopy as the master copy for the generation that follows.\n\nAcross ten generations, the number of sheets doubles—1, 2, 4, 8, 16, 32, 64, 128, 256 and 512—while the enlarged image progressively moves beyond the edges of the page and towards blankness. Each generation attempts to preserve the one before it while inevitably losing information and introducing new artefacts.\n\nAs every copy becomes the source for another, the work considers copying as a form of inheritance: the authority of the original gradually shifts towards its descendants, even as their resemblance to it diminishes.\n\n[more images to come]\n\n(making of)",
+      "images": [
+        {
+          "id": "e75cf080-27d5-44d0-82a9-c08da780bcb0",
+          "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/274f79753cef572db1bfc7b08747e1d608f3dca90c9f464e435afa17979ce2e6.jpg",
+          "caption": "",
+          "alt": "",
+          "credit": ""
+        },
+        {
+          "id": "a29b46b3-e1ee-443d-84f5-8f56ecc7ffef",
+          "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/4c72a783af0378ba53391d79076f6304f3f75cb129d66e29294973c8a333e02c.jpg",
+          "caption": "",
+          "alt": "",
+          "credit": ""
+        },
+        {
+          "id": "04bedc96-e144-44ad-89a6-9ac1b108a235",
+          "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/0afea36c4616750af4c82f60330af489afbb4c4fe51ddfe25804aac1573d4cce.jpg",
+          "caption": "",
+          "alt": "[more images to come]",
+          "credit": ""
+        },
+        {
+          "id": "27754c37-8b2c-4624-9b3d-f08fba4daf33",
+          "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/06ab7955bd00337ef1d22c814613cb61c2cd20715f3837a48ca0a344e3965c16.jpg",
+          "caption": "",
+          "alt": "(making of)",
+          "credit": ""
+        }
+      ],
+      "blocks": [
+        {
+          "id": "block-mx28u04c-gdp3",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "e75cf080-27d5-44d0-82a9-c08da780bcb0",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/274f79753cef572db1bfc7b08747e1d608f3dca90c9f464e435afa17979ce2e6.jpg",
+              "caption": "",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "a29b46b3-e1ee-443d-84f5-8f56ecc7ffef",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/4c72a783af0378ba53391d79076f6304f3f75cb129d66e29294973c8a333e02c.jpg",
+              "caption": "",
+              "alt": "",
+              "credit": ""
+            }
+          ],
+          "layout": "stacked"
+        },
+        {
+          "id": "141-percent-copies-towards-the-original-text",
+          "type": "text",
+          "content": "To enlarge an A4 document to A3, a photocopier uses the standard enlargement ratio of 141%. Beginning with the conductor’s score of 《大地回春》, the work repeatedly enlarges the score at 141%, using each resulting photocopy as the master copy for the generation that follows.\n\nAcross ten generations, the number of sheets doubles—1, 2, 4, 8, 16, 32, 64, 128, 256 and 512—while the enlarged image progressively moves beyond the edges of the page and towards blankness. Each generation attempts to preserve the one before it while inevitably losing information and introducing new artefacts.\n\nAs every copy becomes the source for another, the work considers copying as a form of inheritance: the authority of the original gradually shifts towards its descendants, even as their resemblance to it diminishes."
+        },
+        {
+          "id": "141-percent-copies-towards-the-original-images",
+          "type": "image_gallery",
+          "images": [
+            {
+              "id": "04bedc96-e144-44ad-89a6-9ac1b108a235",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/0afea36c4616750af4c82f60330af489afbb4c4fe51ddfe25804aac1573d4cce.jpg",
+              "caption": "",
+              "alt": "[more images to come]",
+              "credit": ""
+            },
+            {
+              "id": "27754c37-8b2c-4624-9b3d-f08fba4daf33",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/06ab7955bd00337ef1d22c814613cb61c2cd20715f3837a48ca0a344e3965c16.jpg",
+              "caption": "",
+              "alt": "(making of)",
+              "credit": ""
+            }
+          ],
+          "layout": "stacked"
+        }
+      ],
+      "tagIds": [
+        "tag-score",
+        "tag-copy",
+        "tag-archives"
+      ],
+      "subjects": [
+        "scores and notation",
+        "copying and copies",
+        "archives and records"
+      ],
+      "associatedProjectIds": [
+        "after-notation"
+      ],
+      "relatedEntryIds": [
+        "spring-reprise",
+        "128-views"
+      ],
+      "status": "published",
+      "isDevelopingWork": false,
+      "createdAt": "2026-11-29T11:41:35.930254Z",
+      "updatedAt": "2026-11-29T19:44:21.290Z"
+    },
+    {
+      "id": "128-views",
+      "slug": "128-views",
+      "title": "128 views",
+      "titleZh": "复：此8页非彼8页",
+      "type": "work",
+      "date": "2026",
+      "datePlaceholder": false,
+      "medium": "Toner overprint on Canson paper",
+      "dimensions": "42 × 29.7 cm; 16 folios",
+      "shortDescription": "Two iterations of overprinting the same eight score pages reveal how repeated instructions generate different images, brought together in a 16-page folio.",
+      "credits": [
+        {
+          "id": "credit-mx28wg7n-i2m7",
+          "role": "custom",
+          "name": "SAM Residencies",
+          "link": "",
+          "customRole": "Developed during"
+        },
+        {
+          "id": "credit-mx28wqdk-midy",
+          "role": "custom",
+          "name": "Angela Pinto, Haeju Kim, Seline Teo",
+          "link": "",
+          "customRole": "Special Thanks"
+        }
+      ],
+      "presentationHistory": [
+        {
+          "id": "128-views-rm-2026",
+          "action": "shown",
+          "title": "after notation: copies, notes and traces",
+          "venue": "RM Gallery, Space R",
+          "location": "Auckland, New Zealand",
+          "date": "4 November–12 December 2026",
+          "link": "https://www.rm.org.nz/"
+        }
+      ],
+      "fullText": "[code]复 128 views[/code] begins with the eight body pages of the score 《大地回春》. The same eight pages are printed over themselves eight times, following the same sequence and procedure. The process is then repeated as a second iteration.\n\nAlthough the instructions remain unchanged, the two sets do not produce identical images. Minute shifts in paper feeding and registration accumulate with every pass, causing lines, characters and notation to separate, overlap and multiply.\n\nThe work uses mechanical repetition to produce difference. Its Chinese title, 此8页非彼8页—“these eight pages are not those eight pages”—points to the discrepancy between an operation that can be repeated exactly and an image that cannot.\n\nThe two iterations are brought together as a 16-page accordion book, containing 128 acts of copying.\n\n[more images to come]",
+      "images": [
+        {
+          "id": "3888543b-5341-4c2a-9084-39ab434ca81a",
+          "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/279e6a14f729f851eb1014049f5c59f97e265f1cf867e92a4f7357766c7df9fd.jpg",
+          "caption": "",
+          "alt": "",
+          "credit": ""
+        },
+        {
+          "id": "ba7df652-62d5-4368-b292-1c9bee97bb17",
+          "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/068aa075725eada1803f64630ea698937718dfa623211eeb36a3df8c5e8695ea.jpg",
+          "caption": "",
+          "alt": "[more images to come]",
+          "credit": ""
+        }
+      ],
+      "blocks": [
+        {
+          "id": "128-views-text",
+          "type": "text",
+          "content": "[code]复 128 views[/code] begins with the eight body pages of the score 《大地回春》. The same eight pages are printed over themselves eight times, following the same sequence and procedure. The process is then repeated as a second iteration.\n\nAlthough the instructions remain unchanged, the two sets do not produce identical images. Minute shifts in paper feeding and registration accumulate with every pass, causing lines, characters and notation to separate, overlap and multiply.\n\nThe work uses mechanical repetition to produce difference. Its Chinese title, 此8页非彼8页—“these eight pages are not those eight pages”—points to the discrepancy between an operation that can be repeated exactly and an image that cannot.\n\nThe two iterations are brought together as a 16-page accordion book, containing 128 acts of copying."
+        },
+        {
+          "id": "128-views-images",
+          "type": "image_gallery",
+          "images": [
+            {
+              "id": "3888543b-5341-4c2a-9084-39ab434ca81a",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/279e6a14f729f851eb1014049f5c59f97e265f1cf867e92a4f7357766c7df9fd.jpg",
+              "caption": "",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "ba7df652-62d5-4368-b292-1c9bee97bb17",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/068aa075725eada1803f64630ea698937718dfa623211eeb36a3df8c5e8695ea.jpg",
+              "caption": "",
+              "alt": "[more images to come]",
+              "credit": ""
+            }
+          ],
+          "layout": "stacked"
+        }
+      ],
+      "tagIds": [
+        "tag-score",
+        "tag-copy",
+        "tag-books",
+        "tag-archives"
+      ],
+      "subjects": [
+        "scores and notation",
+        "copying and copies",
+        "books and bookish things",
+        "archives and records"
+      ],
+      "associatedProjectIds": [
+        "after-notation"
+      ],
+      "relatedEntryIds": [
+        "141-percent",
+        "spring-reprise",
+        "after-notation"
+      ],
+      "connectionThumbnail": {
+        "imageId": "ba7df652-62d5-4368-b292-1c9bee97bb17",
+        "crop": {
+          "zoom": 2.4,
+          "x": 71,
+          "y": 100
+        }
+      },
+      "status": "published",
+      "isDevelopingWork": false,
+      "createdAt": "2026-11-29T11:41:35.930254Z",
+      "updatedAt": "2026-11-29T19:43:47.652Z"
     }
   ],
   "tags": [
