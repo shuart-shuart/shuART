@@ -8,6 +8,8 @@
       "type": "project",
       "date": "2023",
       "datePlaceholder": false,
+      "medium": "artist instructions",
+      "dimensions": "all over SG",
       "shortDescription": "",
       "credits": [
         {
@@ -121,7 +123,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-17T20:10:37.853Z",
-      "updatedAt": "2026-10-17T21:21:20.668Z"
+      "updatedAt": "2026-11-29T15:00:46.519Z"
     },
     {
       "id": "dingdongbeep",
@@ -134,6 +136,7 @@
       "date": "2023",
       "datePlaceholder": false,
       "medium": "a roving music truck",
+      "dimensions": "all over SG",
       "shortDescription": "",
       "credits": [
         {
@@ -260,7 +263,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-17T16:49:00.404Z",
-      "updatedAt": "2026-10-17T21:20:41.050Z"
+      "updatedAt": "2026-11-29T15:00:35.010Z"
     },
     {
       "id": "collected-on-paper",
@@ -348,6 +351,9 @@
     },
     {
       "id": "yinying",
+      "aliases": [
+        "entry-mv46p9q3-1vsv"
+      ],
       "slug": "yinying",
       "title": "reflections impressions",
       "titleZh": "印映",
@@ -355,8 +361,8 @@
       "date": "2024",
       "datePlaceholder": false,
       "medium": "solo exhibition",
-      "dimensions": "18 Jan – 5 May 2024",
-      "shortDescription": "solo presentation about 二泉映月, Erquan Yingyue and 阿炳 Abing | Esplanade Community Wall, Singapore",
+      "dimensions": "Esplanade Community Wall, Singapore",
+      "shortDescription": "solo presentation about 二泉映月, Erquan Yingyue and 阿炳 Abing | 18 Jan – 5 May 2024",
       "credits": [
         {
           "id": "credit-mv46pye7-laek",
@@ -533,10 +539,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-11T19:12:20.515Z",
-      "updatedAt": "2026-10-11T19:31:36.941Z",
-      "aliases": [
-        "entry-mv46p9q3-1vsv"
-      ]
+      "updatedAt": "2026-11-29T15:01:19.078Z"
     },
     {
       "id": "dblspce",
@@ -550,7 +553,7 @@
       "datePlaceholder": false,
       "medium": "artist residency",
       "dimensions": "dlbspce, Singapore",
-      "shortDescription": "a residency for some reflections on past works and Chinese scripts",
+      "shortDescription": "a residency for some reflections on past works and Chinese scripts | November 2024",
       "credits": [
         {
           "id": "credit-mv46n3kz-zns5",
@@ -589,7 +592,7 @@
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-10-11T18:55:29.276Z",
-      "updatedAt": "2026-11-29T14:58:55.345Z"
+      "updatedAt": "2026-11-29T15:01:29.934Z"
     },
     {
       "id": "klj",
@@ -908,6 +911,9 @@
     },
     {
       "id": "bichu",
+      "aliases": [
+        "entry-mv45pqbm-y9xl"
+      ],
       "slug": "bichu",
       "title": "collecting cipher",
       "titleZh": "彼觸",
@@ -915,8 +921,8 @@
       "date": "2024",
       "datePlaceholder": false,
       "medium": "solo exhibition",
-      "dimensions": "23 Mar – 7 Apr 2024",
-      "shortDescription": "solo presentation about hand-copied and annotated scores exhibiting artist | 窯座 Yao Alternative Art Space, Taichung",
+      "dimensions": "窯座 Yao Alternative Art Space, Taichung",
+      "shortDescription": "solo presentation about hand-copied and annotated scores exhibiting artist | 23 Mar – 7 Apr 2024",
       "credits": [
         {
           "id": "credit-mv45r5cb-cpo9",
@@ -1161,10 +1167,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-11T18:35:13.102Z",
-      "updatedAt": "2026-10-11T19:32:55.477Z",
-      "aliases": [
-        "entry-mv45pqbm-y9xl"
-      ]
+      "updatedAt": "2026-11-29T15:01:39.158Z"
     },
     {
       "id": "biji",
