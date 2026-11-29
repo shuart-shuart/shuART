@@ -6,9 +6,8 @@ export function EditorGlossarySection({records,entries,tags,onChange}:{records:G
  const warnings=validateGlossary(records,published,tags).warnings;
  const update=(index:number,patch:Partial<GlossaryRecord>)=>onChange(records.map((r,i)=>i===index?{...r,...patch}:r));
  const pages=[{value:'about',label:'About'},...published.map(e=>({value:'entry/'+e.slug,label:e.title}))];
- return <section className="p-6 border border-black/15 space-y-5">
-  <h3 className="font-editorial text-xl">Inline-link glossary</h3>
-  <p className="text-sm">Links the first eligible mention of each destination in biography, statement and entry prose. Existing links take priority. Edit aliases one per line. Save All Settings, then Publish to GitHub.</p>
+ return <section className="space-y-5" aria-label="Inline-link glossary">
+  <p className="text-sm">Links the first eligible mention of each destination in biography, statement and entry prose. Existing links take priority. Edit aliases one per line.</p>
   <p className="text-sm"><a href="/glossary-report.html" target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-4">Review the published page-by-page link report ↗</a> (updates after publishing). Emptying the glossary disables automatic links.</p>
   {!!warnings.length&&<div role="status" className="text-sm space-y-2">{warnings.map((w,i)=><p key={i}>{w}</p>)}</div>}
   {records.map((record,index)=><fieldset key={record.id} className="border border-black/15 p-4 space-y-3">

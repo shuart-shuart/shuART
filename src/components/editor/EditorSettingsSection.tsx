@@ -6,11 +6,13 @@ import { cleanFontFamily, resolveFonts } from '../../services/siteFonts';
 import { DEFAULT_ABOUT, DEFAULT_FOOTER, DEFAULT_INDEX } from '../../data/siteContent';
 import { EditorSiteContentSection } from './EditorSiteContentSection';
 import { footerLinkHref } from '../Footer';
+import { SettingsGroup } from './SettingsGroup';
 import React, { useState, useEffect } from 'react';
 import { SiteSettings, NavItemConfig, Entry } from '../../types';
 import { DESIGNATED_EDITOR_EMAIL } from '../../services/mediaUploads';
 
 interface EditorSettingsSectionProps {
+  section: 'about' | 'settings';
   siteSettings: SiteSettings;
   entries: Entry[];
   tags?:Tag[];
@@ -18,6 +20,7 @@ interface EditorSettingsSectionProps {
 }
 
 export const EditorSettingsSection: React.FC<EditorSettingsSectionProps> = ({
+  section,
   siteSettings,
   entries,
   tags=[],
@@ -92,142 +95,58 @@ export const EditorSettingsSection: React.FC<EditorSettingsSectionProps> = ({
   };
 
   return (
-    <div className="space-y-10 animate-fadeIn font-sans max-w-4xl">
+    <div className="max-w-4xl space-y-6 animate-fadeIn font-sans">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-black/10 pb-4">
+        <div>
+          <h2 className="font-editorial text-2xl text-black">{section === 'about' ? 'About page' : 'Site settings'}</h2>
+          <p className="mt-1 text-xs text-black/60">Save About and Settings to the site draft, then use Publish to GitHub.</p>
+        </div>
+        <button
+          type="button"
+          onClick={handleSaveAllSettings}
+          disabled={isSaving}
+          className="shrink-0 bg-black px-4 py-2 text-xs text-white hover:bg-black/85 disabled:opacity-50"
+        >
+          {isSaving ? 'Saving…' : 'Save site draft'}
+        </button>
+      </div>
+
       {saveMessage && (
-        <div className="p-3 bg-black text-white text-xs font-mono-quiet flex justify-between items-center">
-          <span>{saveMessage}</span>
-          <button
-            onClick={() => setSaveMessage(null)}
-            className="text-white/60 hover:text-white ml-4 text-[11px]"
-          >
-            [Close ×]
+        <div className="flex items-start justify-between gap-4 bg-black p-3 text-xs text-white">
+          <span role="status">{saveMessage}</span>
+          <button type="button" onClick={() => setSaveMessage(null)} className="shrink-0 text-white/70 hover:text-white">
+            Dismiss
           </button>
         </div>
       )}
 
-      {/* Settings Header */}
-      <div className="border-b border-black/10 pb-4 flex justify-between items-baseline">
-        <div>
-          <h2 className="font-editorial text-2xl text-black">
-            Site Settings & Editorial Configuration
-          </h2>
-          <p className="text-xs text-black/60 font-mono-quiet">
-            Manage About content, footer links, navigation, and typography.
-          </p>
-        </div>
+      <div className="divide-y divide-black/10 border-y border-black/10">
+        <EditorSiteContentSection section={section} index={index} onIndexChange={setIndex} about={about} footer={footer} entries={entries} onAboutChange={setAbout} onFooterChange={setFooter} />
 
-        <button
-          onClick={handleSaveAllSettings}
-          disabled={isSaving}
-          className="px-4 py-2 bg-black text-white text-xs font-mono-quiet hover:bg-black/85 transition-colors disabled:opacity-50 shrink-0"
-        >
-          {isSaving ? 'Saving…' : 'Save All Settings'}
-        </button>
-      </div>
-
-      <p className="text-xs text-black/60">Save these settings to your draft, then use Publish to GitHub in the editor header.</p>
-      <EditorSiteContentSection index={index} onIndexChange={setIndex} about={about} footer={footer} entries={entries} onAboutChange={setAbout} onFooterChange={setFooter} />
-
-      <EditorGlossarySection records={glossary} entries={entries} tags={tags} onChange={setGlossary}/>
-
-      {/* 1. Public Navigation Visibility */}
-      <section className="p-6 border border-black/15 bg-white space-y-4">
-        <div>
-          <h3 className="font-editorial text-lg text-black font-medium">
-            1. Public Navigation Items
-          </h3>
-          <p className="text-xs text-black/60 font-mono-quiet">
-            Controls which quiet text links appear beside Hong Shu-ying 方舒颖 in public site header.
-          </p>
-        </div>
-
-        <div className="space-y-3 pt-2">
-          {/* Index (Fixed) */}
-          <div className="flex items-center justify-between p-3 border border-black/10 bg-black/[0.015]">
-            <div>
-              <div className="text-sm font-medium text-black">Index</div>
-              <div className="text-xs text-black/50 font-mono-quiet">
-                Main archive browsing page with type filters & search. The artist name also links here.
+        {section === 'settings' && (
+          <>
+            <SettingsGroup title="Navigation" description="About and Wander in the public header">
+              <div className="space-y-3">
+                <label className="flex items-center gap-3 text-sm">
+                  <input type="checkbox" checked={showAbout} onChange={event => setShowAbout(event.target.checked)} />
+                  Show About
+                </label>
+                <label className="flex items-center gap-3 text-sm">
+                  <input type="checkbox" checked={showWander} onChange={event => setShowWander(event.target.checked)} />
+                  Enable Wander
+                </label>
               </div>
-            </div>
-            <span className="text-xs font-mono-quiet text-black/40 italic">
-              Always visible (Core home)
-            </span>
-          </div>
+            </SettingsGroup>
 
-          {/* About */}
-          <label className="flex items-center justify-between p-3 border border-black/10 hover:bg-black/[0.01] cursor-pointer">
-            <div>
-              <div className="text-sm font-medium text-black">About</div>
-              <div className="text-xs text-black/50 font-mono-quiet">
-                Artist bio, background, research inquiry, and contact links.
-              </div>
-            </div>
-            <input
-              type="checkbox"
-              checked={showAbout}
-              onChange={(e) => setShowAbout(e.target.checked)}
-              className="rounded-none border-black/30 text-black focus:ring-0"
-            />
-          </label>
+            <SettingsGroup title="Inline links" description="Automatic links and phrase aliases">
+              <EditorGlossarySection records={glossary} entries={entries} tags={tags} onChange={setGlossary} />
+            </SettingsGroup>
 
-          {/* Wander */}
-          <label className="flex items-center justify-between p-3 border border-black/10 hover:bg-black/[0.01] cursor-pointer">
-            <div>
-              <div className="text-sm font-medium text-black">Wander (Optional)</div>
-              <div className="text-xs text-black/50 font-mono-quiet">
-                Quiet exploration link that opens a random published archive entry.
-              </div>
-            </div>
-            <input
-              type="checkbox"
-              checked={showWander}
-              onChange={(e) => setShowWander(e.target.checked)}
-              className="rounded-none border-black/30 text-black focus:ring-0"
-            />
-          </label>
-        </div>
-      </section>
-
-      <EditorTypographySection fonts={fonts} onChange={setFonts} />
-
-      {/* 3. Wander Visibility & Route Protection */}
-      <section className="p-6 border border-black/15 bg-white space-y-4">
-        <div>
-          <h3 className="font-editorial text-lg text-black font-medium">
-            3. Wander Exploration Setting
-          </h3>
-          <p className="text-xs text-black/60 font-mono-quiet">
-            Controls the visibility of the Wander shuffle icon and direct access to #wander.
-          </p>
-        </div>
-
-        <div className="flex items-start gap-3 p-4 border border-black/10 bg-black/[0.015]">
-          <input
-            type="checkbox"
-            id="toggleWanderMain"
-            checked={showWander}
-            onChange={(e) => setShowWander(e.target.checked)}
-            className="rounded-none border-black/30 text-black focus:ring-0 mt-0.5"
-          />
-          <label htmlFor="toggleWanderMain" className="text-xs font-sans text-black/85 cursor-pointer leading-relaxed">
-            <strong>Enable Wander for public visitors</strong>
-            <p className="text-black/60 font-mono-quiet text-[11px] pt-1">
-              When checked, the Wander shuffle icon appears in the public header. Clicking it randomly jumps to a published archive entry. When unchecked, the link is completely hidden and direct public access to #wander is blocked.
-            </p>
-          </label>
-        </div>
-      </section>
-
-      {/* Save Button Bar */}
-      <div className="flex justify-end pt-4">
-        <button
-          onClick={handleSaveAllSettings}
-          disabled={isSaving}
-          className="px-6 py-2.5 bg-black text-white text-xs font-mono-quiet hover:bg-black/85 transition-colors disabled:opacity-50"
-        >
-          {isSaving ? 'Saving Changes…' : 'Save All Settings'}
-        </button>
+            <SettingsGroup title="Typography" description="Font choices and preview">
+              <EditorTypographySection fonts={fonts} onChange={setFonts} />
+            </SettingsGroup>
+          </>
+        )}
       </div>
     </div>
   );
