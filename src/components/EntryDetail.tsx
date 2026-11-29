@@ -95,7 +95,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
   const renderWikiText = (text: string) => chineseText(renderFormattedText(text, { allEntries, onSelectEntry }));
 
   return (
-    <article className="site-container py-5 sm:py-7 animate-fadeIn">
+    <article className="max-w-4xl mx-auto px-5 sm:px-8 py-5 sm:py-7 animate-fadeIn">
       {/* Top Back / Action bar */}
       <div className="entry-back sticky z-20 bg-white py-3 flex flex-wrap justify-between items-center gap-3 mb-6 text-sm font-mono-quiet text-black/65">
         <button
