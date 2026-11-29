@@ -20,7 +20,7 @@ const tags=allTags.filter(tag=>entries.some(entry=>entry.tagIds?.includes(tag.id
 const template=readFileSync('dist/index.html','utf8');
 const noop=()=>{};
 const escape=(value:string)=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const pages:[string,React.ReactNode][]=[['',<IndexView entries={entries} tags={tags} indexContent={settings.index} onSelectEntry={noop} state={{displayMode:'directory',selectedType:'all',searchQuery:'',sort:{key:'year',direction:'descending'}}}/>],['about',<AboutView tags={tags} siteSettings={settings} allEntries={entries} onNavigateView={noop}/>]];
+const pages:[string,React.ReactNode][]=[['',<IndexView entries={entries} tags={tags} indexContent={settings.index} onSelectEntry={noop} state={{displayMode:'directory',selectedTypes:[],searchQuery:'',sort:{key:'year',direction:'descending'}}}/>],['about',<AboutView tags={tags} siteSettings={settings} allEntries={entries} onNavigateView={noop}/>]];
 for(const entry of entries)pages.push(['entry/'+entry.slug,<EntryDetail glossary={settings.glossary} entry={entry} allEntries={entries} tags={tags} onSelectEntry={noop} onFilterBySubject={noop} onNavigateBack={noop} onRandomWander={noop} showWander={!!settings.showWander} isEditorLoggedIn={false} onEditEntry={noop}/>]);
 for(const tag of tags)pages.push(['tag/'+tag.id,<TagView tag={tag} tags={tags} linkedNote={entries.find(e=>e.id===tag.linkedNoteId)||null} associatedEntries={entries.filter(e=>e.tagIds?.includes(tag.id))} allEntries={entries} onSelectEntry={noop} onSelectTag={noop} onNavigateBack={noop}/>]);
 const report:{page:string;view:string;matches:GlossaryMatch[]}[]=[];

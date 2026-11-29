@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { IndexSubjectDisclosure } from '../src/components/IndexSubjectDisclosure';
 import { IndexView } from '../src/components/IndexView';
 import type { Entry, Tag } from '../src/types';
 
@@ -30,9 +29,9 @@ test('tiles retain complete, independent subject links within a two-line contain
   assert.ok(!card.includes('Open →'));
   assert.ok(page.includes('1 entry'));
   assert.ok(page.includes('placeholder="Search the archive"'));
-  assert.ok(page.includes('>Subjects</span>'));
+  assert.ok(page.includes('Filter by subjects'));
   assert.ok(page.includes('aria-haspopup="dialog"'));
-  assert.ok(page.indexOf('>Subjects</span>') < page.indexOf('<article'));
+  assert.ok(page.indexOf('Filter by subjects') < page.indexOf('<article'));
   assert.ok(!page.includes('Search entries on mobile'));
   assert.equal((page.match(/type="search"/g) || []).length, 1);
 });
@@ -51,50 +50,38 @@ test('image-less tiles have one hybrid title, their type/date and the matching h
   assert.ok(!card.includes('<img'));
   assert.ok(page.includes('index-card-grid'));
   assert.ok(page.includes('index-sort-trigger'));
-  assert.ok(page.includes('>Subjects</span>'));
+  assert.ok(page.includes('Filter by subjects'));
 });
 
 
-test('directory is the default, years remain per entry and counts belong only to the active type', () => {
+test('directory headings retain five columns, count all matching types, and separate filters from sorting', () => {
  const entries = [
   {id:'one',slug:'one',title:'One',type:'work',date:'2024',status:'published',tagIds:[]},
   {id:'two',slug:'two',title:'Two',type:'project',date:'2024',status:'published',tagIds:[]},
+  {id:'three',slug:'three',title:'Three',type:'publication',date:'2024',status:'published',tagIds:[]},
+  {id:'four',slug:'four',title:'Four',type:'note',date:'2024',status:'published',tagIds:[]},
  ] as Entry[];
- const render = (selectedType: 'all'|'project') => renderToStaticMarkup(React.createElement(IndexView,{entries,onSelectEntry(){},state:{searchQuery:'',selectedType,displayMode:'directory',sort:null}}));
- const page = render('all');
- assert.ok(page.includes('aria-label="All (2)"'));
- assert.ok(page.includes('aria-label="Projects"'));
+ const render = (selectedTypes:Entry['type'][]) => renderToStaticMarkup(React.createElement(IndexView,{entries,onSelectEntry(){},state:{searchQuery:'',selectedTypes,displayMode:'directory',sort:null}}));
+ const page = render([]);
+ assert.ok(page.includes('>Title (4)<span'));
  assert.ok(/<button(?=[^>]*aria-pressed="true")(?=[^>]*aria-label="Directory view")/.test(page));
- assert.equal((page.match(/class="index-directory-row"/g)||[]).length,2);
- assert.equal((page.match(/<td class="index-year">2024<\/td>/g)||[]).length,2);
+ assert.equal((page.match(/class="index-directory-row"/g)||[]).length,4);
+ assert.equal((page.match(/<td class="index-year">2024<\/td>/g)||[]).length,4);
  assert.ok(!page.includes('index-group-row'));
- assert.ok(!page.includes('index-entry-count'));
+ assert.ok(!page.includes('index-type-tabs'));
  assert.ok(!page.includes('index-sort-trigger'));
- assert.ok(!page.includes('>Directory</button>'));
- assert.ok(!page.includes('>Tiles</button>'));
+ assert.ok(page.includes('aria-label="Filter by type"'));
+ assert.ok(page.includes('aria-label="Filter by subjects"'));
  assert.equal((page.match(/role="tooltip"/g)||[]).length,2);
  assert.ok(page.includes('An evolving index<span aria-hidden="true"> · </span>'));
  assert.ok(page.includes('cataloguing developing ideas, found images, working notes and completed works.'));
  assert.ok(page.includes('index-title-italic" aria-hidden="true"'));
  assert.ok(!page.includes('<article'));
- const projects=render('project');
- assert.ok(projects.includes('aria-label="Projects (1)"'));
- assert.ok(projects.includes('aria-label="All"'));
+ const mixed=render(['work','note']);
+ assert.ok(mixed.includes('>Title (2)<span'));
+ assert.equal((mixed.match(/class="index-directory-row"/g)||[]).length,2);
+ assert.ok(mixed.includes('aria-label="Remove type filter: Works"'));
+ assert.ok(mixed.includes('aria-label="Remove type filter: Notes"'));
  const defaultPage=renderToStaticMarkup(React.createElement(IndexView,{entries,onSelectEntry(){}}));
- assert.ok(/<button(?=[^>]*aria-pressed="true")(?=[^>]*aria-label="Directory view")/.test(defaultPage));
-});
-
-
-test('inline subjects expose padded toggle semantics and counts without modal or apply controls', () => {
- const tags=[{id:'scores',label:'scores and notation',count:8},{id:'copies',label:'copying and copies',count:10}] as (Tag&{count:number})[];
- const page=renderToStaticMarkup(React.createElement(IndexSubjectDisclosure,{id:'subjects',open:true,tags,selected:['scores'],onToggle(){}}));
- assert.ok(page.includes('aria-label="Filter by subject"'));
- assert.equal((page.match(/aria-pressed="true"/g)||[]).length,1);
- assert.equal((page.match(/aria-pressed="false"/g)||[]).length,1);
- assert.ok(page.includes('aria-hidden="true">✓</span>'));
- assert.ok(page.includes('class="subject-count">(8)</small>'));
- assert.ok(!page.includes('role="dialog"'));
- assert.ok(!page.includes('Show '));
- const collapsed=renderToStaticMarkup(React.createElement(IndexSubjectDisclosure,{id:'subjects',open:false,tags,selected:[],onToggle(){}}));
- assert.ok(collapsed.includes('hidden=""'));
+ assert.ok(defaultPage.includes('>Title (4)<span'));
 });
