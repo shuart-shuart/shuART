@@ -169,6 +169,7 @@ export interface Entry {
   tagIds: string[]; // Stable canonical tag IDs
   subjects: string[]; // Thematic tag labels for search and display
   associatedProjectIds?: string[]; // Stable IDs of associated project entries
+  connectionThumbnail?: { imageId: string; crop: { zoom: number; x: number; y: number } };
   relatedEntryIds: string[]; // Explicit relationships pointing to entry IDs
   collections?: string[]; // Optional/deprecated collections
   status: EntryStatus; // 'published' | 'draft'

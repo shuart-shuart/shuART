@@ -4,6 +4,8 @@ import {createGlossaryLinker,entryAuthoredLinks,parsedHtml,type GlossaryMatch} f
 import type {GlossaryRecord} from '../types';
 import {routePath} from '../services/routes';
 import { connectionDescription } from '../services/connectionDescription';
+import { ConnectionThumbnail } from './ConnectionThumbnail';
+import { resolveConnectionThumbnail } from '../services/connectionThumbnail';
 import { ArtworkImage } from './ArtworkImage';
 import { HtmlContent } from './HtmlContent';
 import { WebsiteEmbed } from './WebsiteEmbed';
@@ -324,7 +326,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
           <ul className={`grid grid-cols-1 ${connections.length > 1 ? 'md:grid-cols-2' : ''} gap-x-8 gap-y-4`}>
             {connections.map(item => {
               const description = connectionDescription(item);
-              const image = getEntryBlocks(item).flatMap(block => block.type === 'image_gallery' ? block.images : []).find(image=>image.url);
+              const thumbnail = resolveConnectionThumbnail(getEntryBlocks(item), item.connectionThumbnail);
               return <li key={item.id} className="connection-card px-3 py-3 hover:bg-black/5 focus-within:bg-black/5 transition-colors space-y-1">
                 <span className="block reference-label font-mono-quiet text-black/60 capitalize">
                   {item.type}
@@ -339,7 +341,9 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
                     }}
                     className="group leading-tight focus-visible:underline underline-offset-2"
                   >
-                    <span className="connection-thumb">{image ? <ArtworkImage thumbnail src={image.url} alt="" loading="lazy" className="w-full h-full object-contain"/> : <span className="font-editorial text-sm">{formattedTextToPlainText(item.titleZh || item.title)}</span>}</span><EntryTitle inline entry={item} primaryClassName="connection-title font-editorial text-black group-hover:underline" chineseClassName="connection-title font-editorial text-black/70 group-hover:underline" />
+                    <span className="connection-thumb">
+                      <ConnectionThumbnail {...thumbnail} fallback={<span className="font-editorial text-sm">{formattedTextToPlainText(item.titleZh || item.title)}</span>} />
+                    </span><EntryTitle inline entry={item} primaryClassName="connection-title font-editorial text-black group-hover:underline" chineseClassName="connection-title font-editorial text-black/70 group-hover:underline" />
                   </a>
                 </div>
                 {description && (
