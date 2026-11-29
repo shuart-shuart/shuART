@@ -1,7 +1,8 @@
 import React from 'react';
 import { SiteSettings, ViewMode } from '../types';
 import { DEFAULT_FOOTER } from '../data/siteContent';
-import { renderFormattedText } from '../services/formatting';
+import contentPublished from '../data/contentPublished.json';
+import {scrollToPageTop} from '../services/scrollToPageTop';
 import { publicAssetUrl } from '../services/publicAssetUrl';
 
 interface FooterProps {
@@ -18,31 +19,29 @@ export function footerLinkHref(value: string): string | undefined {
   return undefined;
 }
 
-export const Footer: React.FC<FooterProps> = ({ siteSettings, onNavigateView }) => {
-  const content = siteSettings.footer ?? DEFAULT_FOOTER;
-  const links = content.links.map(link => ({ ...link, href: footerLinkHref(link.url) })).filter(link => link.label.trim() && link.href);
-  const linkClass = 'hover:text-black underline decoration-dotted underline-offset-4';
-  return (
-    <footer className="border-t border-black/10 mt-12 py-6 px-5 sm:px-8 text-[13px] text-black/60 font-sans">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-baseline gap-3 md:gap-6 text-center md:text-left">
-        <div className="order-1 space-y-1">
-          <p className="font-editorial text-sm text-black">{renderFormattedText(content.artistName)}</p>
-          {content.description.trim() && <p className="font-serif italic text-[13px] text-black/65 whitespace-pre-line">{renderFormattedText(content.description)}</p>}
-        </div>
-        <div className="order-3 md:order-3 flex flex-wrap items-center justify-center md:justify-end md:justify-self-end gap-x-4 sm:gap-x-6 gap-y-2 font-mono-quiet text-[13px] text-black/70">
-          {links.map((link, index) => (
-            <React.Fragment key={link.id}>
-              {index > 0 && <span className="text-black/25" aria-hidden="true">·</span>}
-              {link.href === '#about' ? (
-                <button onClick={() => onNavigateView('about')} className={linkClass}>{link.label}</button>
-              ) : (
-                <a href={link.href} target={/^https?:/i.test(link.href!) ? '_blank' : undefined} rel="noopener noreferrer" className={linkClass}>{link.label}</a>
-              )}
-            </React.Fragment>
-          ))}
-        </div>
-        <p className="order-2 md:order-2 text-center text-[13px] text-black/65">© {new Date().getFullYear()} Hong Shu-ying 方舒颖</p>
+export function contentPublishDate(value:string):string {
+  if(!value||!Number.isFinite(Date.parse(value)))return '';
+  return new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Singapore'}).format(new Date(value));
+}
+export const Footer: React.FC<FooterProps> = ({ siteSettings }) => {
+  const content=siteSettings.footer??DEFAULT_FOOTER;
+  const links=content.links.map(link=>({...link,href:footerLinkHref(link.url)})).filter(link=>link.href);
+  const email=links.find(link=>link.href?.startsWith('mailto:'));
+  const social=links.find(link=>/^https?:/i.test(link.href!));
+  const date=contentPublishDate(contentPublished.publishedAt);
+  const animation=React.useRef<(()=>void)|undefined>(undefined);
+  React.useEffect(()=>()=>animation.current?.(),[]);
+  return <footer className="site-footer">
+    <div className="site-container site-footer-grid">
+      <div className="site-footer-notice">
+        <p className="site-copyright">© {new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Asia/Singapore'}).format(new Date())} · Images and text by the artist unless credited</p>
+        {date&&<p className="site-updated">Index last updated <time dateTime={contentPublished.publishedAt}>{date}</time></p>}
       </div>
-    </footer>
-  );
+      <a className="site-back-top" href="#site-top" onClick={event=>{event.preventDefault();animation.current?.();animation.current=scrollToPageTop();}}>Back to top ↑</a>
+      <div className="site-footer-contacts">
+        {email&&<a href={email.href}>{email.href!.slice(7).split('?')[0]}</a>}
+        {social&&<a href={social.href} target="_blank" rel="noopener noreferrer">{social.label}</a>}
+      </div>
+    </div>
+  </footer>;
 };

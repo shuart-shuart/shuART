@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { cleanFontFamily, DEFAULT_FONTS, resolveFonts, googleFontUrl, fontVariables, loadGoogleFont } from '../src/services/siteFonts';
 import { EditorTypographySection } from '../src/components/editor/EditorTypographySection';
 
-test('font settings retain legacy defaults, validate family names and use only Google stylesheet URLs', () => {
+test('font settings use the approved defaults, validate family names and use only Google stylesheet URLs', () => {
   assert.deepEqual(resolveFonts(),DEFAULT_FONTS);
   assert.equal(cleanFontFamily('  Source   Sans 3  '),'Source Sans 3');
   for(const value of ['https://example.org/font','Inter; color:red','"Arial"','<style>','',null])assert.equal(cleanFontFamily(value),null);
@@ -14,7 +14,7 @@ test('font settings retain legacy defaults, validate family names and use only G
   assert.throws(()=>googleFontUrl('Bad&family=Other'));
   assert.equal(resolveFonts({body:'Inter',chinese:'Bad;'}).chinese,'Noto Sans SC');
   const vars=fontVariables({body:'Inter',chinese:'Noto Serif SC'}) as Record<string,string>;
-  assert.match(vars['--font-sans'],/^"Inter", "Source Sans 3", "Noto Serif SC"/);
+  assert.match(vars['--font-sans'],/^"Inter", "DM Sans", "Noto Serif SC"/);
   assert.ok(!('fontSize' in vars));
 });
 test('typography settings offer curated and custom choices for all four roles with a scoped preview', () => {
@@ -35,7 +35,7 @@ test('font stylesheet loads are deduplicated and retry after failure', async () 
     links[0].onload();await first;
     const failed=loadGoogleFont('A New Font');const check=assert.rejects(failed,/Could not load/);links[1].onerror();await check;
     const retry=loadGoogleFont('A New Font');assert.equal(links.length,3);links[2].onload();await retry;
-    await loadGoogleFont('Newsreader');assert.equal(links.length,3);
+    await loadGoogleFont('Source Serif 4');assert.equal(links.length,3);
   } finally {root.window=previous.window;root.document=previous.document;}
 });
 

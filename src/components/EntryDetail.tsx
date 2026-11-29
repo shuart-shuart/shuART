@@ -1,3 +1,4 @@
+import {chineseText} from '../services/chineseText';
 import {SubjectTag} from './SubjectTag';
 import {DEFAULT_GLOSSARY} from '../data/glossary';
 import {createGlossaryLinker,entryAuthoredLinks,parsedHtml,type GlossaryMatch} from '../services/glossary';
@@ -90,11 +91,11 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
   const bodyBlocks=getEntryBlocks(entry);
   const authored=entryAuthoredLinks(entry,allEntries,tags);
   const glossary=createGlossaryLinker({records:glossaryRecords,entries:allEntries,tags,page:'entry/'+entry.slug,authored,onMatch:onGlossaryMatch});
-  const renderBody=(text:string)=>glossary.link(renderFormattedText(text,{allEntries,onSelectEntry}));
-  const renderWikiText = (text: string) => renderFormattedText(text, { allEntries, onSelectEntry });
+  const renderBody=(text:string)=>chineseText(glossary.link(renderFormattedText(text,{allEntries,onSelectEntry})));
+  const renderWikiText = (text: string) => chineseText(renderFormattedText(text, { allEntries, onSelectEntry }));
 
   return (
-    <article className="max-w-4xl mx-auto px-5 sm:px-8 py-5 sm:py-7 animate-fadeIn">
+    <article className="site-container py-5 sm:py-7 animate-fadeIn">
       {/* Top Back / Action bar */}
       <div className="entry-back sticky z-20 bg-white py-3 flex flex-wrap justify-between items-center gap-3 mb-6 text-sm font-mono-quiet text-black/65">
         <button
@@ -216,7 +217,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
             );
           }
 
-          if (block.type === 'html') return <section key={block.id} className="entry-reading-column"><div className="html-content font-sans body-copy leading-[1.6] text-black/90 break-words">{glossary.link(parsedHtml(block.content))}</div></section>;
+          if (block.type === 'html') return <section key={block.id} className="entry-reading-column"><div className="html-content font-sans body-copy leading-[1.6] text-black/90 break-words">{chineseText(glossary.link(parsedHtml(block.content)))}</div></section>;
           if (block.type === 'website') return <section key={block.id}><WebsiteEmbed block={block} /></section>;
 
           if (block.type === 'image_gallery') {
@@ -327,8 +328,9 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
             {connections.map(item => {
               const description = connectionDescription(item);
               const thumbnail = resolveConnectionThumbnail(getEntryBlocks(item), item.connectionThumbnail);
-              return <li key={item.id} className="connection-card px-3 py-3 hover:bg-black/5 focus-within:bg-black/5 transition-colors space-y-1">
-                <span className="block reference-label font-mono-quiet text-black/60 capitalize">
+              return <li key={item.id} className="connection-card px-3 py-3 hover:bg-black/5 focus-within:bg-black/5 transition-colors">
+                <a className="connection-image-link" aria-label={`Open ${formattedTextToPlainText(item.title)}`} href={routePath(`#entry/${item.slug}`)} onClick={event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onSelectEntry(item.slug);}}><span className="connection-thumb"><ConnectionThumbnail {...thumbnail} fallback={<span className="font-editorial text-sm">{formattedTextToPlainText(item.titleZh || item.title)}</span>}/></span></a>
+                <div className="connection-copy"><span className="block reference-label font-mono-quiet text-black/60 capitalize">
                   {item.type}
                 </span>
                 <div>
@@ -341,16 +343,14 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
                     }}
                     className="group leading-tight focus-visible:underline underline-offset-2"
                   >
-                    <span className="connection-thumb">
-                      <ConnectionThumbnail {...thumbnail} fallback={<span className="font-editorial text-sm">{formattedTextToPlainText(item.titleZh || item.title)}</span>} />
-                    </span><EntryTitle inline entry={item} primaryClassName="connection-title font-editorial text-black group-hover:underline" chineseClassName="connection-title font-editorial text-black/70 group-hover:underline" />
+                    <EntryTitle inline entry={item} primaryClassName="connection-title font-editorial text-black group-hover:underline" chineseClassName="connection-title font-editorial text-black/70 group-hover:underline" />
                   </a>
                 </div>
                 {description && (
                   <p className="reference-copy text-black/65 font-sans leading-relaxed">
                     {renderWikiText(description)}
                   </p>
-                )}
+                )}</div>
               </li>;
             })}
           </ul>

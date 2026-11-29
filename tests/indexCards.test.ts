@@ -27,7 +27,7 @@ test('tiles retain complete, independent subject links within a two-line contain
 
   assert.ok(!card.includes('truncate'));
   assert.ok(!card.includes('Open →'));
-  assert.ok(page.includes('1 entry'));
+  assert.ok(page.replace(/<[^>]+>/g,'').includes('1 entry'));
   assert.ok(page.includes('placeholder="Search the archive"'));
   assert.ok(page.includes('Filter by subjects'));
   assert.ok(page.includes('aria-haspopup="dialog"'));
@@ -63,7 +63,7 @@ test('directory headings retain five columns, count all matching types, and sepa
  ] as Entry[];
  const render = (selectedTypes:Entry['type'][]) => renderToStaticMarkup(React.createElement(IndexView,{entries,onSelectEntry(){},state:{searchQuery:'',selectedTypes,displayMode:'directory',sort:null}}));
  const page = render([]);
- assert.ok(page.includes('>Title (4)<span'));
+ assert.ok(/Title \(.*?<span[^>]*>4<\/span>\)/.test(page));
  assert.ok(/<button(?=[^>]*aria-pressed="true")(?=[^>]*aria-label="Directory view")/.test(page));
  assert.equal((page.match(/class="index-directory-row"/g)||[]).length,4);
  assert.equal((page.match(/<td class="index-year">2024<\/td>/g)||[]).length,4);
@@ -78,10 +78,10 @@ test('directory headings retain five columns, count all matching types, and sepa
  assert.ok(page.includes('index-title-italic" aria-hidden="true"'));
  assert.ok(!page.includes('<article'));
  const mixed=render(['work','note']);
- assert.ok(mixed.includes('>Title (2)<span'));
+ assert.ok(/Title \(.*?<span[^>]*>2<\/span>\)/.test(mixed));
  assert.equal((mixed.match(/class="index-directory-row"/g)||[]).length,2);
  assert.ok(mixed.includes('aria-label="Remove type filter: Works"'));
  assert.ok(mixed.includes('aria-label="Remove type filter: Notes"'));
  const defaultPage=renderToStaticMarkup(React.createElement(IndexView,{entries,onSelectEntry(){}}));
- assert.ok(defaultPage.includes('>Title (4)<span'));
+ assert.ok(/Title \(.*?<span[^>]*>4<\/span>\)/.test(defaultPage));
 });

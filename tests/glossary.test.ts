@@ -18,7 +18,7 @@ const count=(s:string)=>(s.match(/data-glossary-link=/g)||[]).length;
 const text=(s:string)=>{const walk=(n:any):string=>n.type==='text'?n.data:(n.children||[]).map(walk).join('');return walk(parseDocument(s));};
 test('one destination per page across aliases and successive prose chunks; Chinese needs no spaces',()=>{
  const linker=make();const first=html(linker.link('前简谱后 JIANPU musical scores.'));const second=html(linker.link('jianpu and sight reading, then 视奏.'));
- assert.equal(count(first),1);assert.match(first,/>简谱<\/a>/);assert.equal(count(second),1);assert.match(second,/href="\/entry\/sight-reading\/"/);
+ assert.equal(count(first),1);assert.match(first,/>简谱(?:<\/span>)?<\/a>/);assert.equal(count(second),1);assert.match(second,/href="\/entry\/sight-reading\/"/);
  assert.equal(count(html(make().link('unjianpu jianpus'))),0);
 });
 test('longest eligible overlapping phrase wins, including different start offsets',()=>{
@@ -57,7 +57,7 @@ test('About scopes link only visible biography and statement prose, resetting wh
  const settings={about:{title:'jianpu',artistName:'jianpu',biography:'musical scores',shortBiography:'简谱',highlights:[{id:'c',title:'jianpu',text:'jianpu'}],sections:[{id:'statement',title:'Statement',text:'',items:[{id:'one',title:'jianpu',text:'jianpu and sight reading'}]}],contactTitle:'',contactText:''},glossary:records} as SiteSettings;
  for(const initialBioExpanded of [false,true]){
   const output=renderToStaticMarkup(React.createElement(AboutView,{siteSettings:settings,allEntries:entries,tags,initialBioExpanded,onNavigateView(){}}));
-  assert.equal(count(output),2);assert.match(output,/<h1[^>]*>jianpu jianpu<\/h1>/);assert.match(output,initialBioExpanded?/>musical scores<\/a>/:/>简谱<\/a>/);
+  assert.equal(count(output),2);assert.match(output,/<h1[^>]*>jianpu<\/h1>/);assert.match(output,initialBioExpanded?/>musical scores<\/a>/:/>简谱(?:<\/span>)?<\/a>/);
  }
 });
 test('entry description and text/HTML share first-use tracking; captions and Connections are unchanged',()=>{

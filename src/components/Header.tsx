@@ -34,22 +34,22 @@ export const Header: React.FC<HeaderProps> = ({
       ];
 
   return (
-    <header ref={headerRef} className="border-b border-black/10 bg-white sticky top-0 z-30 transition-colors">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-4 sm:py-5 flex flex-col min-[860px]:flex-row flex-wrap items-baseline justify-between gap-x-8 gap-y-2.5">
+    <header ref={headerRef} id="site-top" className="site-header">
+      <div className="site-container site-header-row">
         {/* Left: Artist Name (no subtitle) */}
         <div>
           <a href="/"
             onClick={event => { if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();onNavigateView('index');} }}
-            className="text-left"
+            className="site-logo-link"
           >
-            <span className="font-editorial text-2xl text-black tracking-tight">
+            <span className="site-logo font-editorial">
               Hong Shu-ying <span lang="zh-Hans" className="font-normal text-black/80 whitespace-nowrap">方舒颖</span>
             </span>
           </a>
         </div>
 
         {/* Navigation: Quiet text links rendered in custom order, wraps cleanly to second row on narrow screens */}
-        <nav className="site-navigation flex items-center flex-wrap gap-x-6 sm:gap-x-7 gap-y-1.5 text-[15px] font-sans tracking-tight">
+        <nav className="site-navigation">
           {items.map((item) => {
             // For wander, check both item.visible and showWander
             if (item.id === 'wander') {
@@ -71,13 +71,8 @@ export const Header: React.FC<HeaderProps> = ({
               <React.Fragment key={item.id}>
               <a href={routePath(item.view)}
                 onClick={event => {if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();onNavigateView(item.view);}}}
-                className={`transition-colors py-0.5 relative ${
-                  isNoWrap ? 'whitespace-nowrap' : ''
-                } ${
-                  isActive
-                    ? 'text-black font-medium border-b border-black'
-                    : 'text-black/60 hover:text-black'
-                }`}
+                aria-current={isActive?'page':undefined}
+                className={`site-nav-link ${isNoWrap?'whitespace-nowrap':''} ${isActive?'is-active':''}`}
               >
                 {item.label}
               </a>

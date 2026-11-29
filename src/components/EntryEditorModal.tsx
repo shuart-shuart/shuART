@@ -49,6 +49,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
 
   const [title, setTitle] = useState(entryToEdit?.title || '');
   const [titleZh, setTitleZh] = useState(entryToEdit?.titleZh || '');
+  const [titleZhLang,setTitleZhLang]=useState<Entry['titleZhLang']>(entryToEdit?.titleZhLang);
   // Slug is stable; editing title does NOT change slug for existing entries
   const [slug, setSlug] = useState(entryToEdit?.slug || '');
   const [hasManuallyEditedSlug, setHasManuallyEditedSlug] = useState(Boolean(entryToEdit?.slug));
@@ -144,6 +145,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
     if (entryToEdit) {
       setTitle(entryToEdit.title || '');
       setTitleZh(entryToEdit.titleZh || '');
+      setTitleZhLang(entryToEdit.titleZhLang);
       setSlug(entryToEdit.slug || '');
       setHasManuallyEditedSlug(Boolean(entryToEdit.slug));
 
@@ -193,6 +195,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
     } else {
       setTitle('');
       setTitleZh('');
+      setTitleZhLang(undefined);
       setSlug('');
       setHasManuallyEditedSlug(false);
       setType('work');
@@ -485,6 +488,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
       slug: finalSlug,
       title: title.trim(),
       titleZh: titleZh.trim() || undefined,
+      titleZhLang,
       type,
       date: date.trim() || undefined,
       datePlaceholder,
@@ -675,6 +679,12 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
                   placeholder="e.g. 笔迹"
                   className="w-full border border-black/20 focus:border-black px-3 py-2 text-sm text-black focus:outline-none"
                 />
+                <label className="block text-xs text-black/60 pt-2">Chinese title script
+                  <select value={titleZhLang||''} onChange={event=>setTitleZhLang(event.target.value as Entry['titleZhLang']||undefined)} className="block w-full border border-black/20 px-3 py-2 mt-1 text-sm text-black">
+                    <option value="">Default (simplified; recognised traditional titles use traditional)</option>
+                    <option value="zh-Hans">Simplified · 简体</option><option value="zh-Hant">Traditional · 繁體</option>
+                  </select>
+                </label>
               </div>
             </div>
 

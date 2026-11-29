@@ -9,6 +9,7 @@ import {IndexView} from '../src/components/IndexView';
 import {AboutView} from '../src/components/AboutView';
 import {EntryDetail} from '../src/components/EntryDetail';
 import {TagView} from '../src/components/TagView';
+import {Header} from '../src/components/Header';
 import {Footer} from '../src/components/Footer';
 import {pageMetadata,ARTIST,SITE_ORIGIN} from '../src/services/seo';
 import {routePath} from '../src/services/routes';
@@ -31,7 +32,7 @@ for(const [route,originalComponent] of pages){
  let html=template.replace(/<title>[\s\S]*?<\/title>/,'').replace(/<meta\b[^>]*(?:name="(?:description|twitter:[^"]*)"|property="og:[^"]*")[^>]*>/g,'');
  const meta=(key:string,value:string,property=false)=>`<meta ${property?'property':'name'}="${key}" content="${escape(value)}">`;
  const head=`<title>${escape(data.title)}</title><link rel="canonical" href="${escape(data.url)}">`+meta('description',data.description)+meta('robots','index, follow, max-image-preview:large')+Object.entries({'og:title':data.title,'og:description':data.description,'og:url':data.url,'og:type':'website','og:site_name':ARTIST,...(data.image?{'og:image':data.image,'og:image:alt':data.imageAlt}:{})}).map(([k,v])=>meta(k,v,true)).join('')+meta('twitter:card',data.image?'summary_large_image':'summary')+meta('twitter:title',data.title)+meta('twitter:description',data.description)+(data.image?meta('twitter:image',data.image):'')+`<script id="page-schema" type="application/ld+json">${JSON.stringify(data.schema).replace(/</g,'\\u003c')}</script>`;
- const content=renderToString(<div data-public-site="true" style={fontVariables(settings.fonts)} className="font-combo-c"><header className="max-w-7xl mx-auto px-5 sm:px-8 py-5"><a href="/">{ARTIST}</a><nav><a href="/">Index</a> · <a href="/about/">About</a></nav></header><main>{component}</main><Footer siteSettings={settings} onNavigateView={noop}/></div>);
+ const content=renderToString(<div data-public-site="true" style={fontVariables(settings.fonts)} className="font-combo-c"><Header currentView={route==='about'?'about':route===''?'index':'entry'} onNavigateView={noop} onRandomWander={noop} showWander={!!settings.showWander} navOrder={settings.navOrder} about={settings.about}/><main>{component}</main><Footer siteSettings={settings} onNavigateView={noop}/></div>);
  html=html.replace('</head>',head+'<noscript><style>.index-masonry {grid-auto-rows:auto;row-gap:24px}.index-masonry-item {grid-row-end:auto}</style></noscript></head>').replace('<div id="root"></div>',`<div id="root">${content}</div>`);
  if(route==='about'||route.startsWith('entry/'))report.push({page:route,view:route==='about'?'About — short biography':'Entry',matches});
  const dir=join('dist',route);mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'index.html'),html);

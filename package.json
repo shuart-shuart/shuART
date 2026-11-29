@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "python3 scripts/optimize_images.py && vite build && tsx scripts/generate_pages.tsx",
+    "build": "tsx scripts/content_published.ts && python3 scripts/optimize_images.py && vite build && tsx scripts/generate_pages.tsx",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",

@@ -156,6 +156,7 @@ export interface Entry {
   slug: string; // URL slug, stable across title edits
   title: string;
   titleZh?: string;
+  titleZhLang?: 'zh-Hans' | 'zh-Hant';
   type: EntryType;
   date?: string; // Optional year or date e.g. "2023", "2021–ongoing", "c. 2022 [placeholder]"
   datePlaceholder?: boolean;
@@ -243,6 +244,7 @@ export interface BacklinkInfo {
   slug: string;
   title: string;
   titleZh?: string;
+  titleZhLang?: 'zh-Hans' | 'zh-Hant';
   type: EntryType;
   contextExcerpt?: string;
 }

@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Entry } from '../types';
 
-export function splitEntryTitle(entry: Pick<Entry, 'title' | 'titleZh'>) {
+export function splitEntryTitle(entry: Pick<Entry, 'title' | 'titleZh' | 'titleZhLang'>) {
   let chinese = entry.titleZh?.trim() || '';
   let english = entry.title.trim();
   if (chinese && english.startsWith(chinese)) {
@@ -18,14 +18,14 @@ export function splitEntryTitle(entry: Pick<Entry, 'title' | 'titleZh'>) {
 }
 
 export function EntryTitle({ entry, primaryClassName, chineseClassName, inline = false }: {
-  entry: Pick<Entry, 'title' | 'titleZh'>;
+  entry: Pick<Entry, 'title' | 'titleZh' | 'titleZhLang'>;
   primaryClassName: string;
   chineseClassName: string;
   inline?: boolean;
 }) {
   const { chinese, english } = splitEntryTitle(entry);
   return <>
-    {chinese && <span lang="zh-Hans" className={`${inline ? 'inline' : 'block'} break-words ${english ? chineseClassName : primaryClassName}`}>{chinese}</span>}
+    {chinese && <span lang={entry.titleZhLang || (/[觸窯臨摹]/u.test(chinese)?'zh-Hant':'zh-Hans')} className={`${inline ? 'inline' : 'block'} break-words ${english ? chineseClassName : primaryClassName}`}>{chinese}</span>}
     {inline && chinese && english && ' '}
     {english && <span className={`${inline ? 'inline' : 'block'} break-words ${primaryClassName}`}>{english}</span>}
   </>;

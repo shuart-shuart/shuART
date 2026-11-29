@@ -1,3 +1,4 @@
+import {chineseText} from '../services/chineseText';
 import {useReducedMotion} from '../services/useReducedMotion';
 import {motion} from 'motion/react';
 import {DEFAULT_GLOSSARY} from '../data/glossary';
@@ -52,18 +53,24 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
   const bioRef = useRef<HTMLElement>(null);
   const render = (text: string) => text.split(/(\*\*[\s\S]+?\*\*)/g).map((part,i) => part.startsWith('**') && part.endsWith('**') ? <strong key={i} className="font-medium text-black/90">{renderFormattedText(part.slice(2,-2),{allEntries})}</strong> : <React.Fragment key={i}>{renderFormattedText(part,{allEntries})}</React.Fragment>);
   const glossary=createGlossaryLinker({records:siteSettings.glossary??DEFAULT_GLOSSARY,entries:allEntries,tags,page:'about',authored:pageAuthoredLinks(aboutTextFields(content),[],allEntries,tags),onMatch:onGlossaryMatch});
-  const paragraphs = (text: string,auto=false) => text.split(/\n\s*\n/).filter(p=>p.trim()).map((p,i)=><p key={i} className="whitespace-pre-line">{auto?glossary.link(render(p)):render(p)}</p>);
+  const paragraphs = (text: string,auto=false) => text.split(/\n\s*\n/).filter(p=>p.trim()).map((p,i)=><p key={i} className="whitespace-pre-line">{chineseText(auto?glossary.link(render(p)):render(p))}</p>);
   const biographySections=content.sections.filter(s=>s.role==='biography');
   const hasShortBio=!!content.shortBiography?.trim();
   const name=content.title.replace(/\s*\(b\.\s*\d{4}\)\s*/i,' ').trim();
-  const lead=`${name} ${content.artistName.trim()}`;
+  // Older editor saves can contain either a tagline or a complete lead sentence.
+  const latinName=name.replace(/[\p{Script=Han}]+/gu,'').replace(/\s+/g,' ').trim();
+  let tagline=content.artistName.trim();
+  for(const prefix of [name,latinName].sort((a,b)=>b.length-a.length)) {
+    if(prefix&&tagline.toLocaleLowerCase().startsWith(prefix.toLocaleLowerCase())&&(!tagline[prefix.length]||/\s/u.test(tagline[prefix.length]))) {tagline=tagline.slice(prefix.length).trim();break;}
+  }
+  const lead=`${name} ${tagline}`.trim();
   const credentials=<section aria-label="Selected background" className="about-credentials">
     {(content.highlights||[]).filter(item=>item.title.trim()||item.text.trim()).map(item=><div key={item.id} className="space-y-2">
       {item.title.trim()&&<h2 className="about-label">{render(item.title)}</h2>}
-      {item.text.trim()&&<div className="credential-copy space-y-3">{paragraphs(item.text)}</div>}
+      {item.text.trim()&&<div className="credential-copy space-y-3">{item.text.split(/\n\s*\n/).filter(p=>p.trim()).map((p,i)=><p key={i} className={`credential-item credential-item-${i} whitespace-pre-line`}>{chineseText(render(p))}</p>)}</div>}
     </div>)}<CvLinks content={content} label="Full CV" />
   </section>;
-  return <div className="max-w-7xl mx-auto px-5 sm:px-8 about-container animate-fadeIn">
+  return <div className="site-container about-container animate-fadeIn">
     <article className="about-page about-layout">
       <aside ref={sidebarRef} className={`about-sidebar${sidebarFits?' is-sticky':''}`} aria-label="Image and selected background">
         <figure className="about-photo space-y-2">
@@ -74,7 +81,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
       </aside>
       <header className="about-lead">
         <p className="about-label mb-4">About · b. 1997</p>
-        <h1 className="font-editorial font-normal text-black/90">{render(lead)}</h1>
+        <h1 className="font-editorial font-normal text-black/90">{chineseText(render(lead))}</h1>
       </header>
       <section ref={bioRef} aria-label="Biography" className="about-bio about-prose">
         <motion.div className="about-bio-height" initial={false} animate={{height:bioHeight??'auto'}} transition={{duration:reduced||!bioTransition?0:.2}}><div ref={bioContentRef}>

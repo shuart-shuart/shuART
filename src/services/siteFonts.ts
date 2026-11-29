@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react';
 import type { FontRole, FontSettings } from '../types';
 
-export const DEFAULT_FONTS: FontSettings = { body: 'Source Sans 3', title: 'Newsreader', label: 'IBM Plex Mono', chinese: 'Noto Sans SC' };
+export const DEFAULT_FONTS: FontSettings = { body: 'DM Sans', title: 'Source Serif 4', label: 'DM Sans', chinese: 'Noto Sans SC' };
 export const FONT_CHOICES: Record<FontRole, string[]> = {
   body: ['Source Sans 3', 'Inter', 'DM Sans', 'Work Sans', 'Source Serif 4', 'Newsreader'],
   title: ['Newsreader', 'EB Garamond', 'Source Serif 4', 'Libre Baskerville', 'Cormorant Garamond', 'DM Serif Display'],
-  label: ['IBM Plex Mono', 'Roboto Mono', 'Space Mono', 'Inconsolata', 'DM Mono'],
+  label: ['DM Sans', 'IBM Plex Mono', 'Roboto Mono', 'Space Mono', 'Inconsolata', 'DM Mono'],
   chinese: ['Noto Sans SC', 'Noto Serif SC', 'ZCOOL XiaoWei'],
 };
 const normalAndItalic = 'ital,wght@0,400;0,500;0,600;1,400';
@@ -34,12 +34,14 @@ export function googleFontUrl(value: string): string {
 export function fontVariables(value?: Partial<FontSettings>): CSSProperties {
   const fonts = resolveFonts(value);
   const chinese = [...new Set([fonts.chinese, DEFAULT_FONTS.chinese])].map(name => JSON.stringify(name)).join(', ');
-  const stack = (role: 'title' | 'body' | 'label', generic: string) => [...new Set([fonts[role], DEFAULT_FONTS[role], fonts.chinese, DEFAULT_FONTS.chinese])].map(name => JSON.stringify(name)).join(', ') + ', ' + generic;
-  const title = stack('title', 'serif');
-  const body = stack('body', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif');
-  const label = stack('label', 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace');
-  return { '--font-chinese': chinese, '--font-display-serif': title, '--font-serif': title,
-    '--font-sans': body, '--font-mono': label, '--font-combo-a': title, '--font-combo-c': body } as CSSProperties;
+  const stack = (role: 'title' | 'body' | 'label', generic: string, traditional=false) => {
+    const cjk=role==='title'?(traditional?['Noto Serif TC','Noto Serif SC']:['Noto Serif SC','Noto Serif TC']):(traditional?['Noto Sans TC',fonts.chinese,'Noto Sans SC']:[fonts.chinese,'Noto Sans SC','Noto Sans TC']);
+    return [...new Set([fonts[role],DEFAULT_FONTS[role],...cjk])].map(name=>JSON.stringify(name)).join(', ')+', '+generic;
+  };
+  const title=stack('title','serif'),body=stack('body','sans-serif'),label=stack('label','sans-serif');
+  return {'--font-chinese':chinese,'--font-display-serif':title,'--font-serif':title,
+    '--font-sans':body,'--font-mono':label,'--font-combo-a':title,'--font-combo-c':body,
+    '--font-serif-hant':stack('title','serif',true),'--font-sans-hant':stack('body','sans-serif',true)} as CSSProperties;
 }
 
 const requests = new Map<string, Promise<void>>();

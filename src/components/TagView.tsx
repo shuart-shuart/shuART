@@ -1,3 +1,4 @@
+import {SubjectTag} from './SubjectTag';
 import {routePath} from '../services/routes';
 import { HtmlContent } from './HtmlContent';
 import { WebsiteEmbed } from './WebsiteEmbed';
@@ -34,7 +35,7 @@ export const TagView: React.FC<TagViewProps> = ({
   const renderWikiText = (text: string) => renderFormattedText(text, { allEntries, onSelectEntry });
 
   return (
-    <div className="max-w-5xl mx-auto px-5 sm:px-8 py-8 sm:py-14 animate-fadeIn">
+    <div className="site-container py-8 sm:py-14 animate-fadeIn">
       {/* Back button & Tag Breadcrumb */}
       <div className="flex items-center justify-between gap-4 pb-6 mb-8 border-b border-black/10 text-xs font-mono-quiet text-black/60">
         <button
@@ -148,12 +149,7 @@ export const TagView: React.FC<TagViewProps> = ({
         {associatedEntries.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {associatedEntries.map((entry) => (
-              <a
-                key={entry.id}
-                href={routePath(`#entry/${entry.slug}`)}
-                onClick={event => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); onSelectEntry(entry.slug); }}
-                className="group cursor-pointer p-6 border border-black/10 hover:border-black transition-all bg-white flex flex-col justify-between space-y-3"
-              >
+              <article key={entry.id} className="tag-entry-card relative group p-6 border border-black/10 bg-white flex flex-col justify-between space-y-3">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-xs font-mono-quiet text-black/65">
                     <span className="capitalize text-black font-medium">{entry.type}</span>
@@ -171,8 +167,8 @@ export const TagView: React.FC<TagViewProps> = ({
                     )}
                   </div>
 
-                  <h3 className="leading-snug">
-                    <EntryTitle inline entry={entry} primaryClassName="font-editorial text-base text-black group-hover:underline" chineseClassName="font-editorial text-base text-black/70 group-hover:underline" />
+                  <h3 className="leading-snug"><a className="tag-entry-link" href={routePath(`#entry/${entry.slug}`)} onClick={event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onSelectEntry(entry.slug);}}>
+                    <EntryTitle inline entry={entry} primaryClassName="font-editorial text-base text-black group-hover:underline" chineseClassName="font-editorial text-base text-black/70 group-hover:underline" /></a>
                   </h3>
 
                   {entry.shortDescription && (
@@ -183,12 +179,12 @@ export const TagView: React.FC<TagViewProps> = ({
                 </div>
 
                 <div className="pt-3 border-t border-black/10 flex justify-between items-baseline text-xs font-mono-quiet text-black/45">
-                  <span className="truncate max-w-[200px]">
-                    {entryTags(entry, tags).slice(0, 3).map(tag => tag.label).join(', ')}
+                  <span className="tag-entry-subjects flex flex-wrap gap-x-3 gap-y-1">
+                    {entryTags(entry,tags).map(tag=><SubjectTag key={tag.id} tag={tag} onClick={event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();event.stopPropagation();onSelectTag(tag.id);}}/>)}
                   </span>
                   <span className="group-hover:text-black">Open →</span>
                 </div>
-              </a>
+              </article>
             ))}
           </div>
         ) : (
