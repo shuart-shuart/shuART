@@ -14,7 +14,7 @@ export function EditorGlossarySection({records,entries,tags,onChange}:{records:G
   {records.map((record,index)=><fieldset key={record.id} className="border border-black/15 p-4 space-y-3">
    <legend className="px-1 text-sm">Glossary record {index+1}</legend>
    <label className="block text-sm">Destination
-    <select className="block w-full border border-black/25 p-2" value={record.destination} onChange={event=>update(index,{destination:event.target.value})}>
+    <select className="block w-full border border-black/25 p-2" value={canonicalDestination(record.destination,published,tags)||record.destination} onChange={event=>update(index,{destination:event.target.value})}>
      {!canonicalDestination(record.destination,published,tags)&&<option value={record.destination}>Missing destination: {record.destination||'Choose a destination'}</option>}
      <optgroup label="Subjects">{tags.map(tag=><option key={tag.id} value={'tag/'+tag.id}>{tag.label}</option>)}</optgroup>
      <optgroup label="Published works and projects">{published.map(entry=><option key={entry.slug} value={'entry/'+entry.slug}>{entry.title}</option>)}</optgroup>

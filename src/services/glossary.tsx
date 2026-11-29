@@ -1,3 +1,4 @@
+import {entryMatches} from './entryIdentity';
 import React from 'react';
 import {parseDocument} from 'htmlparser2';
 import {sanitizeContentHtml} from './htmlContent';
@@ -13,7 +14,7 @@ export function canonicalDestination(value:string,entries:Entry[],tags:Tag[]):st
  let path=value.trim();
  try{if(/^https?:/.test(path)){const u=new URL(path);if(!['hongshuying.art','www.hongshuying.art'].includes(u.hostname))return;path=u.hash||u.pathname;}path=decodeURIComponent(path);}catch{return;}
  path=path.replace(/^#?\/?/,'').replace(/\/$/,'');
- if(path.startsWith('entry/')){const entry=entries.find(e=>e.status==='published'&&(e.slug===path.slice(6)||e.id===path.slice(6)));return entry?'entry/'+entry.slug:undefined;}
+ if(path.startsWith('entry/')){const entry=entries.find(e=>e.status==='published'&&entryMatches(e,path.slice(6)));return entry?'entry/'+entry.slug:undefined;}
  if(path.startsWith('tag/'))return tags.some(t=>t.id===path.slice(4))?path:undefined;
 }
 export function validateGlossary(records:GlossaryRecord[],entries:Entry[],tags:Tag[]){

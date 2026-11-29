@@ -132,7 +132,7 @@ export function renderFormattedText(
           rawUrl.startsWith('https://') ||
           rawUrl.startsWith('mailto:') ||
           rawUrl.startsWith('tel:') ||
-          rawUrl.startsWith('#')
+          rawUrl.startsWith('#') || (rawUrl.startsWith('/') && !rawUrl.startsWith('//'))
             ? rawUrl
             : `https://${rawUrl}`;
 
@@ -140,7 +140,7 @@ export function renderFormattedText(
           <a
             key={`link-${keyCounter++}`}
             href={safeHref}
-            target={safeHref.startsWith('#') ? undefined : '_blank'}
+            target={safeHref.startsWith('#') || safeHref.startsWith('/') ? undefined : '_blank'}
             rel="noopener noreferrer"
             className={linkClassName}
             title={`Open external link: ${safeHref}`}

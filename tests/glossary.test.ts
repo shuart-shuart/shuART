@@ -28,7 +28,7 @@ test('longest eligible overlapping phrase wins, including different start offset
  assert.match(output,/art <a[^>]*>books and bookish things<\/a>/);assert.equal(count(output),1);
 });
 test('author links anywhere in the page reserve destinations before earlier prose is linked',()=>{
- const authored=pageAuthoredLinks(['Later [[sight-reading|a work]].','[score](https://hongshuying.art/tag/score/)'],[],entries,tags);
+ const authored=pageAuthoredLinks(['Later [[sight-reading|a work]].','[score](/tag/score/)'],[],entries,tags);
  assert.equal(count(html(make('about',{authored}).link('jianpu and sight reading'))),0);
 });
 test('existing HTML anchors, headings, captions, navigation and code remain untouched',()=>{
@@ -87,4 +87,11 @@ test('glossary settings, aliases and suppressions survive archive validation wit
  const settings={glossary:[{...records[0],suppressedPages:['about']}]};
  const bundle={version:3,entries,tags,settings};const before=JSON.stringify(bundle);validateArchive(bundle);assert.equal(JSON.stringify(bundle),before);
  assert.throws(()=>validateArchive({...bundle,settings:{glossary:[{...records[0],aliases:null}]}}),/glossary/);
+});
+
+test('glossary targets follow the archive’s retained identifiers after a slug edit',()=>{
+ const renamed=[{...entries[0],id:'new-sight',slug:'new-sight',aliases:['sight-reading']}];
+ const output=html(make('about',{entries:renamed}).link('视奏'));
+ assert.match(output,/href="\/entry\/new-sight\/"/);
+ assert.equal(validateGlossary(records,renamed,tags).warnings.length,0);
 });
