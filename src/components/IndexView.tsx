@@ -90,7 +90,7 @@ export const IndexView:React.FC<Props>=({entries,tags=[],indexContent=DEFAULT_IN
  return <div ref={indexRef} className="index-refinement site-container py-8 sm:py-12">
   <div ref={controlsRef} className="index-controls index-header-controls" data-display={displayMode}>
    <h1 className="sr-only">Index</h1><div className="index-intro"><p>{renderFormattedText(indexContent.title.replace(/:$/,'')||'An evolving index',{allEntries:entries,onSelectEntry})}<span aria-hidden="true"> · </span><span className="index-intro-copy">{renderFormattedText(intro,{allEntries:entries,onSelectEntry})}</span></p></div>
-   <label className="index-search-field"><input className="index-visible-search" type="search" aria-label="Search entries" placeholder="Search the archive" value={filters.searchQuery} onChange={event=>update({searchQuery:event.target.value},true)}/><Search className="index-search-icon" size={18} strokeWidth={1.5} aria-hidden="true"/></label>
+   <label className="index-search-field"><input className="index-visible-search" type="search" aria-label="Search the index" placeholder="search the index" value={filters.searchQuery} onChange={event=>update({searchQuery:event.target.value},true)}/><Search className="index-search-icon" size={18} strokeWidth={1.5} aria-hidden="true"/></label>
    <div className="index-header-view">{viewToggle}</div>
    <div className="index-compact-controls">
     <div className="index-compact-desktop">{typeFilter()}{subjectFilter()}</div>

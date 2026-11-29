@@ -272,7 +272,7 @@
 .index-controls { position:sticky; top:var(--site-header-height,80px); z-index:20; background:var(--page-background); margin-bottom:24px; }
 .index-control-bar { display:grid; grid-template-columns:1fr; border-top:1px solid var(--page-rule); }
 .index-visible-search { display:block; width:100%; min-width:0; min-height:44px; background:transparent; border:0; border-bottom:1px solid rgb(0 0 0 / .25); padding:10px 2px; font:400 16px/1.5 var(--font-sans); color:var(--page-text); }
-.index-visible-search::placeholder { color:var(--page-control-text); opacity:1; }
+.index-visible-search::placeholder { color:#6b6b6b; font-size:14px; opacity:1; }
 .index-type-tabs { display:flex; overflow-x:auto; white-space:nowrap; flex-wrap:nowrap; gap:20px; font-size:13px; color:var(--page-control-text); scrollbar-width:thin; }
 .index-type-tabs button { min-height:44px; flex-shrink:0; text-underline-offset:4px; }
 .index-type-tabs button[aria-pressed="true"] { text-decoration:underline; color:var(--page-text); font-weight:500; }
@@ -652,7 +652,6 @@
 .connection-image-link { grid-column:1; }
 .connection-image-link:focus-visible { outline:2px solid #444; outline-offset:3px; }
 .about-statement-row { border-top:1px solid #e2e2e2; }
-.about-statement-row:last-child { border-bottom:1px solid #e2e2e2; }
 .about-photo figcaption { font-size:12px; line-height:1.5; color:#595959; }
 /* The same underline treatment applies in filters, rows, cards and entry tags. */
 [data-public-site] .subject-tag { font-family:var(--font-sans); font-style:normal; font-weight:400; }
