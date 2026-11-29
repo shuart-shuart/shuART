@@ -540,14 +540,17 @@
     },
     {
       "id": "dblspce",
+      "aliases": [
+        "entry-mv46lx9v-p6zn"
+      ],
       "slug": "dblspce",
       "title": "dblspce residency: 再阅错别字",
       "type": "project",
       "date": "2024",
       "datePlaceholder": false,
       "medium": "artist residency",
-      "dimensions": "Nov 2024",
-      "shortDescription": "a residency for some reflections on past works and Chinese scripts | dlbspce, Singapore",
+      "dimensions": "dlbspce, Singapore",
+      "shortDescription": "a residency for some reflections on past works and Chinese scripts",
       "credits": [
         {
           "id": "credit-mv46n3kz-zns5",
@@ -558,13 +561,13 @@
         }
       ],
       "presentationHistory": [],
-      "fullText": "[more info to come]",
+      "fullText": "During a month at dblspce in November 2024, I took a break from looking at jianpu annotations and spent time with 错别字 (cuòbiézì), characters that are written incorrectly or used in unexpected contexts. I was curious about how a usage that starts as a mistake can become familiar within a group. I used Post-its and a mini library to give open-studio visitors ways into the research, and tried annotating video to translate and narrate what was happening. I also got into the habit of listening to the mall after hours, an observation I later carried into day in – day out: on telling time in a mall.\n\n[more info to come]",
       "images": [],
       "blocks": [
         {
           "id": "text-1791744827829-1",
           "type": "text",
-          "content": "[more info to come]"
+          "content": "During a month at dblspce in November 2024, I took a break from looking at jianpu annotations and spent time with 错别字 (cuòbiézì), characters that are written incorrectly or used in unexpected contexts. I was curious about how a usage that starts as a mistake can become familiar within a group. I used Post-its and a mini library to give open-studio visitors ways into the research, and tried annotating video to translate and narrate what was happening. I also got into the habit of listening to the mall after hours, an observation I later carried into day in – day out: on telling time in a mall.\n\n[more info to come]"
         }
       ],
       "tagIds": [
@@ -586,10 +589,7 @@
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-10-11T18:55:29.276Z",
-      "updatedAt": "2026-10-16T17:39:00.446Z",
-      "aliases": [
-        "entry-mv46lx9v-p6zn"
-      ]
+      "updatedAt": "2026-11-29T14:58:55.345Z"
     },
     {
       "id": "klj",
