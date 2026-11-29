@@ -74,6 +74,7 @@ export const EditorSiteContentSection: React.FC<Props> = ({ index, onIndexChange
         </fieldset>
         <fieldset className="border border-black/15 p-4 space-y-4">
           <legend className="px-1 text-sm">Background summary columns</legend>
+          <p className="text-xs text-black/70">Sidebar guidance: aim for 250–400 characters per block, about 3–4 short entries or 8–12 wrapped lines at desktop width. Keep the full sidebar around 900–1,200 characters and put longer lists in the CV. These are suggestions, not limits: longer content remains accessible by scrolling the desktop sidebar. Line count varies with screen size and font.</p>
           {(about.highlights || []).map(item => <div key={item.id} className="space-y-3 border-b border-black/10 pb-4">
             {field('Column heading', item.title, title => onAboutChange({ ...about, highlights: about.highlights!.map(value => value.id === item.id ? { ...value, title } : value) }))}
             {field('Column text', item.text, text => onAboutChange({ ...about, highlights: about.highlights!.map(value => value.id === item.id ? { ...value, text } : value) }), true)}

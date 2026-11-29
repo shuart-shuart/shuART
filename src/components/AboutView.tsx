@@ -25,7 +25,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
   </section>;
   return <div className="max-w-7xl mx-auto px-5 sm:px-8 about-container animate-fadeIn">
     <article className="about-page about-layout">
-      <aside className="about-sidebar">
+      <aside className="about-sidebar" tabIndex={0} aria-label="Image and selected background">
         <figure className="about-photo space-y-2">
           {content.introImage?.url?<ScoreImage image={content.introImage}/>:<div className="h-full bg-[#f5f5f3]" aria-label="Annotated score image slot"/>}
           {(content.introImage?.caption||content.introImage?.credit)&&<figcaption className="text-xs text-black/65">{render([content.introImage.caption,content.introImage.credit].filter(Boolean).join(' · '))}</figcaption>}

@@ -17,9 +17,9 @@ test('tiles retain complete, independent subject links within a two-line contain
   assert.ok(card.includes('time and the durational'));
   assert.ok(card.includes('href="#tag/tag-1"'));
   assert.ok(card.includes('books and bookish things'));
-  assert.ok(!card.includes('href="#tag/tag-2"'));
-  assert.ok(card.includes('+1'));
-  assert.ok(card.includes('class="block w-full h-full object-contain"'));
+  assert.ok(card.includes('href="#tag/tag-2"')); // Width fitting runs after browser layout.
+
+  assert.ok(card.includes('class="block w-full h-auto"'));
   assert.ok(!card.includes('object-cover'));
   assert.ok(!card.includes('aspect-[4/3]'));
   assert.ok(card.includes('index-card-subjects'));

@@ -167,12 +167,12 @@ export const IndexView: React.FC<IndexViewProps> = ({
           <div className="relative w-full">
             <input ref={searchRef} type="search" aria-label="Search entries" value={searchQuery} onChange={event => setSearchQuery(event.target.value)}
               onKeyDown={event => { if (event.key === 'Escape') setBrowsePanel(null); }} placeholder="Search…"
-              className="w-full min-w-0 border border-black/20 bg-white px-3.5 py-2 pr-14 text-base font-sans text-black focus:border-black focus:outline-none" />
+              className="w-full min-w-0 index-search-input border-0 border-b border-black/25 bg-transparent px-1 py-2 pr-14 text-base font-sans text-black" />
             {searchQuery && <button type="button" onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs">Clear</button>}
           </div>
         </div>
             <button type="button" className="flex min-h-11 w-9 shrink-0 items-center justify-center" aria-label={browsePanel === 'search' ? 'Close search' : 'Open search'} aria-expanded={browsePanel === 'search'} aria-controls="index-search" onClick={() => setBrowsePanel(value => value === 'search' ? null : 'search')}><Search size={18} strokeWidth={1.5} aria-hidden="true" /></button>
-            <div role="group" aria-label="Index view" className="flex items-center gap-1 md:gap-2 md:border-l border-black/15 md:pl-3">
+            <div role="group" aria-label="Index view" className="flex items-center gap-1 md:gap-2">
               <button
                 onClick={() => setDisplayMode('directory')}
                 aria-label="Directory view"
@@ -182,7 +182,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
                   displayMode === 'directory' ? 'text-black border-black' : 'text-black/60 border-transparent hover:text-black'
                 }`}
               >
-                List
+                <List size={18} strokeWidth={1.5} aria-hidden="true" />
               </button>
               <button
                 onClick={() => setDisplayMode('cards')}
@@ -193,7 +193,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
                   displayMode === 'cards' ? 'text-black border-black' : 'text-black/60 border-transparent hover:text-black'
                 }`}
               >
-                Tiles
+                <LayoutGrid size={18} strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -322,18 +322,18 @@ export const IndexView: React.FC<IndexViewProps> = ({
         </div>
       ) : (
         /* Thumbnail Tiles Mode */
-        <div className="index-card-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 pt-4">
+        <div className="index-card-grid index-masonry pt-4">
           {sortedEntries.map((entry, index) => {
             const thumbnail = getEntryBlocks(entry)
               .flatMap(block => block.type === 'image_gallery' ? block.images : [])
               .find(image => image.url);
             const subjects = entryTags(entry, tags);
             return (
-            <article key={entry.id}
+            <IndexMasonryItem key={entry.id}><article
               data-entry-type={entry.type}
               style={{ '--entry-hover': TYPE_COLOUR[entry.type] } as React.CSSProperties}
               onClick={() => onSelectEntry(entry.slug)}
-              className={`group cursor-pointer p-4 border border-black/10 hover:border-black transition-colors flex flex-col overflow-hidden bg-white ${TYPE_HOVER[entry.type]}`}
+              className={`group cursor-pointer p-4 transition-colors flex flex-col overflow-hidden bg-white ${TYPE_HOVER[entry.type]}`}
             >
               <div>
                 {thumbnail ? (
@@ -342,7 +342,8 @@ export const IndexView: React.FC<IndexViewProps> = ({
                       thumbnail
                       src={thumbnail.url}
                       alt={formattedTextToPlainText(thumbnail.alt || thumbnail.caption || entry.title)}
-                      className="block w-full h-full object-contain"
+                      className="block w-full h-auto"
+                      sizes="(min-width: 1024px) 390px, (min-width: 640px) 46vw, 100vw"
                       loading={index < 3 ? 'eager' : 'lazy'}
                     />
                   </a>
@@ -401,7 +402,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
                     }
                   }} />
               </div>
-            </article>
+            </article></IndexMasonryItem>
             );
           })}
 
