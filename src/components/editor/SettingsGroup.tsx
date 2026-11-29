@@ -1,9 +1,9 @@
 import { ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-export function SettingsGroup({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+export function SettingsGroup({ title, description, children, open }: { title: string; description?: string; children: ReactNode; open?: boolean }) {
   return (
-    <details className="group/settings">
+    <details open={open} className="group/settings">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-3 py-4 hover:bg-black/[0.025] focus-visible:outline focus-visible:outline-1 [&::-webkit-details-marker]:hidden">
         <span>
           <span className="block font-editorial text-lg leading-tight text-black">{title}</span>
