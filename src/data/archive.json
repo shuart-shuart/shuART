@@ -3746,7 +3746,8 @@
       "type": "work",
       "date": "2024",
       "datePlaceholder": false,
-      "medium": "Montage of self-recorded and found field recordings of birds at sunrise\n30’42”",
+      "medium": "Montage of self-recorded and found field recordings of birds at sunrise",
+      "dimensions": "30’42”",
       "shortDescription": "乍鸣 creak of dawn gathers self-recorded and found recordings of birds at sunrise into a 30-minute sound work.",
       "credits": [],
       "presentationHistory": [
@@ -3800,10 +3801,16 @@
           "content": "<iframe style=\"border: 0; width: 350px; height: 350px;\" src=\"https://bandcamp.com/EmbeddedPlayer/album=3366118809/size=large/bgcol=ffffff/linkcol=e99708/minimal=true/transparent=true/\" seamless><a href=\"https://shu0shushu.bandcamp.com/album/creak-of-dawn\">乍鸣 creak of dawn by shu</a></iframe>"
         }
       ],
-      "tagIds": [],
-      "subjects": [],
+      "tagIds": [
+        "tag-time"
+      ],
+      "subjects": [
+        "time and the durational"
+      ],
       "associatedProjectIds": [],
-      "relatedEntryIds": [],
+      "relatedEntryIds": [
+        "on-telling-time-in-the-mall"
+      ],
       "connectionThumbnail": {
         "imageId": "400e533b-cb71-4e9f-bb83-c2926459ebdc",
         "crop": {
@@ -3815,7 +3822,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-11-29T16:34:24.816Z"
+      "updatedAt": "2026-11-29T17:03:31.274Z"
     },
     {
       "id": "on-notes",
@@ -5065,7 +5072,7 @@
       "type": "publication",
       "date": "2019",
       "datePlaceholder": false,
-      "medium": "Newsprint zine\nself-published",
+      "medium": "Newsprint zine, self-published",
       "dimensions": "25 x 33 x 0.8cm, 60pp +16pp",
       "shortDescription": "in the aisle gathers photographs, textures and fragments of overheard conversation collected from Chinese supermarkets in Edinburgh.",
       "credits": [],
@@ -5185,7 +5192,9 @@
       "subjects": [],
       "associatedProjectIds": [],
       "relatedEntryIds": [
-        "asm"
+        "asm",
+        "on-telling-time-in-the-mall",
+        "what-used-to-be-in-the-mall"
       ],
       "connectionThumbnail": {
         "imageId": "cb9f2177-22ad-4a1c-a778-429cd9c89f09",
@@ -5198,7 +5207,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-11-29T16:38:07.593Z"
+      "updatedAt": "2026-11-29T17:04:35.436Z"
     },
     {
       "id": "national-flower-ed1",
