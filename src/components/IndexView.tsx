@@ -58,7 +58,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
   initialType = 'all',
   state, onStateChange,
 }) => {
-  const [browsePanel, setBrowsePanel] = useState<'subjects' | 'search' | null>('subjects');
+  const [browsePanel, setBrowsePanel] = useState<'subjects' | 'search' | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (browsePanel === 'search') searchRef.current?.focus(); }, [browsePanel]);
   const controlsRef = useStickyHeight<HTMLDivElement>('--index-controls-height');
@@ -162,6 +162,7 @@ export const IndexView: React.FC<IndexViewProps> = ({
         {/* Shared compact browsing controls on desktop and mobile. */}
           <div className="flex items-center gap-2 md:gap-4 text-[13px] font-mono-quiet justify-end">
 
+            <button type="button" className={`${browsePanel === 'search' ? 'hidden sm:flex' : 'flex'} mr-auto shrink-0 min-h-11 items-center gap-2 text-[13px] font-sans text-left`} aria-expanded={browsePanel === 'subjects'} aria-controls="index-subjects" onClick={() => setBrowsePanel(value => value === 'subjects' ? null : 'subjects')}>Browse subjects <ChevronDown size={14} aria-hidden="true" className={browsePanel === 'subjects' ? 'rotate-180' : ''} /></button>
         <div id="index-search" className="min-w-0 flex-1 max-w-lg" hidden={browsePanel !== 'search'}>
           <div className="relative w-full">
             <input ref={searchRef} type="search" aria-label="Search entries" value={searchQuery} onChange={event => setSearchQuery(event.target.value)}
@@ -243,10 +244,10 @@ export const IndexView: React.FC<IndexViewProps> = ({
       </div>
 
       <section className="mb-6" aria-label="Browse by subject">
-            <button type="button" className="flex items-center gap-2 text-sm font-sans text-left mb-3" aria-expanded={browsePanel === 'subjects'} aria-controls="index-subjects" onClick={() => setBrowsePanel(value => value === 'subjects' ? null : 'subjects')}>Browse by subject <ChevronDown size={14} aria-hidden="true" className={browsePanel === 'subjects' ? 'rotate-180' : ''} /></button>
-        <ul id="index-subjects" aria-label="Subjects, longest labels first" className="flex flex-wrap gap-2 pb-2 list-none text-sm font-sans text-black/75" hidden={browsePanel !== 'subjects'} style={{ display: browsePanel === 'subjects' ? undefined : 'none' }}>
+
+        <ul id="index-subjects" aria-label="Subjects, longest labels first" className="list-none pb-2 text-sm font-sans text-black/75" hidden={browsePanel !== 'subjects'} style={{ display: browsePanel === 'subjects' ? undefined : 'none' }}>
           {availableTags.map(item => <li key={item.id} className="max-w-full"><button type="button" onClick={() => { if (onFilterBySubject) onFilterBySubject(item.label); else onSelectTag?.(item.id); setBrowsePanel(null); }} aria-pressed={selectedSubject === item.label || selectedSubject === item.id}
-            className="inline-flex min-h-9 max-w-full items-baseline gap-1.5 px-3 py-1.5 rounded border border-black/25 text-left font-sans text-sm text-black/75 hover:text-black aria-pressed:bg-black/5">
+            className="inline-flex min-h-7 max-w-full items-baseline gap-1.5 py-0.5 text-left font-sans text-sm text-black/75 hover:text-black underline decoration-dotted underline-offset-4 aria-pressed:decoration-solid">
             <span>{item.label}</span><span className="shrink-0 text-xs">({item.count})</span>
           </button></li>)}
         </ul>
