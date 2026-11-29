@@ -13,6 +13,8 @@ import { findBacklinks, slugify } from '../services/wiki';
 import { getEntryBlocks, syncEntryFromBlocks } from '../services/blockUtils';
 import { getLocalTags, saveTag, exportArchiveAsJSON } from '../services/storage';
 import { BlockEditorItem } from './editor/BlockEditorItem';
+import { ConnectionThumbnailEditor } from './editor/ConnectionThumbnailEditor';
+import { resolveConnectionThumbnail } from '../services/connectionThumbnail';
 import { FormattedField } from './editor/FormattedField';
 
 interface EntryEditorModalProps {
@@ -93,6 +95,8 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
     ];
   });
 
+  const [connectionThumbnail, setConnectionThumbnail] = useState(entryToEdit?.connectionThumbnail);
+
   // Canonical tags
   const [canonicalTags, setCanonicalTags] = useState<Tag[]>(() => propTags && propTags.length > 0 ? propTags : getLocalTags());
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>(() => {
@@ -162,6 +166,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
       setIsConfirmingDelete(false);
       setModalDeleteError(null);
       setBlocks(getEntryBlocks(entryToEdit));
+      setConnectionThumbnail(entryToEdit.connectionThumbnail);
 
       // Resolve tagIds
       if (entryToEdit.tagIds && entryToEdit.tagIds.length > 0) {
@@ -496,6 +501,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
       subjects,
       associatedProjectIds,
       relatedEntryIds,
+      ...(resolveConnectionThumbnail(blocks, connectionThumbnail).crop ? { connectionThumbnail } : {}),
       status,
       isDevelopingWork,
       notesForArtist: notesForArtist.trim() || undefined,
@@ -1114,6 +1120,8 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
                 ) : <p className="text-xs text-black/60">No incoming links from other entries.</p>}
               </section>
             )}
+
+            <ConnectionThumbnailEditor blocks={blocks} selection={connectionThumbnail} onChange={setConnectionThumbnail} />
 
             {/* Explicit Relationships Picker */}
             <div className="space-y-2 pt-2">
