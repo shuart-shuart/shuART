@@ -40,6 +40,9 @@ export function useDialogKeyboard(onEscape: () => void) {
       if (event.defaultPrevented) return;
       if (event.key === 'Escape') { event.preventDefault(); onEscapeRef.current(); return; }
       if (event.key !== 'Tab' || !dialogRef.current) return;
+      // Another dialog opened on top (link panel, preview) handles its own focus.
+      const activeDialog = (document.activeElement as HTMLElement | null)?.closest('[aria-modal="true"]');
+      if (activeDialog && activeDialog !== dialogRef.current) return;
       const focusable = [...dialogRef.current.querySelectorAll<HTMLElement>('a[href], button, input, textarea, select, [tabindex]:not([tabindex="-1"])')]
         .filter(el => !el.hasAttribute('disabled') && el.offsetParent !== null);
       if (!focusable.length) return;

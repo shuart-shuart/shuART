@@ -585,6 +585,7 @@ export default function App() {
           }}
           onSave={handleSaveEntry}
           onOpenEntry={handleEditEntry}
+          glossary={siteSettings.glossary}
           onPublishRequest={currentView === 'editor' ? () => setPublishRequest(count => count + 1) : undefined}
         />
       )}

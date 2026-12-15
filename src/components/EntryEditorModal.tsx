@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Entry, Tag } from '../types';
 import { IdentitySection } from './editor/entry/IdentitySection';
 import { CreditsSection } from './editor/entry/CreditsSection';
@@ -9,6 +9,8 @@ import { PublicationSection } from './editor/entry/PublicationSection';
 import { StatusControl } from './editor/entry/StatusControl';
 import { EditorSection, SectionJumpLinks } from './editor/entry/EditorSection';
 import { useEntryEditor } from './editor/entry/useEntryEditor';
+import { EntryPreview } from './editor/entry/EntryPreview';
+import type { GlossaryRecord } from '../types';
 import { NoteAnnotationsEditor } from './editor/NoteAnnotationsEditor';
 
 export interface EntryEditorModalProps {
@@ -22,10 +24,13 @@ export interface EntryEditorModalProps {
   onDelete?: (id: string) => Promise<void> | void;
   /** When set, the footer offers Save & publish, which calls this after a successful save. */
   onPublishRequest?: () => void;
+  /** Inline-link glossary, so Preview links phrases as the public page does. */
+  glossary?: GlossaryRecord[];
 }
 
 export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
   const m = useEntryEditor(props);
+  const [previewEntry, setPreviewEntry] = useState<Entry | null>(null);
   const { credits, presentationHistory, selectedTagIds, relatedEntryIds, notesForArtist, submitForm, onPublishRequest, isNew, targetId, title, slug, type, status, medium, shortDescription, blocks, annotations, setAnnotations, editorTab, setEditorTab, setAnnotationPending, isSaving, saveSuccessMsg, validationError, setValidationError, exportUnsavedEntry, handleFormSubmit, requestClose, dialogRef, isOpen, allEntries } = m;
   if (!isOpen) return null;
 
@@ -116,6 +121,8 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
           <div className="flex flex-wrap justify-between items-start gap-x-6 gap-y-3">
             <StatusControl m={m} />
             <div className="flex items-center gap-3 ml-auto">
+              <button type="button" onClick={() => setPreviewEntry(m.buildCurrentEntry())} disabled={isSaving}
+                className="text-xs font-mono-quiet text-black/70 hover:text-black underline decoration-dotted underline-offset-4">Preview</button>
               <button type="button" onClick={requestClose} disabled={isSaving}
                 className="text-xs font-mono-quiet text-black/50 hover:text-black hover:underline disabled:opacity-50">Cancel</button>
               {saveSuccessMsg && <span className="text-xs font-mono-quiet text-emerald-700 font-medium">✓ Saved</span>}
@@ -139,7 +146,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
           </div>
           </div>
       </div>
+      {previewEntry && <EntryPreview entry={previewEntry} allEntries={props.allEntries} tags={props.tags || []} glossary={props.glossary} onClose={() => setPreviewEntry(null)} />}
     </div>
   );
 };
-
