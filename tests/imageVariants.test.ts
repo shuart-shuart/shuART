@@ -35,3 +35,15 @@ test('media published after the last build keeps its GitHub raw URL until deploy
   assert.equal(imageSource(svg).src, '/media/02ef9ac10c9038fa4610f9a376bb4b66e6c99acd6d41184646e4c716a303f684.svg');
   assert.equal(imageSource('/media/new-upload.jpg').src, '/media/new-upload.jpg');
 });
+
+test('deployed PDFs are served from the site; PDFs newer than the last build keep their GitHub raw URL', async () => {
+  const { siteMediaUrl } = await import('../src/services/imageVariants');
+  const { documentDownloadUrl } = await import('../src/components/DocumentDownload');
+  const deployed = 'https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/6c47cce4b0c4f50d118b00db53507033b2d0989145fac6077fa7eccd27da19ea.pdf';
+  assert.equal(siteMediaUrl(deployed), '/media/6c47cce4b0c4f50d118b00db53507033b2d0989145fac6077fa7eccd27da19ea.pdf');
+  assert.equal(documentDownloadUrl({ pdfUrl: deployed } as any), '/media/6c47cce4b0c4f50d118b00db53507033b2d0989145fac6077fa7eccd27da19ea.pdf');
+  const fresh = 'https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/' + 'f'.repeat(64) + '.pdf';
+  assert.equal(siteMediaUrl(fresh), fresh);
+  assert.equal(siteMediaUrl('data:application/pdf;base64,AAAA'), 'data:application/pdf;base64,AAAA');
+  assert.equal(siteMediaUrl('https://example.org/file.pdf'), 'https://example.org/file.pdf');
+});

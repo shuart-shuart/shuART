@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Download } from 'lucide-react';
 import type { DocumentReaderBlock } from '../types';
-import { publicAssetUrl } from '../services/publicAssetUrl';
+import { siteMediaUrl } from '../services/imageVariants';
 
 export function documentDownloadUrl(block: DocumentReaderBlock) {
   const source = block.originalFileUrl?.trim() || block.pdfUrl?.trim();
   if (!source) return undefined;
-  const url = publicAssetUrl(source);
+  const url = siteMediaUrl(source);
   try {
     const resolved = new URL(url || '', 'https://hongshuying.art');
     return ['http:', 'https:'].includes(resolved.protocol) || /^data:application\/pdf;base64,/i.test(source) ? url : undefined;
