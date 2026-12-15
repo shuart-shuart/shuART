@@ -11,8 +11,25 @@ interface LightboxProps {
 export const ImageLightbox: React.FC<LightboxProps> = ({ image, onClose }) => {
   const dialog = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
+  // Parents pass a new onClose each render; keep the latest without re-running setup.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const isOpen = Boolean(image);
+  useEffect(() => {
+    if (!isOpen) return;
+    // A history entry lets the phone/browser Back button close the image instead of leaving the page.
+    window.history.pushState({ ...window.history.state, lightbox: true }, '', window.location.href);
+    let closedByHistory = false;
+    const onPop = () => { closedByHistory = true; onCloseRef.current(); };
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      if (!closedByHistory && window.history.state?.lightbox) window.history.back();
+    };
+  }, [isOpen]);
   useEffect(() => {
     if (!image) return;
+    const onClose = () => onCloseRef.current();
     const previousFocus = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -28,7 +45,7 @@ export const ImageLightbox: React.FC<LightboxProps> = ({ image, onClose }) => {
     };
     document.addEventListener('keydown', key);
     return () => { document.removeEventListener('keydown', key); document.body.style.overflow = previousOverflow; previousFocus?.focus(); };
-  }, [image, onClose]);
+  }, [image]);
   if (!image) return null;
 
   return (
