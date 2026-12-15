@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { sanitizeContentHtml, htmlContentToText } from '../src/services/htmlContent';
 import { HtmlContent } from '../src/components/HtmlContent';
 import { GallerySlideshow } from '../src/components/GallerySlideshow';
-import { syncEntryFromBlocks } from '../src/services/blockUtils';
+import { entryBodyText } from '../src/services/blockUtils';
 
 test('HTML blocks preserve content and simple layout while stripping executable content',()=>{
   const html=sanitizeContentHtml('<div style="display:flex;gap:12px;position:fixed;background-image:url(https://evil.test)"><h2>标题</h2><p onclick="alert(1)"><em>Notes</em></p><script>alert(1)</script><iframe src="https://evil.test"></iframe><form><input></form><img src="https://example.test/image.jpg" onerror="alert(1)"><a href="javascript:alert(1)">Bad</a><a href="https://example.test" target="_blank">Good</a></div>');
@@ -20,8 +20,8 @@ test('public HTML renderer sanitizes output and includes searchable plain text',
   assert.ok(html.includes('<strong>Next</strong>'));
   assert.ok(!html.includes('unsafe'));
   assert.equal(htmlContentToText(content),'First & second\nNext');
-  const entry=syncEntryFromBlocks({fullText:'',images:[]} as any,[{id:'html',type:'html',content}]);
-  assert.ok(entry.fullText.includes('First & second\nNext'));
+  assert.ok(entryBodyText({blocks:[{id:'html',type:'html',content}]} as any).includes('First & second\nNext'));
+  assert.equal(entryBodyText({fullText:'Legacy body'} as any),'Legacy body','entries without blocks still use their legacy text');
 });
 
 test('slideshow exposes navigation, pause and image enlargement for multiple images',()=>{

@@ -12,7 +12,7 @@ import {
   NoteAnnotation,
 } from '../types';
 import { findBacklinks, slugify } from '../services/wiki';
-import { getEntryBlocks, syncEntryFromBlocks } from '../services/blockUtils';
+import { getEntryBlocks, withoutLegacyBodyFields } from '../services/blockUtils';
 import { getLocalTags, saveTag, exportArchiveAsJSON } from '../services/storage';
 import { BlockEditorItem } from './editor/BlockEditorItem';
 import { ConnectionThumbnailEditor } from './editor/ConnectionThumbnailEditor';
@@ -512,8 +512,6 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
       presentationHistory: presentationHistory.filter(
         (p) => [p.title, p.venue, p.location, p.date, p.curator, p.link, p.note].some(value => value?.trim())
       ),
-      fullText: '',
-      images: [],
       blocks,
       ...(annotations.length || entryToEdit?.annotations ? { annotations } : {}),
       tagIds: selectedTagIds,
@@ -528,8 +526,8 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
       updatedAt: new Date().toISOString(),
     };
 
-    // Synchronize legacy fullText & images from blocks for search consistency
-    return syncEntryFromBlocks(baseEntry, blocks);
+    // Text for search and backlinks is derived from blocks; no duplicate copies are stored.
+    return withoutLegacyBodyFields(baseEntry);
 
   };
 

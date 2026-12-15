@@ -3,6 +3,7 @@ import { canonicalizeEntryIds } from './entryIdentity';
 import legacyMediaUrls from '../data/legacyMediaUrls.json';
 import { summarizePublication } from './publishSummary';
 import { mergeArchive } from './archiveMerge';
+import { withoutLegacyBodyFields } from './blockUtils';
 import type { Entry, SiteSettings, Tag } from '../types';
 
 export interface ArchiveBundle { version: number; entries: Entry[]; tags: Tag[]; settings: SiteSettings; }
@@ -66,7 +67,7 @@ export function validateArchive(value: unknown): asserts value is ArchiveBundle 
   const ids = new Set<string>();
   const slugs = new Set<string>();
   for (const entry of bundle.entries) {
-    if (!entry || typeof entry.id !== 'string' || !entry.id || typeof entry.slug !== 'string' || !entry.slug || typeof entry.title !== 'string' || typeof entry.shortDescription !== 'string' || typeof entry.fullText !== 'string' || !Array.isArray(entry.tagIds) || !Array.isArray(entry.subjects) || !Array.isArray(entry.relatedEntryIds) || !['published', 'draft'].includes(entry.status) || !['work','project','publication','note'].includes(entry.type) || ids.has(entry.id) || slugs.has(entry.slug)) throw new Error('Invalid archive entry or duplicate entry ID/slug.');
+    if (!entry || typeof entry.id !== 'string' || !entry.id || typeof entry.slug !== 'string' || !entry.slug || typeof entry.title !== 'string' || typeof entry.shortDescription !== 'string' || (entry.fullText !== undefined && typeof entry.fullText !== 'string') || !Array.isArray(entry.tagIds) || !Array.isArray(entry.subjects) || !Array.isArray(entry.relatedEntryIds) || !['published', 'draft'].includes(entry.status) || !['work','project','publication','note'].includes(entry.type) || ids.has(entry.id) || slugs.has(entry.slug)) throw new Error('Invalid archive entry or duplicate entry ID/slug.');
     if (entry.annotations !== undefined) { const error = annotationValidationError(entry.annotations); if (error) throw new Error(error); }
     ids.add(entry.id); slugs.add(entry.slug);
   }
@@ -108,7 +109,7 @@ export async function stageMediaFile(file: File): Promise<string> {
 export async function prepareArchiveMedia(bundle: ArchiveBundle): Promise<{ bundle: ArchiveBundle; media: {path: string; base64: string}[] }> {
   validateArchive(bundle);
   bundle = canonicalizeEntryIds(bundle);
-  const publicBundle: ArchiveBundle = { ...bundle, entries: bundle.entries.filter(entry => entry.status === 'published').map(({ notesForArtist, ...entry }) => entry) };
+  const publicBundle: ArchiveBundle = { ...bundle, entries: bundle.entries.filter(entry => entry.status === 'published').map(({ notesForArtist, ...entry }) => withoutLegacyBodyFields(entry)) };
   const media = new Map<string, {path: string; base64: string}>();
   async function visit(value: any): Promise<any> {
     if (typeof value === 'string' && Object.prototype.hasOwnProperty.call(legacyMediaUrls, value)) return (legacyMediaUrls as Record<string,string>)[value];

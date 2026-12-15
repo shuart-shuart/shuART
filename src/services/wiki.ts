@@ -1,3 +1,4 @@
+import { entryBodyText } from './blockUtils';
 import { Entry, BacklinkInfo } from '../types';
 
 /**
@@ -26,7 +27,7 @@ export function findBacklinks(targetEntry: Entry, allEntries: Entry[]): Backlink
     }
 
     // 2. Mention in fullText via [[wikilink]]
-    const content = entry.fullText || '';
+    const content = entryBodyText(entry);
     const contentLower = content.toLowerCase();
     const hasWikiLink =
       contentLower.includes(`[[${targetId}]]`) ||

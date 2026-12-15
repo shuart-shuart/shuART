@@ -92,11 +92,7 @@ export const TagView: React.FC<TagViewProps> = ({
             </p>
           )}
 
-          {linkedNote.fullText && (
-            <div className="body-copy font-sans text-black/80 leading-[1.6] space-y-4 whitespace-pre-line max-w-[65ch]">
-              {renderWikiText(linkedNote.fullText)}
-            </div>
-          )}
+          {/* Body text comes from the note's blocks below; legacy fullText is migrated into a text block. */}
 
           {/* Render content blocks from the linked note (if any images, document readers, videos) */}
           {getEntryBlocks(linkedNote).length > 0 && (
