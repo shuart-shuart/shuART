@@ -2,7 +2,7 @@ import { isPubliclyVisible } from './services/visibility';
 import {pageMetadata,updatePageMetadata} from './services/seo';
 import {currentRoute, navigateRoute, routePath, installRouteScrollMemory, restoreRouteScroll} from './services/routes';
 import { fontVariables, loadGoogleFont, resolveFonts } from './services/siteFonts';
-import { entryMatches, canonicalizeEntryIds } from './services/entryIdentity';
+import { entryMatches } from './services/entryIdentity';
 import { ArchiveBundle } from './services/githubPublishing';
 import { lazy, Suspense, useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
 import { Entry, ViewMode, SiteSettings, Tag } from './types';
@@ -22,7 +22,6 @@ import {
   DEFAULT_SITE_SETTINGS,
   PUBLISHED_ARCHIVE,
   beginGitHubEditorSession,
-  saveDraftArchive,
   getLocalTags,
   getLocalSettings,
 } from './services/storage';
@@ -371,12 +370,6 @@ export default function App() {
     setSiteSettings(newSettings);
   };
 
-  const handleImportArchive = async (bundle: ArchiveBundle) => {
-    bundle = canonicalizeEntryIds(bundle);
-    await saveDraftArchive(bundle);
-    setEntries(bundle.entries); setTags(bundle.tags); setSiteSettings(bundle.settings);
-  };
-
   // Resolve current active entry for EntryDetail view
   const currentActiveEntry = useMemo(() => {
     if (!selectedEntrySlug) return null;
@@ -547,7 +540,6 @@ export default function App() {
               onDeleteEntry={handleDeleteEntry}
               onToggleStatus={handleToggleStatus}
               onSelectEntry={handleSelectEntry}
-              onImportArchive={handleImportArchive}
               onSaveEntry={handleSaveEntry}
               onBatchSaveEntries={handleBatchSaveEntries}
               onSaveTag={handleSaveTag}

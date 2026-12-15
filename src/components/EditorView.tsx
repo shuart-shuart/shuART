@@ -1,8 +1,6 @@
-import React, { useRef, useState } from 'react';
-import { restoreMissingDrafts } from '../services/restoreDrafts';
+import React, { useState } from 'react';
 import { Entry, EntryType, EntryStatus, SiteSettings, Tag } from '../types';
-import { exportArchiveAsJSON } from '../services/storage';
-import { ArchiveBundle, validateArchive } from '../services/githubPublishing';
+import { ArchiveBundle } from '../services/githubPublishing';
 import { GitHubPublishPanel } from './editor/GitHubPublishPanel';
 import { isScheduled, formatPublishAt } from '../services/visibility';
 import { EditorTagsSection } from './editor/EditorTagsSection';
@@ -19,7 +17,6 @@ interface EditorViewProps {
   onDeleteEntry: (id: string) => Promise<void> | void;
   onToggleStatus: (id: string) => Promise<void> | void;
   onSelectEntry: (slugOrId: string) => void;
-  onImportArchive: (bundle: ArchiveBundle) => void | Promise<void>;
   onSaveEntry?: (entry: Entry) => Promise<void> | void;
   onBatchSaveEntries?: (entries: Entry[]) => Promise<void> | void;
   onSaveTag: (tag: Tag) => Promise<Tag[]> | void;
@@ -42,7 +39,6 @@ export const EditorView: React.FC<EditorViewProps> = ({
   onDeleteEntry,
   onToggleStatus,
   onSelectEntry,
-  onImportArchive,
   onSaveEntry,
   onBatchSaveEntries,
   onSaveTag,
@@ -53,9 +49,6 @@ export const EditorView: React.FC<EditorViewProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<EditorTab>('entries');
   const [unsavedSettings, setUnsavedSettings] = useState(false);
-  const importInputRef = useRef<HTMLInputElement>(null);
-  const [importBusy, setImportBusy] = useState(false);
-  const [importMessage, setImportMessage] = useState('');
 
   // Entries tab local states
   const [filterStatus, setFilterStatus] = useState<'all' | EntryStatus>('all');
@@ -100,43 +93,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
     return true;
   });
 
-  const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    setImportBusy(true);
-    setImportMessage('Reading backup…');
-
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      try {
-        const parsed = JSON.parse(event.target?.result as string);
-        const entriesArray = Array.isArray(parsed) ? parsed : parsed.entries;
-        if (Array.isArray(entriesArray)) {
-          const bundle = { version: 3, entries: entriesArray, tags: parsed.tags ?? tags, settings: parsed.settings ?? siteSettings };
-          validateArchive(bundle);
-          const restored = restoreMissingDrafts({ version: 3, entries, tags, settings: siteSettings }, bundle);
-          validateArchive(restored.bundle);
-          if (restored.restoredCount) await onImportArchive(restored.bundle);
-          setActiveTab('entries'); setFilterStatus('draft'); setFilterType('all'); setSearch('');
-          setImportMessage(restored.restoredCount
-            ? `Restored ${restored.restoredCount} drafts. Current entries and settings were kept. Nothing was published.`
-            : 'No missing drafts found in this backup. Current entries were kept.');
-        } else {
-          setImportMessage('Invalid backup: an entries list is required.');
-        }
-      } catch (err) {
-        setImportMessage('Could not restore backup: ' + (err instanceof Error ? err.message : String(err)));
-      } finally {
-        setImportBusy(false);
-      }
-    };
-    reader.onerror = () => { setImportBusy(false); setImportMessage('Could not read this backup file. Please select it again.'); };
-    reader.readAsText(file);
-  };
 
   const draftCount = entries.filter((e) => e.status === 'draft').length;
   const publishedCount = entries.filter((e) => e.status === 'published').length;
+  const scheduledCount = entries.filter((e) => isScheduled(e)).length;
 
   return (
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-8 sm:py-12 animate-fadeIn font-sans">
@@ -150,7 +110,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
             Archive Content & System Management
           </h1>
           <p className="text-xs text-black/60 font-mono-quiet pt-0.5">
-            {publishedCount} published · {draftCount} drafts · GitHub editor session
+            {publishedCount - scheduledCount} published · {scheduledCount} scheduled · {draftCount} drafts · GitHub editor session
           </p>
         </div>
 
@@ -169,23 +129,6 @@ export const EditorView: React.FC<EditorViewProps> = ({
           >
             + New Entry
           </button>
-          <button
-            onClick={() => exportArchiveAsJSON(entries, siteSettings)}
-            className="px-3 py-2 border border-black/30 hover:border-black text-xs font-mono-quiet text-black transition-colors"
-            title="Download archive data backup (JSON)"
-          >
-            Export Backup (JSON)
-          </button>
-          <button
-            type="button"
-            disabled={importBusy}
-            onClick={() => importInputRef.current?.click()}
-            className="px-3 py-2 border border-black/30 hover:border-black text-xs font-mono-quiet text-black transition-colors disabled:opacity-50"
-            title="Restore missing drafts while keeping current entries and settings"
-          >
-            {importBusy ? 'Restoring…' : 'Import Backup (JSON)'}
-          </button>
-          <input ref={importInputRef} type="file" accept=".json,application/json" onChange={handleFileImport} className="hidden" aria-label="Restore drafts from JSON backup" disabled={importBusy} />
           {onSignOut && (
             <button
               onClick={onSignOut}
@@ -197,8 +140,6 @@ export const EditorView: React.FC<EditorViewProps> = ({
         </div>
       </div>
 
-      <p className="text-xs text-black/60 mt-3">Import Backup restores missing drafts and keeps your current entries and settings.</p>
-      {importMessage && <p role="status" className="text-sm mt-2">{importMessage}</p>}
       <GitHubPublishPanel unsavedSettings={unsavedSettings} entries={entries} tags={tags} settings={siteSettings} onPublished={onArchivePublished} />
 
       {/* Editor section navigation */}

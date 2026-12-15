@@ -32,7 +32,7 @@ function setup() {
     if (path === `/contents/${CONTENT_PATH}`) return Response.json({sha:contentSha,encoding:'base64',content:Buffer.from(JSON.stringify(remote)).toString('base64')});
     if (path === '/git/ref/heads/main') return Response.json({object:{sha:'head-latest'}});
     if (path === '/git/commits/head-latest') return Response.json({tree:{sha:'tree-original'}});
-    if (path === '/git/blobs/content-old') return Response.json({encoding:'base64',content:Buffer.from(JSON.stringify(baseline)).toString('base64')});
+    if (path.startsWith('/git/blobs/')) return Response.json({encoding:'base64',content:Buffer.from(JSON.stringify(baseline)).toString('base64')});
     if (path === '/git/blobs') return Response.json({sha:body.encoding === 'utf-8' ? 'archive-new' : 'media-new'});
     if (path === '/git/trees') return Response.json({sha:'tree-new'});
     if (path === '/git/commits') return Response.json({sha:'commit-new'});
@@ -94,6 +94,25 @@ test('changed content stops before any writes; unchanged content creates no comm
   assert.equal(calls.some(c=>c.method!=='GET'),false);
 });
 
+test('a clash lists both versions; publishing again with choices applies them', async () => {
+  setup(); await connect(); contentSha='someone-else-updated';
+  remote.entries[0].title='GitHub edit'; remote.entries[1].shortDescription='GitHub description';
+  const draft=bundle(); draft.entries[0].title='Browser edit'; draft.entries[1].shortDescription='Browser description';
+  const error=await publishArchive(draft,'content-old').then(()=>null,e=>e);
+  assert.equal(error?.name,'MergeConflictError');
+  assert.deepEqual(error.conflicts.map((c:any)=>[c.key,c.mine,c.github]),[
+    ['entries[entry-0].title','Browser edit','GitHub edit'],
+    ['entries[entry-1].shortDescription','Browser description','GitHub description'],
+  ]);
+  calls=[];
+  const result=await publishArchive(draft,'content-old',()=>{},()=>true,{'entries[entry-0].title':'github','entries[entry-1].shortDescription':'mine'});
+  assert.equal(result.changed,true);
+  const committed=JSON.parse(calls.find(c=>c.path==='/git/blobs'&&c.body.encoding==='utf-8')!.body.content);
+  assert.equal(committed.entries[0].title,'GitHub edit');
+  assert.equal(committed.entries[1].shortDescription,'Browser description');
+  assert.equal(result.bundle.entries[0].title,'GitHub edit','the browser draft takes the chosen versions too');
+});
+
 test('reviews the merged public changes before any writes and leaves a cancelled draft intact', async () => {
   setup(); await connect(); calls = [];
   contentSha = 'someone-else-updated';
@@ -144,8 +163,25 @@ test('public readers ignore local drafts; reconnect retains drafts and their bas
   disconnectGitHub(); await connect();
   const restored=await beginGitHubEditorSession(remote,'new-remote-sha');
   assert.equal(restored.entries[0].title,'KEPT DRAFT');
-  assert.equal(memory.get('shuart_github_draft_base_v3'),'content-old');
+  assert.equal(memory.get('shuart_github_draft_base_v3'),'new-remote-sha','draft is synced to the latest GitHub content');
   assert.equal([...memory.values()].some(value=>value.includes('github_pat_')),false);
+});
+
+test('connecting brings independent GitHub changes into the draft; clashing changes leave the draft untouched', async () => {
+  const memory=setup();
+  await connect(); await beginGitHubEditorSession(remote,'content-old');
+  const editing=getDraftArchive(); editing.entries[0].title='MY EDIT'; await saveDraftArchive(editing);
+  const changed=bundle(); changed.entries[1].title='EDITED ON GITHUB';
+  disconnectGitHub(); await connect();
+  const synced=await beginGitHubEditorSession(changed,'sha-2');
+  assert.equal(synced.entries[0].title,'MY EDIT');
+  assert.equal(synced.entries[1].title,'EDITED ON GITHUB');
+  assert.equal(memory.get('shuart_github_draft_base_v3'),'sha-2');
+  baseline=changed; // the blob for sha-2
+  const clash=structuredClone(changed); clash.entries[0].title='CLASH ON GITHUB';
+  disconnectGitHub(); await connect();
+  const kept=await beginGitHubEditorSession(clash,'content-old'); // base differs -> reads baseline blob
+  assert.equal(kept.entries[0].title,'MY EDIT');
 });
 
 test('empty entries and tags stay empty; saving after deletion does not resurrect examples', async () => {
