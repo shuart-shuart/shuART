@@ -74,3 +74,49 @@ export function withoutLegacyBodyFields<T extends Entry>(entry: T): T {
   const { fullText, images, ...rest } = entry;
   return rest as T;
 }
+
+const newBlockId = () => `block-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 6)}`;
+
+/** An empty block of the given type, as the editor's Insert menu creates it. */
+export function createBlock(type: ContentBlock['type']): ContentBlock {
+  const id = newBlockId();
+  switch (type) {
+    case 'text': return { id, type: 'text', content: '' };
+    case 'html': return { id, type: 'html', content: '' };
+    case 'website': return { id, type: 'website', url: '', title: '', caption: '', height: 640, clickToLoad: true };
+    case 'image_gallery': return { id, type: 'image_gallery', title: '', images: [], layout: 'stacked' };
+    case 'document_reader': return { id, type: 'document_reader', title: 'New Document Reader', sourceType: 'pdf', pageType: 'individual_pages', pages: [] };
+    case 'video': return { id, type: 'video', provider: 'youtube', originalUrl: '', embedUrl: '', title: '' };
+  }
+}
+
+/**
+ * Inserts `block` where the cursor is: inside text block `textBlockId` at
+ * character `caret`, splitting it into the text before and after (empty parts
+ * are dropped). Without a text cursor the block goes at the end.
+ */
+export function insertBlockAtCursor(blocks: ContentBlock[], block: ContentBlock, cursor?: { blockId: string; caret: number } | null): ContentBlock[] {
+  const index = cursor ? blocks.findIndex(item => item.id === cursor.blockId) : -1;
+  const target = blocks[index];
+  if (!target || target.type !== 'text') return [...blocks, block];
+  const caret = Math.max(0, Math.min(cursor!.caret, target.content.length));
+  const before = target.content.slice(0, caret).replace(/\s+$/, '');
+  const after = target.content.slice(caret).replace(/^\s+/, '');
+  const parts: ContentBlock[] = [];
+  if (before) parts.push({ ...target, content: before });
+  parts.push(block);
+  if (after) parts.push({ id: newBlockId(), type: 'text', content: after });
+  return [...blocks.slice(0, index), ...parts, ...blocks.slice(index + 1)];
+}
+
+/** Joins text blocks that end up next to each other (e.g. after removing the media between them). */
+export function mergeAdjacentTextBlocks(blocks: ContentBlock[]): ContentBlock[] {
+  const result: ContentBlock[] = [];
+  for (const block of blocks) {
+    const previous = result[result.length - 1];
+    if (block.type === 'text' && previous?.type === 'text') {
+      result[result.length - 1] = { ...previous, content: [previous.content.trimEnd(), block.content.trimStart()].filter(Boolean).join('\n\n') };
+    } else result.push(block);
+  }
+  return result;
+}

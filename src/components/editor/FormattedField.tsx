@@ -1,4 +1,4 @@
-import React, { useState, useRef, useId } from 'react';
+import React, { useState, useRef, useId, useEffect } from 'react';
 import { Entry } from '../../types';
 import {TEXT_TREATMENTS,toggleTextTreatment,selectionHasTreatment,type TextTreatment} from '../../services/textTreatments';
 import {
@@ -38,6 +38,13 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
   const fieldId = useId();
   const [showPreview, setShowPreview] = useState(false);
   const [isLinkModalOpen, setIsLinkModalOpen] = useState(false);
+  // Esc closes only the hyperlink panel, not the entry editor around it.
+  useEffect(() => {
+    if (!isLinkModalOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setIsLinkModalOpen(false); } };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [isLinkModalOpen]);
   const [linkUrl, setLinkUrl] = useState('');
   const [linkText, setLinkText] = useState('');
   const [isInternalEntryLink, setIsInternalEntryLink] = useState(false);
@@ -273,7 +280,7 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
       {/* Link Configuration Modal */}
       {isLinkModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white border border-black max-w-md w-full p-6 space-y-4 shadow-2xl font-sans">
+          <div role="dialog" aria-modal="true" aria-label={isSelectionLink ? 'Edit Hyperlink' : 'Add Hyperlink'} className="bg-white border border-black max-w-md w-full p-6 space-y-4 shadow-2xl font-sans">
             <div className="flex justify-between items-baseline border-b border-black/10 pb-2">
               <h4 className="font-editorial text-xl text-black">
                 {isSelectionLink ? 'Edit Hyperlink' : 'Add Hyperlink'}
