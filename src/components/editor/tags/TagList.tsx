@@ -28,7 +28,16 @@ export function TagList({ m }: { m: TagsSectionModel }) {
             return (
               <div
                 key={tag.id}
+                role="button"
+                tabIndex={0}
+                aria-pressed={isSelected}
                 onClick={() => {
+                  setSelectedTagId(tag.id);
+                  setEditingTagId(null);
+                }}
+                onKeyDown={event => {
+                  if (event.key !== 'Enter' && event.key !== ' ') return;
+                  event.preventDefault();
                   setSelectedTagId(tag.id);
                   setEditingTagId(null);
                 }}
