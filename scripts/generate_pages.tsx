@@ -1,3 +1,4 @@
+import {isPubliclyVisible} from '../src/services/visibility';
 import {DEFAULT_GLOSSARY} from '../src/data/glossary';
 import {canonicalDestination,validateGlossary,type GlossaryMatch} from '../src/services/glossary';
 import React from 'react';
@@ -16,7 +17,8 @@ import {routePath} from '../src/services/routes';
 import {fontVariables} from '../src/services/siteFonts';
 import type {Entry,Tag,SiteSettings} from '../src/types';
 const {entries:all,tags:allTags,settings}=archive as unknown as {entries:Entry[],tags:Tag[],settings:SiteSettings};
-const entries=all.filter(e=>e.status==='published');
+// Scheduled entries get their pages on the first build after their publish time.
+const entries=all.filter(e=>isPubliclyVisible(e));
 const tags=allTags.filter(tag=>entries.some(entry=>entry.tagIds?.includes(tag.id)));
 const template=readFileSync('dist/index.html','utf8');
 const noop=()=>{};

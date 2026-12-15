@@ -1,5 +1,6 @@
 import type { ArchiveBundle } from './githubPublishing';
 import { equalArchiveValue } from './archiveMerge';
+import { isScheduled, formatPublishAt } from './visibility';
 
 export function summarizePublication(current: ArchiveBundle, draft: ArchiveBundle): string[] {
   const changes: string[] = [];
@@ -31,6 +32,10 @@ export function summarizePublication(current: ArchiveBundle, draft: ArchiveBundl
     ({ notesForArtist, updatedAt, ...entry }) => entry,
   );
   compareRecords(current.tags, draft.tags, 'subject', tag => tag.label, tag => tag);
+  const before = new Map(current.entries.map(entry => [entry.id, entry.publishAt]));
+  for (const entry of draft.entries) {
+    if (isScheduled(entry) && before.get(entry.id) !== entry.publishAt) changes.push(`Scheduled, hidden until ${formatPublishAt(entry.publishAt!)} · ${entry.title}`);
+  }
 
   const { updatedAt: previousTime, updatedBy: previousEditor, ...previous } = current.settings;
   const { updatedAt: draftTime, updatedBy: draftEditor, ...next } = draft.settings;

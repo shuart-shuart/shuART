@@ -191,6 +191,7 @@ export interface Entry {
   relatedEntryIds: string[]; // Explicit relationships pointing to entry IDs
   collections?: string[]; // Optional/deprecated collections
   status: EntryStatus; // 'published' | 'draft'
+  publishAt?: string; // ISO time; a Published entry stays hidden from visitors until then
   createdAt: string; // ISO timestamp
   updatedAt: string; // ISO timestamp
   isDevelopingWork?: boolean; // When true, clearly marked as developing study / working fragment

@@ -4,6 +4,7 @@ import { Entry, EntryType, EntryStatus, SiteSettings, Tag } from '../types';
 import { exportArchiveAsJSON } from '../services/storage';
 import { ArchiveBundle, validateArchive } from '../services/githubPublishing';
 import { GitHubPublishPanel } from './editor/GitHubPublishPanel';
+import { isScheduled, formatPublishAt } from '../services/visibility';
 import { EditorTagsSection } from './editor/EditorTagsSection';
 import { EditorSettingsSection } from './editor/EditorSettingsSection';
 
@@ -380,22 +381,22 @@ export const EditorView: React.FC<EditorViewProps> = ({
 
                       {/* Status */}
                       <td className="py-3.5 px-4 align-top font-mono-quiet">
-                        <button
-                          onClick={() => onToggleStatus(entry.id)}
-                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 border text-[11px] transition-colors ${
-                            entry.status === 'published'
-                              ? 'border-emerald-500/40 text-emerald-800 bg-emerald-50/50 hover:bg-emerald-100'
-                              : 'border-amber-500/40 text-amber-800 bg-amber-50/50 hover:bg-amber-100'
-                          }`}
-                          title="Click to toggle status between Published and Draft"
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              entry.status === 'published' ? 'bg-emerald-600' : 'bg-amber-600'
-                            }`}
-                          />
-                          <span className="capitalize">{entry.status}</span>
-                        </button>
+                        {(() => {
+                          const scheduled = isScheduled(entry);
+                          const tone = scheduled ? 'border-sky-500/40 text-sky-800 bg-sky-50/50 hover:bg-sky-100'
+                            : entry.status === 'published' ? 'border-emerald-500/40 text-emerald-800 bg-emerald-50/50 hover:bg-emerald-100'
+                            : 'border-amber-500/40 text-amber-800 bg-amber-50/50 hover:bg-amber-100';
+                          const dot = scheduled ? 'bg-sky-600' : entry.status === 'published' ? 'bg-emerald-600' : 'bg-amber-600';
+                          return <button
+                            onClick={() => onToggleStatus(entry.id)}
+                            className={`inline-flex items-center gap-1.5 px-2 py-0.5 border text-[11px] transition-colors ${tone}`}
+                            title={entry.status === 'published' ? 'Change to Draft (asks first)' : 'Change to Published (asks first)'}
+                          >
+                            <span className={`w-1.5 h-1.5 rounded-full ${dot}`} />
+                            <span className="capitalize">{scheduled ? 'scheduled' : entry.status}</span>
+                          </button>;
+                        })()}
+                        {isScheduled(entry) && <div className="mt-1 text-[11px] text-sky-800">{formatPublishAt(entry.publishAt!)}</div>}
                       </td>
 
                       {/* Associated Projects */}

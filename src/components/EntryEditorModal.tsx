@@ -13,6 +13,7 @@ import {
 } from '../types';
 import { findBacklinks, slugify } from '../services/wiki';
 import { getEntryBlocks, withoutLegacyBodyFields } from '../services/blockUtils';
+import { isScheduled, toDateTimeLocal, fromDateTimeLocal, localTimeZoneName } from '../services/visibility';
 import { getLocalTags, saveTag, exportArchiveAsJSON } from '../services/storage';
 import { BlockEditorItem } from './editor/BlockEditorItem';
 import { ConnectionThumbnailEditor } from './editor/ConnectionThumbnailEditor';
@@ -64,7 +65,10 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
     if (['work', 'project', 'publication', 'note'].includes(t)) return t;
     return 'note';
   });
-  const [status, setStatus] = useState<EntryStatus>(entryToEdit?.status || 'published');
+  // New entries start as drafts so nothing goes public until it is deliberately published.
+  const [status, setStatus] = useState<EntryStatus>(entryToEdit?.status || 'draft');
+  const [scheduleEnabled, setScheduleEnabled] = useState(Boolean(entryToEdit?.publishAt && isScheduled(entryToEdit)));
+  const [publishAtInput, setPublishAtInput] = useState(() => toDateTimeLocal(entryToEdit?.publishAt));
   const [date, setDate] = useState(entryToEdit?.date || '');
   const [datePlaceholder, setDatePlaceholder] = useState(entryToEdit?.datePlaceholder || false);
   const [medium, setMedium] = useState(entryToEdit?.medium || '');
@@ -165,7 +169,9 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
         setType('note');
       }
 
-      setStatus(entryToEdit.status || 'published');
+      setStatus(entryToEdit.status || 'draft');
+      setScheduleEnabled(Boolean(entryToEdit.publishAt && isScheduled(entryToEdit)));
+      setPublishAtInput(toDateTimeLocal(entryToEdit.publishAt));
       setDate(entryToEdit.date || '');
       setDatePlaceholder(entryToEdit.datePlaceholder || false);
       setMedium(entryToEdit.medium || '');
@@ -212,7 +218,9 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
       setSlug('');
       setHasManuallyEditedSlug(false);
       setType('work');
-      setStatus('published');
+      setStatus('draft');
+      setScheduleEnabled(false);
+      setPublishAtInput('');
       setDate('');
       setDatePlaceholder(false);
       setMedium('');
@@ -520,6 +528,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
       relatedEntryIds,
       ...(resolveConnectionThumbnail(blocks, connectionThumbnail).crop ? { connectionThumbnail } : {}),
       status,
+      ...(status === 'published' && scheduleEnabled && fromDateTimeLocal(publishAtInput) ? { publishAt: fromDateTimeLocal(publishAtInput) } : {}),
       isDevelopingWork,
       notesForArtist: notesForArtist.trim() || undefined,
       createdAt: entryToEdit?.createdAt || new Date().toISOString(),
@@ -1219,31 +1228,43 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
               4. Publication & Review
             </h3>
 
-            <div className="flex items-center gap-4">
-              <label className="text-xs font-mono-quiet text-black/60">
-                Publication Status:
-              </label>
-              <div className="flex items-center border border-black/20 text-xs font-mono-quiet">
-                <button
-                  type="button"
-                  onClick={() => setStatus('published')}
-                  className={`px-3 py-1 transition-colors ${
-                    status === 'published' ? 'bg-black text-white' : 'text-black/60 hover:text-black'
-                  }`}
-                >
-                  Published (Public)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStatus('draft')}
-                  className={`px-3 py-1 border-l border-black/20 transition-colors ${
-                    status === 'draft' ? 'bg-black text-white' : 'text-black/60 hover:text-black'
-                  }`}
-                >
-                  Draft (browser draft only)
-                </button>
+            <fieldset className="space-y-3">
+              <legend className="text-xs font-mono-quiet text-black/60 mb-2">Publication status</legend>
+              <div className="flex flex-wrap items-center border border-black/20 text-xs font-mono-quiet w-fit" role="radiogroup" aria-label="Publication status">
+                {([
+                  ['draft', 'Draft (only in this browser)'],
+                  ['now', 'Published'],
+                  ['schedule', 'Scheduled'],
+                ] as const).map(([mode, label], i) => {
+                  const active = mode === 'draft' ? status === 'draft' : status === 'published' && (mode === 'schedule') === scheduleEnabled;
+                  return <button key={mode} type="button" role="radio" aria-checked={active}
+                    onClick={() => {
+                      if (mode === 'draft') { setStatus('draft'); return; }
+                      setStatus('published'); setScheduleEnabled(mode === 'schedule');
+                      if (mode === 'schedule' && !publishAtInput) {
+                        const next = new Date(Date.now() + 24 * 60 * 60 * 1000); next.setMinutes(0, 0, 0);
+                        setPublishAtInput(toDateTimeLocal(next.toISOString()));
+                      }
+                    }}
+                    className={`px-3 py-1 transition-colors ${i ? 'border-l border-black/20' : ''} ${active ? 'bg-black text-white' : 'text-black/60 hover:text-black'}`}>
+                    {label}
+                  </button>;
+                })}
               </div>
-            </div>
+              {status === 'published' && scheduleEnabled && <div className="space-y-1">
+                <label className="block text-xs font-mono-quiet text-black/60">
+                  Goes live on ({localTimeZoneName()})
+                  <input type="datetime-local" required value={publishAtInput} onChange={event => setPublishAtInput(event.target.value)}
+                    className="block mt-1 border border-black/20 focus:border-black px-3 py-2 text-sm text-black focus:outline-none" />
+                </label>
+                <p className="text-xs text-black/60 max-w-prose">
+                  {publishAtInput && fromDateTimeLocal(publishAtInput) && Date.parse(fromDateTimeLocal(publishAtInput)!) <= Date.now()
+                    ? 'This time has passed, so the entry goes live as soon as you publish.'
+                    : 'Publish to GitHub as usual. The entry stays hidden on the website until this time; the site rebuilds automatically within about 30 minutes after it. It is visible in the public GitHub repository from the moment you publish.'}
+                </p>
+              </div>}
+              {status === 'published' && !scheduleEnabled && <p className="text-xs text-black/60">Goes live when you next press Publish to GitHub.</p>}
+            </fieldset>
 
             <div className="space-y-1">
               <label className="block text-xs font-mono-quiet text-black/60">

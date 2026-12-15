@@ -1,3 +1,4 @@
+import { isPubliclyVisible } from './services/visibility';
 import {pageMetadata,updatePageMetadata} from './services/seo';
 import {currentRoute, navigateRoute, routePath, installRouteScrollMemory, restoreRouteScroll} from './services/routes';
 import { fontVariables, loadGoogleFont, resolveFonts } from './services/siteFonts';
@@ -103,12 +104,12 @@ export default function App() {
     if (isEditorLoggedIn) {
       return entries;
     }
-    return entries.filter((e) => e.status === 'published');
+    return entries.filter((e) => isPubliclyVisible(e));
   }, [entries, isEditorLoggedIn]);
 
-  // List of only published entries (strictly used for public Wander selection)
+  // Entries visitors can currently see (strictly used for public Wander selection)
   const publishedEntries = useMemo(() => {
-    return entries.filter((e) => e.status === 'published');
+    return entries.filter((e) => isPubliclyVisible(e));
   }, [entries]);
 
   const handleSelectEntry = useCallback((slugOrId: string) => {
@@ -121,7 +122,7 @@ export default function App() {
 
     if (target) {
       // If target is draft and user is not logged in as editor, do not show
-      if (target.status === 'draft' && !isEditorLoggedIn) {
+      if (!isPubliclyVisible(target) && !isEditorLoggedIn) {
         setSelectedEntrySlug(null);
         setSelectedTagId(null);
         setCurrentView('entry');
@@ -330,6 +331,11 @@ export default function App() {
   const handleToggleStatus = async (id: string) => {
     const target = entries.find((e) => e.id === id);
     if (!target) return;
+    const makingDraft = target.status === 'published';
+    const question = makingDraft
+      ? `Change “${target.title}” to Draft?\n\nIt will be removed from the public site the next time you publish to GitHub.`
+      : `Mark “${target.title}” as Published?\n\nIt goes live the next time you publish to GitHub${target.publishAt && Date.parse(target.publishAt) > Date.now() ? ' (at its scheduled time)' : ''}.`;
+    if (!window.confirm(question)) return;
 
     const updatedEntry: Entry = {
       ...target,
@@ -381,7 +387,7 @@ export default function App() {
     );
 
     // If draft and not editor, block viewing
-    if (target && target.status === 'draft' && !isEditorLoggedIn) {
+    if (target && !isPubliclyVisible(target) && !isEditorLoggedIn) {
       return null;
     }
     return target || null;
@@ -405,7 +411,7 @@ export default function App() {
     if (!currentActiveTag || !currentActiveTag.linkedNoteId) return null;
     const note = entries.find((e) => e.id === currentActiveTag.linkedNoteId);
     if (!note) return null;
-    if (note.status === 'draft' && !isEditorLoggedIn) return null;
+    if (!isPubliclyVisible(note) && !isEditorLoggedIn) return null;
     return note;
   }, [currentActiveTag, entries, isEditorLoggedIn]);
 

@@ -1,9 +1,11 @@
+import {isPubliclyVisible} from './visibility';
 import type {Entry,SiteSettings,Tag} from '../types';
 import {formattedTextToPlainText} from './formatting';
 import {getEntryBlocks} from './blockUtils';
 import {routePath} from './routes';
 import {siteMediaUrl} from './imageVariants';
-export const SITE_ORIGIN='https://hongshuying.art';
+import {SITE_ORIGIN} from './site';
+export {SITE_ORIGIN};
 export const ARTIST='Hong Shu-ying 方舒颖';
 export const SITE_DESCRIPTION='An evolving index of works, publications and working notes by Hong Shu-ying 方舒颖, working across moving images, prints and printed matter.';
 export function plain(text:string=''):string{return formattedTextToPlainText(text).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();}
@@ -14,7 +16,7 @@ function imageUrl(raw?:string):string|undefined {
  return new URL(value,SITE_ORIGIN).href;
 }
 export function pageMetadata(route:string,entries:Entry[],tags:Tag[],settings:SiteSettings){
- const published=entries.filter(e=>e.status==='published');
+ const published=entries.filter(e=>isPubliclyVisible(e));
  const entry=route.startsWith('entry/')?published.find(e=>e.slug===route.slice(6)||e.id===route.slice(6)):undefined;
  const tag=route.startsWith('tag/')?tags.find(t=>t.id===route.slice(4)):undefined;
  const title=entry?[entry.titleZh&&!entry.title.startsWith(entry.titleZh)?entry.titleZh:'',plain(entry.title)].filter(Boolean).join(' ')+` — ${ARTIST}`:route==='about'?`About — ${ARTIST}`:tag?`${plain(tag.label)} — ${ARTIST}`:`${ARTIST} — Artist & evolving index`;
