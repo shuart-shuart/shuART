@@ -750,7 +750,10 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
                 </label>
                 <select
                   value={type}
-                  onChange={(e) => setType(e.target.value as EntryType)}
+                  onChange={(e) => {
+                    if (annotationPending) { setValidationError('Add or cancel the open annotation before changing the entry type.'); setEditorTab('annotations'); return; }
+                    setType(e.target.value as EntryType);
+                  }}
                   className="w-full border border-black/20 focus:border-black px-3 py-2 text-sm text-black focus:outline-none bg-white font-mono-quiet text-xs"
                 >
                   <option value="work">Work</option>

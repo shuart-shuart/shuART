@@ -1,8 +1,8 @@
 # Note annotations — review branch
 
-This branch implements the approved **editing interface** and keeps the public
-layout as a standalone prototype pending visual approval. It does not change
-the public entry renderer or add sample annotations to the archive.
+This branch implements the approved editor and public Note layout. The standalone
+HTML specimens remain as design references. No sample annotations are added to
+the published archive.
 
 ## Review the designs
 
@@ -36,13 +36,17 @@ context, so unique passages can move within a block. Changed, deleted or
 ambiguous passages are flagged; select a replacement passage and reattach, or
 move the annotation to Additions. Images/GIFs use the existing 2 MB upload limit.
 
-The public renderer is deliberately unchanged in this review branch. Once the
-public layout is approved, wire the stored annotations into `EntryDetail` and
-the static page generator before merging/deploying the complete feature.
+The public renderer and static page generator now display saved annotations.
+Margin notes follow the selected passage, expand beneath it on phones, and use
+Source Serif 4 in warm brown. Dated additions appear beneath the original Note.
+An annotation whose passage has been removed remains readable as a dated
+addition until reattached. GIFs respect reduced motion and have play/pause
+controls; uploaded GIFs use build-generated still previews. Individual annotations
+have query-based links that preserve the website router.
 
 ## Validation
 
-- `node --import tsx --test tests/*.test.ts`: 111 tests passed, including new
+- `node --import tsx --test tests/*.test.ts`: 116 tests passed, including new
   anchor, date, GIF publication, merge and editor markup tests.
 - Production client bundle: `npx vite build` succeeded.
 - Local DOM interaction checks exercised addition creation, editing/cancelling,
@@ -52,5 +56,5 @@ the static page generator before merging/deploying the complete feature.
   no diagnostics with the same installed dependencies. No dependency manifests
   or lockfiles were changed for this feature.
 
-GitHub Pages deploys main. This branch does not publish either prototype or
-change the live website.
+GitHub Pages deploys main after merge. Standalone prototypes live under docs
+and are not added to public navigation.

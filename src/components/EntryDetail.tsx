@@ -14,7 +14,8 @@ import { GallerySlideshow } from './GallerySlideshow';
 import { entryTags as canonicalEntryTags } from '../services/canonicalTags';
 import { EntryTitle } from './EntryTitle';
 import { renderFormattedText, formattedTextToPlainText } from '../services/formatting';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { NoteTextBlock, NoteAdditions, noteAnnotationModel, annotationDate, focusPublicAnnotation } from './NoteAnnotations';
 import { Entry, BacklinkInfo, EntryImage, Tag } from '../types';
 import { findBacklinks } from '../services/wiki';
 import { getEntryBlocks } from '../services/blockUtils';
@@ -55,6 +56,23 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
   onToggleStatus,
 }) => {
   const [activeLightboxImage, setActiveLightboxImage] = useState<EntryImage | null>(null);
+  const [notesHidden, setNotesHidden] = useState(false);
+  const annotationModel = noteAnnotationModel(entry, allEntries);
+  const hasAnnotations = annotationModel.annotations.length > 0;
+  useEffect(() => {
+    setNotesHidden(false);
+    const id = new URL(window.location.href).searchParams.get('annotation');
+    if (id) requestAnimationFrame(() => focusPublicAnnotation(id, false));
+  }, [entry.id]);
+  const followAnnotation = (event: React.MouseEvent<HTMLElement>) => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-note-reference]');
+    if (!link) return;
+    event.preventDefault();
+    setNotesHidden(false);
+    window.history.replaceState(window.history.state, '', link.href);
+    requestAnimationFrame(() => focusPublicAnnotation(link.dataset.noteReference!, true));
+  };
 
   // Compute backlinks dynamically from visible (published) entries
   const backlinks: BacklinkInfo[] = findBacklinks(entry, allEntries);
@@ -93,9 +111,10 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
   const glossary=createGlossaryLinker({records:glossaryRecords,entries:allEntries,tags,page:'entry/'+entry.slug,authored,onMatch:onGlossaryMatch});
   const renderBody=(text:string)=>chineseText(glossary.link(renderFormattedText(text,{allEntries,onSelectEntry})));
   const renderWikiText = (text: string) => chineseText(renderFormattedText(text, { allEntries, onSelectEntry }));
+  const renderNoteTree = (node: React.ReactNode) => chineseText(glossary.link(node));
 
   return (
-    <article className="max-w-4xl mx-auto px-5 sm:px-8 py-5 sm:py-7 animate-fadeIn">
+    <article onClick={followAnnotation} data-notes-hidden={notesHidden || undefined} className={`max-w-4xl mx-auto px-5 sm:px-8 py-5 sm:py-7 animate-fadeIn${hasAnnotations ? ' annotated-note-entry' : ''}${annotationModel.margins.length ? ' has-note-margins' : ''}`}>
       {/* Top Back / Action bar */}
       <div className="entry-back sticky z-20 bg-white py-3 flex flex-wrap justify-between items-center gap-3 mb-6 text-sm font-mono-quiet text-black/65">
         <button
@@ -106,6 +125,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
         </button>
 
         <div className="flex items-center gap-3">
+          {hasAnnotations && <button type="button" className="public-annotations-toggle" aria-pressed={!notesHidden} onClick={() => setNotesHidden(!notesHidden)}>{notesHidden ? 'Show annotations' : 'Hide annotations'}</button>}
           {isEditorLoggedIn && (
             <div className="flex items-center gap-2">
               {onToggleStatus && (
@@ -165,6 +185,8 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
           )}
         </div>
 
+        {annotationModel.latest && <p className="public-annotation-updated">Annotated {annotationDate(annotationModel.latest)}</p>}
+
         {/* Specific editorial warnings / context */}
         {entry.isDevelopingWork && (
           <div className="py-2.5 px-3.5 border-l-2 border-black/30 bg-black/[0.02] text-xs font-mono-quiet text-[#c18f32]">
@@ -180,15 +202,15 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
       </header>
 
       {/* Short Description / Lead paragraph */}
-      {entry.shortDescription && (
-        <div className="entry-reading-column font-editorial body-copy text-black/80 leading-[1.6] mb-8 border-b border-black/5 pb-8">
-          {renderBody(entry.shortDescription)}
-        </div>
+      {entry.shortDescription && (hasAnnotations
+        ? <NoteTextBlock block={{ id: 'entry-short-description', type: 'text', content: entry.shortDescription }} margins={annotationModel.margins} entry={entry} entries={allEntries} renderTree={renderNoteTree} renderText={renderWikiText} onOpen={setActiveLightboxImage} />
+        : <div className="entry-reading-column font-editorial body-copy text-black/80 leading-[1.6] mb-8 border-b border-black/5 pb-8">{renderBody(entry.shortDescription)}</div>
       )}
 
       {/* Ordered Content Blocks (Text, Image Gallery, Document Reader, Video) */}
       <div className="space-y-12 my-10">
         {getEntryBlocks(entry).map((block) => {
+          if (hasAnnotations && (block.type === 'text' || block.type === 'html')) return <NoteTextBlock key={block.id} block={block} margins={annotationModel.margins} entry={entry} entries={allEntries} renderTree={renderNoteTree} renderText={renderWikiText} onOpen={setActiveLightboxImage} />;
           if (block.type === 'text') {
             return (
               <section
@@ -295,6 +317,8 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
         )}
       </div>
 
+      <NoteAdditions notes={annotationModel.additions} entry={entry} renderText={renderWikiText} onOpen={setActiveLightboxImage} />
+
       {(entryTags.length > 0 || connections.length > 0 || entry.credits?.length || entry.presentationHistory?.length) ? <div className="mt-8 border-t border-black/10 pt-6 space-y-6">
       <EntryHistory entry={entry} allEntries={allEntries} onSelectEntry={onSelectEntry} />
 
@@ -367,3 +391,4 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
     </article>
   );
 };
+
