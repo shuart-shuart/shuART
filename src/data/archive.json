@@ -264,7 +264,7 @@
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-12-14T22:30:59.028Z",
-      "updatedAt": "2026-12-15T06:46:07.400Z"
+      "updatedAt": "2026-12-15T23:36:35.772Z"
     },
     {
       "id": "after-notation",
@@ -5528,37 +5528,6 @@
       "isDevelopingWork": false,
       "createdAt": "2026-11-29T11:41:35.930254Z",
       "updatedAt": "2026-11-29T19:43:47.652Z"
-    },
-    {
-      "id": "scores",
-      "slug": "scores",
-      "title": "scores",
-      "titleZh": "谱",
-      "type": "note",
-      "shortDescription": "Instructional diagrams, reading sequences, and choreographies for voice, eyes, or hand.",
-      "blocks": [
-        {
-          "id": "block-sc-1",
-          "type": "text",
-          "content": "The score (谱, pu) functions in this practice not merely as musical notation, but as an open script for action, observation, and time-keeping.\n\nA score can be:\n- A typographic layout directing the eye's wandering speed\n- An invitation for two strangers to share silence\n- A sequence of physical constraints for transcription"
-        }
-      ],
-      "tagIds": [
-        "tag-score"
-      ],
-      "subjects": [
-        "scores and notation"
-      ],
-      "relatedEntryIds": [
-        "bichu",
-        "biji",
-        "sight-reading"
-      ],
-      "associatedProjectIds": [],
-      "status": "draft",
-      "isDevelopingWork": false,
-      "createdAt": "2026-02-05T10:00:00Z",
-      "updatedAt": "2026-12-15T20:58:07.009Z"
     }
   ],
   "tags": [
