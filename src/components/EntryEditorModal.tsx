@@ -1,5 +1,5 @@
 import { documentDownloadUrl } from './DocumentDownload';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Entry,
   EntryType,
@@ -333,7 +333,6 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
     return allEntries.filter(entry => sourceIds.has(entry.id));
   }, [entryToEdit, allEntries]);
 
-  if (!isOpen) return null;
 
   // Title change: only update slug automatically if this is a brand new entry and user hasn't typed a custom slug
   const handleTitleChange = (val: string) => {
@@ -627,21 +626,64 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
     }
   };
 
+  // ---- Unsaved-changes safety catch ----
+  // Snapshot the form once its initial state has settled, then compare on close.
+  const comparable = () => { const { updatedAt, createdAt, ...rest } = buildCurrentEntry(); return JSON.stringify(rest); };
+  const initialSnapshot = useRef<string | undefined>(undefined);
+  const [snapshotArmed, setSnapshotArmed] = useState(false);
+  useEffect(() => { const timer = setTimeout(() => setSnapshotArmed(true), 0); return () => clearTimeout(timer); }, []);
+  useEffect(() => { if (snapshotArmed && initialSnapshot.current === undefined) initialSnapshot.current = comparable(); });
+  const isDirtyRef = useRef<() => boolean>(() => false);
+  isDirtyRef.current = () => !saveSuccessMsg && initialSnapshot.current !== undefined && (initialSnapshot.current !== comparable() || annotationPending);
+  const confirmDiscard = () => !isDirtyRef.current() || window.confirm(`Discard your unsaved changes to “${title.trim() || 'this entry'}”?\n\nChoose Cancel to keep editing, then save.`);
+  const requestClose = () => { if (isSaving) return; if (confirmDiscard()) onClose(); };
+  useEffect(() => {
+    // Closing or reloading the tab also asks while there are unsaved changes.
+    const beforeUnload = (event: BeforeUnloadEvent) => { if (isDirtyRef.current()) { event.preventDefault(); event.returnValue = ''; } };
+    window.addEventListener('beforeunload', beforeUnload);
+    return () => window.removeEventListener('beforeunload', beforeUnload);
+  }, []);
+
+  // ---- Keyboard: Esc closes (with the safety catch); Tab stays inside the editor ----
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const requestCloseRef = useRef(requestClose);
+  requestCloseRef.current = requestClose;
+  useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    dialogRef.current?.querySelector<HTMLElement>('input, textarea, select, button')?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if (event.key === 'Escape') { event.preventDefault(); requestCloseRef.current(); return; }
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = [...dialogRef.current.querySelectorAll<HTMLElement>('a[href], button, input, textarea, select, [tabindex]:not([tabindex="-1"])')]
+        .filter(el => !el.hasAttribute('disabled') && el.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (!dialogRef.current.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+      else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); previousFocus?.focus?.(); };
+  }, []);
+
+  if (!isOpen) return null;
+
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 flex items-center justify-center p-3 sm:p-6 animate-fadeIn">
-      <div className="bg-white border border-black/30 w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="entry-editor-title" className="bg-white border border-black/30 w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl">
         {/* Modal Header */}
         <div className="p-5 sm:p-6 border-b border-black/10 flex justify-between items-baseline shrink-0">
           <div>
             <div className="text-[11px] font-mono-quiet uppercase tracking-wider text-black/40">
               {isNew ? `Create New Archive Entry · ID: ${slug || "set a slug below"}` : `Editing Archive Entry · ID: ${slug}`}
             </div>
-            <h2 className="font-editorial text-2xl sm:text-3xl text-black">
+            <h2 id="entry-editor-title" className="font-editorial text-2xl sm:text-3xl text-black">
               {title || 'Untitled Entry'}
             </h2>
           </div>
           <button
-            onClick={onClose}
+            onClick={requestClose}
             disabled={isSaving}
             className="text-sm font-mono-quiet text-black/50 hover:text-black hover:underline disabled:opacity-50"
           >
@@ -1161,7 +1203,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
                           disabled={isSaving || !!saveSuccessMsg}
                           className="text-left underline decoration-dotted underline-offset-4"
                           onClick={() => {
-                            if (window.confirm('Open this entry? Save your current entry first if you want to keep any unsaved edits.')) {
+                            if (confirmDiscard()) {
                               onOpenEntry(source);
                             }
                           }}
@@ -1295,7 +1337,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
           <div className="flex justify-between items-center">
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               disabled={isSaving}
               className="text-xs font-mono-quiet text-black/50 hover:text-black hover:underline disabled:opacity-50"
             >
