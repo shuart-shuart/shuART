@@ -40,7 +40,7 @@ export function InsertMenu({ label = 'Insert ▾', compact = false, where, onIns
       <button type="button" aria-haspopup="true" aria-expanded={open}
         onMouseDown={event => event.preventDefault()}
         onClick={() => { setPlace(where()); setOpen(value => !value); }}
-        className={compact ? 'px-2 py-0.5 border border-black/25 text-[11px] font-mono-quiet text-black/70 hover:text-black hover:border-black' : 'px-3 py-1.5 bg-black text-white text-xs font-mono-quiet hover:bg-black/85'}>{label}</button>
+        className={compact ? 'px-2 py-0.5 border border-black/20 bg-white text-[11px] font-mono-quiet text-black/70 hover:text-black hover:border-black whitespace-nowrap' : 'px-3 py-1.5 bg-black text-white text-xs font-mono-quiet hover:bg-black/85'}>{label}</button>
       {open && <div role="menu" aria-label="Insert into the entry" className="absolute right-0 mt-1 w-72 bg-white border border-black/20 shadow-lg z-20 py-1 text-xs">
         <p className="px-3 py-1.5 text-[11px] text-black/50 border-b border-black/10">Inserts {place}</p>
         {OPTIONS.map(option => <button key={option.id} type="button" role="menuitem" onMouseDown={event => event.preventDefault()} onClick={() => choose(option.id)}

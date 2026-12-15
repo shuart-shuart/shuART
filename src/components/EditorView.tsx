@@ -276,10 +276,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
               <thead>
                 <tr className="border-b border-black/15 bg-black/[0.02] text-black/40 font-mono-quiet uppercase tracking-wider">
                   <th className="py-3 px-4 font-normal">Title / Identifiers</th>
-                  <th className="py-3 px-4 font-normal">Type</th>
+                  <th className="hidden md:table-cell py-3 px-4 font-normal">Type</th>
                   <th className="py-3 px-4 font-normal">Status</th>
-                  <th className="py-3 px-4 font-normal">Associated Projects</th>
-                  <th className="py-3 px-4 font-normal">Subjects</th>
+                  <th className="hidden md:table-cell py-3 px-4 font-normal">Associated Projects</th>
+                  <th className="hidden md:table-cell py-3 px-4 font-normal">Subjects</th>
                   <th className="py-3 px-4 font-normal text-right">Actions</th>
                 </tr>
               </thead>
@@ -301,14 +301,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                               {entry.titleZh}
                             </div>
                           )}
-                          <div className="text-[10px] font-mono-quiet text-black/40 pt-0.5">
-                            ID: <span className="font-mono text-black/60">{entry.id}</span> · slug: <span className="text-black/60">#entry/{entry.slug}</span>
-                          </div>
+                          <div className="text-[10px] font-mono-quiet text-black/45 pt-0.5 break-all">/entry/{entry.slug}/</div>
                         </div>
                       </td>
 
                       {/* Type */}
-                      <td className="py-3.5 px-4 align-top font-mono-quiet capitalize text-black/70">
+                      <td className="hidden md:table-cell py-3.5 px-4 align-top font-mono-quiet capitalize text-black/70">
                         {entry.type}
                         {entry.isDevelopingWork && (
                           <div className="text-[10px] text-amber-700 italic">
@@ -338,7 +336,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       </td>
 
                       {/* Associated Projects */}
-                      <td className="py-3.5 px-4 align-top text-[11px] font-sans text-black/70">
+                      <td className="hidden md:table-cell py-3.5 px-4 align-top text-[11px] font-sans text-black/70">
                         {entry.type === 'project' ? (
                           <span className="text-black font-medium italic">Project Entry</span>
                         ) : entry.associatedProjectIds && entry.associatedProjectIds.length > 0 ? (
@@ -358,7 +356,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       </td>
 
                       {/* Tags */}
-                      <td className="py-3.5 px-4 align-top text-[11px] font-mono-quiet text-black/60 max-w-xs">
+                      <td className="hidden md:table-cell py-3.5 px-4 align-top text-[11px] font-mono-quiet text-black/60 max-w-xs">
                         {entry.tagIds && entry.tagIds.length > 0 ? (
                           <div className="flex flex-wrap gap-1">
                             {entry.tagIds.slice(0, 3).map((tId) => (
@@ -378,7 +376,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3.5 px-4 align-top text-right space-x-2 font-mono-quiet whitespace-nowrap">
+                      <td className="py-3.5 px-3 md:px-4 align-top text-right font-mono-quiet whitespace-nowrap"><div className="flex flex-col items-end gap-1.5 md:block md:space-x-2">
                         <button
                           onClick={() => onSelectEntry(entry.slug)}
                           className="text-black/60 hover:text-black underline"
@@ -401,7 +399,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         >
                           Delete
                         </button>
-                      </td>
+                      </div></td>
                     </tr>
                   );
                 })}

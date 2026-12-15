@@ -18,6 +18,10 @@ interface FormattedFieldProps {
   basicFormatting?:boolean;
   rows?: number;
   required?: boolean;
+  /** Body-editor layout: the toolbar spans the field's top edge, the label is for screen readers, help goes below. */
+  attachedToolbar?: boolean;
+  /** Extra controls at the right end of the toolbar (e.g. "Edit as HTML"). */
+  toolbarEnd?: React.ReactNode;
   allEntries?: Entry[];
   className?: string;
 }
@@ -33,6 +37,8 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
   rows = 3,
   required = false,
   allEntries = [],
+  attachedToolbar = false,
+  toolbarEnd,
   className = '',
 }) => {
   const fieldId = useId();
@@ -169,17 +175,17 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
   const isSelectionLink = /^\[((?:\[\/?(?:title|bold|italic|underline|strike|code)\]|[^\]])+)\]\(((?:[^()]|\([^()]*\))+)\)$/.test(selectedSubstring);
 
   return (
-    <div className={`space-y-1.5 ${className}`}>
+    <div className={`${attachedToolbar ? '' : 'space-y-1 formatted-field-quiet'} ${className}`}>
       {/* Label and Toolbar Header */}
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <div className={attachedToolbar ? 'flex flex-wrap items-center' : 'flex flex-wrap items-baseline justify-between gap-2'}>
         {label && (
-          <label htmlFor={fieldId} className="block text-xs font-mono-quiet text-black/70 font-medium">
+          <label htmlFor={fieldId} className={attachedToolbar ? 'sr-only' : 'block text-[11px] font-mono-quiet text-black/60'}>
             {label} {required && <span className="text-red-600">*</span>}
           </label>
         )}
 
         {/* Quiet formatting toolbar */}
-        <div role="group" aria-label="Text formatting" className={`flex flex-wrap items-center gap-1 text-[11px] font-mono-quiet bg-black/[0.03] p-0.5 border border-black/10 ${basicFormatting?'formatted-body-toolbar':''}`}>
+        <div role="group" aria-label="Text formatting" className={`flex flex-wrap items-center gap-1 text-[11px] font-mono-quiet bg-black/[0.03] p-0.5 border border-black/10 ${attachedToolbar?'w-full border-b-0':showPreview?'':'formatted-field-toolbar'} ${basicFormatting?'formatted-body-toolbar':''}`}>
           {basicFormatting&&TEXT_TREATMENTS.map(treatment=><button key={treatment.id} type="button" aria-label={treatment.label} disabled={showPreview} aria-pressed={selectionHasTreatment(value,selectionRange.start,selectionRange.end,treatment.id)} title={`${treatment.label}${treatment.shortcut?' (Ctrl/Cmd+'+treatment.shortcut.toUpperCase()+')':''}`} onMouseDown={event=>event.preventDefault()} onClick={()=>handleTreatment(treatment.id)} className="px-2 hover:bg-black/10 disabled:opacity-40"><span className={treatment.id==='bold'?'font-bold':treatment.id==='italic'?'italic':treatment.id==='underline'?'underline':treatment.id==='strike'?'line-through':'font-mono-quiet'}>{treatment.symbol}</span></button>)}
           <button
             type="button"
@@ -225,10 +231,11 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
           >
             {showPreview ? 'Edit' : 'Preview'}
           </button>
+          {toolbarEnd && <span className="ml-auto flex items-center pr-1">{toolbarEnd}</span>}
         </div>
       </div>
 
-      {helperText && (
+      {helperText && !attachedToolbar && (
         <div className="text-[11px] font-mono-quiet text-black/45 pb-0.5">
           {helperText}
         </div>
@@ -413,6 +420,7 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
           </div>
         </div>
       )}
+      {helperText && attachedToolbar && <p className="pt-1 text-[11px] font-mono-quiet text-black/45">{helperText}</p>}
     </div>
   );
 };
