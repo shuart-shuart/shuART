@@ -4,6 +4,7 @@ import legacyMediaUrls from '../data/legacyMediaUrls.json';
 import { summarizePublication } from './publishSummary';
 import { mergeArchive, type ConflictResolutions } from './archiveMerge';
 import { withoutLegacyBodyFields } from './blockUtils';
+import { canShrink, shrinkImageToLimit } from './imageShrink';
 import type { Entry, SiteSettings, Tag } from '../types';
 
 export interface ArchiveBundle { version: number; entries: Entry[]; tags: Tag[]; settings: SiteSettings; }
@@ -95,9 +96,16 @@ export async function connectGitHub(token: string) {
 const MEDIA_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif', 'application/pdf': 'pdf' };
 export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
 export async function stageMediaFile(file: File): Promise<string> {
-  const type = file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : '');
+  let type = file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : '');
   if (!MEDIA_TYPES[type]) throw new Error('Upload a JPEG, PNG, WebP, GIF, AVIF or PDF. Link videos externally.');
-  if (file.size > MAX_UPLOAD_BYTES) throw new Error('Please reduce this file to 2 MB or less before uploading.');
+  if (file.size > MAX_UPLOAD_BYTES && canShrink(file) && typeof document !== 'undefined') {
+    // Large photos are resized in the browser rather than rejected.
+    file = await shrinkImageToLimit(file, MAX_UPLOAD_BYTES);
+    type = file.type;
+  }
+  if (file.size > MAX_UPLOAD_BYTES) throw new Error(type === 'image/gif'
+    ? 'Animated GIFs must be 2 MB or less (shrinking would lose the animation). Please reduce it, or link it as a video.'
+    : 'Please reduce this file to 2 MB or less before uploading.');
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result).replace(/^data:;base64,/, `data:${type};base64,`));

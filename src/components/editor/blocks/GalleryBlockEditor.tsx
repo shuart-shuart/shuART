@@ -18,6 +18,12 @@ export function GalleryBlockEditor({ block, entryId, allEntries, onUpdateBlock, 
   // Images show as compact rows; Edit expands one to its caption, alt text and credit.
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const toggleExpanded = (key: string) => setExpanded(current => { const next = new Set(current); if (next.has(key)) next.delete(key); else next.add(key); return next; });
+  const missingAlt = (block as ImageGalleryBlock).images?.filter(image => !image.alt?.trim() && image.caption?.trim()) || [];
+  const plainCaption = (text: string) => text.replace(/\[\/?[a-z]+[^\]]*\]/gi, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim();
+  const fillAltFromCaptions = () => {
+    const galleryBlock = block as ImageGalleryBlock;
+    onUpdateBlock({ ...galleryBlock, images: galleryBlock.images.map(image => !image.alt?.trim() && image.caption?.trim() ? { ...image, alt: plainCaption(image.caption) } : image) });
+  };
   const applyCreditToAll = (credit: string) => {
     const galleryBlock = block as ImageGalleryBlock;
     if (!window.confirm(`Set the photo credit of all ${galleryBlock.images.length} images to “${credit}”?`)) return;
@@ -145,6 +151,10 @@ export function GalleryBlockEditor({ block, entryId, allEntries, onUpdateBlock, 
       </div>
 
       {/* Images List */}
+      {missingAlt.length > 0 && <p className="text-[11px] text-black/60">
+        {missingAlt.length} image{missingAlt.length === 1 ? ' has' : 's have'} a caption but no alt text (the description screen readers and search engines use).{' '}
+        <button type="button" onClick={fillAltFromCaptions} className="underline decoration-dotted">Use captions as alt text</button>
+      </p>}
       {(block as ImageGalleryBlock).images?.length > 0 ? (
         <ol className="pt-2 border border-black/15 divide-y divide-black/10 bg-white">
           {(block as ImageGalleryBlock).images.map((img, imgIdx) => {
