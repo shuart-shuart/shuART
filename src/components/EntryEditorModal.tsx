@@ -6,6 +6,7 @@ import { PresentationHistorySection } from './editor/entry/PresentationHistorySe
 import { ContentBlocksSection } from './editor/entry/ContentBlocksSection';
 import { ConnectionsSection } from './editor/entry/ConnectionsSection';
 import { PublicationSection } from './editor/entry/PublicationSection';
+import { StatusControl } from './editor/entry/StatusControl';
 import { useEntryEditor } from './editor/entry/useEntryEditor';
 import { NoteAnnotationsEditor } from './editor/NoteAnnotationsEditor';
 
@@ -18,11 +19,13 @@ export interface EntryEditorModalProps {
   onOpenEntry: (entry: Entry) => void;
   onSave: (entry: Entry) => Promise<void> | void;
   onDelete?: (id: string) => Promise<void> | void;
+  /** When set, the footer offers Save & publish, which calls this after a successful save. */
+  onPublishRequest?: () => void;
 }
 
 export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
   const m = useEntryEditor(props);
-  const { isNew, targetId, title, slug, type, status, medium, shortDescription, blocks, annotations, setAnnotations, editorTab, setEditorTab, setAnnotationPending, isSaving, saveSuccessMsg, validationError, setValidationError, exportUnsavedEntry, handleFormSubmit, requestClose, dialogRef, isOpen, allEntries } = m;
+  const { submitForm, onPublishRequest, isNew, targetId, title, slug, type, status, medium, shortDescription, blocks, annotations, setAnnotations, editorTab, setEditorTab, setAnnotationPending, isSaving, saveSuccessMsg, validationError, setValidationError, exportUnsavedEntry, handleFormSubmit, requestClose, dialogRef, isOpen, allEntries } = m;
   if (!isOpen) return null;
 
   return (
@@ -98,36 +101,28 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
               <button type="button" onClick={exportUnsavedEntry} className="text-xs underline decoration-dotted">Export backup including unsaved entry</button>
             </div>}
             {saveSuccessMsg && <p role="status" className="text-xs text-emerald-700">Saved to your browser draft. Publish to GitHub to update the live site.</p>}
-          <div className="flex justify-between items-center">
-            <button
-              type="button"
-              onClick={requestClose}
-              disabled={isSaving}
-              className="text-xs font-mono-quiet text-black/50 hover:text-black hover:underline disabled:opacity-50"
-            >
-              Cancel
-            </button>
-
-            <div className="flex items-center gap-3">
-              {saveSuccessMsg && (
-                <span className="text-xs font-mono-quiet text-emerald-700 font-medium">
-                  ✓ Saved
-                </span>
-              )}
+          <div className="flex flex-wrap justify-between items-start gap-x-6 gap-y-3">
+            <StatusControl m={m} />
+            <div className="flex items-center gap-3 ml-auto">
+              <button type="button" onClick={requestClose} disabled={isSaving}
+                className="text-xs font-mono-quiet text-black/50 hover:text-black hover:underline disabled:opacity-50">Cancel</button>
+              {saveSuccessMsg && <span className="text-xs font-mono-quiet text-emerald-700 font-medium">✓ Saved</span>}
               <button
                 type="submit"
                 form="entry-editor-form"
+                title="Save to your browser draft (Ctrl/Cmd+S)"
                 disabled={isSaving || !!saveSuccessMsg}
-                className={`px-6 py-2 text-xs font-mono-quiet font-medium transition-colors ${
-                  saveSuccessMsg
-                    ? 'bg-emerald-700 text-white cursor-default'
-                    : isSaving
-                    ? 'bg-black/60 text-white cursor-wait'
-                    : 'bg-black text-white hover:bg-black/85'
+                className={`px-5 py-2 text-xs font-mono-quiet font-medium transition-colors ${
+                  saveSuccessMsg ? 'bg-emerald-700 text-white cursor-default' : isSaving ? 'bg-black/60 text-white cursor-wait' : onPublishRequest ? 'border border-black text-black hover:bg-black/5' : 'bg-black text-white hover:bg-black/85'
                 }`}
               >
-                {isSaving ? 'Saving…' : saveSuccessMsg ? 'Saved ✓' : isNew ? 'Create & Save Entry' : 'Save Changes'}
+                {isSaving ? 'Saving…' : saveSuccessMsg ? 'Saved ✓' : isNew ? 'Create & Save' : 'Save'}
               </button>
+              {onPublishRequest && !saveSuccessMsg && <button type="button" disabled={isSaving} onClick={() => submitForm(true)}
+                title="Save, then publish all pending changes to GitHub"
+                className="px-5 py-2 text-xs font-mono-quiet font-medium bg-black text-white hover:bg-black/85 disabled:opacity-50">
+                Save & publish
+              </button>}
             </div>
           </div>
           </div>

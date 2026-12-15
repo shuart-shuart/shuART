@@ -7,6 +7,7 @@ import { EditorTagsSection } from './editor/EditorTagsSection';
 import { EditorSettingsSection } from './editor/EditorSettingsSection';
 
 interface EditorViewProps {
+  publishRequest?: number;
   onArchivePublished: (bundle: ArchiveBundle) => void;
   entries: Entry[];
   tags: Tag[];
@@ -29,6 +30,7 @@ interface EditorViewProps {
 type EditorTab = 'entries' | 'tags' | 'about' | 'settings';
 
 export const EditorView: React.FC<EditorViewProps> = ({
+  publishRequest = 0,
   onArchivePublished,
   entries,
   tags,
@@ -135,7 +137,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
         </div>
       </div>
 
-      <GitHubPublishPanel unsavedSettings={unsavedSettings} entries={entries} tags={tags} settings={siteSettings} onPublished={onArchivePublished} />
+      <GitHubPublishPanel unsavedSettings={unsavedSettings} entries={entries} tags={tags} settings={siteSettings} onPublished={onArchivePublished} publishRequest={publishRequest} />
 
       {/* Editor section navigation */}
       <div className="border-b border-black/15 my-6 flex flex-wrap items-center justify-between gap-4 font-mono-quiet text-xs">
