@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 
 import { BlockEditorItem } from '../BlockEditorItem';
 import { InsertMenu } from './InsertMenu';
+import { PlainTextPreview } from './PlainTextPreview';
 import { blockMarkerLabel } from '../../../services/blockSource';
 
 import type { EntryEditorModel } from './useEntryEditor';
@@ -10,6 +11,7 @@ import type { EntryEditorModel } from './useEntryEditor';
 export function ContentBlocksSection({ m }: { m: EntryEditorModel }) {
   const { contentView, openPlainText, backToVisual, sourceText, changeSource, sourceProblem, sourceMissing, targetId, allEntries, blocks, handleAddBlock, handleUpdateBlock, handleMoveBlock, handleRemoveBlock, rememberCursor, cursorDescription, cursorForBlock, insertStatus, insertImages, insertPdf } = m;
   const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const [showPreview, setShowPreview] = useState(true);
   const isFileDrag = (event: React.DragEvent) => event.dataTransfer.types.includes('Files');
   const dropFiles = (blockId: string, event: React.DragEvent) => {
     event.preventDefault(); setDropTarget(null);
@@ -29,12 +31,18 @@ export function ContentBlocksSection({ m }: { m: EntryEditorModel }) {
 
         {contentView === 'plain' ? <div className="space-y-2">
           <p className="text-[11px] text-black/60 max-w-prose">
-            The whole content as one text. Images, video, documents, websites and HTML appear as marker lines like <code>⟦#2 Gallery · 13 images⟧</code>: cut and paste a marker to move it, or delete it to remove that item. Text formatting shows as its codes, e.g. <code>[bold]…[/bold]</code>.
+            The whole content as one text. Images, video, documents, websites and HTML appear as marker lines like <code>⟦#2 Gallery · 13 images⟧</code>: cut and paste a marker to move it, or delete it to remove that item. Formatting shows as codes here (e.g. <code>[bold]…[/bold]</code>); the preview beside it shows the result.
           </p>
-          <label className="sr-only" htmlFor="entry-plain-text">Entry content as plain text</label>
-          <textarea id="entry-plain-text" value={sourceText} onChange={event => changeSource(event.target.value)} spellCheck
-            rows={Math.min(40, Math.max(12, sourceText.split('\n').length + 2))}
-            className="w-full border border-black/25 focus:border-black p-3 text-sm leading-relaxed font-mono-quiet focus:outline-none" />
+          <div className="flex justify-end text-[11px]"><label className="flex items-center gap-1.5"><input type="checkbox" checked={showPreview} onChange={event => setShowPreview(event.target.checked)} /> Show preview</label></div>
+          <div className={showPreview ? 'grid gap-3 md:grid-cols-2 items-start' : ''}>
+            <div>
+              <label className="sr-only" htmlFor="entry-plain-text">Entry content as plain text</label>
+              <textarea id="entry-plain-text" value={sourceText} onChange={event => changeSource(event.target.value)} spellCheck
+                rows={Math.min(40, Math.max(12, sourceText.split('\n').length + 2))}
+                className="w-full border border-black/25 focus:border-black p-3 text-sm leading-relaxed font-mono-quiet focus:outline-none" />
+            </div>
+            {showPreview && <PlainTextPreview blocks={blocks} allEntries={allEntries} />}
+          </div>
           {sourceProblem && <p role="alert" className="text-xs text-red-700">{sourceProblem}</p>}
           {!sourceProblem && sourceMissing.length > 0 && <p role="status" className="text-xs text-amber-800">
             Removed from the text: {sourceMissing.map(block => blockMarkerLabel(block)).join('; ')}. You will be asked to confirm before saving or switching back.

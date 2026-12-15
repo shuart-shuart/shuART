@@ -31,3 +31,9 @@ test('removing media between two texts joins them; other neighbours are untouche
   assert.equal((joined[0] as any).content, 'One\n\nTwo');
   for (const type of ['text', 'html', 'website', 'image_gallery', 'document_reader', 'video'] as const) assert.equal(createBlock(type).type, type);
 });
+
+test('new uploads get a readable caption from the file name', async () => {
+  const { captionFromFileName } = await import('../src/services/mediaUploads');
+  assert.equal(captionFromFileName('IMG_4821-final.jpg'), 'IMG 4821 final');
+  assert.equal(captionFromFileName('彼觸 install view__02.PNG'), '彼觸 install view 02');
+});
