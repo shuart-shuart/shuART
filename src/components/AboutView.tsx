@@ -72,6 +72,11 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
   </section>;
   return <div className="site-container about-container animate-fadeIn">
     <article className="about-page about-layout">
+      {/* Placed by grid areas, so source order can follow reading order (title first). */}
+      <header className="about-lead">
+        <p className="about-label mb-4">About</p>
+        <h1 className="font-editorial font-normal text-black/90">{chineseText(render(lead))}</h1>
+      </header>
       <aside ref={sidebarRef} className={`about-sidebar${sidebarFits?' is-sticky':''}`} aria-label="Image and selected background">
         <figure className="about-photo space-y-2">
           {content.introImage?.url?<ScoreImage image={content.introImage}/>:<div className="h-full bg-[#f5f5f3]" aria-label="Annotated score image slot"/>}
@@ -79,10 +84,6 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
         </figure>
         {credentials}
       </aside>
-      <header className="about-lead">
-        <p className="about-label mb-4">About</p>
-        <h1 className="font-editorial font-normal text-black/90">{chineseText(render(lead))}</h1>
-      </header>
       <section ref={bioRef} aria-label="Biography" className="about-bio about-prose">
         <motion.div className="about-bio-height" initial={false} animate={{height:bioHeight??'auto'}} transition={{duration:reduced||!bioTransition?0:.2}}><div ref={bioContentRef}>
         {hasShortBio&&<div hidden={expanded} className="space-y-5">{paragraphs(content.shortBiography!,!expanded)}</div>}

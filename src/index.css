@@ -802,3 +802,8 @@
 @media(min-width:860px) and (max-width:1390px) { .index-group-label { width:28px; } }
 
 
+
+/* Keyboard skip link: hidden until focused. */
+.skip-link { position:absolute; left:16px; top:-100px; z-index:100; background:#fff; color:#000; padding:8px 12px; border:1px solid rgb(0 0 0 / .3); font-size:14px; }
+.skip-link:focus { top:12px; }
+#main-content:focus { outline:none; }

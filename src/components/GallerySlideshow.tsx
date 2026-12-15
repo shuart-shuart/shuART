@@ -50,12 +50,23 @@ export function GallerySlideshow({block, onOpen, isLightboxOpen = false}: {block
   if (!count) return null;
   const image=block.images[index%count];
   const change=(direction:number)=>setIndex(current=>(current+direction+count)%count);
-  return <div ref={root} className="space-y-3" aria-label="Image slideshow" onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={()=>setFocused(true)} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node))setFocused(false);}}>
+  const swipeStart=useRef<{x:number;y:number}|null>(null);
+  const swiped=useRef(false);
+  const onKeyDown=(event:React.KeyboardEvent)=>{
+    if(count<2||event.altKey||event.ctrlKey||event.metaKey)return;
+    if(event.key==='ArrowLeft'){event.preventDefault();change(-1);}
+    if(event.key==='ArrowRight'){event.preventDefault();change(1);}
+  };
+  return <div ref={root} className="space-y-3" aria-label="Image slideshow" aria-roledescription="carousel" onKeyDown={onKeyDown} onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={()=>setFocused(true)} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node))setFocused(false);}}>
     <figure className="space-y-2">
       <button type="button"
         className="relative block mx-auto max-w-full bg-white cursor-zoom-in"
         style={{ aspectRatio: String(frameRatio), width: `min(100%, ${55 * frameRatio}vh)` }}
-        onClick={()=>onOpen(image)} aria-label={`Enlarge image ${index%count+1} of ${count}`}>
+        onTouchStart={event=>{const t=event.touches[0];swipeStart.current=event.touches.length===1?{x:t.clientX,y:t.clientY}:null;swiped.current=false;}}
+        onTouchEnd={event=>{const start=swipeStart.current;swipeStart.current=null;if(!start||count<2)return;const t=event.changedTouches[0];const dx=t.clientX-start.x,dy=t.clientY-start.y;
+          // A mostly horizontal swipe changes image; taps and vertical scrolls are left alone.
+          if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){swiped.current=true;change(dx<0?1:-1);}}}
+        onClick={()=>{if(swiped.current){swiped.current=false;return;}onOpen(image);}} aria-label={`Enlarge image ${index%count+1} of ${count}`}>
         <span className="absolute inset-0 flex items-center justify-center">
           <ArtworkImage loading="lazy" src={image.url} alt={formattedTextToPlainText(image.alt || image.caption) || 'Artwork image'}
             className={`w-auto h-auto max-w-full max-h-full object-contain${block.showOutline ? ' border border-black/20' : ''}`} />
@@ -77,7 +88,7 @@ export function GallerySlideshow({block, onOpen, isLightboxOpen = false}: {block
     </figure>
     {count>1 && <div className="flex flex-wrap justify-center items-center gap-x-5 gap-y-2 text-xs font-mono-quiet text-black/60 [&_button:hover]:text-black [&_button:focus-visible]:text-black">
       <button type="button" onClick={()=>change(-1)}>← Previous</button>
-      <span>{index%count+1} / {count}</span>
+      <span aria-live={automatic?"off":"polite"}>{index%count+1} / {count}</span>
       {block.autoPlay && <button type="button" disabled={reducedMotion} onClick={()=>setPaused(value=>!value)}>{reducedMotion ? 'Autoplay off' : paused ? 'Play' : 'Pause'}</button>}
       <button type="button" onClick={()=>change(1)}>Next →</button>
     </div>}

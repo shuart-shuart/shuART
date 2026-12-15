@@ -41,7 +41,21 @@ writeFileSync('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset 
 writeFileSync('dist/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`);
 console.log(`Generated ${pages.length} published pages and sitemap; drafts excluded.`);
 
-writeFileSync('dist/404.html','<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found — Hong Shu-ying</title></head><body><h1>Page not found</h1><p>This page may have moved.</p><a href="/">Return to the index</a></body></html>');
+// Styled like the site (self-hosted fonts, quiet header) and usable offline from any path depth.
+writeFileSync('dist/404.html',`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found — ${escape(ARTIST)}</title><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/fonts/fonts.css"><style>
+body{margin:0;background:#fcfcfa;color:rgb(0 0 0/.9);font:16px/1.6 'DM Sans',system-ui,sans-serif}
+.wrap{max-width:1216px;margin:0 auto;padding:0 32px}
+header{display:flex;justify-content:space-between;align-items:center;padding:28px 0 18px;border-bottom:1px solid rgb(0 0 0/.12)}
+.logo{font:400 24px/1.2 'Source Serif 4',Georgia,serif;color:inherit;text-decoration:none}
+nav a{margin-left:28px;color:rgb(0 0 0/.65);text-decoration:none}nav a:hover{color:#000}
+main{max-width:640px;margin:96px auto;padding:0 32px}
+h1{font:400 32px/1.25 'Source Serif 4',Georgia,serif;margin:0 0 16px}
+p{color:rgb(0 0 0/.65);margin:0 0 24px}
+main a{color:#000;text-underline-offset:4px;text-decoration-style:dotted}
+a:focus-visible{outline:2px solid #444;outline-offset:3px}
+@media(max-width:600px){.wrap,main{padding:0 20px}.logo{font-size:20px}nav a{margin-left:16px}main{margin:56px auto}}
+</style></head><body><div class="wrap"><header><a class="logo" href="/">Hong Shu-ying <span lang="zh-Hans">方舒颖</span></a><nav><a href="/">Index</a><a href="/about/">About</a></nav></header></div>
+<main><h1>Page not found</h1><p>This page may have moved, or the entry may no longer be published.</p><p><a href="/">Return to the index →</a></p></main></body></html>`);
 
 const expandedMatches:GlossaryMatch[]=[];
 renderToString(<AboutView tags={tags} siteSettings={settings} allEntries={entries} onNavigateView={noop} initialBioExpanded onGlossaryMatch={match=>expandedMatches.push(match)}/>);

@@ -442,6 +442,8 @@ export default function App() {
   return (
     <div data-public-site={currentView === 'editor' ? undefined : 'true'} data-custom-fonts={siteSettings.fonts ? 'true' : undefined} style={fontVariables(siteSettings.fonts)} className={`min-h-screen bg-white text-black/90 flex flex-col justify-between selection:bg-black selection:text-white ${typographyClass}`}>
       <div>
+        {/* Moves focus without changing the URL hash, which the router treats as a legacy route. */}
+        <a href="#main-content" className="skip-link" onClick={event => { event.preventDefault(); const main = document.getElementById('main-content'); main?.focus(); main?.scrollIntoView(); }}>Skip to content</a>
         {/* Main Site Header */}
         <Header
           currentView={currentView}
@@ -453,7 +455,7 @@ export default function App() {
         />
 
         {/* Primary Page Views */}
-        <main className={currentView === 'editor' ? undefined : 'public-content'}>
+        <main id="main-content" tabIndex={-1} className={currentView === 'editor' ? undefined : 'public-content'}>
           <Suspense fallback={<p role="status" className="p-8 text-sm text-black/65">Loading…</p>}>
           {currentView === 'index' && (
             <IndexView
