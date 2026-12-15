@@ -1,6 +1,7 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { AnnotationAnchor, ContentBlock, Entry, EntryImage, NoteAnnotation } from '../../types';
-import { annotationIsAttached, annotationPreviewHtml, annotationValidationError, createAnnotationAnchor, localCalendarDate } from '../../services/annotations';
+import { annotationIsAttached, annotationPreviewHtml, annotationValidationError, localCalendarDate } from '../../services/annotations';
+import { readAnnotationSelection, watchAnnotationSelection } from '../../services/annotationSelection';
 import { uploadEntryImageToStorage } from '../../services/mediaUploads';
 import { FormattedField } from './FormattedField';
 import { renderFormattedText } from '../../services/formatting';
@@ -19,6 +20,7 @@ export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotat
   const id = useId();
   const preview = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLDivElement>(null);
+  const selectedRef = useRef<AnnotationAnchor | null>(null);
   const [selected, setSelected] = useState<AnnotationAnchor | null>(null);
   const [draft, setDraft] = useState<NoteAnnotation | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -28,31 +30,37 @@ export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotat
 
   useEffect(() => { onPendingChange(!!draft || uploading); }, [draft, uploading, onPendingChange]);
 
-  function captureSelection() {
-    const selection = window.getSelection();
-    if (!selection?.rangeCount || selection.isCollapsed) return;
-    const range = selection.getRangeAt(0);
-    const element = range.startContainer.nodeType === 1 ? range.startContainer as Element : range.startContainer.parentElement;
-    const block = element?.closest<HTMLElement>('[data-annotation-block]');
-    if (!block || !preview.current?.contains(block) || !block.contains(range.endContainer)) {
-      setSelected(null); setMessage('Highlight text within a single text block.'); return;
-    }
-    const before = range.cloneRange();
-    before.selectNodeContents(block);
-    before.setEnd(range.startContainer, range.startOffset);
+  const captureSelection = useCallback(() => {
+    if (!preview.current) return null;
     try {
-      const start = before.toString().length;
-      setSelected(createAnnotationAnchor(block.dataset.annotationBlock!, block.textContent || '', start, start + range.toString().length));
+      const anchor = readAnnotationSelection(preview.current, window.getSelection());
+      if (!anchor) return null;
+      selectedRef.current = anchor;
+      setSelected(anchor); setError('');
       setMessage('Passage selected. Add a margin annotation or attach an existing annotation to it.');
-    } catch (err) { setSelected(null); setError((err as Error).message); }
+      return anchor;
+    } catch (err) {
+      selectedRef.current = null; setSelected(null); setError((err as Error).message);
+      return null;
+    }
+  }, []);
+
+  useEffect(() => watchAnnotationSelection(document, captureSelection), [captureSelection]);
+  const selectionSource = blocks.filter(block => block.type === 'text' || block.type === 'html').map(block => `${block.id}:${block.content}`).join('\n');
+  useEffect(() => { selectedRef.current = null; setSelected(null); }, [selectionSource]);
+
+  function preserveSelection(event: React.PointerEvent<HTMLButtonElement>) {
+    captureSelection();
+    if (event.pointerType === 'mouse') event.preventDefault();
   }
 
   function open(placement: 'margin' | 'addition', existing?: NoteAnnotation) {
     if (draft) { setError('Add or cancel the open annotation before starting another.'); return; }
-    if (placement === 'margin' && !existing && !selected) { setMessage('Highlight a passage in the completed text first.'); return; }
+    const anchor = placement === 'margin' && !existing ? captureSelection() || selectedRef.current : null;
+    if (placement === 'margin' && !existing && !anchor) { setMessage('Highlight a passage in the completed text below, then click Add margin annotation.'); preview.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     setError(''); setMessage('');
     const base = { id: crypto.randomUUID(), date: localCalendarDate(), text: '', images: [] };
-    setDraft(existing ? { ...existing, images: existing.images.map(image => ({ ...image })) } : placement === 'margin' ? { ...base, placement, anchor: selected! } : { ...base, placement });
+    setDraft(existing ? { ...existing, images: existing.images.map(image => ({ ...image })) } : placement === 'margin' ? { ...base, placement, anchor: anchor! } : { ...base, placement });
     requestAnimationFrame(() => composer.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   }
 
@@ -79,7 +87,7 @@ export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotat
     if (invalid) { setError(invalid); return; }
     const saved = { ...draft, text: draft.text.trim() };
     onChange(annotations.some(note => note.id === saved.id) ? annotations.map(note => note.id === saved.id ? saved : note) : [...annotations, saved]);
-    setDraft(null); onPendingChange(false); setSelected(null); setError('');
+    setDraft(null); onPendingChange(false); selectedRef.current = null; setSelected(null); setError('');
     setMessage(saved.placement === 'addition' ? 'Addition added beneath the Note. Save the entry to keep it in your browser draft.' : 'Annotation added. Save the entry to keep it in your browser draft.');
     requestAnimationFrame(() => document.getElementById(`${id}-${saved.id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   }
@@ -93,7 +101,7 @@ export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotat
     <div className="note-annotation-actions">
       <button type="button" disabled={!!draft} onClick={() => open(note.placement, note)}>Edit</button>
       {note.placement === 'margin' && <>
-        <button type="button" disabled={!selected || !!draft} onClick={() => { onChange(annotations.map(item => item.id === note.id ? { ...note, anchor: selected! } : item)); setMessage('Annotation reattached.'); }}>Reattach to selected passage</button>
+        <button type="button" disabled={!selected || !!draft} onPointerDown={preserveSelection} onClick={() => { onChange(annotations.map(item => item.id === note.id ? { ...note, anchor: selected! } : item)); setMessage('Annotation reattached.'); }}>Reattach to selected passage</button>
         <button type="button" disabled={!!draft} onClick={() => { const { anchor, ...rest } = note; onChange(annotations.map(item => item.id === note.id ? { ...rest, placement: 'addition' } : item)); }}>Move to Additions</button>
       </>}
       <button type="button" disabled={!!draft} onClick={() => onChange(annotations.filter(item => item.id !== note.id))}>Delete</button>
@@ -103,7 +111,7 @@ export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotat
   return <div className="note-annotations-editor">
     <div className="note-annotation-toolbar">
       <p>Highlight a passage in the completed text to add a margin annotation. Additions appear below the original Note.</p>
-      <div><button type="button" disabled={!!draft} onClick={() => open('margin')}>Add margin annotation</button><button type="button" disabled={!!draft} onClick={() => open('addition')}>Add addition</button></div>
+      <div><button type="button" disabled={!!draft} onPointerDown={preserveSelection} onClick={() => open('margin')}>Add margin annotation</button><button type="button" disabled={!!draft} onClick={() => open('addition')}>Add addition</button></div>
     </div>
     {selected && <p className="note-annotation-selection">Selected: “{selected.exact}”</p>}
     {message && <p role="status">{message}</p>}
@@ -124,7 +132,7 @@ export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotat
     </div>}
     <div className="note-annotation-columns">
       <div><h3 className="font-editorial text-2xl">{title || 'Untitled Note'}</h3>
-        <div ref={preview} onMouseUp={captureSelection} onTouchEnd={captureSelection} onKeyUp={captureSelection} onClick={event => { if ((event.target as Element).closest('a')) event.preventDefault(); }}>
+        <div ref={preview} tabIndex={0} aria-label="Completed Note text — highlight a passage to annotate" onMouseUp={captureSelection} onTouchEnd={captureSelection} onKeyUp={captureSelection} onClick={event => { if ((event.target as Element).closest('a')) event.preventDefault(); }}>
           {blocks.map(block => block.type === 'text' || block.type === 'html'
             ? <div key={block.id} data-annotation-block={block.id} className="html-content note-annotation-preview" dangerouslySetInnerHTML={{ __html: annotationPreviewHtml(block, entries) }} />
             : block.type === 'image_gallery' ? <div key={block.id}>{block.images.map(image => <figure key={image.id}><img src={image.url} alt={image.alt || image.caption || ''} />{image.caption && <figcaption>{image.caption}</figcaption>}</figure>)}</div>
