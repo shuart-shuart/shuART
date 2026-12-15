@@ -42,8 +42,12 @@ export const EditorSettingsSection: React.FC<EditorSettingsSectionProps> = ({
   const [footer, setFooter] = useState(() => siteSettings.footer ?? DEFAULT_FOOTER);
 
   const previousSettings = useRef(siteSettings);
+  // The last settings this form auto-saved: when they come back as props, keep
+  // the form as it is, so typing during a save is never overwritten.
+  const lastSaved = useRef<SiteSettings | null>(null);
   useEffect(() => {
     if (equalArchiveValue(previousSettings.current, siteSettings)) return;
+    if (lastSaved.current && equalArchiveValue(lastSaved.current, siteSettings)) { previousSettings.current = siteSettings; return; }
     previousSettings.current = siteSettings;
     setGlossary(siteSettings.glossary??DEFAULT_GLOSSARY);
     setIndex(siteSettings.index ?? DEFAULT_INDEX);
@@ -69,64 +73,71 @@ export const EditorSettingsSection: React.FC<EditorSettingsSectionProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
-  const handleSaveAllSettings = async () => {
+  const validationProblem = () => {
     const invalidLink = footer.links.find(link => link.url.trim() && !footerLinkHref(link.url));
-    if (invalidLink) {
-      setSaveMessage(`Please enter a valid destination for footer link “${invalidLink.label || 'Untitled'}”.`);
-      return;
-    }
-    if (Object.values(fonts).some(value => !cleanFontFamily(value))) {
-      setSaveMessage('Please enter a valid Google Fonts family name for each font.');
-      return;
-    }
-    setIsSaving(true);
+    if (invalidLink) return `Please enter a valid destination for footer link “${invalidLink.label || 'Untitled'}”. Changes are saved once it is fixed.`;
+    if (Object.values(fonts).some(value => !cleanFontFamily(value))) return 'Please enter a valid Google Fonts family name for each font. Changes are saved once it is fixed.';
+    return null;
+  };
 
-    const updatedNavOrder: NavItemConfig[] = [
+  const buildSettings = (): SiteSettings => ({
+    ...siteSettings,
+    index,
+    glossary: glossary.map(record => ({ ...record, aliases: record.aliases.map(alias => alias.trim()).filter(Boolean) })),
+    about,
+    footer,
+    showWander,
+    typography: 'c',
+    fonts: resolveFonts(fonts),
+    navOrder: [
       { id: 'index', label: 'Index', view: 'index', visible: true },
       { id: 'about', label: 'About', view: 'about', visible: showAbout },
       { id: 'wander', label: 'Wander', view: 'wander', visible: showWander },
-    ];
+    ] as NavItemConfig[],
+    updatedAt: new Date().toISOString(),
+    updatedBy: DESIGNATED_EDITOR_EMAIL,
+  });
 
-    const updated: SiteSettings = {
-      ...siteSettings,
-      index,
-      glossary:glossary.map(record=>({...record,aliases:record.aliases.map(alias=>alias.trim()).filter(Boolean)})),
-      about,
-      footer,
-      showWander,
-      typography: 'c',
-      fonts: resolveFonts(fonts),
-      navOrder: updatedNavOrder,
-      updatedAt: new Date().toISOString(),
-      updatedBy: DESIGNATED_EDITOR_EMAIL,
-    };
-
-    try {
-      await onUpdateSiteSettings(updated);
-      setSaveMessage('Draft saved. Click Publish to GitHub in the editor header to make these changes public.');
-      setTimeout(() => setSaveMessage(null), 5000);
-    } catch (err: any) {
-      setSaveMessage(`Error saving settings: ${err.message || String(err)}`);
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  // Auto-save: shortly after edits stop, valid changes are written to the browser draft.
+  const isDirty = () =>
+    !equalArchiveValue(index, siteSettings.index ?? DEFAULT_INDEX) ||
+    !equalArchiveValue(about, siteSettings.about ?? DEFAULT_ABOUT) ||
+    !equalArchiveValue(footer, siteSettings.footer ?? DEFAULT_FOOTER) ||
+    !equalArchiveValue(glossary, siteSettings.glossary ?? DEFAULT_GLOSSARY) ||
+    !equalArchiveValue(fonts, resolveFonts(siteSettings.fonts)) ||
+    showWander !== (siteSettings.showWander ?? true) ||
+    showAbout !== (siteSettings.navOrder?.find(item => item.id === 'about')?.visible ?? true);
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
+  useEffect(() => {
+    if (!isDirty()) return;
+    const problem = validationProblem();
+    if (problem) { setSaveMessage(problem); return; }
+    setSaveMessage(null);
+    const timer = setTimeout(async () => {
+      const updated = buildSettings();
+      setIsSaving(true);
+      try {
+        lastSaved.current = updated;
+        previousSettings.current = updated;
+        await onUpdateSiteSettings(updated);
+        setSavedAt(new Date());
+      } catch (err: any) {
+        setSaveMessage(`Could not save to your draft: ${err.message || String(err)}`);
+      } finally {
+        setIsSaving(false);
+      }
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [index, about, footer, glossary, fonts, showWander, showAbout, siteSettings]);
 
   return (
     <div className="max-w-4xl space-y-6 animate-fadeIn font-sans">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-black/10 pb-4">
         <div>
           <h2 className="font-editorial text-2xl text-black">{section === 'about' ? 'About page' : 'Site settings'}</h2>
-          <p className="mt-1 text-xs text-black/60">Save About and Settings to the site draft, then use Publish to GitHub.</p>
+          <p className="mt-1 text-xs text-black/60">Edits save to your draft as you go. Use Publish to GitHub to make them public.</p>
         </div>
-        <button
-          type="button"
-          onClick={handleSaveAllSettings}
-          disabled={isSaving}
-          className="shrink-0 bg-black px-4 py-2 text-xs text-white hover:bg-black/85 disabled:opacity-50"
-        >
-          {isSaving ? 'Saving…' : 'Save site draft'}
-        </button>
+        <p role="status" className="shrink-0 text-xs text-black/60">{isSaving ? 'Saving to draft…' : savedAt ? `Saved to draft ${savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Changes save to your draft automatically'}</p>
       </div>
 
       {saveMessage && (

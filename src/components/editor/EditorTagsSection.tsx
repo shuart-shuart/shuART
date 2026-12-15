@@ -40,10 +40,10 @@ export const EditorTagsSection: React.FC<EditorTagsSectionProps> = (props) => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-black/10">
         <div>
           <h2 className="font-editorial text-2xl text-black">
-            Canonical Tags Management ({tags.length})
+            Subjects ({tags.length})
           </h2>
           <p className="text-xs text-black/60 font-mono-quiet">
-            Unified tag and subject system. Entries reference stable tag IDs. Tags may link to concept notes.
+            Subjects group entries on the public site. Entries store each subject’s stable ID, so renaming a subject keeps its entries. A subject can link to a note that introduces it.
           </p>
         </div>
 
@@ -51,7 +51,7 @@ export const EditorTagsSection: React.FC<EditorTagsSectionProps> = (props) => {
           onClick={handleStartCreate}
           className="px-4 py-2 bg-black text-white text-xs font-mono-quiet hover:bg-black/85 transition-colors shrink-0"
         >
-          + Create New Tag
+          + Create New Subject
         </button>
       </div>
 

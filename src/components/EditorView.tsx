@@ -101,16 +101,11 @@ export const EditorView: React.FC<EditorViewProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-8 sm:py-12 animate-fadeIn font-sans">
       {/* Console Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-baseline gap-4 pb-6 border-b border-black/10">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-baseline gap-4 pb-4">
         <div className="space-y-1">
-          <div className="text-xs font-mono-quiet text-black/40 uppercase tracking-wider">
-            Editor Console · GitHub connected to shuART
-          </div>
-          <h1 className="font-editorial text-3xl sm:text-4xl text-black">
-            Archive Content & System Management
-          </h1>
-          <p className="text-xs text-black/60 font-mono-quiet pt-0.5">
-            {publishedCount - scheduledCount} published · {scheduledCount} scheduled · {draftCount} drafts · GitHub editor session
+          <h1 className="font-editorial text-3xl text-black">Editor</h1>
+          <p className="text-xs text-black/60 font-mono-quiet">
+            {publishedCount - scheduledCount} published · {scheduledCount} scheduled · {draftCount} drafts
           </p>
         </div>
 
@@ -163,7 +158,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 : 'text-black/50 hover:text-black'
             }`}
           >
-            Tags ({tags.length})
+            Subjects ({tags.length})
           </button>
           <button
             type="button"
@@ -282,7 +277,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   <th className="py-3 px-4 font-normal">Type</th>
                   <th className="py-3 px-4 font-normal">Status</th>
                   <th className="py-3 px-4 font-normal">Associated Projects</th>
-                  <th className="py-3 px-4 font-normal">Tags</th>
+                  <th className="py-3 px-4 font-normal">Subjects</th>
                   <th className="py-3 px-4 font-normal text-right">Actions</th>
                 </tr>
               </thead>

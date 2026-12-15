@@ -8,12 +8,12 @@ export function TagMergeDialog({ m }: { m: TagsSectionModel }) {
   const { isMerging, setIsMerging, mergeSourceId, setMergeSourceId, mergeTargetId, setMergeTargetId, setShowMergeConfirmation, isProcessing, mergeAffectedEntries, handleExecuteMerge, entries, tags } = m;
   return (
     <>
-      {/* Merge Tags Dialog */}
+      {/* Merge Subjects Dialog */}
       {isMerging && (
         <div className="p-6 border border-black bg-amber-50/50 space-y-4">
           <div className="flex justify-between items-baseline border-b border-black/10 pb-2">
             <h3 className="font-editorial text-lg text-black font-medium">
-              Merge Tags
+              Merge Subjects
             </h3>
             <button
               onClick={() => setIsMerging(false)}
@@ -26,7 +26,7 @@ export function TagMergeDialog({ m }: { m: TagsSectionModel }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="block text-xs font-mono-quiet text-black/60">
-                Source Tag (will be replaced and deleted)
+                Source subject (will be replaced and deleted)
               </label>
               <select
                 value={mergeSourceId}
@@ -36,7 +36,7 @@ export function TagMergeDialog({ m }: { m: TagsSectionModel }) {
                 }}
                 className="w-full border border-black/20 px-3 py-1.5 text-xs font-mono-quiet bg-white text-black focus:outline-none"
               >
-                <option value="">— Select source tag —</option>
+                <option value="">— Select source subject —</option>
                 {tags.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.label} ({t.id})
@@ -47,7 +47,7 @@ export function TagMergeDialog({ m }: { m: TagsSectionModel }) {
 
             <div className="space-y-1">
               <label className="block text-xs font-mono-quiet text-black/60">
-                Target Tag (will receive all associations)
+                Target subject (will receive all associations)
               </label>
               <select
                 value={mergeTargetId}
@@ -57,7 +57,7 @@ export function TagMergeDialog({ m }: { m: TagsSectionModel }) {
                 }}
                 className="w-full border border-black/20 px-3 py-1.5 text-xs font-mono-quiet bg-white text-black focus:outline-none"
               >
-                <option value="">— Select destination tag —</option>
+                <option value="">— Select destination subject —</option>
                 {tags
                   .filter((t) => t.id !== mergeSourceId)
                   .map((t) => (

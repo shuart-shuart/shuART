@@ -116,7 +116,7 @@ export function useTagsSection(props: EditorTagsSectionProps) {
     const trimmedId = newTagId.trim() || ('tag-' + slugify(trimmedLabel));
 
     if (tags.some((t) => t.id === trimmedId)) {
-      setStatusMessage(`A tag with ID "${trimmedId}" already exists.`);
+      setStatusMessage(`A subject with ID "${trimmedId}" already exists.`);
       return;
     }
 
@@ -134,10 +134,10 @@ export function useTagsSection(props: EditorTagsSectionProps) {
       await onSaveTag(newTag);
       setSelectedTagId(newTag.id);
       setIsCreatingNew(false);
-      setStatusMessage(`Created tag "${newTag.label}".`);
+      setStatusMessage(`Created subject "${newTag.label}".`);
       setTimeout(() => setStatusMessage(null), 4000);
     } catch (err: any) {
-      setStatusMessage(`Error creating tag: ${err.message || String(err)}`);
+      setStatusMessage(`Error creating subject: ${err.message || String(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -171,10 +171,10 @@ export function useTagsSection(props: EditorTagsSectionProps) {
     try {
       await onSaveTag(updatedTag);
       setEditingTagId(null);
-      setStatusMessage(`Renamed tag to "${updatedTag.label}". Associations preserved with ID "${updatedTag.id}".`);
+      setStatusMessage(`Renamed subject to "${updatedTag.label}". Associations preserved with ID "${updatedTag.id}".`);
       setTimeout(() => setStatusMessage(null), 4000);
     } catch (err: any) {
-      setStatusMessage(`Error saving tag: ${err.message || String(err)}`);
+      setStatusMessage(`Error saving subject: ${err.message || String(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -226,10 +226,10 @@ export function useTagsSection(props: EditorTagsSectionProps) {
 
     try {
       await onBatchSaveEntries([updatedEntry]);
-      setStatusMessage(`Removed tag "${activeTag.label}" from "${entry.title}".`);
+      setStatusMessage(`Removed subject "${activeTag.label}" from "${entry.title}".`);
       setTimeout(() => setStatusMessage(null), 4000);
     } catch (err: any) {
-      setStatusMessage(`Error removing tag: ${err.message || String(err)}`);
+      setStatusMessage(`Error removing subject: ${err.message || String(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -263,11 +263,11 @@ export function useTagsSection(props: EditorTagsSectionProps) {
 
     try {
       await onBatchSaveEntries([updatedEntry]);
-      setStatusMessage(`Added tag "${activeTag.label}" to "${entry.title}".`);
+      setStatusMessage(`Added subject "${activeTag.label}" to "${entry.title}".`);
       setEntryToAssociateId('');
       setTimeout(() => setStatusMessage(null), 4000);
     } catch (err: any) {
-      setStatusMessage(`Error adding tag: ${err.message || String(err)}`);
+      setStatusMessage(`Error adding subject: ${err.message || String(err)}`);
     } finally {
       setIsProcessing(false);
     }

@@ -12,14 +12,14 @@ export function ConnectionsSection({ m }: { m: EntryEditorModel }) {
       {/* Section 3: Connections & Taxonomy */}
       <div className="space-y-5 pt-4 border-t border-black/10">
         <h3 className="font-mono-quiet text-xs uppercase tracking-wider text-black border-b border-black/10 pb-1">
-          3. Canonical Tags & Connections
+          3. Subjects & Connections
         </h3>
 
         {/* Canonical Tags Picker */}
         <div className="space-y-3">
           <div className="flex justify-between items-baseline">
             <label className="block text-xs font-mono-quiet text-black/70 font-medium">
-              Canonical Tags ({selectedTagIds.length} assigned)
+              Subjects ({selectedTagIds.length} assigned)
             </label>
             <span className="text-[10px] font-mono-quiet text-black/40">
               Stable ID system with optional linked concept notes
@@ -43,7 +43,7 @@ export function ConnectionsSection({ m }: { m: EntryEditorModel }) {
                       type="button"
                       onClick={() => toggleTagId(tId)}
                       className="text-black/40 hover:text-black font-bold ml-1 text-xs"
-                      title="Remove tag"
+                      title="Remove subject"
                     >
                       ×
                     </button>
@@ -59,7 +59,7 @@ export function ConnectionsSection({ m }: { m: EntryEditorModel }) {
               type="text"
               value={tagSearchQuery}
               onChange={(e) => setTagSearchQuery(e.target.value)}
-              placeholder="Search existing canonical tags…"
+              placeholder="Search subjects…"
               className="w-full border border-black/20 focus:border-black px-3 py-1.5 text-xs text-black focus:outline-none font-sans"
             />
 
@@ -96,7 +96,7 @@ export function ConnectionsSection({ m }: { m: EntryEditorModel }) {
                 type="text"
                 value={newTagInput}
                 onChange={(e) => setNewTagInput(e.target.value)}
-                placeholder="Create new canonical tag label…"
+                placeholder="Create new subject…"
                 className="flex-1 border border-black/20 focus:border-black px-2.5 py-1 text-xs text-black focus:outline-none font-sans"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
@@ -110,7 +110,7 @@ export function ConnectionsSection({ m }: { m: EntryEditorModel }) {
                 onClick={handleAddNewTag}
                 className="px-3 py-1 bg-black text-white hover:bg-black/80 text-xs font-mono-quiet shrink-0 transition-colors"
               >
-                + Add Tag
+                + Add Subject
               </button>
             </div>
           </div>
