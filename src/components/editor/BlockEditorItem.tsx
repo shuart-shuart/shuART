@@ -24,6 +24,8 @@ interface BlockEditorItemProps {
   onUpdateBlock: (updated: ContentBlock) => void;
   onMoveBlock: (index: number, direction: 'up' | 'down') => void;
   onRemoveBlock: (index: number) => void;
+  /** Extra controls for a text block's toolbar (Insert here). */
+  textToolbarExtra?: React.ReactNode;
 }
 
 export const BlockEditorItem: React.FC<BlockEditorItemProps> = ({
@@ -35,6 +37,7 @@ export const BlockEditorItem: React.FC<BlockEditorItemProps> = ({
   onUpdateBlock,
   onMoveBlock,
   onRemoveBlock,
+  textToolbarExtra,
 }) => {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -52,7 +55,7 @@ export const BlockEditorItem: React.FC<BlockEditorItemProps> = ({
           </span>
           <span className="text-xs font-mono-quiet text-black/50">
             {block.type === 'text' && 'Prose & [[wikilinks]]'}
-            {block.type === 'image_gallery' && `${(block as ImageGalleryBlock).images?.length || 0} images`}
+            {block.type === 'image_gallery' && `${(block as ImageGalleryBlock).images?.length || 0} image${(block as ImageGalleryBlock).images?.length === 1 ? '' : 's'}`}
             {block.type === 'document_reader' &&
               ((block as DocumentReaderBlock).sourceType === 'pdf'
                 ? 'PDF Document'
@@ -104,7 +107,7 @@ export const BlockEditorItem: React.FC<BlockEditorItemProps> = ({
       )}
 
       {/* ---------------- 1. TEXT BLOCK EDITOR ---------------- */}
-      {(block.type === 'text'||block.type === 'html')&&<BodyTextEditor block={block} entries={allEntries} onChange={onUpdateBlock}/>}
+      {(block.type === 'text'||block.type === 'html')&&<BodyTextEditor block={block} entries={allEntries} toolbarExtra={block.type === 'text' ? textToolbarExtra : undefined} onChange={onUpdateBlock}/>}
 
       {block.type === 'website' && <div className="space-y-4">
         <FormattedField label="Website title" value={block.title || ''} onChange={title => onUpdateBlock({ ...block, title })} allEntries={allEntries} />

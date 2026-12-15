@@ -73,14 +73,12 @@ export function ContentBlocksSection({ m }: { m: EntryEditorModel }) {
                 onUpdateBlock={handleUpdateBlock}
                 onMoveBlock={handleMoveBlock}
                 onRemoveBlock={handleRemoveBlock}
+                textToolbarExtra={block.type !== 'text' ? undefined : <InsertMenu compact label="Insert here ▾"
+                    where={() => { const cursor = cursorForBlock(block.id); return cursor && cursor.caret < block.content.length ? `at your cursor in block ${index + 1}` : `at the end of block ${index + 1}`; }}
+                    onInsert={kind => handleAddBlock(kind, cursorForBlock(block.id))}
+                    onImages={files => insertImages(files, cursorForBlock(block.id))}
+                    onPdf={file => insertPdf(file, cursorForBlock(block.id))} />}
               />
-              {block.type === 'text' && <div className="flex justify-end -mt-2 pr-5">
-                <InsertMenu compact label="Insert here ▾"
-                  where={() => { const cursor = cursorForBlock(block.id); return cursor && cursor.caret < block.content.length ? `at your cursor in block ${index + 1}` : `at the end of block ${index + 1}`; }}
-                  onInsert={kind => handleAddBlock(kind, cursorForBlock(block.id))}
-                  onImages={files => insertImages(files, cursorForBlock(block.id))}
-                  onPdf={file => insertPdf(file, cursorForBlock(block.id))} />
-              </div>}
             </div>
           ))}
 

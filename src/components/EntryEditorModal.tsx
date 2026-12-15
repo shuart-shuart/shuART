@@ -50,7 +50,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
           <button
             onClick={requestClose}
             disabled={isSaving}
-            className="text-sm font-mono-quiet text-black/50 hover:text-black hover:underline disabled:opacity-50"
+            className="shrink-0 whitespace-nowrap text-sm font-mono-quiet text-black/50 hover:text-black hover:underline disabled:opacity-50"
           >
             [Close ×]
           </button>
@@ -120,7 +120,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
             {saveSuccessMsg && <p role="status" className="text-xs text-emerald-700">Saved to your browser draft. Publish to GitHub to update the live site.</p>}
           <div className="flex flex-wrap justify-between items-start gap-x-6 gap-y-3">
             <StatusControl m={m} />
-            <div className="flex items-center gap-3 ml-auto">
+            <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 ml-auto [&>button]:whitespace-nowrap">
               <button type="button" onClick={() => setPreviewEntry(m.buildCurrentEntry())} disabled={isSaving}
                 title="See the whole entry as visitors will (unsaved changes included)" className="text-xs font-mono-quiet text-black/70 hover:text-black underline decoration-dotted underline-offset-4">Preview entry</button>
               <button type="button" onClick={requestClose} disabled={isSaving}
@@ -131,7 +131,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
                 form="entry-editor-form"
                 title="Save to your browser draft (Ctrl/Cmd+S)"
                 disabled={isSaving || !!saveSuccessMsg}
-                className={`px-5 py-2 text-xs font-mono-quiet font-medium transition-colors ${
+                className={`px-4 sm:px-5 py-2 text-xs font-mono-quiet font-medium transition-colors ${
                   saveSuccessMsg ? 'bg-emerald-700 text-white cursor-default' : isSaving ? 'bg-black/60 text-white cursor-wait' : onPublishRequest ? 'border border-black text-black hover:bg-black/5' : 'bg-black text-white hover:bg-black/85'
                 }`}
               >
@@ -139,7 +139,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
               </button>
               {onPublishRequest && !saveSuccessMsg && <button type="button" disabled={isSaving} onClick={() => submitForm(true)}
                 title="Save, then publish all pending changes to GitHub"
-                className="px-5 py-2 text-xs font-mono-quiet font-medium bg-black text-white hover:bg-black/85 disabled:opacity-50">
+                className="px-4 sm:px-5 py-2 text-xs font-mono-quiet font-medium bg-black text-white hover:bg-black/85 disabled:opacity-50">
                 Save & publish
               </button>}
             </div>

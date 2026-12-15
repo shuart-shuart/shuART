@@ -162,7 +162,7 @@ export const GitHubPublishPanel: React.FC<Props> = ({entries, tags, settings, on
         <div className="flex items-center gap-2">
           <div ref={menuRef} className="relative">
             <button type="button" aria-haspopup="true" aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)} className="px-3 py-2 text-xs border border-black/20 hover:border-black">Backups & options ▾</button>
-            {menuOpen && <div role="menu" className="absolute right-0 mt-1 w-80 max-w-[90vw] bg-white border border-black/20 shadow-lg z-40 p-3 space-y-2 text-xs">
+            {menuOpen && <div role="menu" className="absolute left-0 sm:left-auto sm:right-0 mt-1 w-80 max-w-[calc(100vw-2rem)] bg-white border border-black/20 shadow-lg z-40 p-3 space-y-2 text-xs">
               <button role="menuitem" disabled={busy} onClick={() => { setMenuOpen(false); const draft = getDraftArchive(); exportArchiveAsJSON(draft.entries, draft.settings); }} className="block w-full text-left py-1 hover:underline">Download backup</button>
               <button role="menuitem" disabled={busy || unsavedSettings} onClick={() => { setMenuOpen(false); restoreInput.current?.click(); }} className="block w-full text-left py-1 hover:underline">Restore from backup…</button>
               <button role="menuitem" disabled={busy || unsavedSettings} onClick={() => { setMenuOpen(false); reload(); }} className="block w-full text-left py-1 hover:underline">Discard draft and reload from GitHub</button>
