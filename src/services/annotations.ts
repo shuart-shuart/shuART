@@ -4,6 +4,11 @@ import { htmlContentToText, sanitizeContentHtml } from './htmlContent';
 
 export const normalizeAnnotationText = (text: string) => text.replace(/\s+/g, ' ').trim();
 
+/** Keep stored ISO dates machine-readable; use day.month.year in labels. */
+export function formatAnnotationDate(date: string): string {
+  return date.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3.$2.$1');
+}
+
 export function annotationPreviewHtml(block: ContentBlock, entries: Entry[] = []): string {
   if (block.type === 'text') return formattedBodyToHtml(block.content, entries);
   return block.type === 'html' ? sanitizeContentHtml(block.content) : '';
@@ -67,3 +72,4 @@ export function annotationValidationError(notes: NoteAnnotation[]): string | nul
 export function localCalendarDate(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
+

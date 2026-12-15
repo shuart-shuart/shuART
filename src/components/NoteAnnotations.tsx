@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { ContentBlock, Entry, EntryImage, NoteAnnotation } from '../types';
-import { annotationBlockText, annotationIsAttached, annotationPreviewHtml, resolveAnnotationAnchor } from '../services/annotations';
+import { annotationBlockText, annotationIsAttached, annotationPreviewHtml, resolveAnnotationAnchor, formatAnnotationDate } from '../services/annotations';
+import { placeMarginNotes } from '../services/annotationLayout';
 import { annotatedNoteRows, type NumberedAnnotation } from '../services/annotationRendering';
 import { getEntryBlocks } from '../services/blockUtils';
 import { parsedHtml } from '../services/glossary';
@@ -11,7 +12,7 @@ import { ArtworkImage } from './ArtworkImage';
 
 export const annotationId = (id: string, mobile = false) => `annotation-${encodeURIComponent(id)}${mobile ? '-mobile' : ''}`;
 export const annotationLink = (entry: Entry, id: string) => `${routePath('entry/' + entry.slug)}?annotation=${encodeURIComponent(id)}`;
-export const annotationDate = (date: string) => new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+export const annotationDate = formatAnnotationDate;
 
 export function noteAnnotationModel(entry: Entry, entries: Entry[]) {
   const blocks: ContentBlock[] = [...(entry.shortDescription ? [{ id: 'entry-short-description', type: 'text' as const, content: entry.shortDescription }] : []), ...getEntryBlocks(entry)];
@@ -65,8 +66,50 @@ export function NoteTextBlock({ block, margins, entry, entries, renderTree, rend
           <AnnotationContent {...item} entry={entry} mobile onOpen={onOpen} renderText={renderText} />
         </details>)}
       </div>
-      <aside className="public-annotation-margin">{row.notes.map(item => <AnnotationContent key={item.note.id} {...item} entry={entry} onOpen={onOpen} renderText={renderText} />)}</aside>
     </section>)}
+  </div>;
+}
+
+export function NoteBodyLayout({ children, margins, entry, renderText, onOpen }: { children: React.ReactNode; margins: NumberedAnnotation[]; entry: Entry; renderText: (text: string) => React.ReactNode; onOpen: (image: EntryImage) => void }) {
+  const root = useRef<HTMLDivElement>(null);
+  const flow = useRef<HTMLDivElement>(null);
+  const rail = useRef<HTMLElement>(null);
+  const [layout, setLayout] = useState<ReturnType<typeof placeMarginNotes> | null>(null);
+  useEffect(() => {
+    if (!margins.length || !root.current || !flow.current || !rail.current) return;
+    let frame = 0;
+    let disposed = false;
+    const measure = () => {
+      if (disposed || !window.matchMedia('(min-width: 860px)').matches || !root.current || !rail.current || !flow.current) return;
+      const origin = root.current.getBoundingClientRect().top;
+      const anchors = new Map([...flow.current.querySelectorAll<HTMLElement>('.public-annotation-reference [data-note-reference]')].map(element => [element.dataset.noteReference!, element]));
+      const cards = new Map([...rail.current.querySelectorAll<HTMLElement>('[data-margin-note]')].map(element => [element.dataset.marginNote!, element]));
+      const measurements = margins.flatMap(({ note }) => {
+        const anchor = anchors.get(note.id), card = cards.get(note.id);
+        return anchor && card ? [{ id: note.id, anchorTop: anchor.getBoundingClientRect().top - origin, height: card.getBoundingClientRect().height }] : [];
+      });
+      const next = placeMarginNotes(measurements);
+      setLayout(previous => JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
+    };
+    const schedule = () => { if (disposed) return; if (!frame) frame = requestAnimationFrame(() => { frame = 0; measure(); }); };
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
+    observer?.observe(flow.current);
+    rail.current.querySelectorAll('.public-annotation-content').forEach(card => observer?.observe(card));
+    const main = flow.current;
+    main.addEventListener('load', schedule, true);
+    window.addEventListener('resize', schedule);
+    document.fonts?.ready.then(schedule);
+    measure();
+    return () => { disposed = true; observer?.disconnect(); main.removeEventListener('load', schedule, true); window.removeEventListener('resize', schedule); if (frame) cancelAnimationFrame(frame); };
+  }, [margins]);
+  if (!margins.length) return <>{children}</>;
+  return <div ref={root} className="public-note-layout" style={{ '--note-rail-height': `${layout?.height || 0}px` } as React.CSSProperties}>
+    <div ref={flow} className="public-note-flow">{children}</div>
+    <aside ref={rail} className="public-note-rail" aria-label="Margin annotations">
+      {margins.map(item => <div key={item.note.id} data-margin-note={item.note.id} className="public-note-rail-card" style={layout?.positions[item.note.id] !== undefined ? { position: 'absolute', top: layout.positions[item.note.id], width: '100%' } : undefined}>
+        <AnnotationContent {...item} entry={entry} onOpen={onOpen} renderText={renderText} />
+      </div>)}
+    </aside>
   </div>;
 }
 
@@ -87,3 +130,4 @@ export function focusPublicAnnotation(id: string, smooth: boolean) {
   target.focus({ preventScroll: true });
   target.scrollIntoView({ block: 'nearest', behavior: smooth && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' });
 }
+

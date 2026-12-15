@@ -15,7 +15,7 @@ import { entryTags as canonicalEntryTags } from '../services/canonicalTags';
 import { EntryTitle } from './EntryTitle';
 import { renderFormattedText, formattedTextToPlainText } from '../services/formatting';
 import React, { useState, useMemo, useEffect } from 'react';
-import { NoteTextBlock, NoteAdditions, noteAnnotationModel, annotationDate, focusPublicAnnotation } from './NoteAnnotations';
+import { NoteTextBlock, NoteAdditions, NoteBodyLayout, noteAnnotationModel, annotationDate, focusPublicAnnotation } from './NoteAnnotations';
 import { Entry, BacklinkInfo, EntryImage, Tag } from '../types';
 import { findBacklinks } from '../services/wiki';
 import { getEntryBlocks } from '../services/blockUtils';
@@ -201,6 +201,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
         )}
       </header>
 
+      <NoteBodyLayout margins={annotationModel.margins} entry={entry} renderText={renderWikiText} onOpen={setActiveLightboxImage}>
       {/* Short Description / Lead paragraph */}
       {entry.shortDescription && (hasAnnotations
         ? <NoteTextBlock block={{ id: 'entry-short-description', type: 'text', content: entry.shortDescription }} margins={annotationModel.margins} entry={entry} entries={allEntries} renderTree={renderNoteTree} renderText={renderWikiText} onOpen={setActiveLightboxImage} />
@@ -317,6 +318,8 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
         )}
       </div>
 
+      </NoteBodyLayout>
+
       <NoteAdditions notes={annotationModel.additions} entry={entry} renderText={renderWikiText} onOpen={setActiveLightboxImage} />
 
       {(entryTags.length > 0 || connections.length > 0 || entry.credits?.length || entry.presentationHistory?.length) ? <div className="mt-8 border-t border-black/10 pt-6 space-y-6">
@@ -391,4 +394,5 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
     </article>
   );
 };
+
 
