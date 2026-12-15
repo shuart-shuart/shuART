@@ -122,7 +122,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
             <StatusControl m={m} />
             <div className="flex items-center gap-3 ml-auto">
               <button type="button" onClick={() => setPreviewEntry(m.buildCurrentEntry())} disabled={isSaving}
-                className="text-xs font-mono-quiet text-black/70 hover:text-black underline decoration-dotted underline-offset-4">Preview</button>
+                title="See the whole entry as visitors will (unsaved changes included)" className="text-xs font-mono-quiet text-black/70 hover:text-black underline decoration-dotted underline-offset-4">Preview entry</button>
               <button type="button" onClick={requestClose} disabled={isSaving}
                 className="text-xs font-mono-quiet text-black/50 hover:text-black hover:underline disabled:opacity-50">Cancel</button>
               {saveSuccessMsg && <span className="text-xs font-mono-quiet text-emerald-700 font-medium">✓ Saved</span>}

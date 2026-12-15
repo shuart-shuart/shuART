@@ -110,7 +110,7 @@ Entry content: write in the text and use **Insert ▾** (or **Insert here ▾** 
 text box, or drop files onto it) to add images, video, a PDF, a website or HTML
 where the cursor is; the text splits around it. Removing media joins the text
 back together. **Plain text** shows the whole content as one text with media as
-marker lines (`⟦#2 Gallery · 13 images⟧`) to cut, paste or delete. **Preview**
+marker lines (`⟦#2 Gallery · 13 images⟧`) to cut, paste or delete. **Preview entry**
 shows the entry as visitors will see it, before saving.
 
 HTML blocks: choose **Insert ▾ → HTML**. Preview renders the
