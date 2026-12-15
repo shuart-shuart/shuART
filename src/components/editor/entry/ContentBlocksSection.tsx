@@ -1,71 +1,42 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 
 import { BlockEditorItem } from '../BlockEditorItem';
+import { InsertMenu } from './InsertMenu';
 
 import type { EntryEditorModel } from './useEntryEditor';
 
-const INSERT_OPTIONS = [
-  { id: 'images', label: 'Images…', hint: 'Choose files; they become a gallery' },
-  { id: 'video', label: 'Video', hint: 'YouTube, Vimeo or Google Drive link' },
-  { id: 'pdf', label: 'Document (PDF)…', hint: 'Choose a PDF; it becomes a reader' },
-  { id: 'website', label: 'Website', hint: 'Embedded page with an open link' },
-  { id: 'html', label: 'HTML', hint: 'Your own HTML (tables, layouts)' },
-  { id: 'text', label: 'Text', hint: 'A separate text block' },
-] as const;
-
 /** Section 2: the entry's content. Insert drops media where the cursor is in the text. */
 export function ContentBlocksSection({ m }: { m: EntryEditorModel }) {
-  const { targetId, allEntries, blocks, handleAddBlock, handleUpdateBlock, handleMoveBlock, handleRemoveBlock, rememberCursor, cursorDescription, insertStatus, insertImages, insertPdf } = m;
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [where, setWhere] = useState('');
-  const menu = useRef<HTMLDivElement>(null);
-  const imageInput = useRef<HTMLInputElement>(null);
-  const pdfInput = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (!menuOpen) return;
-    const close = (event: PointerEvent) => { if (!menu.current?.contains(event.target as Node)) setMenuOpen(false); };
-    const esc = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.stopPropagation(); event.preventDefault(); setMenuOpen(false); } };
-    document.addEventListener('pointerdown', close); document.addEventListener('keydown', esc, true);
-    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc, true); };
-  }, [menuOpen]);
-  const choose = (id: typeof INSERT_OPTIONS[number]['id']) => {
-    setMenuOpen(false);
-    if (id === 'images') imageInput.current?.click();
-    else if (id === 'pdf') pdfInput.current?.click();
-    else handleAddBlock(id === 'video' ? 'video' : id === 'website' ? 'website' : id === 'html' ? 'html' : 'text');
+  const { targetId, allEntries, blocks, handleAddBlock, handleUpdateBlock, handleMoveBlock, handleRemoveBlock, rememberCursor, cursorDescription, cursorForBlock, insertStatus, insertImages, insertPdf } = m;
+  const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const isFileDrag = (event: React.DragEvent) => event.dataTransfer.types.includes('Files');
+  const dropFiles = (blockId: string, event: React.DragEvent) => {
+    event.preventDefault(); setDropTarget(null);
+    const files = Array.from(event.dataTransfer.files);
+    const images = files.filter(file => file.type.startsWith('image/'));
+    const pdf = files.find(file => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'));
+    if (images.length) insertImages(images, cursorForBlock(blockId));
+    else if (pdf) insertPdf(pdf, cursorForBlock(blockId));
   };
   return (
     <>
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-2">
           <p className="text-[11px] text-black/60 font-sans max-w-md">
-            Write in the text, then use <strong>Insert</strong> to add images, video, a PDF, a website or HTML where your cursor is. Text before and after stays in place.
+            Write in the text, then use <strong>Insert</strong> to add images, video, a PDF, a website or HTML where your cursor is. You can also drop images or a PDF onto a text box.
           </p>
-          <div ref={menu} className="relative shrink-0">
-            {/* onMouseDown keeps the text cursor (and selection) where it is while the menu opens */}
-            <button type="button" aria-haspopup="true" aria-expanded={menuOpen}
-              onMouseDown={event => event.preventDefault()}
-              onClick={() => { setWhere(cursorDescription()); setMenuOpen(open => !open); }}
-              className="px-3 py-1.5 bg-black text-white text-xs font-mono-quiet hover:bg-black/85">Insert ▾</button>
-            {menuOpen && <div role="menu" aria-label="Insert into the entry" className="absolute right-0 mt-1 w-72 bg-white border border-black/20 shadow-lg z-20 py-1 text-xs">
-              <p className="px-3 py-1.5 text-[11px] text-black/50 border-b border-black/10">Inserts {where}</p>
-              {INSERT_OPTIONS.map(option => <button key={option.id} type="button" role="menuitem" onMouseDown={event => event.preventDefault()} onClick={() => choose(option.id)}
-                className="block w-full text-left px-3 py-1.5 hover:bg-black/5">
-                <span className="font-medium">{option.label}</span> <span className="text-black/50">· {option.hint}</span>
-              </button>)}
-            </div>}
-            <input ref={imageInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple className="hidden" aria-label="Choose images to insert"
-              onChange={event => { const files = event.target.files ? Array.from(event.target.files) : []; event.target.value = ''; insertImages(files); }} />
-            <input ref={pdfInput} type="file" accept="application/pdf,.pdf" className="hidden" aria-label="Choose a PDF to insert"
-              onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; insertPdf(file); }} />
-          </div>
+          <InsertMenu where={cursorDescription} onInsert={kind => handleAddBlock(kind)} onImages={files => insertImages(files)} onPdf={file => insertPdf(file)} />
         </div>
         {insertStatus && <p role="status" className="text-xs font-mono-quiet text-black/70">{insertStatus}</p>}
 
         {/* Blocks; caret moves in body text are remembered so Insert knows where to go. */}
         <div className="space-y-6" onFocusCapture={rememberCursor} onSelectCapture={rememberCursor} onKeyUpCapture={rememberCursor} onClickCapture={rememberCursor}>
           {blocks.map((block, index) => (
-            <div key={block.id} data-block-id={block.id}>
+            <div key={block.id} data-block-id={block.id}
+              onDragOver={block.type === 'text' ? event => { if (isFileDrag(event)) { event.preventDefault(); setDropTarget(block.id); } } : undefined}
+              onDragLeave={block.type === 'text' ? event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setDropTarget(null); } : undefined}
+              onDrop={block.type === 'text' ? event => dropFiles(block.id, event) : undefined}
+              className={dropTarget === block.id ? 'outline outline-2 outline-dashed outline-black/50 outline-offset-4' : undefined}>
               <BlockEditorItem
                 block={block}
                 index={index}
@@ -76,6 +47,13 @@ export function ContentBlocksSection({ m }: { m: EntryEditorModel }) {
                 onMoveBlock={handleMoveBlock}
                 onRemoveBlock={handleRemoveBlock}
               />
+              {block.type === 'text' && <div className="flex justify-end -mt-2 pr-5">
+                <InsertMenu compact label="Insert here ▾"
+                  where={() => { const cursor = cursorForBlock(block.id); return cursor && cursor.caret < block.content.length ? `at your cursor in block ${index + 1}` : `at the end of block ${index + 1}`; }}
+                  onInsert={kind => handleAddBlock(kind, cursorForBlock(block.id))}
+                  onImages={files => insertImages(files, cursorForBlock(block.id))}
+                  onPdf={file => insertPdf(file, cursorForBlock(block.id))} />
+              </div>}
             </div>
           ))}
 

@@ -330,8 +330,15 @@ export function useEntryEditor(props: EntryEditorModalProps) {
     const index = cursor ? blocks.findIndex(block => block.id === cursor.blockId) : -1;
     return index >= 0 ? `at your cursor in block ${index + 1}` : 'at the end (click in the text first to choose a place)';
   };
-  const insertBlock = (block: ContentBlock) => {
-    const cursor = textCursor.current; // read now: React may apply the update later
+  type Cursor = { blockId: string; caret: number } | null;
+  /** Cursor for inserting from a particular text block: its remembered caret, else its end. */
+  const cursorForBlock = (blockId: string): Cursor => {
+    if (textCursor.current?.blockId === blockId) return textCursor.current;
+    const block = blocks.find(item => item.id === blockId);
+    return block?.type === 'text' ? { blockId, caret: block.content.length } : null;
+  };
+  const insertBlock = (block: ContentBlock, at?: Cursor) => {
+    const cursor = at !== undefined ? at : textCursor.current; // read now: React may apply the update later
     textCursor.current = null;
     setBlocks(prev => insertBlockAtCursor(prev, block, cursor));
     setTimeout(() => {
@@ -340,30 +347,28 @@ export function useEntryEditor(props: EntryEditorModalProps) {
       element?.querySelector<HTMLElement>('input:not([type=file]), textarea')?.focus({ preventScroll: true });
     }, 60);
   };
-  const handleAddBlock = (blockType: ContentBlock['type']) => insertBlock(createBlock(blockType));
-  const insertImages = async (files: FileList | File[]) => {
+  const handleAddBlock = (blockType: ContentBlock['type'], at?: Cursor) => insertBlock(createBlock(blockType), at);
+  const insertImages = async (files: FileList | File[], at?: Cursor) => {
     const list = Array.from(files); if (!list.length) return;
-    const cursor = textCursor.current;
+    const cursor = at !== undefined ? at : textCursor.current;
     try {
       const images: EntryImage[] = [];
       for (const [index, file] of list.entries()) {
         setInsertStatus(`Adding image ${index + 1} of ${list.length} (${file.name})…`);
         images.push(await uploadEntryImageToStorage(file, targetId));
       }
-      textCursor.current = cursor;
-      insertBlock({ ...(createBlock('image_gallery') as ImageGalleryBlock), images });
+      insertBlock({ ...(createBlock('image_gallery') as ImageGalleryBlock), images }, cursor);
       setInsertStatus(null);
     } catch (error: any) { setInsertStatus(`Could not add images: ${error?.message || String(error)}`); }
   };
-  const insertPdf = async (file: File | undefined) => {
+  const insertPdf = async (file: File | undefined, at?: Cursor) => {
     if (!file) return;
-    const cursor = textCursor.current;
+    const cursor = at !== undefined ? at : textCursor.current;
     try {
       setInsertStatus(`Adding PDF “${file.name}”…`);
       const uploaded = await uploadEntryFileToStorage(file, targetId, 'documents');
-      textCursor.current = cursor;
       insertBlock({ ...(createBlock('document_reader') as DocumentReaderBlock), pdfUrl: uploaded.url, pdfStoragePath: uploaded.storagePath, pdfFileName: file.name, pdfFileSize: uploaded.fileSize,
-        originalFileUrl: uploaded.url, originalFileName: file.name, allowDownload: true, title: file.name.replace(/\.[^/.]+$/, '') });
+        originalFileUrl: uploaded.url, originalFileName: file.name, allowDownload: true, title: file.name.replace(/\.[^/.]+$/, '') }, cursor);
       setInsertStatus(null);
     } catch (error: any) { setInsertStatus(`Could not add the PDF: ${error?.message || String(error)}`); }
   };
@@ -625,6 +630,6 @@ export function useEntryEditor(props: EntryEditorModalProps) {
     return () => document.removeEventListener('keydown', onKey);
   });
 
-  return { rememberCursor, cursorDescription, insertStatus, insertImages, insertPdf, submitForm, onPublishRequest, isNew, newEntryId, targetId, title, setTitle, titleZh, setTitleZh, titleZhLang, setTitleZhLang, slug, setSlug, hasManuallyEditedSlug, setHasManuallyEditedSlug, type, setType, status, setStatus, scheduleEnabled, setScheduleEnabled, publishAtInput, setPublishAtInput, date, setDate, datePlaceholder, setDatePlaceholder, medium, setMedium, dimensions, setDimensions, shortDescription, setShortDescription, credits, setCredits, presentationHistory, setPresentationHistory, isConfirmingDelete, setIsConfirmingDelete, isDeletingModal, setIsDeletingModal, modalDeleteError, setModalDeleteError, blocks, setBlocks, connectionThumbnail, setConnectionThumbnail, annotations, setAnnotations, editorTab, setEditorTab, annotationPending, setAnnotationPending, canonicalTags, setCanonicalTags, selectedTagIds, setSelectedTagIds, tagSearchQuery, setTagSearchQuery, newTagInput, setNewTagInput, associatedProjectIds, setAssociatedProjectIds, relatedEntryIds, setRelatedEntryIds, isDevelopingWork, setIsDevelopingWork, notesForArtist, setNotesForArtist, isSaving, setIsSaving, saveSuccessMsg, setSaveSuccessMsg, validationError, setValidationError, filterPickerQuery, setFilterPickerQuery, handleAddCredit, handleUpdateCredit, handleRemoveCredit, handleMoveCredit, handleAddPresentation, handleUpdatePresentation, handleRemovePresentation, handleMovePresentation, handleModalDelete, incomingLinks, handleTitleChange, handleAddBlock, handleUpdateBlock, handleMoveBlock, handleRemoveBlock, toggleSSCollection, toggleTagId, handleAddNewTag, toggleAssociatedProjectId, availableProjects, toggleRelatedEntry, availableEntriesForPicker, filteredCanonicalTags, buildCurrentEntry, exportUnsavedEntry, handleFormSubmit, confirmDiscard, requestClose, dialogRef, isOpen, entryToEdit, allEntries, propTags, onClose, onOpenEntry, onSave, onDelete };
+  return { cursorForBlock, rememberCursor, cursorDescription, insertStatus, insertImages, insertPdf, submitForm, onPublishRequest, isNew, newEntryId, targetId, title, setTitle, titleZh, setTitleZh, titleZhLang, setTitleZhLang, slug, setSlug, hasManuallyEditedSlug, setHasManuallyEditedSlug, type, setType, status, setStatus, scheduleEnabled, setScheduleEnabled, publishAtInput, setPublishAtInput, date, setDate, datePlaceholder, setDatePlaceholder, medium, setMedium, dimensions, setDimensions, shortDescription, setShortDescription, credits, setCredits, presentationHistory, setPresentationHistory, isConfirmingDelete, setIsConfirmingDelete, isDeletingModal, setIsDeletingModal, modalDeleteError, setModalDeleteError, blocks, setBlocks, connectionThumbnail, setConnectionThumbnail, annotations, setAnnotations, editorTab, setEditorTab, annotationPending, setAnnotationPending, canonicalTags, setCanonicalTags, selectedTagIds, setSelectedTagIds, tagSearchQuery, setTagSearchQuery, newTagInput, setNewTagInput, associatedProjectIds, setAssociatedProjectIds, relatedEntryIds, setRelatedEntryIds, isDevelopingWork, setIsDevelopingWork, notesForArtist, setNotesForArtist, isSaving, setIsSaving, saveSuccessMsg, setSaveSuccessMsg, validationError, setValidationError, filterPickerQuery, setFilterPickerQuery, handleAddCredit, handleUpdateCredit, handleRemoveCredit, handleMoveCredit, handleAddPresentation, handleUpdatePresentation, handleRemovePresentation, handleMovePresentation, handleModalDelete, incomingLinks, handleTitleChange, handleAddBlock, handleUpdateBlock, handleMoveBlock, handleRemoveBlock, toggleSSCollection, toggleTagId, handleAddNewTag, toggleAssociatedProjectId, availableProjects, toggleRelatedEntry, availableEntriesForPicker, filteredCanonicalTags, buildCurrentEntry, exportUnsavedEntry, handleFormSubmit, confirmDiscard, requestClose, dialogRef, isOpen, entryToEdit, allEntries, propTags, onClose, onOpenEntry, onSave, onDelete };
 }
 export type EntryEditorModel = ReturnType<typeof useEntryEditor>;
