@@ -1,8 +1,10 @@
 import manifest from '../data/imageVariants.json';
+import deployedMedia from '../data/deployedMedia.json';
 import { publicAssetUrl } from './publicAssetUrl';
 
 interface ImageVariant { animated?: boolean; width: number; height: number; thumbnail: string; thumbnailWidth: number; display: string; displayWidth: number }
 const variants = manifest as Record<string, ImageVariant>;
+const otherDeployed = new Set<string>(deployedMedia);
 
 export function mediaFileName(url: string): string | null {
   try {
@@ -14,14 +16,24 @@ export function mediaFileName(url: string): string | null {
   } catch { return null; }
 }
 
+/** Files the last build deployed are served from the site; newer uploads keep their GitHub raw URL until the next deploy. */
+function isDeployed(name: string, url: string) {
+  return Boolean(variants[name]) || otherDeployed.has(name) || url.startsWith('/');
+}
+
+/** URL for any archive media file (images, PDFs, SVGs), preferring the site's own copy. */
+export function siteMediaUrl(url: string): string;
+export function siteMediaUrl(url: string | undefined): string | undefined;
+export function siteMediaUrl(url: string | undefined) {
+  if (!url) return url;
+  const name = mediaFileName(url);
+  return name && isDeployed(name, url) ? publicAssetUrl(`/media/${encodeURIComponent(name)}`) : publicAssetUrl(url);
+}
+
 export function imageSource(url: string, thumbnail = false) {
   const name = mediaFileName(url);
   const variant = name ? variants[name] : undefined;
-  // A file the last build processed is deployed with the site. A freshly
-  // published upload is not deployed yet, so keep its GitHub raw URL until then.
-  // SVGs get no variants, and raw.githubusercontent.com serves them as text, so they always use the site copy.
-  const deployed = variant || url.startsWith('/') || !/\.(?:jpe?g|png|webp|gif|avif)$/i.test(name || '');
-  const original = name && deployed ? publicAssetUrl(`/media/${encodeURIComponent(name)}`)! : publicAssetUrl(url)!;
+  const original = siteMediaUrl(url);
   if (!variant) return { src: original, original };
   const display = publicAssetUrl(variant.display)!;
   const small = publicAssetUrl(variant.thumbnail)!;

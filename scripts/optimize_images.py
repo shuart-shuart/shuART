@@ -50,4 +50,7 @@ used = {Path(value).name for item in manifest.values() for key, value in item.it
 for path in OUTPUT.glob('v1-*.webp'):
     if path.name not in used: path.unlink()
 (ROOT / 'src/data/imageVariants.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
+# Other media (PDFs, SVGs) has no variants; list it so the site knows which files this deploy serves itself.
+other = sorted(path.name for path in (ROOT / 'public/media').iterdir() if path.is_file() and path.name not in manifest and not path.name.startswith('.'))
+(ROOT / 'src/data/deployedMedia.json').write_text(json.dumps(other, indent=2) + '\n')
 print(f'Prepared thumbnails and display sizes for {len(manifest)} images; originals retained.')

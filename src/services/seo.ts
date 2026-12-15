@@ -2,12 +2,14 @@ import type {Entry,SiteSettings,Tag} from '../types';
 import {formattedTextToPlainText} from './formatting';
 import {getEntryBlocks} from './blockUtils';
 import {routePath} from './routes';
+import {siteMediaUrl} from './imageVariants';
 export const SITE_ORIGIN='https://hongshuying.art';
 export const ARTIST='Hong Shu-ying 方舒颖';
 export const SITE_DESCRIPTION='An evolving index of works, publications and working notes by Hong Shu-ying 方舒颖, working across moving images, prints and printed matter.';
 export function plain(text:string=''):string{return formattedTextToPlainText(text).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();}
 function excerpt(text:string):string {const value=plain(text);if(value.length<=180)return value;return value.slice(0,177).replace(/\s+\S*$/,'')+'…';}
-function imageUrl(value?:string):string|undefined {
+function imageUrl(raw?:string):string|undefined {
+ const value=siteMediaUrl(raw);
  if(!value||!/^https?:\/\/|^\/(?!\/)/.test(value))return;
  return new URL(value,SITE_ORIGIN).href;
 }

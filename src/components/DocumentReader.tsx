@@ -3,6 +3,7 @@ import { renderFormattedText, formattedTextToPlainText } from '../services/forma
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
 import { publicAssetUrl } from '../services/publicAssetUrl';
+import { siteMediaUrl } from '../services/imageVariants';
 import { DocumentReaderBlock, DocumentPage } from '../types';
 
 // Ensure PDF.js worker is registered
@@ -43,7 +44,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ block }) => {
   const [pdfError, setPdfError] = useState<string | null>(null);
   const [renderedPdfPages, setRenderedPdfPages] = useState<{ [pageNum: number]: string }>({});
 
-  const pdfUrl = publicAssetUrl(block.pdfUrl || block.originalFileUrl);
+  const pdfUrl = siteMediaUrl(block.pdfUrl || block.originalFileUrl);
 
   // Load PDF document using PDF.js without ever triggering browser file downloads
   const loadPdfDocument = useCallback(async () => {
@@ -550,7 +551,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ block }) => {
                   >
                     {effectivePages[leftPageIndex].url ? (
                       <img
-                        src={effectivePages[leftPageIndex].url}
+                        src={siteMediaUrl(effectivePages[leftPageIndex].url)}
                         alt={formattedTextToPlainText(effectivePages[leftPageIndex].caption) || `Page ${leftPageIndex + 1} of ${formattedTextToPlainText(block.title)}`}
                         className="max-h-full max-w-full w-auto h-auto object-contain shadow-xs border border-black/10 bg-white"
                         loading="lazy"
@@ -583,7 +584,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ block }) => {
                   >
                     {effectivePages[rightPageIndex].url ? (
                       <img
-                        src={effectivePages[rightPageIndex].url}
+                        src={siteMediaUrl(effectivePages[rightPageIndex].url)}
                         alt={formattedTextToPlainText(effectivePages[rightPageIndex].caption) || `Page ${rightPageIndex + 1} of ${formattedTextToPlainText(block.title)}`}
                         className="max-h-full max-w-full w-auto h-auto object-contain shadow-xs border border-black/10 bg-white"
                         loading="lazy"
@@ -662,7 +663,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ block }) => {
                   >
                     {page.url ? (
                       <img
-                        src={page.url}
+                        src={siteMediaUrl(page.url)}
                         alt={`Thumbnail ${idx + 1}`}
                         className="h-9 w-7 object-contain bg-white"
                         loading="lazy"
