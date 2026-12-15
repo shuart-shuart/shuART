@@ -10,11 +10,7 @@ export function ConnectionsSection({ m }: { m: EntryEditorModel }) {
   return (
     <>
       {/* Section 3: Connections & Taxonomy */}
-      <div className="space-y-5 pt-4 border-t border-black/10">
-        <h3 className="font-mono-quiet text-xs uppercase tracking-wider text-black border-b border-black/10 pb-1">
-          3. Subjects & Connections
-        </h3>
-
+      <div className="space-y-5">
         {/* Canonical Tags Picker */}
         <div className="space-y-3">
           <div className="flex justify-between items-baseline">

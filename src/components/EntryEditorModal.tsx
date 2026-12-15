@@ -7,6 +7,7 @@ import { ContentBlocksSection } from './editor/entry/ContentBlocksSection';
 import { ConnectionsSection } from './editor/entry/ConnectionsSection';
 import { PublicationSection } from './editor/entry/PublicationSection';
 import { StatusControl } from './editor/entry/StatusControl';
+import { EditorSection, SectionJumpLinks } from './editor/entry/EditorSection';
 import { useEntryEditor } from './editor/entry/useEntryEditor';
 import { NoteAnnotationsEditor } from './editor/NoteAnnotationsEditor';
 
@@ -25,7 +26,7 @@ export interface EntryEditorModalProps {
 
 export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
   const m = useEntryEditor(props);
-  const { submitForm, onPublishRequest, isNew, targetId, title, slug, type, status, medium, shortDescription, blocks, annotations, setAnnotations, editorTab, setEditorTab, setAnnotationPending, isSaving, saveSuccessMsg, validationError, setValidationError, exportUnsavedEntry, handleFormSubmit, requestClose, dialogRef, isOpen, allEntries } = m;
+  const { credits, presentationHistory, selectedTagIds, relatedEntryIds, notesForArtist, submitForm, onPublishRequest, isNew, targetId, title, slug, type, status, medium, shortDescription, blocks, annotations, setAnnotations, editorTab, setEditorTab, setAnnotationPending, isSaving, saveSuccessMsg, validationError, setValidationError, exportUnsavedEntry, handleFormSubmit, requestClose, dialogRef, isOpen, allEntries } = m;
   if (!isOpen) return null;
 
   return (
@@ -82,12 +83,23 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
             <button type="button" id="note-annotations-tab" role="tab" aria-selected={editorTab === 'annotations'} aria-controls="note-annotations-panel" onClick={() => setEditorTab('annotations')}>Annotations ({annotations.length})</button>
           </div>}
           <div id="note-content-panel" role={type === 'note' ? 'tabpanel' : undefined} aria-labelledby={type === 'note' ? 'note-content-tab' : undefined} hidden={type === 'note' && editorTab !== 'content'} className="space-y-8">
-          <IdentitySection m={m} />
-          <CreditsSection m={m} />
-          <PresentationHistorySection m={m} />
-          <ContentBlocksSection m={m} />
-          <ConnectionsSection m={m} />
-          <PublicationSection m={m} />
+          <SectionJumpLinks />
+          <EditorSection id="entry-section-details" title="Details" summary={type}>
+            <IdentitySection m={m} />
+          </EditorSection>
+          <EditorSection id="entry-section-content" title="Content" summary={`${blocks.length} block${blocks.length === 1 ? '' : 's'}`}>
+            <ContentBlocksSection m={m} />
+          </EditorSection>
+          <EditorSection id="entry-section-credits" title="Credits & history" defaultOpen={false} summary={`${credits.length} credit${credits.length === 1 ? '' : 's'} · ${presentationHistory.length} record${presentationHistory.length === 1 ? '' : 's'}`}>
+            <CreditsSection m={m} />
+            <PresentationHistorySection m={m} />
+          </EditorSection>
+          <EditorSection id="entry-section-connections" title="Subjects & connections" summary={`${selectedTagIds.length} subject${selectedTagIds.length === 1 ? '' : 's'} · ${relatedEntryIds.length} connection${relatedEntryIds.length === 1 ? '' : 's'}`}>
+            <ConnectionsSection m={m} />
+          </EditorSection>
+          <EditorSection id="entry-section-notes" title="Review notes" defaultOpen={!!notesForArtist} summary={notesForArtist ? 'has notes' : 'private, optional'}>
+            <PublicationSection m={m} />
+          </EditorSection>
 
           </div>
           {type === 'note' && <div id="note-annotations-panel" role="tabpanel" aria-labelledby="note-annotations-tab" hidden={editorTab !== 'annotations'}>

@@ -9,11 +9,7 @@ export function PublicationSection({ m }: { m: EntryEditorModel }) {
   return (
     <>
       {/* Section 4: Publishing & Private Notes */}
-      <div className="space-y-4 pt-4 border-t border-black/10">
-        <h3 className="font-mono-quiet text-xs uppercase tracking-wider text-black border-b border-black/10 pb-1">
-          4. Review notes
-        </h3>
-
+      <div className="space-y-4">
 
         <div className="space-y-1">
           <label className="block text-xs font-mono-quiet text-black/60">

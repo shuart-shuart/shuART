@@ -526,12 +526,14 @@ export function useEntryEditor(props: EntryEditorModalProps) {
 
     // Validate here so a blocked submit always produces an editor error.
     // Native validation alone can silently prevent onSubmit from running.
-    const invalidField = Array.from(e.currentTarget.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, textarea, select'))
-      .find(field => !field.validity.valid);
+    // form.elements also includes controls linked with form="…" (the schedule time in the footer).
+    const invalidField = (Array.from((e.currentTarget as HTMLFormElement).elements) as (HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement)[])
+      .find(field => 'validity' in field && ['INPUT', 'TEXTAREA', 'SELECT'].includes(field.tagName) && !field.validity.valid);
     if (invalidField) {
       const label = invalidField.closest('div')?.querySelector('label')?.textContent?.replace(/\s*\*\s*$/, '').trim()
         || invalidField.getAttribute('placeholder') || 'Required field';
       setValidationError(`${label}: ${invalidField.validationMessage}`);
+      invalidField.closest('details')?.setAttribute('open', ''); // unfold a collapsed section first
       invalidField.focus();
       return;
     }

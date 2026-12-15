@@ -10,10 +10,6 @@ export function IdentitySection({ m }: { m: EntryEditorModel }) {
     <>
       {/* Section 1: Identity & Metadata */}
       <div className="space-y-4">
-        <h3 className="font-mono-quiet text-xs uppercase tracking-wider text-black border-b border-black/10 pb-1">
-          1. Identity & Core Metadata
-        </h3>
-
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1">
             <label className="block text-xs font-mono-quiet text-black/60">
@@ -40,12 +36,12 @@ export function IdentitySection({ m }: { m: EntryEditorModel }) {
               placeholder="e.g. 笔迹"
               className="w-full border border-black/20 focus:border-black px-3 py-2 text-sm text-black focus:outline-none"
             />
-            <label className="block text-xs text-black/60 pt-2">Chinese title script
+            {(titleZh.trim() || titleZhLang) && <label className="block text-xs text-black/60 pt-2">Chinese title script
               <select value={titleZhLang||''} onChange={event=>setTitleZhLang(event.target.value as Entry['titleZhLang']||undefined)} className="block w-full border border-black/20 px-3 py-2 mt-1 text-sm text-black">
                 <option value="">Default (simplified; recognised traditional titles use traditional)</option>
                 <option value="zh-Hans">Simplified · 简体</option><option value="zh-Hant">Traditional · 繁體</option>
               </select>
-            </label>
+            </label>}
           </div>
         </div>
 
@@ -113,8 +109,8 @@ export function IdentitySection({ m }: { m: EntryEditorModel }) {
             </label>
           </div>
 
-          {/* Associated Projects Picker */}
-          <div className="pt-2 border-t border-black/10 space-y-2">
+          {/* Associated Projects Picker (not shown on projects themselves) */}
+          {type !== 'project' && <div className="pt-2 border-t border-black/10 space-y-2">
             <div className="flex justify-between items-baseline">
               <label className="text-xs font-mono-quiet text-black/70 font-medium">
                 Associated Projects ({associatedProjectIds.length} assigned)
@@ -124,11 +120,7 @@ export function IdentitySection({ m }: { m: EntryEditorModel }) {
               </span>
             </div>
 
-            {type === 'project' ? (
-              <p className="text-xs font-mono-quiet text-black/50 italic bg-white p-2.5 border border-black/10">
-                This entry is a project entry itself. Other works, publications, and notes can be associated with it.
-              </p>
-            ) : availableProjects.length > 0 ? (
+            {availableProjects.length > 0 ? (
               <div className="border border-black/15 p-3 max-h-36 overflow-y-auto space-y-1.5 bg-white">
                 {availableProjects.map((proj) => {
                   const isChecked = associatedProjectIds.includes(proj.id);
@@ -161,7 +153,7 @@ export function IdentitySection({ m }: { m: EntryEditorModel }) {
                 No other projects exist in the archive to associate with.
               </p>
             )}
-          </div>
+          </div>}
         </div>
 
         {/* Date, Medium & Dimensions */}
@@ -192,26 +184,26 @@ export function IdentitySection({ m }: { m: EntryEditorModel }) {
 
           <div className="space-y-1">
             <label className="block text-xs font-mono-quiet text-black/60">
-              Medium / Materials
+              {type === 'project' ? 'Format' : 'Medium / Materials'}
             </label>
             <input
               type="text"
               value={medium}
               onChange={(e) => setMedium(e.target.value)}
-              placeholder="e.g. Ink on loose paper"
+              placeholder={type === 'project' ? 'e.g. solo exhibition' : 'e.g. Ink on loose paper'}
               className="w-full border border-black/20 focus:border-black px-3 py-2 text-sm text-black focus:outline-none"
             />
           </div>
 
           <div className="space-y-1">
             <label className="block text-xs font-mono-quiet text-black/60">
-              Dimensions (optional)
+              {type === 'project' ? 'Venue / location (optional)' : 'Dimensions (optional)'}
             </label>
             <input
               type="text"
               value={dimensions}
               onChange={(e) => setDimensions(e.target.value)}
-              placeholder="e.g. 21 × 29.7 cm"
+              placeholder={type === 'project' ? 'e.g. RM Gallery, Auckland' : 'e.g. 21 × 29.7 cm'}
               className="w-full border border-black/20 focus:border-black px-3 py-2 text-sm text-black focus:outline-none font-mono-quiet"
             />
           </div>
