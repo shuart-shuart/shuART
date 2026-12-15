@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { AnnotationAnchor, ContentBlock, Entry, EntryImage, NoteAnnotation } from '../../types';
-import { annotationIsAttached, annotationPreviewHtml, annotationValidationError, localCalendarDate } from '../../services/annotations';
+import { annotationIsAttached, annotationPreviewHtml, annotationValidationError, localCalendarDate, formatAnnotationDate } from '../../services/annotations';
 import { readAnnotationSelection, watchAnnotationSelection } from '../../services/annotationSelection';
 import { uploadEntryImageToStorage } from '../../services/mediaUploads';
 import { FormattedField } from './FormattedField';
@@ -93,7 +93,7 @@ export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotat
   }
 
   const renderNote = (note: NoteAnnotation) => <article key={note.id} id={`${id}-${note.id}`} className="note-annotation-card">
-    <p className="note-annotation-date">{note.placement === 'margin' ? 'Margin' : 'Addition'} · <time dateTime={note.date}>{note.date}</time></p>
+    <p className="note-annotation-date">{note.placement === 'margin' ? 'Margin' : 'Addition'} · <time dateTime={note.date}>{formatAnnotationDate(note.date)}</time></p>
     {note.placement === 'margin' && <blockquote>{note.anchor.exact}</blockquote>}
     {!annotationIsAttached(note, blocks, entries) && <p role="status" className="text-amber-800">Passage changed or removed. Highlight its new location, then choose Reattach; or move this annotation to Additions.</p>}
     {note.text && <div className="note-annotation-text whitespace-pre-wrap">{renderFormattedText(note.text, { allEntries: entries })}</div>}
@@ -145,3 +145,4 @@ export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotat
     </div>
   </div>;
 }
+
