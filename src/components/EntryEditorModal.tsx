@@ -1,5 +1,5 @@
 import { documentDownloadUrl } from './DocumentDownload';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Entry,
   EntryType,
@@ -12,7 +12,8 @@ import {
   NoteAnnotation,
 } from '../types';
 import { findBacklinks, slugify } from '../services/wiki';
-import { getEntryBlocks, syncEntryFromBlocks } from '../services/blockUtils';
+import { getEntryBlocks, withoutLegacyBodyFields } from '../services/blockUtils';
+import { isScheduled, toDateTimeLocal, fromDateTimeLocal, localTimeZoneName } from '../services/visibility';
 import { getLocalTags, saveTag, exportArchiveAsJSON } from '../services/storage';
 import { BlockEditorItem } from './editor/BlockEditorItem';
 import { ConnectionThumbnailEditor } from './editor/ConnectionThumbnailEditor';
@@ -64,7 +65,10 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
     if (['work', 'project', 'publication', 'note'].includes(t)) return t;
     return 'note';
   });
-  const [status, setStatus] = useState<EntryStatus>(entryToEdit?.status || 'published');
+  // New entries start as drafts so nothing goes public until it is deliberately published.
+  const [status, setStatus] = useState<EntryStatus>(entryToEdit?.status || 'draft');
+  const [scheduleEnabled, setScheduleEnabled] = useState(Boolean(entryToEdit?.publishAt && isScheduled(entryToEdit)));
+  const [publishAtInput, setPublishAtInput] = useState(() => toDateTimeLocal(entryToEdit?.publishAt));
   const [date, setDate] = useState(entryToEdit?.date || '');
   const [datePlaceholder, setDatePlaceholder] = useState(entryToEdit?.datePlaceholder || false);
   const [medium, setMedium] = useState(entryToEdit?.medium || '');
@@ -165,7 +169,9 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
         setType('note');
       }
 
-      setStatus(entryToEdit.status || 'published');
+      setStatus(entryToEdit.status || 'draft');
+      setScheduleEnabled(Boolean(entryToEdit.publishAt && isScheduled(entryToEdit)));
+      setPublishAtInput(toDateTimeLocal(entryToEdit.publishAt));
       setDate(entryToEdit.date || '');
       setDatePlaceholder(entryToEdit.datePlaceholder || false);
       setMedium(entryToEdit.medium || '');
@@ -212,7 +218,9 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
       setSlug('');
       setHasManuallyEditedSlug(false);
       setType('work');
-      setStatus('published');
+      setStatus('draft');
+      setScheduleEnabled(false);
+      setPublishAtInput('');
       setDate('');
       setDatePlaceholder(false);
       setMedium('');
@@ -325,7 +333,6 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
     return allEntries.filter(entry => sourceIds.has(entry.id));
   }, [entryToEdit, allEntries]);
 
-  if (!isOpen) return null;
 
   // Title change: only update slug automatically if this is a brand new entry and user hasn't typed a custom slug
   const handleTitleChange = (val: string) => {
@@ -512,8 +519,6 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
       presentationHistory: presentationHistory.filter(
         (p) => [p.title, p.venue, p.location, p.date, p.curator, p.link, p.note].some(value => value?.trim())
       ),
-      fullText: '',
-      images: [],
       blocks,
       ...(annotations.length || entryToEdit?.annotations ? { annotations } : {}),
       tagIds: selectedTagIds,
@@ -522,14 +527,15 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
       relatedEntryIds,
       ...(resolveConnectionThumbnail(blocks, connectionThumbnail).crop ? { connectionThumbnail } : {}),
       status,
+      ...(status === 'published' && scheduleEnabled && fromDateTimeLocal(publishAtInput) ? { publishAt: fromDateTimeLocal(publishAtInput) } : {}),
       isDevelopingWork,
       notesForArtist: notesForArtist.trim() || undefined,
       createdAt: entryToEdit?.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
 
-    // Synchronize legacy fullText & images from blocks for search consistency
-    return syncEntryFromBlocks(baseEntry, blocks);
+    // Text for search and backlinks is derived from blocks; no duplicate copies are stored.
+    return withoutLegacyBodyFields(baseEntry);
 
   };
 
@@ -620,21 +626,64 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
     }
   };
 
+  // ---- Unsaved-changes safety catch ----
+  // Snapshot the form once its initial state has settled, then compare on close.
+  const comparable = () => { const { updatedAt, createdAt, ...rest } = buildCurrentEntry(); return JSON.stringify(rest); };
+  const initialSnapshot = useRef<string | undefined>(undefined);
+  const [snapshotArmed, setSnapshotArmed] = useState(false);
+  useEffect(() => { const timer = setTimeout(() => setSnapshotArmed(true), 0); return () => clearTimeout(timer); }, []);
+  useEffect(() => { if (snapshotArmed && initialSnapshot.current === undefined) initialSnapshot.current = comparable(); });
+  const isDirtyRef = useRef<() => boolean>(() => false);
+  isDirtyRef.current = () => !saveSuccessMsg && initialSnapshot.current !== undefined && (initialSnapshot.current !== comparable() || annotationPending);
+  const confirmDiscard = () => !isDirtyRef.current() || window.confirm(`Discard your unsaved changes to “${title.trim() || 'this entry'}”?\n\nChoose Cancel to keep editing, then save.`);
+  const requestClose = () => { if (isSaving) return; if (confirmDiscard()) onClose(); };
+  useEffect(() => {
+    // Closing or reloading the tab also asks while there are unsaved changes.
+    const beforeUnload = (event: BeforeUnloadEvent) => { if (isDirtyRef.current()) { event.preventDefault(); event.returnValue = ''; } };
+    window.addEventListener('beforeunload', beforeUnload);
+    return () => window.removeEventListener('beforeunload', beforeUnload);
+  }, []);
+
+  // ---- Keyboard: Esc closes (with the safety catch); Tab stays inside the editor ----
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const requestCloseRef = useRef(requestClose);
+  requestCloseRef.current = requestClose;
+  useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    dialogRef.current?.querySelector<HTMLElement>('input, textarea, select, button')?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if (event.key === 'Escape') { event.preventDefault(); requestCloseRef.current(); return; }
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = [...dialogRef.current.querySelectorAll<HTMLElement>('a[href], button, input, textarea, select, [tabindex]:not([tabindex="-1"])')]
+        .filter(el => !el.hasAttribute('disabled') && el.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (!dialogRef.current.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+      else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); previousFocus?.focus?.(); };
+  }, []);
+
+  if (!isOpen) return null;
+
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 flex items-center justify-center p-3 sm:p-6 animate-fadeIn">
-      <div className="bg-white border border-black/30 w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="entry-editor-title" className="bg-white border border-black/30 w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl">
         {/* Modal Header */}
         <div className="p-5 sm:p-6 border-b border-black/10 flex justify-between items-baseline shrink-0">
           <div>
             <div className="text-[11px] font-mono-quiet uppercase tracking-wider text-black/40">
               {isNew ? `Create New Archive Entry · ID: ${slug || "set a slug below"}` : `Editing Archive Entry · ID: ${slug}`}
             </div>
-            <h2 className="font-editorial text-2xl sm:text-3xl text-black">
+            <h2 id="entry-editor-title" className="font-editorial text-2xl sm:text-3xl text-black">
               {title || 'Untitled Entry'}
             </h2>
           </div>
           <button
-            onClick={onClose}
+            onClick={requestClose}
             disabled={isSaving}
             className="text-sm font-mono-quiet text-black/50 hover:text-black hover:underline disabled:opacity-50"
           >
@@ -1154,7 +1203,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
                           disabled={isSaving || !!saveSuccessMsg}
                           className="text-left underline decoration-dotted underline-offset-4"
                           onClick={() => {
-                            if (window.confirm('Open this entry? Save your current entry first if you want to keep any unsaved edits.')) {
+                            if (confirmDiscard()) {
                               onOpenEntry(source);
                             }
                           }}
@@ -1221,31 +1270,43 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
               4. Publication & Review
             </h3>
 
-            <div className="flex items-center gap-4">
-              <label className="text-xs font-mono-quiet text-black/60">
-                Publication Status:
-              </label>
-              <div className="flex items-center border border-black/20 text-xs font-mono-quiet">
-                <button
-                  type="button"
-                  onClick={() => setStatus('published')}
-                  className={`px-3 py-1 transition-colors ${
-                    status === 'published' ? 'bg-black text-white' : 'text-black/60 hover:text-black'
-                  }`}
-                >
-                  Published (Public)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStatus('draft')}
-                  className={`px-3 py-1 border-l border-black/20 transition-colors ${
-                    status === 'draft' ? 'bg-black text-white' : 'text-black/60 hover:text-black'
-                  }`}
-                >
-                  Draft (browser draft only)
-                </button>
+            <fieldset className="space-y-3">
+              <legend className="text-xs font-mono-quiet text-black/60 mb-2">Publication status</legend>
+              <div className="flex flex-wrap items-center border border-black/20 text-xs font-mono-quiet w-fit" role="radiogroup" aria-label="Publication status">
+                {([
+                  ['draft', 'Draft (only in this browser)'],
+                  ['now', 'Published'],
+                  ['schedule', 'Scheduled'],
+                ] as const).map(([mode, label], i) => {
+                  const active = mode === 'draft' ? status === 'draft' : status === 'published' && (mode === 'schedule') === scheduleEnabled;
+                  return <button key={mode} type="button" role="radio" aria-checked={active}
+                    onClick={() => {
+                      if (mode === 'draft') { setStatus('draft'); return; }
+                      setStatus('published'); setScheduleEnabled(mode === 'schedule');
+                      if (mode === 'schedule' && !publishAtInput) {
+                        const next = new Date(Date.now() + 24 * 60 * 60 * 1000); next.setMinutes(0, 0, 0);
+                        setPublishAtInput(toDateTimeLocal(next.toISOString()));
+                      }
+                    }}
+                    className={`px-3 py-1 transition-colors ${i ? 'border-l border-black/20' : ''} ${active ? 'bg-black text-white' : 'text-black/60 hover:text-black'}`}>
+                    {label}
+                  </button>;
+                })}
               </div>
-            </div>
+              {status === 'published' && scheduleEnabled && <div className="space-y-1">
+                <label className="block text-xs font-mono-quiet text-black/60">
+                  Goes live on ({localTimeZoneName()})
+                  <input type="datetime-local" required value={publishAtInput} onChange={event => setPublishAtInput(event.target.value)}
+                    className="block mt-1 border border-black/20 focus:border-black px-3 py-2 text-sm text-black focus:outline-none" />
+                </label>
+                <p className="text-xs text-black/60 max-w-prose">
+                  {publishAtInput && fromDateTimeLocal(publishAtInput) && Date.parse(fromDateTimeLocal(publishAtInput)!) <= Date.now()
+                    ? 'This time has passed, so the entry goes live as soon as you publish.'
+                    : 'Publish to GitHub as usual. The entry stays hidden on the website until this time; the site rebuilds automatically within about 30 minutes after it. It is visible in the public GitHub repository from the moment you publish.'}
+                </p>
+              </div>}
+              {status === 'published' && !scheduleEnabled && <p className="text-xs text-black/60">Goes live when you next press Publish to GitHub.</p>}
+            </fieldset>
 
             <div className="space-y-1">
               <label className="block text-xs font-mono-quiet text-black/60">
@@ -1276,7 +1337,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
           <div className="flex justify-between items-center">
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               disabled={isSaving}
               className="text-xs font-mono-quiet text-black/50 hover:text-black hover:underline disabled:opacity-50"
             >

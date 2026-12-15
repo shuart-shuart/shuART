@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # Scheduled entries: every 15 minutes, rebuild only if an entry's publish
+  # time has passed and its page is not deployed yet (see scripts/schedule_check.ts).
+  schedule:
+    - cron: '*/15 * * * *'
 
 permissions:
   contents: read
@@ -15,7 +19,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  schedule-check:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    outputs:
+      needed: ${{ steps.check.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.2'
+      - id: check
+        run: bun scripts/schedule_check.ts
+
   build:
+    needs: schedule-check
+    # Pushes, PRs and manual runs always build; scheduled runs only when an entry is due.
+    if: ${{ !cancelled() && !failure() && (github.event_name != 'schedule' || needs.schedule-check.outputs.needed == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

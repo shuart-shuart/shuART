@@ -2,7 +2,8 @@ import { annotationValidationError } from './annotations';
 import { canonicalizeEntryIds } from './entryIdentity';
 import legacyMediaUrls from '../data/legacyMediaUrls.json';
 import { summarizePublication } from './publishSummary';
-import { mergeArchive } from './archiveMerge';
+import { mergeArchive, type ConflictResolutions } from './archiveMerge';
+import { withoutLegacyBodyFields } from './blockUtils';
 import type { Entry, SiteSettings, Tag } from '../types';
 
 export interface ArchiveBundle { version: number; entries: Entry[]; tags: Tag[]; settings: SiteSettings; }
@@ -66,7 +67,7 @@ export function validateArchive(value: unknown): asserts value is ArchiveBundle 
   const ids = new Set<string>();
   const slugs = new Set<string>();
   for (const entry of bundle.entries) {
-    if (!entry || typeof entry.id !== 'string' || !entry.id || typeof entry.slug !== 'string' || !entry.slug || typeof entry.title !== 'string' || typeof entry.shortDescription !== 'string' || typeof entry.fullText !== 'string' || !Array.isArray(entry.tagIds) || !Array.isArray(entry.subjects) || !Array.isArray(entry.relatedEntryIds) || !['published', 'draft'].includes(entry.status) || !['work','project','publication','note'].includes(entry.type) || ids.has(entry.id) || slugs.has(entry.slug)) throw new Error('Invalid archive entry or duplicate entry ID/slug.');
+    if (!entry || typeof entry.id !== 'string' || !entry.id || typeof entry.slug !== 'string' || !entry.slug || typeof entry.title !== 'string' || typeof entry.shortDescription !== 'string' || (entry.fullText !== undefined && typeof entry.fullText !== 'string') || !Array.isArray(entry.tagIds) || !Array.isArray(entry.subjects) || !Array.isArray(entry.relatedEntryIds) || !['published', 'draft'].includes(entry.status) || !['work','project','publication','note'].includes(entry.type) || ids.has(entry.id) || slugs.has(entry.slug)) throw new Error('Invalid archive entry or duplicate entry ID/slug.');
     if (entry.annotations !== undefined) { const error = annotationValidationError(entry.annotations); if (error) throw new Error(error); }
     ids.add(entry.id); slugs.add(entry.slug);
   }
@@ -108,7 +109,7 @@ export async function stageMediaFile(file: File): Promise<string> {
 export async function prepareArchiveMedia(bundle: ArchiveBundle): Promise<{ bundle: ArchiveBundle; media: {path: string; base64: string}[] }> {
   validateArchive(bundle);
   bundle = canonicalizeEntryIds(bundle);
-  const publicBundle: ArchiveBundle = { ...bundle, entries: bundle.entries.filter(entry => entry.status === 'published').map(({ notesForArtist, ...entry }) => entry) };
+  const publicBundle: ArchiveBundle = { ...bundle, entries: bundle.entries.filter(entry => entry.status === 'published').map(({ notesForArtist, ...entry }) => withoutLegacyBodyFields(entry)) };
   const media = new Map<string, {path: string; base64: string}>();
   async function visit(value: any): Promise<any> {
     if (typeof value === 'string' && Object.prototype.hasOwnProperty.call(legacyMediaUrls, value)) return (legacyMediaUrls as Record<string,string>)[value];
@@ -135,7 +136,16 @@ export async function prepareArchiveMedia(bundle: ArchiveBundle): Promise<{ bund
   return { bundle: await visit(publicBundle), media: [...media.values()] };
 }
 
-export async function publishArchive(bundle: ArchiveBundle, expectedContentSha: string, onProgress: (message: string) => void = () => {}, confirmChanges?: (changes: string[]) => boolean) {
+/** Reads an earlier version of the archive by its blob SHA (the draft's baseline). */
+export async function readArchiveBlob(sha: string): Promise<ArchiveBundle> {
+  const blob = await request(`/git/blobs/${encodeURIComponent(sha)}`);
+  if (blob.encoding !== 'base64' || !blob.content) throw new Error('The original draft baseline could not be read. Export your draft backup before reloading repository content.');
+  const bundle = JSON.parse(decodeUtf8(blob.content));
+  validateArchive(bundle);
+  return bundle;
+}
+
+export async function publishArchive(bundle: ArchiveBundle, expectedContentSha: string, onProgress: (message: string) => void = () => {}, confirmChanges?: (changes: string[]) => boolean, resolutions: ConflictResolutions = {}) {
   if (publishing) throw new Error('A publish is already running.');
   if (!expectedContentSha) throw new Error('Missing draft baseline. Reload the repository content before publishing.');
   publishing = true;
@@ -146,11 +156,8 @@ export async function publishArchive(bundle: ArchiveBundle, expectedContentSha: 
     const current = await readRepositoryArchive(parentSha);
     let draft = canonicalizeEntryIds(bundle);
     if (current.sha !== expectedContentSha) {
-      const baseline = await request(`/git/blobs/${encodeURIComponent(expectedContentSha)}`);
-      if (baseline.encoding !== 'base64' || !baseline.content) throw new Error('The original draft baseline could not be read. Export your draft backup before reloading repository content.');
-      const base = JSON.parse(decodeUtf8(baseline.content));
-      validateArchive(base);
-      draft = mergeArchive(base, bundle, current.bundle);
+      const base = await readArchiveBlob(expectedContentSha);
+      draft = mergeArchive(base, bundle, current.bundle, resolutions);
     }
     onProgress('Preparing content and media…');
     const prepared = await prepareArchiveMedia(draft);

@@ -2,7 +2,8 @@ import { canonicalizeEntryIds, upsertSlugEntry } from './entryIdentity';
 import { Entry, SiteSettings, Tag } from '../types';
 import archiveData from '../data/archive.json';
 import { createDraftStore } from './draftStore';
-import { ArchiveBundle, DRAFT_BASE_KEY, isGitHubConnected, disconnectGitHub } from './githubPublishing';
+import { ArchiveBundle, DRAFT_BASE_KEY, isGitHubConnected, disconnectGitHub, readArchiveBlob } from './githubPublishing';
+import { mergeArchive, MergeConflictError } from './archiveMerge';
 export const PUBLISHED_ARCHIVE = canonicalizeEntryIds(archiveData as unknown as ArchiveBundle);
 
 /** Recorded as `updatedBy` on site settings edited in the website editor. */
@@ -272,9 +273,21 @@ export function getDraftArchive(): ArchiveBundle {
 export function saveDraftArchive(bundle: ArchiveBundle) { return writeDraft(bundle); }
 export async function beginGitHubEditorSession(bundle: ArchiveBundle, sha: string): Promise<ArchiveBundle> {
   await draftStore.initialize();
-  if (!localStorage.getItem(DRAFT_BASE_KEY)) {
+  const baseSha = localStorage.getItem(DRAFT_BASE_KEY);
+  if (!baseSha) {
     await saveDraftArchive(bundle);
     localStorage.setItem(DRAFT_BASE_KEY, sha);
+  } else if (baseSha !== sha) {
+    // GitHub changed since this draft began (another device, ChatGPT, a publish):
+    // bring those changes into the draft now. If they clash with draft edits,
+    // keep the draft untouched; Publish will ask which version to keep.
+    try {
+      const merged = mergeArchive(await readArchiveBlob(baseSha), getDraftArchive(), bundle);
+      await saveDraftArchive(merged);
+      localStorage.setItem(DRAFT_BASE_KEY, sha);
+    } catch (error) {
+      if (!(error instanceof MergeConflictError)) console.warn('Could not refresh the draft from GitHub:', error);
+    }
   }
   return getDraftArchive();
 }

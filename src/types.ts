@@ -176,7 +176,7 @@ export interface Entry {
   date?: string; // Optional year or date e.g. "2023", "2021–ongoing", "c. 2022 [placeholder]"
   datePlaceholder?: boolean;
   shortDescription: string; // Clear short description used across index, cards, and previews
-  fullText: string; // Full body text with markdown & [[wikilinks]]
+  fullText?: string; // Legacy body text; only entries without blocks still use it
   medium?: string;
   dimensions?: string;
   credits?: EntryCredit[]; // Repeatable credits: publisher, collaborator, editor, designer, translator, printer, commissioner, custom
@@ -191,6 +191,7 @@ export interface Entry {
   relatedEntryIds: string[]; // Explicit relationships pointing to entry IDs
   collections?: string[]; // Optional/deprecated collections
   status: EntryStatus; // 'published' | 'draft'
+  publishAt?: string; // ISO time; a Published entry stays hidden from visitors until then
   createdAt: string; // ISO timestamp
   updatedAt: string; // ISO timestamp
   isDevelopingWork?: boolean; // When true, clearly marked as developing study / working fragment

@@ -36,22 +36,36 @@ and remain available in Git history and the `5OctBackUp` branch. Website uploads
    It is sent only to `api.github.com` and kept in memory. It is not saved to
    local storage, cookies, session storage or the repository. Refreshing the page
    or disconnecting requires reconnecting.
-4. Edit and save entries/settings to your browser draft.
+4. Edit and save entries/settings to your browser draft. New entries start as
+   **Draft**; choose **Published** or **Scheduled** in the entry editor when ready.
+   The editor asks before discarding unsaved changes.
 5. Click **Publish to GitHub**. Text and new media are committed together.
    A commit success means GitHub accepted it; the site updates after Actions
    finishes. Use **Deployment status** to check progress.
 
 Public visitors load the compiled repository archive, never your browser draft.
 Drafts persist locally across refreshes and are available after reconnecting.
-When GitHub content has changed, the editor reads the original draft baseline
-and merges independent entry/settings edits. Competing changes to the same
-field stop publication and identify the conflict; your draft remains intact.
-Export a backup, reload repository content, and reapply your changes to resolve
-that conflict. Unrelated code changes are preserved. Ref updates never use force.
+When GitHub content has changed (another device, ChatGPT, a previous publish),
+the editor merges it into your draft when you connect, and again when you
+publish. Independent edits combine automatically. If both sides changed the same
+field, publishing pauses and shows both versions; choose **Keep mine** or
+**Keep GitHub’s** for each, then **Publish with these choices**. Nothing is
+written until then, and your draft stays intact. Unrelated code changes are preserved. Ref updates never use force.
 If branch protection prevents direct commits, publishing fails safely and keeps
 the local draft; this version does not create pull requests.
 
-This is a public repository. Only entries marked Published are committed;
+### Scheduled publishing
+
+Choose **Scheduled** in an entry's Publication status and pick a date and time
+(in your browser's time zone), then Publish to GitHub as usual. The website hides
+the entry until that time. Every 15 minutes a GitHub Actions check rebuilds the
+site if a scheduled entry is due but not yet deployed, so its page appears within
+about 15–30 minutes of the chosen time (GitHub's scheduler can run late).
+A scheduled entry is committed to this public repository when you publish, so it
+can be read there before its time. GitHub pauses scheduled workflows in repositories
+with no activity for 60 days; any push or manual run re-enables them.
+
+This is a public repository. Only entries marked Published or Scheduled are committed;
 draft entries and review notes stay in the browser and export backup. They do
 not sync between devices through GitHub. Publish only content intended for the
 public. Deleted published content remains in Git history. Historical versions
@@ -77,10 +91,14 @@ Firebase reads, writes, authentication and uploads have been disconnected from
 the runtime. Existing Firebase content is not automatically imported or deleted.
 If content only exists in Firebase, export it from the previous version before
 retiring the Firebase project. Old browser v2 drafts are also left untouched.
-Use **Import previous browser draft** to recover v2 edits from this device.
-A legacy JSON backup can be imported in the Entries tab: entries and settings
-are restored, and tags are restored when present. Exported v3 backups include
-entries, tags and settings. Imported content remains local until Publish.
+**Recover previous editor’s browser draft** appears in the GitHub publishing panel
+only when such a draft exists on this device.
+
+Backups: **Download backup** saves entries (including drafts and review notes),
+subjects and settings. **Restore from backup…** offers **Add missing drafts only**
+(keeps everything else) or **Replace my draft with this backup**. Restored content
+stays in the browser until Publish. **Discard draft and reload from GitHub**
+replaces the browser draft with the repository content.
 
 The token connection avoids a separate server. A future GitHub OAuth login would
 require an authentication service; no OAuth server is deployed by this version.

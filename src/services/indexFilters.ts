@@ -1,4 +1,5 @@
 import type {Entry,EntryType,Tag} from '../types';
+import {entryBodyText} from './blockUtils';
 import {entryTags} from './canonicalTags';
 import {formattedTextToPlainText} from './formatting';
 import {DEFAULT_INDEX_SORT,type IndexSort} from './indexSorting';
@@ -29,6 +30,6 @@ export function filterIndexEntries(entries:Entry[],tags:Tag[],filters:IndexFilte
   if(filters.selectedTypes.length&&!filters.selectedTypes.includes(entry.type))return false;
   const assigned=entryTags(entry,tags);
   if(subjects.size&&!assigned.some(t=>subjects.has(subjectKey(t))))return false;
-  return !query||[entry.title,entry.titleZh,entry.shortDescription,entry.fullText,...(entry.blocks||[]).flatMap(block=>block.type==='text'||block.type==='html'?[block.content.replace(/<[^>]*>/g,' ')]:[]),entry.medium,...assigned.map(t=>t.label),...(entry.subjects||[])].some(value=>value?.toLocaleLowerCase().includes(query)||formattedTextToPlainText(value).toLocaleLowerCase().includes(query));
+  return !query||[entry.title,entry.titleZh,entry.shortDescription,entryBodyText(entry),entry.medium,...assigned.map(t=>t.label),...(entry.subjects||[])].some(value=>value?.toLocaleLowerCase().includes(query)||formattedTextToPlainText(value).toLocaleLowerCase().includes(query));
  });
 }

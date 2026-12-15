@@ -1,3 +1,4 @@
+import {isPubliclyVisible} from './visibility';
 import {entryMatches} from './entryIdentity';
 import React from 'react';
 import {parseDocument} from 'htmlparser2';
@@ -14,7 +15,7 @@ export function canonicalDestination(value:string,entries:Entry[],tags:Tag[]):st
  let path=value.trim();
  try{if(/^https?:/.test(path)){const u=new URL(path);if(!['hongshuying.art','www.hongshuying.art'].includes(u.hostname))return;path=u.hash||u.pathname;}path=decodeURIComponent(path);}catch{return;}
  path=path.replace(/^#?\/?/,'').replace(/\/$/,'');
- if(path.startsWith('entry/')){const entry=entries.find(e=>e.status==='published'&&entryMatches(e,path.slice(6)));return entry?'entry/'+entry.slug:undefined;}
+ if(path.startsWith('entry/')){const entry=entries.find(e=>isPubliclyVisible(e)&&entryMatches(e,path.slice(6)));return entry?'entry/'+entry.slug:undefined;}
  if(path.startsWith('tag/'))return tags.some(t=>t.id===path.slice(4))?path:undefined;
 }
 export function validateGlossary(records:GlossaryRecord[],entries:Entry[],tags:Tag[]){
@@ -125,7 +126,7 @@ export function pageAuthoredLinks(texts:string[],htmls:string[],entries:Entry[],
 export function aboutTextFields(about:AboutContent):string[]{return [about.title,about.artistName,about.biography,about.shortBiography||'',...(about.highlights||[]).flatMap(h=>[h.title,h.text]),...about.sections.flatMap(s=>[s.title,s.text,...s.items.flatMap(i=>[i.title,i.text])]),about.contactText,about.introImage?.caption||'',about.introImage?.credit||''];}
 export function entryAuthoredLinks(entry:Entry,entries:Entry[],tags:Tag[]){
  const blocks=entry.blocks||[];
- const texts=[entry.title,entry.titleZh||'',entry.shortDescription||'',entry.fullText||'',entry.medium||'',entry.dimensions||'',...(entry.credits||[]).flatMap(c=>[c.name,c.customRole||'']),...(entry.presentationHistory||[]).flatMap(r=>[r.title,r.venue,r.location,r.curator||'',r.note||'']),...(entry.images||[]).flatMap(i=>[i.caption||'',i.credit||'']),...blocks.flatMap(b=>b.type==='text'?[b.content]:b.type==='image_gallery'?[b.title||'',...b.images.flatMap(i=>[i.caption||'',i.credit||''])]:[])];
+ const texts=[entry.title,entry.titleZh||'',entry.shortDescription||'',blocks.length?'':entry.fullText||'',entry.medium||'',entry.dimensions||'',...(entry.credits||[]).flatMap(c=>[c.name,c.customRole||'']),...(entry.presentationHistory||[]).flatMap(r=>[r.title,r.venue,r.location,r.curator||'',r.note||'']),...(blocks.length?[]:entry.images||[]).flatMap(i=>[i.caption||'',i.credit||'']),...blocks.flatMap(b=>b.type==='text'?[b.content]:b.type==='image_gallery'?[b.title||'',...b.images.flatMap(i=>[i.caption||'',i.credit||''])]:[])];
  const set=pageAuthoredLinks(texts,blocks.flatMap(b=>b.type==='html'?[b.content]:[]),entries,tags);
  for(const url of [...(entry.credits||[]).map(c=>c.link),...(entry.presentationHistory||[]).map(r=>r.link)]){if(url){const dest=canonicalDestination(url,entries,tags);if(dest)set.add(dest);}}
  for(const id of [...(entry.relatedEntryIds||[]),...(entry.associatedProjectIds||[])]){const linked=entries.find(e=>e.id===id||e.slug===id);if(linked)set.add('entry/'+linked.slug);}

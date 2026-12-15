@@ -7,7 +7,7 @@ import {renderFormattedText,formattedTextToPlainText,applyHyperlink} from '../sr
 import {formattedBodyToHtml} from '../src/services/bodyHtml';
 import {sanitizeContentHtml,htmlContentToText} from '../src/services/htmlContent';
 import {BodyTextEditor} from '../src/components/editor/BodyTextEditor';
-import {syncEntryFromBlocks} from '../src/services/blockUtils';
+import {entryBodyText, withoutLegacyBodyFields} from '../src/services/blockUtils';
 import type {Entry} from '../src/types';
 const render=(text:string)=>renderToStaticMarkup(React.createElement(React.Fragment,null,renderFormattedText(text)));
 test('all body text treatments toggle selected Chinese text and keep the editable selection',()=>{
@@ -43,8 +43,9 @@ test('HTML conversion preserves formatted prose, titles, working links, lists an
  assert.ok(htmlContentToText(html).includes('学习 copies & old marks.'));
  assert.ok(!html.includes('[bold]'));assert.ok(!html.includes('[[score]]'));
  const block={id:'same-block',type:'html',content:html} as const;
- const entry=syncEntryFromBlocks({id:'entry',slug:'entry',title:'Entry',fullText:'',images:[]} as unknown as Entry,[block]);
- assert.equal(entry.blocks?.[0].id,'same-block');assert.ok(entry.fullText.includes('学习 copies'));
+ const entry=withoutLegacyBodyFields({id:'entry',slug:'entry',title:'Entry',fullText:'stale copy',images:[],blocks:[block]} as unknown as Entry);
+ assert.equal(entry.blocks?.[0].id,'same-block');assert.ok(entryBodyText(entry).includes('学习 copies'));
+ assert.equal('fullText' in entry,false,'duplicate body copy is not stored');assert.equal('images' in entry,false);
  assert.equal(sanitizeContentHtml('<p><del>old</del><span class="title-style unwanted" onclick="bad()">Book</span><script>bad()</script></p>'),'<p><del>old</del><span class="title-style">Book</span></p>');
 });
 test('body editor exposes basic text tools and a labelled HTML source editor without nested forms',()=>{

@@ -1,5 +1,5 @@
 import { htmlContentToText } from './htmlContent';
-import { Entry, ContentBlock, EntryImage } from '../types';
+import { Entry, ContentBlock } from '../types';
 
 /**
  * Ensures an entry always returns an ordered sequence of ContentBlocks.
@@ -34,16 +34,10 @@ export function getEntryBlocks(entry: Entry): ContentBlock[] {
   return blocks;
 }
 
-/**
- * Synchronises legacy fields (fullText, images) when saving blocks on an entry
- * so that full-text search, previews, and index cards remain consistent.
- */
-export function syncEntryFromBlocks(entry: Entry, blocks: ContentBlock[]): Entry {
-  // Aggregate text from all text blocks
+/** Searchable plain text gathered from an entry's content blocks (or its legacy fullText). */
+export function entryBodyText(entry: Entry): string {
   const textParts: string[] = [];
-  const galleryImages: EntryImage[] = [];
-
-  blocks.forEach((block) => {
+  getEntryBlocks(entry).forEach((block) => {
     if (block.type === 'text') {
       if (block.content) textParts.push(block.content);
     } else if (block.type === 'html') {
@@ -53,33 +47,30 @@ export function syncEntryFromBlocks(entry: Entry, blocks: ContentBlock[]): Entry
       if (block.caption) textParts.push(block.caption);
     } else if (block.type === 'image_gallery') {
       if (block.title) textParts.push(block.title);
-      if (block.images && block.images.length > 0) {
-        galleryImages.push(...block.images);
-        block.images.forEach((img) => {
-          if (img.caption) textParts.push(img.caption);
-          if (img.alt) textParts.push(img.alt);
-        });
-      }
+      block.images?.forEach((img) => {
+        if (img.caption) textParts.push(img.caption);
+        if (img.alt) textParts.push(img.alt);
+      });
     } else if (block.type === 'document_reader') {
       if (block.title) textParts.push(block.title);
       if (block.description) textParts.push(block.description);
-      if (block.pages) {
-        block.pages.forEach((p) => {
-          if (p.caption) textParts.push(p.caption);
-        });
-      }
+      block.pages?.forEach((p) => { if (p.caption) textParts.push(p.caption); });
     } else if (block.type === 'video') {
       if (block.title) textParts.push(block.title);
       if (block.caption) textParts.push(block.caption);
       if (block.credit) textParts.push(block.credit);
     }
   });
+  return textParts.join('\n\n');
+}
 
-  return {
-    ...entry,
-    blocks,
-    fullText: textParts.length > 0 ? textParts.join('\n\n') : entry.fullText || '',
-    images: galleryImages.length > 0 ? galleryImages : entry.images || [],
-    updatedAt: new Date().toISOString(),
-  };
+/**
+ * Entries with content blocks no longer keep the old duplicate `fullText`/`images`
+ * copies; text is derived from blocks when needed. Entries without blocks
+ * (old backups) keep them, since getEntryBlocks() migrates them on read.
+ */
+export function withoutLegacyBodyFields<T extends Entry>(entry: T): T {
+  if (!entry.blocks?.length) return entry;
+  const { fullText, images, ...rest } = entry;
+  return rest as T;
 }
