@@ -150,6 +150,21 @@ export interface PresentationRecord {
 }
 
 // ---------------- Entry Model ----------------
+export interface AnnotationAnchor {
+  blockId: string;
+  exact: string;
+  prefix: string;
+  suffix: string;
+  start: number;
+}
+
+export type NoteAnnotation = {
+  id: string;
+  date: string; // Calendar date, YYYY-MM-DD, independent of entry.updatedAt.
+  text: string;
+  images: EntryImage[];
+} & ({ placement: 'margin'; anchor: AnnotationAnchor } | { placement: 'addition'; anchor?: never });
+
 export interface Entry {
   id: string; // Same as slug; older identifiers remain available as aliases
   aliases?: string[];
@@ -168,6 +183,7 @@ export interface Entry {
   presentationHistory?: PresentationRecord[]; // Repeatable provenance / exhibition / programme records
   images?: EntryImage[]; // Ordered list of images
   blocks?: ContentBlock[]; // Ordered sequence of content blocks
+  annotations?: NoteAnnotation[];
   tagIds: string[]; // Stable canonical tag IDs
   subjects: string[]; // Thematic tag labels for search and display
   associatedProjectIds?: string[]; // Stable IDs of associated project entries
@@ -250,3 +266,4 @@ export interface BacklinkInfo {
 }
 
 export type ViewMode = 'index' | 'about' | 'entry' | 'tag' | 'editor' | 'wander';
+

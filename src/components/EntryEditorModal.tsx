@@ -9,6 +9,7 @@ import {
   EntryCredit,
   PresentationRecord,
   CreditRole,
+  NoteAnnotation,
 } from '../types';
 import { findBacklinks, slugify } from '../services/wiki';
 import { getEntryBlocks, syncEntryFromBlocks } from '../services/blockUtils';
@@ -17,6 +18,8 @@ import { BlockEditorItem } from './editor/BlockEditorItem';
 import { ConnectionThumbnailEditor } from './editor/ConnectionThumbnailEditor';
 import { resolveConnectionThumbnail } from '../services/connectionThumbnail';
 import { FormattedField } from './editor/FormattedField';
+import { NoteAnnotationsEditor } from './editor/NoteAnnotationsEditor';
+import { annotationValidationError } from '../services/annotations';
 
 interface EntryEditorModalProps {
   isOpen: boolean;
@@ -99,6 +102,10 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
 
   const [connectionThumbnail, setConnectionThumbnail] = useState(entryToEdit?.connectionThumbnail);
 
+  const [annotations, setAnnotations] = useState<NoteAnnotation[]>(entryToEdit?.annotations || []);
+  const [editorTab, setEditorTab] = useState<'content' | 'annotations'>('content');
+  const [annotationPending, setAnnotationPending] = useState(false);
+
   // Canonical tags
   const [canonicalTags, setCanonicalTags] = useState<Tag[]>(() => propTags && propTags.length > 0 ? propTags : getLocalTags());
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>(() => {
@@ -170,6 +177,9 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
       setModalDeleteError(null);
       setBlocks(getEntryBlocks(entryToEdit));
       setConnectionThumbnail(entryToEdit.connectionThumbnail);
+      setAnnotations(entryToEdit.annotations || []);
+      setEditorTab('content');
+      setAnnotationPending(false);
 
       // Resolve tagIds
       if (entryToEdit.tagIds && entryToEdit.tagIds.length > 0) {
@@ -193,6 +203,9 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
       setValidationError('');
       setSaveSuccessMsg(null);
     } else {
+      setAnnotations([]);
+      setEditorTab('content');
+      setAnnotationPending(false);
       setTitle('');
       setTitleZh('');
       setTitleZhLang(undefined);
@@ -502,6 +515,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
       fullText: '',
       images: [],
       blocks,
+      ...(annotations.length || entryToEdit?.annotations ? { annotations } : {}),
       tagIds: selectedTagIds,
       subjects,
       associatedProjectIds,
@@ -544,6 +558,14 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
       invalidField.focus();
       return;
     }
+
+    if (annotationPending) {
+      setValidationError('Add or cancel the open annotation before saving the entry.');
+      setEditorTab('annotations');
+      return;
+    }
+    const annotationError = annotationValidationError(annotations);
+    if (annotationError) { setValidationError(annotationError); return; }
 
     if (!title.trim()) {
       setValidationError('Title is required.');
@@ -647,6 +669,11 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
             </div>
           )}
 
+          {type === 'note' && <div role="tablist" aria-label="Note editor tabs" className="note-editor-tabs">
+            <button type="button" id="note-content-tab" role="tab" aria-selected={editorTab === 'content'} aria-controls="note-content-panel" onClick={() => setEditorTab('content')}>Content</button>
+            <button type="button" id="note-annotations-tab" role="tab" aria-selected={editorTab === 'annotations'} aria-controls="note-annotations-panel" onClick={() => setEditorTab('annotations')}>Annotations ({annotations.length})</button>
+          </div>}
+          <div id="note-content-panel" role={type === 'note' ? 'tabpanel' : undefined} aria-labelledby={type === 'note' ? 'note-content-tab' : undefined} hidden={type === 'note' && editorTab !== 'content'} className="space-y-8">
           {/* Section 1: Identity & Metadata */}
           <div className="space-y-4">
             <h3 className="font-mono-quiet text-xs uppercase tracking-wider text-black border-b border-black/10 pb-1">
@@ -1231,6 +1258,10 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
             </div>
           </div>
 
+          </div>
+          {type === 'note' && <div id="note-annotations-panel" role="tabpanel" aria-labelledby="note-annotations-tab" hidden={editorTab !== 'annotations'}>
+            <NoteAnnotationsEditor key={targetId} title={title} entryId={targetId} blocks={shortDescription.trim() ? [{ id: 'entry-short-description', type: 'text', content: shortDescription }, ...blocks] : blocks} entries={allEntries} annotations={annotations} onChange={setAnnotations} onPendingChange={setAnnotationPending} />
+          </div>}
         </form>
           {/* Keep save feedback visible while editing a long post. */}
           <div className="shrink-0 p-5 sm:p-6 border-t border-black/10 space-y-3">
@@ -1276,3 +1307,4 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = ({
     </div>
   );
 };
+

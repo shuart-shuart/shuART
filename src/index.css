@@ -1,5 +1,37 @@
 @import "tailwindcss";
 
+/* Note annotation editor; public layout remains a separate design prototype. */
+.note-editor-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--page-rule); }
+.note-editor-tabs button { padding: 12px 0; border-bottom: 2px solid transparent; font-family: var(--font-sans); }
+.note-editor-tabs [aria-selected="true"] { border-bottom-color: var(--page-text); }
+.note-annotations-editor { font-family: var(--font-sans); font-size: 14px; line-height: 1.6; }
+.note-annotation-toolbar { display: flex; gap: 16px; justify-content: space-between; flex-wrap: wrap; }
+.note-annotation-toolbar p { max-width: 45ch; }
+.note-annotation-toolbar button, .note-annotation-composer button { padding: 8px 12px; border: 1px solid var(--page-rule); }
+.note-annotation-toolbar > div, .note-annotation-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.note-annotation-columns { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 28px; margin-top: 28px; }
+.note-annotation-columns > * { min-width: 0; }
+.note-annotation-columns aside { border-left: 1px solid var(--page-rule); padding-left: 20px; }
+.note-annotation-preview { font-size: 16px; line-height: 1.7; user-select: text; }
+.note-annotation-preview ::selection { background: #dfcbbd; color: #242424; }
+.note-annotations-editor img { max-width: 100%; max-height: 260px; object-fit: contain; }
+.note-annotations-editor figure { margin-block: 16px; }
+.note-annotations-editor figcaption, .note-annotation-date { font-size: 13px; color: var(--page-muted); }
+.note-annotation-card { padding-block: 18px; border-top: 1px solid var(--page-rule); scroll-margin-block: 20px; overflow-wrap: anywhere; }
+.note-annotation-card p { margin-bottom: 12px; }
+.note-annotation-card blockquote, .note-annotation-composer blockquote, .note-annotation-selection { padding-left: 12px; border-left: 2px solid #b89a84; margin-block: 12px; }
+.note-annotation-actions { margin-top: 16px; }
+.note-annotation-actions button { text-decoration: underline; text-underline-offset: 3px; }
+.note-annotations-editor button:disabled { opacity: .45; cursor: not-allowed; }
+.note-annotation-composer { border: 1px solid #b89a84; padding: 20px; margin-block: 22px; scroll-margin-block: 20px; }
+.note-annotation-composer h3 { font-family: var(--font-display-serif); font-size: 22px; }
+.note-annotation-composer label { display: block; margin-top: 14px; }
+.note-annotation-composer input:not([type="file"]) { display: block; width: 100%; padding: 8px; border: 1px solid var(--page-rule); }
+@media (max-width: 700px) {
+  .note-annotation-columns { grid-template-columns: minmax(0, 1fr); }
+  .note-annotation-columns aside { border-left: 0; border-top: 1px solid var(--page-rule); padding: 20px 0 0; }
+}
+
 @layer base {
   :root {
     --page-background: #FDFDFC;
@@ -708,3 +740,4 @@
  .index-group-label { position:absolute; right:calc(100% + 4px); top:12px; max-width:28px; text-align:right; font-size:10px; line-height:14px; margin:0; overflow-wrap:anywhere; }
 }
 @media(min-width:860px) and (max-width:1390px) { .index-group-label { width:28px; } }
+
