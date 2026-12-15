@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { ContentBlock, Entry, EntryImage, ImageGalleryBlock } from '../../../types';
 import { uploadEntryImageToStorage } from '../../../services/mediaUploads';
 import { FormattedField } from '../FormattedField';
@@ -15,6 +15,14 @@ interface Props {
 /** Editor for an image gallery block: uploads, order, captions and layout. */
 export function GalleryBlockEditor({ block, entryId, allEntries, onUpdateBlock, upload }: Props) {
   const { isUploading, setIsUploading, setUploadError, setUploadProgressMsg } = upload;
+  // Images show as compact rows; Edit expands one to its caption, alt text and credit.
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const toggleExpanded = (key: string) => setExpanded(current => { const next = new Set(current); if (next.has(key)) next.delete(key); else next.add(key); return next; });
+  const applyCreditToAll = (credit: string) => {
+    const galleryBlock = block as ImageGalleryBlock;
+    if (!window.confirm(`Set the photo credit of all ${galleryBlock.images.length} images to “${credit}”?`)) return;
+    onUpdateBlock({ ...galleryBlock, images: galleryBlock.images.map(image => ({ ...image, credit })) });
+  };
   // ---------------- Handlers for Gallery Block ----------------
   const handleGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -26,12 +34,16 @@ export function GalleryBlockEditor({ block, entryId, allEntries, onUpdateBlock, 
 
     const galleryBlock = block as ImageGalleryBlock;
     const newImages: EntryImage[] = [...(galleryBlock.images || [])];
+    const credits = [...new Set((galleryBlock.images || []).map(image => image.credit || ''))];
+    const sharedCredit = credits.length === 1 ? credits[0] : '';
 
     try {
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         setUploadProgressMsg(`Uploading image ${i + 1} of ${files.length} (${file.name})…`);
         const uploaded = await uploadEntryImageToStorage(file, entryId);
+        // New images take the gallery's credit when all existing images share one.
+        if (sharedCredit && !uploaded.credit) uploaded.credit = sharedCredit;
         newImages.push(uploaded);
       }
       onUpdateBlock({
@@ -134,43 +146,31 @@ export function GalleryBlockEditor({ block, entryId, allEntries, onUpdateBlock, 
 
       {/* Images List */}
       {(block as ImageGalleryBlock).images?.length > 0 ? (
-        <div className="space-y-3 pt-2">
-          {(block as ImageGalleryBlock).images.map((img, imgIdx) => (
-            <div key={img.id || imgIdx} className="flex gap-4 p-3 border border-black/15 bg-black/[0.015] items-start">
-              <img
-                src={img.url}
-                alt={img.alt || 'Gallery thumbnail'}
-                className="w-20 h-20 object-cover border border-black/10 shrink-0 bg-white"
-              />
-              <div className="flex-1 space-y-2">
-                <div className="flex justify-between items-center text-xs font-mono-quiet">
-                  <span className="text-black/50 text-[10px]">Image {imgIdx + 1}</span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => moveGalleryImage(imgIdx, 'up')}
-                      disabled={imgIdx === 0}
-                      className="px-1.5 py-0.5 border border-black/20 disabled:opacity-20 text-[10px]"
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => moveGalleryImage(imgIdx, 'down')}
-                      disabled={imgIdx === (block as ImageGalleryBlock).images.length - 1}
-                      className="px-1.5 py-0.5 border border-black/20 disabled:opacity-20 text-[10px]"
-                    >
-                      ↓
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => removeGalleryImage(imgIdx)}
-                      className="px-1.5 py-0.5 border border-red-200 text-red-700 text-[10px]"
-                    >
-                      ×
-                    </button>
-                  </div>
+        <ol className="pt-2 border border-black/15 divide-y divide-black/10 bg-white">
+          {(block as ImageGalleryBlock).images.map((img, imgIdx) => {
+            const total = (block as ImageGalleryBlock).images.length;
+            const open = expanded.has(img.id || String(imgIdx));
+            const key = img.id || String(imgIdx);
+            const plain = (text?: string) => (text || '').replace(/\[\/?[a-z]+[^\]]*\]/gi, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim();
+            return (
+            <li key={key} className={open ? 'bg-black/[0.015]' : ''}>
+              <div className="flex items-center gap-3 p-2">
+                <img src={img.url} alt="" className="w-12 h-12 object-cover border border-black/10 shrink-0 bg-white" />
+                <button type="button" onClick={() => toggleExpanded(key)} aria-expanded={open} className="flex-1 min-w-0 text-left">
+                  <span className="block text-xs truncate">{plain(img.caption) || <span className="text-black/40">No caption</span>}</span>
+                  <span className="block text-[11px] text-black/50 truncate">
+                    {img.credit ? `Photo: ${plain(img.credit)}` : 'No credit'}
+                    {!img.alt?.trim() && <span className="ml-2 text-amber-700">· no alt text</span>}
+                  </span>
+                </button>
+                <div className="flex items-center gap-1 text-[10px] font-mono-quiet shrink-0">
+                  <button type="button" onClick={() => toggleExpanded(key)} className="px-2 py-0.5 border border-black/20">{open ? 'Done' : 'Edit'}</button>
+                  <button type="button" aria-label={`Move image ${imgIdx + 1} up`} onClick={() => moveGalleryImage(imgIdx, 'up')} disabled={imgIdx === 0} className="px-1.5 py-0.5 border border-black/20 disabled:opacity-20">↑</button>
+                  <button type="button" aria-label={`Move image ${imgIdx + 1} down`} onClick={() => moveGalleryImage(imgIdx, 'down')} disabled={imgIdx === total - 1} className="px-1.5 py-0.5 border border-black/20 disabled:opacity-20">↓</button>
+                  <button type="button" aria-label={`Remove image ${imgIdx + 1}`} onClick={() => { if (window.confirm(`Remove image ${imgIdx + 1} from this gallery?`)) removeGalleryImage(imgIdx); }} className="px-1.5 py-0.5 border border-red-200 text-red-700">×</button>
                 </div>
+              </div>
+              {open && <div className="px-3 pb-3 space-y-2">
                 <FormattedField
                   label="Caption"
                   placeholder="Caption (select text for Title Style or Hyperlink)…"
@@ -180,27 +180,31 @@ export function GalleryBlockEditor({ block, entryId, allEntries, onUpdateBlock, 
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                   <div className="space-y-1">
-                    <label className="block text-[10px] font-mono-quiet text-black/50">Alt text</label>
+                    <label className="block text-[10px] font-mono-quiet text-black/50">Alt text (describes the image for screen readers)
                     <input
                       type="text"
                       placeholder="Alt description for accessibility…"
                       value={img.alt || ''}
                       onChange={(e) => updateGalleryImage(imgIdx, 'alt', e.target.value)}
-                      className="w-full p-1.5 border border-black/15 text-[11px] bg-white focus:outline-none"
-                    />
+                      className="mt-1 w-full p-1.5 border border-black/15 text-[11px] bg-white focus:outline-none"
+                    /></label>
                   </div>
-                  <FormattedField
-                    label="Photo credit"
-                    placeholder="Photo credit…"
-                    value={img.credit || ''}
-                    onChange={(val) => updateGalleryImage(imgIdx, 'credit', val)}
-                    allEntries={allEntries}
-                  />
+                  <div className="space-y-1">
+                    <FormattedField
+                      label="Photo credit"
+                      placeholder="Photo credit…"
+                      value={img.credit || ''}
+                      onChange={(val) => updateGalleryImage(imgIdx, 'credit', val)}
+                      allEntries={allEntries}
+                    />
+                    {total > 1 && img.credit?.trim() && (block as ImageGalleryBlock).images.some(other => other.credit !== img.credit) &&
+                      <button type="button" onClick={() => applyCreditToAll(img.credit!)} className="text-[11px] underline decoration-dotted">Use this credit for all {total} images</button>}
+                  </div>
                 </div>
-              </div>
-            </div>
-          ))}
-        </div>
+              </div>}
+            </li>);
+          })}
+        </ol>
       ) : (
         <div className="text-xs font-editorial italic text-black/40 py-2">
           No images in this gallery yet. Click upload above to add documentation.
