@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 
 import { BlockEditorItem } from '../BlockEditorItem';
 import { InsertMenu } from './InsertMenu';
+import { blockMarkerLabel } from '../../../services/blockSource';
 
 import type { EntryEditorModel } from './useEntryEditor';
 
 /** Section 2: the entry's content. Insert drops media where the cursor is in the text. */
 export function ContentBlocksSection({ m }: { m: EntryEditorModel }) {
-  const { targetId, allEntries, blocks, handleAddBlock, handleUpdateBlock, handleMoveBlock, handleRemoveBlock, rememberCursor, cursorDescription, cursorForBlock, insertStatus, insertImages, insertPdf } = m;
+  const { contentView, openPlainText, backToVisual, sourceText, changeSource, sourceProblem, sourceMissing, targetId, allEntries, blocks, handleAddBlock, handleUpdateBlock, handleMoveBlock, handleRemoveBlock, rememberCursor, cursorDescription, cursorForBlock, insertStatus, insertImages, insertPdf } = m;
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const isFileDrag = (event: React.DragEvent) => event.dataTransfer.types.includes('Files');
   const dropFiles = (blockId: string, event: React.DragEvent) => {
@@ -21,6 +22,24 @@ export function ContentBlocksSection({ m }: { m: EntryEditorModel }) {
   return (
     <>
       <div className="space-y-5">
+        <div className="flex items-center gap-0 border border-black/20 w-fit text-xs font-mono-quiet" role="radiogroup" aria-label="Content view">
+          <button type="button" role="radio" aria-checked={contentView === 'visual'} onClick={() => contentView === 'plain' && backToVisual()} className={`px-3 py-1 ${contentView === 'visual' ? 'bg-black text-white' : 'text-black/60 hover:text-black'}`}>Visual</button>
+          <button type="button" role="radio" aria-checked={contentView === 'plain'} onClick={() => contentView === 'visual' && openPlainText()} className={`px-3 py-1 border-l border-black/20 ${contentView === 'plain' ? 'bg-black text-white' : 'text-black/60 hover:text-black'}`}>Plain text</button>
+        </div>
+
+        {contentView === 'plain' ? <div className="space-y-2">
+          <p className="text-[11px] text-black/60 max-w-prose">
+            The whole content as one text. Images, video, documents, websites and HTML appear as marker lines like <code>⟦#2 Gallery · 13 images⟧</code>: cut and paste a marker to move it, or delete it to remove that item. Text formatting shows as its codes, e.g. <code>[bold]…[/bold]</code>.
+          </p>
+          <label className="sr-only" htmlFor="entry-plain-text">Entry content as plain text</label>
+          <textarea id="entry-plain-text" value={sourceText} onChange={event => changeSource(event.target.value)} spellCheck
+            rows={Math.min(40, Math.max(12, sourceText.split('\n').length + 2))}
+            className="w-full border border-black/25 focus:border-black p-3 text-sm leading-relaxed font-mono-quiet focus:outline-none" />
+          {sourceProblem && <p role="alert" className="text-xs text-red-700">{sourceProblem}</p>}
+          {!sourceProblem && sourceMissing.length > 0 && <p role="status" className="text-xs text-amber-800">
+            Removed from the text: {sourceMissing.map(block => blockMarkerLabel(block)).join('; ')}. You will be asked to confirm before saving or switching back.
+          </p>}
+        </div> : <>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-2">
           <p className="text-[11px] text-black/60 font-sans max-w-md">
             Write in the text, then use <strong>Insert</strong> to add images, video, a PDF, a website or HTML where your cursor is. You can also drop images or a PDF onto a text box.
@@ -64,6 +83,7 @@ export function ContentBlocksSection({ m }: { m: EntryEditorModel }) {
             </div>
           )}
         </div>
+        </>}
       </div>
     </>
   );

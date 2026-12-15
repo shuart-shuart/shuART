@@ -2,6 +2,7 @@ import { documentDownloadUrl } from '../../DocumentDownload';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Entry, EntryType, EntryStatus, ContentBlock, EntryImage, ImageGalleryBlock, DocumentReaderBlock, Tag, EntryCredit, PresentationRecord, NoteAnnotation } from '../../../types';
 import { findBacklinks, slugify } from '../../../services/wiki';
+import { blocksToSource, sourceToBlocks, blockMarkerLabel } from '../../../services/blockSource';
 import { getEntryBlocks, withoutLegacyBodyFields, createBlock, insertBlockAtCursor, mergeAdjacentTextBlocks } from '../../../services/blockUtils';
 import { uploadEntryImageToStorage, uploadEntryFileToStorage } from '../../../services/mediaUploads';
 import { isScheduled, toDateTimeLocal, fromDateTimeLocal } from '../../../services/visibility';
@@ -315,6 +316,30 @@ export function useEntryEditor(props: EntryEditorModalProps) {
   };
 
   // Block management handlers
+  // ---- Plain-text view of the content (media as marker lines) ----
+  const [contentView, setContentView] = useState<'visual' | 'plain'>('visual');
+  const [sourceBase, setSourceBase] = useState<ContentBlock[]>([]);
+  const [sourceText, setSourceText] = useState('');
+  const [sourceProblem, setSourceProblem] = useState<string | null>(null);
+  const [sourceMissing, setSourceMissing] = useState<ContentBlock[]>([]);
+  const openPlainText = () => { setSourceBase(blocks); setSourceText(blocksToSource(blocks)); setSourceProblem(null); setSourceMissing([]); setContentView('plain'); };
+  const changeSource = (text: string) => {
+    setSourceText(text);
+    const parsed = sourceToBlocks(text, sourceBase);
+    if (parsed.invalid.length) { setSourceProblem(`${parsed.invalid.length === 1 ? 'This marker line does' : 'These marker lines do'} not match any media: ${parsed.invalid.join(', ')}. Paste the original marker back, or delete the line.`); return; }
+    setSourceProblem(null);
+    setSourceMissing(parsed.missing);
+    setBlocks(parsed.blocks); // edits apply live, so Save and the unsaved-changes check see them
+  };
+  /** Before leaving the plain-text view or saving from it: block on bad markers, confirm removed media. */
+  const confirmPlainText = (): boolean => {
+    if (contentView !== 'plain') return true;
+    if (sourceProblem) { setValidationError(sourceProblem); return false; }
+    if (!sourceMissing.length) return true;
+    return window.confirm(`Remove ${sourceMissing.length === 1 ? 'this item' : `these ${sourceMissing.length} items`} from the entry?\n\n${sourceMissing.map(blockMarkerLabel).join('\n')}\n\nChoose Cancel to keep editing and paste ${sourceMissing.length === 1 ? 'its marker' : 'their markers'} back.`);
+  };
+  const backToVisual = () => { if (confirmPlainText()) setContentView('visual'); };
+
   // ---- Insert menu: new media goes where the cursor was in the body text ----
   const textCursor = useRef<{ blockId: string; caret: number } | null>(null);
   const [insertStatus, setInsertStatus] = useState<string | null>(null);
@@ -529,6 +554,7 @@ export function useEntryEditor(props: EntryEditorModalProps) {
   // Submit Handler
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!confirmPlainText()) { publishAfterSave.current = false; return; }
     setValidationError('');
     setSaveSuccessMsg(null);
 
@@ -630,6 +656,6 @@ export function useEntryEditor(props: EntryEditorModalProps) {
     return () => document.removeEventListener('keydown', onKey);
   });
 
-  return { cursorForBlock, rememberCursor, cursorDescription, insertStatus, insertImages, insertPdf, submitForm, onPublishRequest, isNew, newEntryId, targetId, title, setTitle, titleZh, setTitleZh, titleZhLang, setTitleZhLang, slug, setSlug, hasManuallyEditedSlug, setHasManuallyEditedSlug, type, setType, status, setStatus, scheduleEnabled, setScheduleEnabled, publishAtInput, setPublishAtInput, date, setDate, datePlaceholder, setDatePlaceholder, medium, setMedium, dimensions, setDimensions, shortDescription, setShortDescription, credits, setCredits, presentationHistory, setPresentationHistory, isConfirmingDelete, setIsConfirmingDelete, isDeletingModal, setIsDeletingModal, modalDeleteError, setModalDeleteError, blocks, setBlocks, connectionThumbnail, setConnectionThumbnail, annotations, setAnnotations, editorTab, setEditorTab, annotationPending, setAnnotationPending, canonicalTags, setCanonicalTags, selectedTagIds, setSelectedTagIds, tagSearchQuery, setTagSearchQuery, newTagInput, setNewTagInput, associatedProjectIds, setAssociatedProjectIds, relatedEntryIds, setRelatedEntryIds, isDevelopingWork, setIsDevelopingWork, notesForArtist, setNotesForArtist, isSaving, setIsSaving, saveSuccessMsg, setSaveSuccessMsg, validationError, setValidationError, filterPickerQuery, setFilterPickerQuery, handleAddCredit, handleUpdateCredit, handleRemoveCredit, handleMoveCredit, handleAddPresentation, handleUpdatePresentation, handleRemovePresentation, handleMovePresentation, handleModalDelete, incomingLinks, handleTitleChange, handleAddBlock, handleUpdateBlock, handleMoveBlock, handleRemoveBlock, toggleSSCollection, toggleTagId, handleAddNewTag, toggleAssociatedProjectId, availableProjects, toggleRelatedEntry, availableEntriesForPicker, filteredCanonicalTags, buildCurrentEntry, exportUnsavedEntry, handleFormSubmit, confirmDiscard, requestClose, dialogRef, isOpen, entryToEdit, allEntries, propTags, onClose, onOpenEntry, onSave, onDelete };
+  return { contentView, openPlainText, backToVisual, sourceText, changeSource, sourceProblem, sourceMissing, cursorForBlock, rememberCursor, cursorDescription, insertStatus, insertImages, insertPdf, submitForm, onPublishRequest, isNew, newEntryId, targetId, title, setTitle, titleZh, setTitleZh, titleZhLang, setTitleZhLang, slug, setSlug, hasManuallyEditedSlug, setHasManuallyEditedSlug, type, setType, status, setStatus, scheduleEnabled, setScheduleEnabled, publishAtInput, setPublishAtInput, date, setDate, datePlaceholder, setDatePlaceholder, medium, setMedium, dimensions, setDimensions, shortDescription, setShortDescription, credits, setCredits, presentationHistory, setPresentationHistory, isConfirmingDelete, setIsConfirmingDelete, isDeletingModal, setIsDeletingModal, modalDeleteError, setModalDeleteError, blocks, setBlocks, connectionThumbnail, setConnectionThumbnail, annotations, setAnnotations, editorTab, setEditorTab, annotationPending, setAnnotationPending, canonicalTags, setCanonicalTags, selectedTagIds, setSelectedTagIds, tagSearchQuery, setTagSearchQuery, newTagInput, setNewTagInput, associatedProjectIds, setAssociatedProjectIds, relatedEntryIds, setRelatedEntryIds, isDevelopingWork, setIsDevelopingWork, notesForArtist, setNotesForArtist, isSaving, setIsSaving, saveSuccessMsg, setSaveSuccessMsg, validationError, setValidationError, filterPickerQuery, setFilterPickerQuery, handleAddCredit, handleUpdateCredit, handleRemoveCredit, handleMoveCredit, handleAddPresentation, handleUpdatePresentation, handleRemovePresentation, handleMovePresentation, handleModalDelete, incomingLinks, handleTitleChange, handleAddBlock, handleUpdateBlock, handleMoveBlock, handleRemoveBlock, toggleSSCollection, toggleTagId, handleAddNewTag, toggleAssociatedProjectId, availableProjects, toggleRelatedEntry, availableEntriesForPicker, filteredCanonicalTags, buildCurrentEntry, exportUnsavedEntry, handleFormSubmit, confirmDiscard, requestClose, dialogRef, isOpen, entryToEdit, allEntries, propTags, onClose, onOpenEntry, onSave, onDelete };
 }
 export type EntryEditorModel = ReturnType<typeof useEntryEditor>;
