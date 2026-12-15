@@ -26,3 +26,12 @@ test('animated artworks keep their motion in gallery display; only index thumbna
     assert.ok(imageSource(url, true).src.includes('/derived-media/'));
   }
 });
+
+test('media published after the last build keeps its GitHub raw URL until deployed; SVGs always use the site copy', () => {
+  const fresh = 'https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/0000000000000000000000000000000000000000000000000000000000000000.jpg';
+  assert.equal(imageSource(fresh).src, fresh);
+  assert.equal(imageSource(fresh).original, fresh);
+  const svg = 'https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/02ef9ac10c9038fa4610f9a376bb4b66e6c99acd6d41184646e4c716a303f684.svg';
+  assert.equal(imageSource(svg).src, '/media/02ef9ac10c9038fa4610f9a376bb4b66e6c99acd6d41184646e4c716a303f684.svg');
+  assert.equal(imageSource('/media/new-upload.jpg').src, '/media/new-upload.jpg');
+});

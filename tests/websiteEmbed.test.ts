@@ -52,7 +52,7 @@ test('CV text and icon form one PDF link opening in a new tab', () => {
 
 test('CV sits beside About in navigation; repeated contact is hidden while custom contact text remains', () => {
   const about = { ...DEFAULT_ABOUT, contactTitle: 'Contact', contactText: '[hello@example.org](mailto:hello@example.org)', sections: [{ id: 'cv-links', title: 'CV', text: '[View CV](https://example.org/cv) · [Download CV (PDF)](https://example.org/cv.pdf)', items: [] }] };
-  const settings = { about, footer: { artistName: 'Artist', description: '', links: [{ id: 'email', label: 'hello@example.org', url: 'mailto:hello@example.org' }] } } as SiteSettings;
+  const settings = { about, footer: { artistName: 'Artist', description: '', links: [{ id: 'email', label: 'hello@example.org', url: 'mailto:hello@example.org' }] } } as unknown as SiteSettings;
   const header = renderToStaticMarkup(React.createElement(Header, { currentView: 'entry', onNavigateView() {}, onRandomWander() {}, showWander: true, about }));
   assert.ok(header.indexOf('>About</button>') < header.indexOf('aria-label="View CV as PDF"'));
   assert.ok(header.indexOf('aria-label="View CV as PDF"') < header.indexOf('aria-label="Shuffle'));

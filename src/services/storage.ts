@@ -1,53 +1,12 @@
 import { canonicalizeEntryIds, upsertSlugEntry } from './entryIdentity';
-import { Entry, SiteSettings, NavItemConfig, Tag } from '../types';
-import { DESIGNATED_EDITOR_EMAIL } from './mediaUploads';
+import { Entry, SiteSettings, Tag } from '../types';
 import archiveData from '../data/archive.json';
 import { createDraftStore } from './draftStore';
 import { ArchiveBundle, DRAFT_BASE_KEY, isGitHubConnected, disconnectGitHub } from './githubPublishing';
 export const PUBLISHED_ARCHIVE = canonicalizeEntryIds(archiveData as unknown as ArchiveBundle);
 
-export { DESIGNATED_EDITOR_EMAIL };
-
-const DELETED_ENTRIES_KEY = 'hongshuying_archive_deleted_ids_v3';
-
-export function getDeletedEntryIds(): Set<string> {
-  try {
-    const raw = localStorage.getItem(DELETED_ENTRIES_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return new Set(parsed);
-    }
-  } catch (err) {
-    console.warn('Error reading deleted entry IDs:', err);
-  }
-  return new Set<string>();
-}
-
-export function markEntryAsDeleted(id: string): void {
-  if (!id) return;
-  const current = getDeletedEntryIds();
-  current.add(id);
-  current.add(id.toLowerCase());
-  current.add(id.trim());
-  current.add(id.trim().toLowerCase());
-  localStorage.setItem(DELETED_ENTRIES_KEY, JSON.stringify(Array.from(current)));
-}
-
-export function unmarkEntryAsDeleted(id: string): void {
-  if (!id) return;
-  const current = getDeletedEntryIds();
-  current.delete(id);
-  current.delete(id.toLowerCase());
-  current.delete(id.trim());
-  current.delete(id.trim().toLowerCase());
-  localStorage.setItem(DELETED_ENTRIES_KEY, JSON.stringify(Array.from(current)));
-}
-
-export const DEFAULT_NAV_ORDER: NavItemConfig[] = [
-  { id: 'index', label: 'Index', view: 'index', visible: true },
-  { id: 'about', label: 'About', view: 'about', visible: true },
-  { id: 'wander', label: 'Wander', view: 'wander', visible: true },
-];
+/** Recorded as `updatedBy` on site settings edited in the website editor. */
+export const DESIGNATED_EDITOR_EMAIL = 'work@anotherunit.xyz';
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = PUBLISHED_ARCHIVE.settings;
 
@@ -183,12 +142,6 @@ export async function saveEntry(entry: Entry, currentAll?: Entry[], previousId =
   const stored = getLocalEntries();
   const baseList = currentAll ?? stored;
 
-  // If this entry was previously marked as deleted, unmark it
-  unmarkEntryAsDeleted(entry.id);
-  if (entry.slug) {
-    unmarkEntryAsDeleted(entry.slug);
-  }
-
   const updated = canonicalizeEntryIds({ ...readDraft(), entries: upsertSlugEntry(entry, baseList, previousId) });
   const updatedList = updated.entries;
   // Relationships, subject notes and inline links commit with the identity change.
@@ -228,12 +181,6 @@ export async function deleteEntryById(
 
   const stableId = target.id;
   const targetSlug = target.slug;
-
-  // Mark ID and slug as explicitly deleted to prevent resurrection
-  markEntryAsDeleted(stableId);
-  if (targetSlug) {
-    markEntryAsDeleted(targetSlug);
-  }
 
   // Clean up references to deleted entry in all remaining entries
   const updatedList = baseList
@@ -288,7 +235,6 @@ export async function deleteEntryById(
     console.warn('Error updating linked note tag references:', tagErr);
   }
 
-
   return updatedList;
 }
 
@@ -298,21 +244,10 @@ export async function saveEntriesBatch(updatedEntries: Entry[], currentAll?: Ent
 
   let fullList = baseList;
   for (const entry of updatedEntries) {
-    unmarkEntryAsDeleted(entry.id);
     fullList = upsertSlugEntry(entry, fullList);
   }
   await saveLocalEntries(fullList);
   return getLocalEntries();
-}
-
-export async function resetToInitialSampleEntries(): Promise<Entry[]> {
-  try {
-    localStorage.removeItem(DELETED_ENTRIES_KEY);
-  } catch (err) {
-    console.warn('Error clearing deleted entries key:', err);
-  }
-  await saveLocalEntries(PUBLISHED_ARCHIVE.entries);
-  return PUBLISHED_ARCHIVE.entries;
 }
 
 // ---------------- Editor Authentication ----------------
@@ -345,7 +280,6 @@ export async function beginGitHubEditorSession(bundle: ArchiveBundle, sha: strin
 }
 export async function replaceGitHubDraft(bundle: ArchiveBundle, sha: string) {
   await saveDraftArchive(bundle);
-  localStorage.removeItem(DELETED_ENTRIES_KEY);
   localStorage.setItem(DRAFT_BASE_KEY, sha);
 }
 

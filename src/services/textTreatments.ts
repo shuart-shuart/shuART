@@ -16,13 +16,14 @@ export function selectionHasTreatment(text:string,start:number,end:number,style:
  const last=before.lastIndexOf(open);
  return last>=0&&!before.slice(last+open.length).includes(close)&&after.includes(close)&&!after.slice(0,after.indexOf(close)).includes(open);
 }
-export function toggleTextTreatment(text:string,start:number,end:number,style:TextTreatment,html=false){
+export interface TreatmentEdit {newText:string;newStart:number;newEnd:number}
+export function toggleTextTreatment(text:string,start:number,end:number,style:TextTreatment,html=false):TreatmentEdit{
  const {open,close}=treatmentMarkup(style,html);const selected=text.slice(start,end),before=text.slice(0,start),after=text.slice(end);
  if(!html&&selected.includes('\n')){
   const lines=selected.split('\n');
   const parts=lines.map(line=>{const prefix=line.match(/^\s*- /)?.[0]||'';return {prefix,body:line.slice(prefix.length)};});
   const remove=parts.filter(part=>part.body.trim()).every(part=>selectionHasTreatment(part.body,0,part.body.length,style));
-  const replacement=parts.map(({prefix,body})=>!body.trim()?prefix+body:prefix+(remove?toggleTextTreatment(body,0,body.length,style).newText:selectionHasTreatment(body,0,body.length,style)?body:open+body+close)).join('\n');
+  const replacement:string=parts.map(({prefix,body})=>!body.trim()?prefix+body:prefix+(remove?toggleTextTreatment(body,0,body.length,style).newText:selectionHasTreatment(body,0,body.length,style)?body:open+body+close)).join('\n');
   return {newText:before+replacement+after,newStart:start,newEnd:start+replacement.length};
  }
 

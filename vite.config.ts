@@ -10,14 +10,28 @@ export default defineConfig(() => {
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
+      },
+    },
+    build: {
+      rolldownOptions: {
+        output: {
+          // Archive content changes with every publish; libraries rarely do.
+          // Separate chunks let returning visitors keep the libraries cached.
+          codeSplitting: {
+            groups: [
+              {name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/},
+              {name: 'motion', test: /node_modules[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/},
+              {name: 'sanitize', test: /node_modules[\\/](sanitize-html|postcss|htmlparser2|entities|domutils|domhandler|dom-serializer|domelementtype|parse-srcset|launder|deepmerge|escape-string-regexp|is-plain-object|nanoid|picocolors|source-map-js)[\\/]/},
+              {name: 'archive', test: /src[\\/]data[\\/](archive|imageVariants|legacyMediaUrls)\.json$/},
+            ],
+          },
+        },
       },
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };

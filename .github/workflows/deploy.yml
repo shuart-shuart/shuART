@@ -32,8 +32,16 @@ jobs:
       - name: Install image processing support
         run: |
           python3 -m pip install Pillow==12.3.0
+      - name: Type check
+        run: bun run lint
       - name: Verify publishing behavior
         run: bun run test
+      - name: Restore image previews
+        uses: actions/cache@v4
+        with:
+          path: public/derived-media
+          key: derived-media-${{ hashFiles('scripts/optimize_images.py', 'public/media/**') }}
+          restore-keys: derived-media-
       - name: Build
         run: bun run build
       - name: Export named CV PDF

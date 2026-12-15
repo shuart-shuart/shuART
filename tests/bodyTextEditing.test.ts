@@ -36,14 +36,14 @@ test('treatments render semantically, combine with links/title styling, and keep
  assert.ok(applyHyperlink('[bold]Book[/bold]',0,17,'https://example.org').newText.includes('[bold]Book[/bold]'));
 });
 test('HTML conversion preserves formatted prose, titles, working links, lists and a stable block ID',()=>{
- const entries=[{id:'score',slug:'sight-reading',title:'Sight reading'}] as Entry[];
+ const entries=[{id:'score',slug:'sight-reading',title:'Sight reading'}] as unknown as Entry[];
  const text='学习 [bold]copies[/bold] & [strike]old[/strike] [underline]marks[/underline].\nA [title]Book[/title] and [[score]].\n\n- [italic]One[/italic]\n- [Source](https://example.org)';
  const html=formattedBodyToHtml(text,entries);
  for(const part of ['<strong>copies</strong>','<s>old</s>','<u>marks</u>','class="title-style"','href="/entry/sight-reading/"','<ul><li><em>One</em></li>','href="https://example.org"'])assert.ok(html.includes(part),part);
  assert.ok(htmlContentToText(html).includes('学习 copies & old marks.'));
  assert.ok(!html.includes('[bold]'));assert.ok(!html.includes('[[score]]'));
  const block={id:'same-block',type:'html',content:html} as const;
- const entry=syncEntryFromBlocks({id:'entry',slug:'entry',title:'Entry',fullText:'',images:[]} as Entry,[block]);
+ const entry=syncEntryFromBlocks({id:'entry',slug:'entry',title:'Entry',fullText:'',images:[]} as unknown as Entry,[block]);
  assert.equal(entry.blocks?.[0].id,'same-block');assert.ok(entry.fullText.includes('学习 copies'));
  assert.equal(sanitizeContentHtml('<p><del>old</del><span class="title-style unwanted" onclick="bad()">Book</span><script>bad()</script></p>'),'<p><del>old</del><span class="title-style">Book</span></p>');
 });
