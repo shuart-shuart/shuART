@@ -73,6 +73,9 @@ of this repository already contain sample draft/review content; this migration
 does not rewrite that history. Unreferenced media files are retained rather than automatically deleted.
 
 Media uploads support JPEG, PNG, WebP, GIF, AVIF and PDF, up to 2 MB per file.
+Larger photos (JPEG, PNG, WebP, AVIF) are resized in the browser to fit; animated
+GIFs must already be under 2 MB. A new image's file name becomes its caption;
+**Use captions as alt text** in a gallery fills missing descriptions.
 Videos should use external links. New media is staged as embedded browser draft
 content in IndexedDB, which supports larger drafts than localStorage. Existing
 v3 drafts migrate automatically after a successful database write. If browser
@@ -103,7 +106,14 @@ replaces the browser draft with the repository content.
 The token connection avoids a separate server. A future GitHub OAuth login would
 require an authentication service; no OAuth server is deployed by this version.
 
-HTML blocks: use **+ HTML** in an entry's content blocks. Preview renders the
+Entry content: write in the text and use **Insert ▾** (or **Insert here ▾** under a
+text box, or drop files onto it) to add images, video, a PDF, a website or HTML
+where the cursor is; the text splits around it. Removing media joins the text
+back together. **Plain text** shows the whole content as one text with media as
+marker lines (`⟦#2 Gallery · 13 images⟧`) to cut, paste or delete. **Preview**
+shows the entry as visitors will see it, before saving.
+
+HTML blocks: choose **Insert ▾ → HTML**. Preview renders the
 same sanitized HTML as the public page. Text, images by URL, links, tables and
 simple inline typography/flex/grid styles are supported. Scripts, event handlers,
 forms, iframes and unsafe URLs/styles are stripped. Use Video blocks for embeds.
