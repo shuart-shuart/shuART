@@ -10,8 +10,10 @@ export function currentRoute():string {
  if(hash)return hash;
  try{return decodeURIComponent(window.location.pathname.replace(/^\/+|\/+$/g,''));}catch{return '';}
 }
+let timer:ReturnType<typeof setTimeout>|undefined;
 export function navigateRoute(route:string):void {
  const path=routePath(route);
+ if(timer){clearTimeout(timer);timer=undefined;}
  if(window.location.pathname+window.location.hash!==path){
   window.history.replaceState({...window.history.state,archiveScroll:[window.scrollX||0,window.scrollY||0]},'',window.location.href);
   window.history.pushState({archiveScroll:[0,0]},'',path);
@@ -23,9 +25,13 @@ export function navigateRoute(route:string):void {
 export function installRouteScrollMemory():()=>void {
  const previous=window.history.scrollRestoration;
  window.history.scrollRestoration='manual';
- const remember=()=>window.history.replaceState({...window.history.state,archiveScroll:[window.scrollX,window.scrollY]},'',window.location.href);
+ // Safari throws after ~100 replaceState calls in 30 seconds, so record the
+ // position once scrolling settles rather than on every scroll event.
+ const save=()=>{timer=undefined;try{window.history.replaceState({...window.history.state,archiveScroll:[window.scrollX,window.scrollY]},'',window.location.href);}catch{/* rate-limited; keep the last saved position */}};
+ const remember=()=>{if(timer)clearTimeout(timer);timer=setTimeout(save,200);};
  window.addEventListener('scroll',remember,{passive:true});
- return ()=>{window.removeEventListener('scroll',remember);window.history.scrollRestoration=previous;};
+ window.addEventListener('pagehide',save);
+ return ()=>{if(timer)clearTimeout(timer);window.removeEventListener('scroll',remember);window.removeEventListener('pagehide',save);window.history.scrollRestoration=previous;};
 }
 
 export function restoreRouteScroll():void {

@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {readIndexFilters,indexFilterQuery,filterIndexEntries} from '../src/services/indexFilters';
 import type {Tag,Entry} from '../src/types';
 const tags=[{id:'tag-copy',label:'copying and copies'},{id:'tag-score',label:'scores and notation'}] as Tag[];
-const entries=[{id:'a',title:'A',type:'work',tagIds:['tag-copy'],medium:'Print',fullText:''},{id:'b',title:'B',type:'project',tagIds:['tag-score'],fullText:'',blocks:[{type:'text',content:'A musical experiment'}]},{id:'c',title:'C',type:'work',tagIds:[],fullText:'',medium:'Print'}] as Entry[];
+const entries=[{id:'a',title:'A',type:'work',tagIds:['tag-copy'],medium:'Print',fullText:''},{id:'b',title:'B',type:'project',tagIds:['tag-score'],fullText:'',blocks:[{type:'text',content:'A musical experiment'}]},{id:'c',title:'C',type:'work',tagIds:[],fullText:'',medium:'Print'}] as unknown as Entry[];
 test('subject filters are OR; search and type narrow those results with AND',()=>{
  const filters=readIndexFilters('?subject=copying-and-copies&subject=scores-and-notation',tags);
  assert.deepEqual(filterIndexEntries(entries,tags,filters).map(e=>e.id),['a','b']);
@@ -21,7 +21,7 @@ test('shareable query round trips selections, sorting and search without removin
 
 
 test('type selections are OR, empty means every type, and search/subjects remain AND constraints',()=>{
- const archive=(['work','project','publication','note'] as const).map((type,index)=>({id:String(index),title:`Paper ${type}`,type,tagIds:['tag-copy']} as Entry));
+ const archive=(['work','project','publication','note'] as const).map((type,index)=>({id:String(index),title:`Paper ${type}`,type,tagIds:['tag-copy']} as unknown as Entry));
  const all=readIndexFilters('',tags);
  assert.equal(filterIndexEntries(archive,tags,all).length,4);
  const mixed=readIndexFilters('?type=work&type=publication&subject=copying-and-copies&q=paper',tags);
@@ -43,10 +43,10 @@ test('legacy single-type URLs, repeated types, invalid values and multi-type URL
 test('the subject filter recognises the same label on row tags even when imported IDs differ',()=>{
  const duplicateTags=[...tags,{id:'copy-import',label:'Copying and copies'}] as Tag[];
  const filters=readIndexFilters('?subject=tag-copy',duplicateTags);
- assert.deepEqual(filterIndexEntries([{id:'x',title:'X',type:'note',tagIds:['copy-import']} as Entry],duplicateTags,filters).map(e=>e.id),['x']);
+ assert.deepEqual(filterIndexEntries([{id:'x',title:'X',type:'note',tagIds:['copy-import']} as unknown as Entry],duplicateTags,filters).map(e=>e.id),['x']);
 });
 
 test('visible body phrases remain searchable across inline formatting and link markup',()=>{
- const archive=[{id:'styled',title:'Notes',type:'note',tagIds:[],fullText:'[bold]found[/bold] images and [Source](https://example.org) material'}] as Entry[];
+ const archive=[{id:'styled',title:'Notes',type:'note',tagIds:[],fullText:'[bold]found[/bold] images and [Source](https://example.org) material'}] as unknown as Entry[];
  for(const q of ['found images','Source material','https://example.org'])assert.equal(filterIndexEntries(archive,tags,readIndexFilters('?q='+encodeURIComponent(q),tags)).length,1,q);
 });

@@ -7,7 +7,7 @@ import { DocumentReaderBlock, DocumentPage } from '../types';
 
 // Ensure PDF.js worker is registered
 if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = publicAssetUrl('/pdf.worker.min.mjs');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = publicAssetUrl('/pdf.worker.min.mjs')!;
 }
 
 interface DocumentReaderProps {
@@ -54,7 +54,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ block }) => {
 
     try {
       if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = publicAssetUrl('/pdf.worker.min.mjs');
+        pdfjsLib.GlobalWorkerOptions.workerSrc = publicAssetUrl('/pdf.worker.min.mjs')!;
       }
 
       const loadingTask = pdfjsLib.getDocument({

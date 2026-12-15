@@ -8,26 +8,37 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'public/derived-media'
 OUTPUT.mkdir(parents=True, exist_ok=True)
 
+SIZES = [('thumbnail', 800, 84), ('display', 2000, 88)]
+ROTATED = {5, 6, 7, 8}  # EXIF orientations that swap width and height
+
 def process(path):
     try:
         with Image.open(path) as source:
             animated = getattr(source, 'n_frames', 1) > 1
-            image = ImageOps.exif_transpose(source).convert('RGBA' if 'A' in source.getbands() else 'RGB')
-            width, height = image.size
+            width, height = source.size
+            if source.getexif().get(0x0112) in ROTATED:
+                width, height = height, width
             result = {'width': width, 'height': height, 'animated': animated}
-            for kind, maximum, quality in [('thumbnail', 800, 84), ('display', 2000, 88)]:
+            image = None  # Decoded only when a derivative is missing.
+            for kind, maximum, quality in SIZES:
                 if kind == 'display' and animated:
                     result[kind] = f'/media/{path.name}'
                     result[kind + 'Width'] = width
                     continue
                 destination = OUTPUT / f'v1-{path.stem}-{kind}.webp'
-                resized = image.copy()
-                resized.thumbnail((maximum, maximum), Image.Resampling.LANCZOS)
-                if not destination.exists():
+                if destination.exists():
+                    with Image.open(destination) as existing:
+                        resized_width = existing.width
+                else:
+                    if image is None:
+                        image = ImageOps.exif_transpose(source).convert('RGBA' if 'A' in source.getbands() else 'RGB')
+                    resized = image.copy()
+                    resized.thumbnail((maximum, maximum), Image.Resampling.LANCZOS)
                     resized.save(destination, 'WEBP', quality=quality, method=5)
-                use_original = kind == 'display' and (animated or destination.stat().st_size >= path.stat().st_size)
+                    resized_width = resized.width
+                use_original = kind == 'display' and destination.stat().st_size >= path.stat().st_size
                 result[kind] = f'/media/{path.name}' if use_original else f'/derived-media/{destination.name}'
-                result[kind + 'Width'] = width if use_original else resized.width
+                result[kind + 'Width'] = width if use_original else resized_width
             return path.name, result
     except (OSError, ValueError):
         return None

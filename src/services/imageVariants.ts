@@ -17,7 +17,11 @@ export function mediaFileName(url: string): string | null {
 export function imageSource(url: string, thumbnail = false) {
   const name = mediaFileName(url);
   const variant = name ? variants[name] : undefined;
-  const original = name ? publicAssetUrl(`/media/${encodeURIComponent(name)}`)! : publicAssetUrl(url)!;
+  // A file the last build processed is deployed with the site. A freshly
+  // published upload is not deployed yet, so keep its GitHub raw URL until then.
+  // SVGs get no variants, and raw.githubusercontent.com serves them as text, so they always use the site copy.
+  const deployed = variant || url.startsWith('/') || !/\.(?:jpe?g|png|webp|gif|avif)$/i.test(name || '');
+  const original = name && deployed ? publicAssetUrl(`/media/${encodeURIComponent(name)}`)! : publicAssetUrl(url)!;
   if (!variant) return { src: original, original };
   const display = publicAssetUrl(variant.display)!;
   const small = publicAssetUrl(variant.thumbnail)!;

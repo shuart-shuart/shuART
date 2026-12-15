@@ -7,7 +7,7 @@ import type { Entry, Tag } from '../src/types';
 
 test('tiles retain complete, independent subject links within a two-line container', () => {
   const tags = ['time and the durational', 'books and bookish things', 'archives and records'].map((label, index) => ({ id: `tag-${index}`, label } as Tag));
-  const entry = { id: 'test-work', slug: 'test-work', title: 'A work', type: 'work', status: 'published', images: [{ id: 'cover', url: 'https://example.org/cover.jpg' }], tagIds: tags.map(tag => tag.id) } as Entry;
+  const entry = { id: 'test-work', slug: 'test-work', title: 'A work', type: 'work', status: 'published', images: [{ id: 'cover', url: 'https://example.org/cover.jpg' }], tagIds: tags.map(tag => tag.id) } as unknown as Entry;
   const page = renderToStaticMarkup(React.createElement(IndexView, {
     entries: [entry], tags, onSelectEntry() {}, onSelectTag() {},
     state: { searchQuery: '', selectedType: 'all', displayMode: 'cards', sort: null },
@@ -37,7 +37,7 @@ test('tiles retain complete, independent subject links within a two-line contain
 });
 
 test('image-less tiles have one hybrid title, their type/date and the matching hover colour', () => {
-  const entry = { id: 'b-side', slug: 'b-side', title: 'b-side books', type: 'project', status: 'published', date: '2024–', tagIds: [] } as Entry;
+  const entry = { id: 'b-side', slug: 'b-side', title: 'b-side books', type: 'project', status: 'published', date: '2024–', tagIds: [] } as unknown as Entry;
   const page = renderToStaticMarkup(React.createElement(IndexView, {
     entries: [entry], onSelectEntry() {},
     state: { searchQuery: '', selectedType: 'all', displayMode: 'cards', sort: null },
@@ -60,7 +60,7 @@ test('directory headings retain five columns, count all matching types, and sepa
   {id:'two',slug:'two',title:'Two',type:'project',date:'2024',status:'published',tagIds:[]},
   {id:'three',slug:'three',title:'Three',type:'publication',date:'2024',status:'published',tagIds:[]},
   {id:'four',slug:'four',title:'Four',type:'note',date:'2024',status:'published',tagIds:[]},
- ] as Entry[];
+ ] as unknown as Entry[];
  const render = (selectedTypes:Entry['type'][]) => renderToStaticMarkup(React.createElement(IndexView,{entries,onSelectEntry(){},state:{searchQuery:'',selectedTypes,displayMode:'directory',sort:null}}));
  const page = render([]);
  assert.ok(/Title \(.*?<span[^>]*>4<\/span>\)/.test(page));

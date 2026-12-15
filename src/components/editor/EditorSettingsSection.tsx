@@ -10,7 +10,7 @@ import { SettingsGroup } from './SettingsGroup';
 import React, { useState, useEffect, useRef } from 'react';
 import { SiteSettings, NavItemConfig, Entry } from '../../types';
 import { equalArchiveValue } from '../../services/archiveMerge';
-import { DESIGNATED_EDITOR_EMAIL } from '../../services/mediaUploads';
+import { DESIGNATED_EDITOR_EMAIL } from '../../services/storage';
 
 interface EditorSettingsSectionProps {
   onDirtyChange: (dirty: boolean) => void;
