@@ -88,7 +88,7 @@ export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotat
     <p className="note-annotation-date">{note.placement === 'margin' ? 'Margin' : 'Addition'} · <time dateTime={note.date}>{note.date}</time></p>
     {note.placement === 'margin' && <blockquote>{note.anchor.exact}</blockquote>}
     {!annotationIsAttached(note, blocks, entries) && <p role="status" className="text-amber-800">Passage changed or removed. Highlight its new location, then choose Reattach; or move this annotation to Additions.</p>}
-    {note.text && <div className="whitespace-pre-wrap">{renderFormattedText(note.text, { allEntries: entries })}</div>}
+    {note.text && <div className="note-annotation-text whitespace-pre-wrap">{renderFormattedText(note.text, { allEntries: entries })}</div>}
     {note.images.map(image => <figure key={image.id}><img src={image.url} alt={image.alt || image.caption || 'Annotation image'} loading="lazy" />{image.caption && <figcaption>{image.caption}</figcaption>}</figure>)}
     <div className="note-annotation-actions">
       <button type="button" disabled={!!draft} onClick={() => open(note.placement, note)}>Edit</button>

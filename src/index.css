@@ -19,6 +19,9 @@
 .note-annotations-editor figcaption, .note-annotation-date { font-size: 13px; color: var(--page-muted); }
 .note-annotation-card { padding-block: 18px; border-top: 1px solid var(--page-rule); scroll-margin-block: 20px; overflow-wrap: anywhere; }
 .note-annotation-card p { margin-bottom: 12px; }
+.note-annotation-text { font-family: var(--font-display-serif); color: #735745; font-size: 16px; line-height: 1.75; }
+.note-annotation-date, .note-annotations-editor figcaption { font-family: var(--font-sans); }
+.note-annotation-date { color: #735745; }
 .note-annotation-card blockquote, .note-annotation-composer blockquote, .note-annotation-selection { padding-left: 12px; border-left: 2px solid #b89a84; margin-block: 12px; }
 .note-annotation-actions { margin-top: 16px; }
 .note-annotation-actions button { text-decoration: underline; text-underline-offset: 3px; }

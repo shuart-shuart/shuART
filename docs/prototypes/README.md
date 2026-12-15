@@ -16,6 +16,10 @@ the public entry renderer or add sample annotations to the archive.
 - All writing, dates and score imagery in these HTML specimens are illustrative.
   Changes to the editor specimen last only until it is reloaded.
 
+Annotation and addition prose uses the existing Source Serif 4 in muted warm
+brown (#735745); date labels and image captions retain sans serif styling.
+The original Note body remains in its existing typeface.
+
 ## Integrated editor
 
 Notes now have Content and Annotations tabs inside the existing entry editor.
