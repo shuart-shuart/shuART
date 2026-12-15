@@ -1,5 +1,94 @@
 @import "tailwindcss";
 
+/* Published Note annotations: same layout in the app and generated pages. */
+.annotated-note-entry { --annotation-colour: #735745; }
+.public-annotations-toggle { font: inherit; text-decoration: underline dotted; text-underline-offset: 4px; }
+.public-annotation-updated { font: 13px/1.5 var(--font-sans); color: var(--page-muted); }
+.public-note-text { font: 16px/1.8 var(--font-sans); }
+.public-note-lead { margin-bottom: 32px; }
+.public-note-lead .note-text-main { padding-bottom: 24px; border-bottom: 1px solid var(--page-rule); font: 20px/1.65 var(--font-display-serif); }
+.note-text-row { margin-bottom: 24px; min-width: 0; }
+.note-text-main { min-width: 0; }
+.note-text-main > .html-content > :first-child { margin-top: 0; }
+.note-text-main > .html-content > :last-child { margin-bottom: 0; }
+.note-passage { text-decoration: underline dotted #ae9d8f; text-underline-offset: 4px; }
+.public-annotation-reference { font: 12px/1 var(--font-sans); vertical-align: super; color: var(--annotation-colour); }
+.public-annotation-reference a { padding: 4px; text-decoration: none; }
+.public-annotation-margin { display: none; }
+.public-annotation-content { scroll-margin-block: 120px; outline-offset: 6px; }
+.public-annotation-content:focus { background: #f2ede6; outline: 6px solid #f2ede6; }
+.public-annotation-date { font: 12px/1.5 var(--font-sans); color: var(--annotation-colour); margin-bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+.public-annotation-date a { margin-left: auto; text-decoration: none; padding-inline: 6px; }
+.public-annotation-prose { font: 16px/1.7 var(--font-display-serif); color: var(--annotation-colour); overflow-wrap: anywhere; }
+.public-annotation-prose p { margin: 0 0 16px; }
+.public-annotation-prose [lang^="zh"] { font-family: var(--font-display-serif); }
+.public-annotation-prose :is(a, .font-editorial, [lang^="zh"]) { color: inherit; }
+.public-annotation-figure { margin-top: 16px; }
+.public-annotation-image { display: block; width: 100%; }
+.public-annotation-image img { display: block; max-width: 100%; width: auto; height: auto; max-height: 60vh; object-fit: contain; }
+.public-annotation-caption-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 8px; }
+.public-annotation-caption-row figcaption { font: 12px/1.5 var(--font-sans); color: var(--page-muted); }
+.public-annotation-pause { flex-shrink: 0; font: 12px/1.5 var(--font-sans); text-decoration: underline dotted; text-underline-offset: 3px; padding-block: 4px; }
+.public-annotation-gif-placeholder { padding: 40px 16px; background: #f0efea; font: 14px var(--font-sans); text-align: center; }
+.public-annotation-mobile { margin-top: 10px; }
+.public-annotation-mobile summary { color: var(--annotation-colour); font: 13px/1.5 var(--font-sans); padding-block: 8px; cursor: pointer; }
+.public-annotation-mobile .public-annotation-content { margin-block: 8px 20px; padding-left: 16px; border-left: 1px solid #c4b5a7; }
+.public-annotation-mobile .public-annotation-date { display: none; }
+.public-note-additions { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--page-rule); }
+.public-note-additions > h2 { font: 24px/1.3 var(--font-display-serif); margin-bottom: 28px; }
+.public-note-additions > article { margin-top: 32px; }
+.public-note-additions > article + article { border-top: 1px solid var(--page-rule); padding-top: 24px; }
+.public-annotation-detached-quote { border-left: 1px solid var(--page-rule); padding-left: 16px; margin-bottom: 16px; font: 14px/1.6 var(--font-sans); color: var(--page-muted); }
+.annotated-note-entry[data-notes-hidden] :is(.public-annotation-reference, .public-annotation-margin, .public-annotation-mobile, .public-note-additions, .public-annotation-updated) { display: none; }
+.annotated-note-entry[data-notes-hidden] .note-passage { text-decoration: none; }
+@media (min-width: 860px) {
+  .has-note-margins { max-width: 1080px; }
+  .has-note-margins .note-text-row { display: grid; grid-template-columns: minmax(0, 660px) minmax(180px, 225px); gap: 48px; align-items: start; }
+  .public-annotation-margin { display: block; font-size: 14px; }
+  .public-annotation-margin .public-annotation-content { border-top: 1px solid #d5cbc3; padding-top: 12px; margin-bottom: 24px; }
+  .public-annotation-margin .public-annotation-prose { font-size: 15px; }
+  .public-annotation-mobile { display: none; }
+  .has-note-margins .public-note-additions { max-width: min(660px, calc(100% - 273px)); }
+}
+@media (max-width: 767px) {
+  .public-note-text, .public-note-additions .public-annotation-prose { font-size: 17px; }
+}
+
+/* Note annotation editor; public annotations share the same serif and colour. */
+.note-editor-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--page-rule); }
+.note-editor-tabs button { padding: 12px 0; border-bottom: 2px solid transparent; font-family: var(--font-sans); }
+.note-editor-tabs [aria-selected="true"] { border-bottom-color: var(--page-text); }
+.note-annotations-editor { font-family: var(--font-sans); font-size: 14px; line-height: 1.6; }
+.note-annotation-toolbar { display: flex; gap: 16px; justify-content: space-between; flex-wrap: wrap; }
+.note-annotation-toolbar p { max-width: 45ch; }
+.note-annotation-toolbar button, .note-annotation-composer button { padding: 8px 12px; border: 1px solid var(--page-rule); }
+.note-annotation-toolbar > div, .note-annotation-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.note-annotation-columns { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 28px; margin-top: 28px; }
+.note-annotation-columns > * { min-width: 0; }
+.note-annotation-columns aside { border-left: 1px solid var(--page-rule); padding-left: 20px; }
+.note-annotation-preview { font-size: 16px; line-height: 1.7; user-select: text; }
+.note-annotation-preview ::selection { background: #dfcbbd; color: #242424; }
+.note-annotations-editor img { max-width: 100%; max-height: 260px; object-fit: contain; }
+.note-annotations-editor figure { margin-block: 16px; }
+.note-annotations-editor figcaption, .note-annotation-date { font-size: 13px; color: var(--page-muted); }
+.note-annotation-card { padding-block: 18px; border-top: 1px solid var(--page-rule); scroll-margin-block: 20px; overflow-wrap: anywhere; }
+.note-annotation-card p { margin-bottom: 12px; }
+.note-annotation-text { font-family: var(--font-display-serif); color: #735745; font-size: 16px; line-height: 1.75; }
+.note-annotation-date, .note-annotations-editor figcaption { font-family: var(--font-sans); }
+.note-annotation-date { color: #735745; }
+.note-annotation-card blockquote, .note-annotation-composer blockquote, .note-annotation-selection { padding-left: 12px; border-left: 2px solid #b89a84; margin-block: 12px; }
+.note-annotation-actions { margin-top: 16px; }
+.note-annotation-actions button { text-decoration: underline; text-underline-offset: 3px; }
+.note-annotations-editor button:disabled { opacity: .45; cursor: not-allowed; }
+.note-annotation-composer { border: 1px solid #b89a84; padding: 20px; margin-block: 22px; scroll-margin-block: 20px; }
+.note-annotation-composer h3 { font-family: var(--font-display-serif); font-size: 22px; }
+.note-annotation-composer label { display: block; margin-top: 14px; }
+.note-annotation-composer input:not([type="file"]) { display: block; width: 100%; padding: 8px; border: 1px solid var(--page-rule); }
+@media (max-width: 700px) {
+  .note-annotation-columns { grid-template-columns: minmax(0, 1fr); }
+  .note-annotation-columns aside { border-left: 0; border-top: 1px solid var(--page-rule); padding: 20px 0 0; }
+}
+
 @layer base {
   :root {
     --page-background: #FDFDFC;
@@ -708,3 +797,4 @@
  .index-group-label { position:absolute; right:calc(100% + 4px); top:12px; max-width:28px; text-align:right; font-size:10px; line-height:14px; margin:0; overflow-wrap:anywhere; }
 }
 @media(min-width:860px) and (max-width:1390px) { .index-group-label { width:28px; } }
+

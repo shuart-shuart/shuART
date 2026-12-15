@@ -94,3 +94,21 @@ preferences disable autoplay. Visitors can pause and navigate manually.
 
 
 Image previews are generated during the build. For local builds, install Python 3 and `python3 -m pip install Pillow==12.3.0`. Original media files are retained; generated previews live in `public/derived-media/`. GitHub Pages installs this dependency automatically.
+
+
+## Note annotations
+
+In a Note's entry editor, switch from **Content** to **Annotations**. Highlight
+finished text to add a margin annotation, or use **Add addition** without a
+selection. Each annotation has its own date, formatted text, and image/GIF
+uploads (the existing 2 MB limit applies). Add or cancel the inline composer
+before saving the whole entry, then publish through the existing GitHub workflow.
+
+On the public Note, annotations use serif text in warm brown. Margin notes sit
+beside their passages on wide screens and expand beneath them on phones; dated
+additions appear below the original writing. Images enlarge and GIFs have
+play/pause controls with reduced-motion support. A changed/deleted passage is
+flagged in the editor for reattachment; its annotation remains readable below
+the Note in the meantime. Annotation links use `?annotation=ID` and retain the
+entry's normal URL. Notes without annotations and other entry types keep their
+existing layouts.

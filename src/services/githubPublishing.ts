@@ -1,3 +1,4 @@
+import { annotationValidationError } from './annotations';
 import { canonicalizeEntryIds } from './entryIdentity';
 import legacyMediaUrls from '../data/legacyMediaUrls.json';
 import { summarizePublication } from './publishSummary';
@@ -66,6 +67,7 @@ export function validateArchive(value: unknown): asserts value is ArchiveBundle 
   const slugs = new Set<string>();
   for (const entry of bundle.entries) {
     if (!entry || typeof entry.id !== 'string' || !entry.id || typeof entry.slug !== 'string' || !entry.slug || typeof entry.title !== 'string' || typeof entry.shortDescription !== 'string' || typeof entry.fullText !== 'string' || !Array.isArray(entry.tagIds) || !Array.isArray(entry.subjects) || !Array.isArray(entry.relatedEntryIds) || !['published', 'draft'].includes(entry.status) || !['work','project','publication','note'].includes(entry.type) || ids.has(entry.id) || slugs.has(entry.slug)) throw new Error('Invalid archive entry or duplicate entry ID/slug.');
+    if (entry.annotations !== undefined) { const error = annotationValidationError(entry.annotations); if (error) throw new Error(error); }
     ids.add(entry.id); slugs.add(entry.slug);
   }
   if (bundle.tags.some(tag => !tag || typeof tag.id !== 'string' || typeof tag.label !== 'string') || new Set(bundle.tags.map(tag => tag.id)).size !== bundle.tags.length) throw new Error('Invalid or duplicate archive tags.');
@@ -179,3 +181,4 @@ export async function publishArchive(bundle: ArchiveBundle, expectedContentSha: 
     return { bundle:localBundle, contentSha:archiveBlob.sha, commitSha:commit.sha, changed:true, publicBundle: prepared.bundle };
   } finally { publishing = false; }
 }
+
