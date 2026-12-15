@@ -10,12 +10,9 @@ export function ContentBlocksSection({ m }: { m: EntryEditorModel }) {
   return (
     <>
       {/* Section 2: Ordered Content Blocks (Text, Galleries, Document Readers, Videos) */}
-      <div className="space-y-5 pt-4 border-t border-black/10">
+      <div className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/10 pb-2">
           <div>
-            <h3 className="font-mono-quiet text-xs uppercase tracking-wider text-black">
-              2. Ordered Content Blocks ({blocks.length})
-            </h3>
             <p className="text-[11px] text-black/60 font-sans">
               Each entry is composed of an ordered sequence of blocks: prose text, documentation galleries, interactive document readers (PDF & page spreads), and video embeds.
             </p>

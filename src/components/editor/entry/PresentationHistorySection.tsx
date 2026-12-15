@@ -18,7 +18,7 @@ export function PresentationHistorySection({ m }: { m: EntryEditorModel }) {
         {presentationHistory.length === 0 && <p className="text-xs text-black/40">No history records added yet.</p>}
         {presentationHistory.map((record, index) => (
           <fieldset key={record.id} className="border border-black/15 p-4 space-y-3">
-            <legend className="text-xs font-mono-quiet">History Record {index + 1}</legend>
+            <legend className="text-xs font-mono-quiet">History record {index + 1}</legend>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="block text-xs">The work was
                 <select aria-label={`History record ${index + 1} action`} value={record.action || 'presented'} onChange={e => handleUpdatePresentation(index, { action: e.target.value as PresentationRecord['action'] })} className="block w-full border border-black/20 p-2 mt-1 bg-white">

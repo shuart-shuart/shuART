@@ -74,6 +74,8 @@ export default function App() {
 
   // Editor Modal state
   const [isEntryEditorModalOpen, setIsEntryEditorModalOpen] = useState(false);
+  // Incremented by the entry editor's Save & publish; the publish bar reacts to it.
+  const [publishRequest, setPublishRequest] = useState(0);
   const [entryBeingEdited, setEntryBeingEdited] = useState<Entry | null>(null);
 
   // Initial Data Fetch
@@ -531,6 +533,7 @@ export default function App() {
               entries={entries}
               tags={tags}
               siteSettings={siteSettings}
+              publishRequest={publishRequest}
               onArchivePublished={(bundle) => {
                 setEntries(bundle.entries); setTags(bundle.tags); setSiteSettings(bundle.settings);
               }}
@@ -582,6 +585,7 @@ export default function App() {
           }}
           onSave={handleSaveEntry}
           onOpenEntry={handleEditEntry}
+          onPublishRequest={currentView === 'editor' ? () => setPublishRequest(count => count + 1) : undefined}
         />
       )}
       </Suspense>

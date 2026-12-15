@@ -13,7 +13,7 @@ export function TagCreateForm({ m }: { m: TagsSectionModel }) {
         <div className="p-6 border border-black bg-black/[0.02] space-y-4">
           <div className="flex justify-between items-baseline border-b border-black/10 pb-2">
             <h3 className="font-editorial text-lg text-black font-medium">
-              Create New Canonical Tag
+              Create New Subject
             </h3>
             <button
               onClick={() => setIsCreatingNew(false)}
@@ -39,7 +39,7 @@ export function TagCreateForm({ m }: { m: TagsSectionModel }) {
 
             <div className="space-y-1">
               <label className="block text-xs font-mono-quiet text-black/60">
-                Stable Tag ID (used in entries) *
+                Stable subject ID (used in entries) *
               </label>
               <input
                 type="text"
@@ -94,7 +94,7 @@ export function TagCreateForm({ m }: { m: TagsSectionModel }) {
               disabled={isProcessing || !newTagLabel.trim()}
               className="px-4 py-1.5 bg-black text-white text-xs font-mono-quiet hover:bg-black/85 disabled:opacity-50"
             >
-              Save Tag
+              Save Subject
             </button>
           </div>
         </div>

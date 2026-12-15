@@ -16,7 +16,7 @@ export function TagDetails({ m }: { m: TagsSectionModel }) {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-baseline gap-3 pb-4 border-b border-black/10">
               <div>
                 <div className="text-[10px] font-mono-quiet text-black/40 uppercase tracking-wider">
-                  Tag Details · ID: {activeTag.id}
+                  Subject details · ID: {activeTag.id}
                 </div>
                 <h3 className="font-editorial text-3xl text-black capitalize">
                   {activeTag.label}
@@ -34,7 +34,7 @@ export function TagDetails({ m }: { m: TagsSectionModel }) {
                   onClick={() => handleStartMerge(activeTag)}
                   className="px-3 py-1 border border-black/30 hover:border-black text-xs font-mono-quiet transition-colors"
                 >
-                  Merge Tag…
+                  Merge Subject…
                 </button>
               </div>
             </div>
@@ -43,7 +43,7 @@ export function TagDetails({ m }: { m: TagsSectionModel }) {
             {editingTagId === activeTag.id && (
               <div className="p-4 border border-black/20 bg-black/[0.02] space-y-4">
                 <div className="text-xs font-mono-quiet font-medium text-black">
-                  Edit Tag Display Label & Linked Note
+                  Edit Subject Name & Linked Note
                 </div>
 
                 <div className="space-y-1">
@@ -178,7 +178,7 @@ export function TagDetails({ m }: { m: TagsSectionModel }) {
                           onClick={() => handleRemoveTagFromEntry(e)}
                           disabled={isProcessing}
                           className="text-xs font-mono-quiet text-red-700 hover:underline"
-                          title="Remove tag from this entry"
+                          title="Remove subject from this entry"
                         >
                           Remove
                         </button>

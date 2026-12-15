@@ -6,6 +6,8 @@ import { PresentationHistorySection } from './editor/entry/PresentationHistorySe
 import { ContentBlocksSection } from './editor/entry/ContentBlocksSection';
 import { ConnectionsSection } from './editor/entry/ConnectionsSection';
 import { PublicationSection } from './editor/entry/PublicationSection';
+import { StatusControl } from './editor/entry/StatusControl';
+import { EditorSection, SectionJumpLinks } from './editor/entry/EditorSection';
 import { useEntryEditor } from './editor/entry/useEntryEditor';
 import { NoteAnnotationsEditor } from './editor/NoteAnnotationsEditor';
 
@@ -18,11 +20,13 @@ export interface EntryEditorModalProps {
   onOpenEntry: (entry: Entry) => void;
   onSave: (entry: Entry) => Promise<void> | void;
   onDelete?: (id: string) => Promise<void> | void;
+  /** When set, the footer offers Save & publish, which calls this after a successful save. */
+  onPublishRequest?: () => void;
 }
 
 export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
   const m = useEntryEditor(props);
-  const { isNew, targetId, title, slug, type, status, medium, shortDescription, blocks, annotations, setAnnotations, editorTab, setEditorTab, setAnnotationPending, isSaving, saveSuccessMsg, validationError, setValidationError, exportUnsavedEntry, handleFormSubmit, requestClose, dialogRef, isOpen, allEntries } = m;
+  const { credits, presentationHistory, selectedTagIds, relatedEntryIds, notesForArtist, submitForm, onPublishRequest, isNew, targetId, title, slug, type, status, medium, shortDescription, blocks, annotations, setAnnotations, editorTab, setEditorTab, setAnnotationPending, isSaving, saveSuccessMsg, validationError, setValidationError, exportUnsavedEntry, handleFormSubmit, requestClose, dialogRef, isOpen, allEntries } = m;
   if (!isOpen) return null;
 
   return (
@@ -79,12 +83,23 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
             <button type="button" id="note-annotations-tab" role="tab" aria-selected={editorTab === 'annotations'} aria-controls="note-annotations-panel" onClick={() => setEditorTab('annotations')}>Annotations ({annotations.length})</button>
           </div>}
           <div id="note-content-panel" role={type === 'note' ? 'tabpanel' : undefined} aria-labelledby={type === 'note' ? 'note-content-tab' : undefined} hidden={type === 'note' && editorTab !== 'content'} className="space-y-8">
-          <IdentitySection m={m} />
-          <CreditsSection m={m} />
-          <PresentationHistorySection m={m} />
-          <ContentBlocksSection m={m} />
-          <ConnectionsSection m={m} />
-          <PublicationSection m={m} />
+          <SectionJumpLinks />
+          <EditorSection id="entry-section-details" title="Details" summary={type}>
+            <IdentitySection m={m} />
+          </EditorSection>
+          <EditorSection id="entry-section-content" title="Content" summary={`${blocks.length} block${blocks.length === 1 ? '' : 's'}`}>
+            <ContentBlocksSection m={m} />
+          </EditorSection>
+          <EditorSection id="entry-section-credits" title="Credits & history" defaultOpen={false} summary={`${credits.length} credit${credits.length === 1 ? '' : 's'} · ${presentationHistory.length} record${presentationHistory.length === 1 ? '' : 's'}`}>
+            <CreditsSection m={m} />
+            <PresentationHistorySection m={m} />
+          </EditorSection>
+          <EditorSection id="entry-section-connections" title="Subjects & connections" summary={`${selectedTagIds.length} subject${selectedTagIds.length === 1 ? '' : 's'} · ${relatedEntryIds.length} connection${relatedEntryIds.length === 1 ? '' : 's'}`}>
+            <ConnectionsSection m={m} />
+          </EditorSection>
+          <EditorSection id="entry-section-notes" title="Review notes" defaultOpen={!!notesForArtist} summary={notesForArtist ? 'has notes' : 'private, optional'}>
+            <PublicationSection m={m} />
+          </EditorSection>
 
           </div>
           {type === 'note' && <div id="note-annotations-panel" role="tabpanel" aria-labelledby="note-annotations-tab" hidden={editorTab !== 'annotations'}>
@@ -98,36 +113,28 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
               <button type="button" onClick={exportUnsavedEntry} className="text-xs underline decoration-dotted">Export backup including unsaved entry</button>
             </div>}
             {saveSuccessMsg && <p role="status" className="text-xs text-emerald-700">Saved to your browser draft. Publish to GitHub to update the live site.</p>}
-          <div className="flex justify-between items-center">
-            <button
-              type="button"
-              onClick={requestClose}
-              disabled={isSaving}
-              className="text-xs font-mono-quiet text-black/50 hover:text-black hover:underline disabled:opacity-50"
-            >
-              Cancel
-            </button>
-
-            <div className="flex items-center gap-3">
-              {saveSuccessMsg && (
-                <span className="text-xs font-mono-quiet text-emerald-700 font-medium">
-                  ✓ Saved
-                </span>
-              )}
+          <div className="flex flex-wrap justify-between items-start gap-x-6 gap-y-3">
+            <StatusControl m={m} />
+            <div className="flex items-center gap-3 ml-auto">
+              <button type="button" onClick={requestClose} disabled={isSaving}
+                className="text-xs font-mono-quiet text-black/50 hover:text-black hover:underline disabled:opacity-50">Cancel</button>
+              {saveSuccessMsg && <span className="text-xs font-mono-quiet text-emerald-700 font-medium">✓ Saved</span>}
               <button
                 type="submit"
                 form="entry-editor-form"
+                title="Save to your browser draft (Ctrl/Cmd+S)"
                 disabled={isSaving || !!saveSuccessMsg}
-                className={`px-6 py-2 text-xs font-mono-quiet font-medium transition-colors ${
-                  saveSuccessMsg
-                    ? 'bg-emerald-700 text-white cursor-default'
-                    : isSaving
-                    ? 'bg-black/60 text-white cursor-wait'
-                    : 'bg-black text-white hover:bg-black/85'
+                className={`px-5 py-2 text-xs font-mono-quiet font-medium transition-colors ${
+                  saveSuccessMsg ? 'bg-emerald-700 text-white cursor-default' : isSaving ? 'bg-black/60 text-white cursor-wait' : onPublishRequest ? 'border border-black text-black hover:bg-black/5' : 'bg-black text-white hover:bg-black/85'
                 }`}
               >
-                {isSaving ? 'Saving…' : saveSuccessMsg ? 'Saved ✓' : isNew ? 'Create & Save Entry' : 'Save Changes'}
+                {isSaving ? 'Saving…' : saveSuccessMsg ? 'Saved ✓' : isNew ? 'Create & Save' : 'Save'}
               </button>
+              {onPublishRequest && !saveSuccessMsg && <button type="button" disabled={isSaving} onClick={() => submitForm(true)}
+                title="Save, then publish all pending changes to GitHub"
+                className="px-5 py-2 text-xs font-mono-quiet font-medium bg-black text-white hover:bg-black/85 disabled:opacity-50">
+                Save & publish
+              </button>}
             </div>
           </div>
           </div>

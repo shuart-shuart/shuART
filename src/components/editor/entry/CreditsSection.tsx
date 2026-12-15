@@ -9,7 +9,7 @@ export function CreditsSection({ m }: { m: EntryEditorModel }) {
   const { type, credits, handleAddCredit, handleUpdateCredit, handleRemoveCredit, handleMoveCredit, allEntries } = m;
   return (
     <>
-      <section className="space-y-4 pt-4 border-t border-black/10" aria-label="Additional Credits">
+      <section className="space-y-4" aria-label="Additional Credits">
         <div className="flex items-center justify-between gap-3">
           <h3 className="font-mono-quiet text-xs uppercase tracking-wider">Additional Credits</h3>
           <button type="button" onClick={handleAddCredit} className="border border-black/30 px-3 py-1 text-xs">+ Add Credit</button>

@@ -15,7 +15,7 @@ export function TagList({ m }: { m: TagsSectionModel }) {
           type="text"
           value={searchTag}
           onChange={(e) => setSearchTag(e.target.value)}
-          placeholder="Search tags by label or ID…"
+          placeholder="Search subjects by name or ID…"
           className="w-full border border-black/20 focus:border-black px-3.5 py-2 text-xs font-sans text-black focus:outline-none"
         />
 

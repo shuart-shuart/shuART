@@ -1,5 +1,5 @@
 import { documentDownloadUrl } from '../../DocumentDownload';
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Entry, EntryType, EntryStatus, ContentBlock, Tag, EntryCredit, PresentationRecord, NoteAnnotation } from '../../../types';
 import { findBacklinks, slugify } from '../../../services/wiki';
 import { getEntryBlocks, withoutLegacyBodyFields } from '../../../services/blockUtils';
@@ -13,7 +13,8 @@ import type { EntryEditorModalProps } from '../../EntryEditorModal';
 
 /** State and handlers for EntryEditorModal; its sections read what they need from the returned model. */
 export function useEntryEditor(props: EntryEditorModalProps) {
-  const { isOpen, entryToEdit, allEntries, tags: propTags, onClose, onOpenEntry, onSave, onDelete } = props;
+  const { isOpen, entryToEdit, allEntries, tags: propTags, onClose, onOpenEntry, onSave, onDelete, onPublishRequest } = props;
+  const publishAfterSave = useRef(false);
   const isNew = !entryToEdit;
 
   // Stable ID: strictly uses entryToEdit.id for existing entries, or generated ID for new entries
@@ -525,12 +526,14 @@ export function useEntryEditor(props: EntryEditorModalProps) {
 
     // Validate here so a blocked submit always produces an editor error.
     // Native validation alone can silently prevent onSubmit from running.
-    const invalidField = Array.from(e.currentTarget.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, textarea, select'))
-      .find(field => !field.validity.valid);
+    // form.elements also includes controls linked with form="…" (the schedule time in the footer).
+    const invalidField = (Array.from((e.currentTarget as HTMLFormElement).elements) as (HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement)[])
+      .find(field => 'validity' in field && ['INPUT', 'TEXTAREA', 'SELECT'].includes(field.tagName) && !field.validity.valid);
     if (invalidField) {
       const label = invalidField.closest('div')?.querySelector('label')?.textContent?.replace(/\s*\*\s*$/, '').trim()
         || invalidField.getAttribute('placeholder') || 'Required field';
       setValidationError(`${label}: ${invalidField.validationMessage}`);
+      invalidField.closest('details')?.setAttribute('open', ''); // unfold a collapsed section first
       invalidField.focus();
       return;
     }
@@ -579,6 +582,7 @@ export function useEntryEditor(props: EntryEditorModalProps) {
 
       // Perform write to storage
       await onSave(synced);
+      if (publishAfterSave.current) { publishAfterSave.current = false; onPublishRequest?.(); }
 
       // Show "Saved" confirmation only after a successful write
       setSaveSuccessMsg('Saved');
@@ -590,6 +594,7 @@ export function useEntryEditor(props: EntryEditorModalProps) {
       }, 750);
     } catch (err: any) {
       // Retain unsaved edits and display clear errors when saving fails
+      publishAfterSave.current = false;
       setIsSaving(false);
       setSaveSuccessMsg(null);
       setValidationError('Failed to save entry: ' + (err?.message || 'Storage error'));
@@ -603,7 +608,20 @@ export function useEntryEditor(props: EntryEditorModalProps) {
   });
   const requestClose = () => { if (isSaving) return; if (confirmDiscard()) onClose(); };
   const dialogRef = useDialogKeyboard(requestClose);
+  const submitForm = (publish: boolean) => {
+    publishAfterSave.current = publish && !!onPublishRequest;
+    const form = document.getElementById('entry-editor-form') as HTMLFormElement | null;
+    form?.requestSubmit();
+  };
+  useEffect(() => {
+    // Ctrl/Cmd+S saves the entry (instead of the browser's "Save page").
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 's') { event.preventDefault(); if (!isSaving && !saveSuccessMsg) submitForm(false); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  });
 
-  return { isNew, newEntryId, targetId, title, setTitle, titleZh, setTitleZh, titleZhLang, setTitleZhLang, slug, setSlug, hasManuallyEditedSlug, setHasManuallyEditedSlug, type, setType, status, setStatus, scheduleEnabled, setScheduleEnabled, publishAtInput, setPublishAtInput, date, setDate, datePlaceholder, setDatePlaceholder, medium, setMedium, dimensions, setDimensions, shortDescription, setShortDescription, credits, setCredits, presentationHistory, setPresentationHistory, isConfirmingDelete, setIsConfirmingDelete, isDeletingModal, setIsDeletingModal, modalDeleteError, setModalDeleteError, blocks, setBlocks, connectionThumbnail, setConnectionThumbnail, annotations, setAnnotations, editorTab, setEditorTab, annotationPending, setAnnotationPending, canonicalTags, setCanonicalTags, selectedTagIds, setSelectedTagIds, tagSearchQuery, setTagSearchQuery, newTagInput, setNewTagInput, associatedProjectIds, setAssociatedProjectIds, relatedEntryIds, setRelatedEntryIds, isDevelopingWork, setIsDevelopingWork, notesForArtist, setNotesForArtist, isSaving, setIsSaving, saveSuccessMsg, setSaveSuccessMsg, validationError, setValidationError, filterPickerQuery, setFilterPickerQuery, handleAddCredit, handleUpdateCredit, handleRemoveCredit, handleMoveCredit, handleAddPresentation, handleUpdatePresentation, handleRemovePresentation, handleMovePresentation, handleModalDelete, incomingLinks, handleTitleChange, handleAddBlock, handleUpdateBlock, handleMoveBlock, handleRemoveBlock, toggleSSCollection, toggleTagId, handleAddNewTag, toggleAssociatedProjectId, availableProjects, toggleRelatedEntry, availableEntriesForPicker, filteredCanonicalTags, buildCurrentEntry, exportUnsavedEntry, handleFormSubmit, confirmDiscard, requestClose, dialogRef, isOpen, entryToEdit, allEntries, propTags, onClose, onOpenEntry, onSave, onDelete };
+  return { submitForm, onPublishRequest, isNew, newEntryId, targetId, title, setTitle, titleZh, setTitleZh, titleZhLang, setTitleZhLang, slug, setSlug, hasManuallyEditedSlug, setHasManuallyEditedSlug, type, setType, status, setStatus, scheduleEnabled, setScheduleEnabled, publishAtInput, setPublishAtInput, date, setDate, datePlaceholder, setDatePlaceholder, medium, setMedium, dimensions, setDimensions, shortDescription, setShortDescription, credits, setCredits, presentationHistory, setPresentationHistory, isConfirmingDelete, setIsConfirmingDelete, isDeletingModal, setIsDeletingModal, modalDeleteError, setModalDeleteError, blocks, setBlocks, connectionThumbnail, setConnectionThumbnail, annotations, setAnnotations, editorTab, setEditorTab, annotationPending, setAnnotationPending, canonicalTags, setCanonicalTags, selectedTagIds, setSelectedTagIds, tagSearchQuery, setTagSearchQuery, newTagInput, setNewTagInput, associatedProjectIds, setAssociatedProjectIds, relatedEntryIds, setRelatedEntryIds, isDevelopingWork, setIsDevelopingWork, notesForArtist, setNotesForArtist, isSaving, setIsSaving, saveSuccessMsg, setSaveSuccessMsg, validationError, setValidationError, filterPickerQuery, setFilterPickerQuery, handleAddCredit, handleUpdateCredit, handleRemoveCredit, handleMoveCredit, handleAddPresentation, handleUpdatePresentation, handleRemovePresentation, handleMovePresentation, handleModalDelete, incomingLinks, handleTitleChange, handleAddBlock, handleUpdateBlock, handleMoveBlock, handleRemoveBlock, toggleSSCollection, toggleTagId, handleAddNewTag, toggleAssociatedProjectId, availableProjects, toggleRelatedEntry, availableEntriesForPicker, filteredCanonicalTags, buildCurrentEntry, exportUnsavedEntry, handleFormSubmit, confirmDiscard, requestClose, dialogRef, isOpen, entryToEdit, allEntries, propTags, onClose, onOpenEntry, onSave, onDelete };
 }
 export type EntryEditorModel = ReturnType<typeof useEntryEditor>;

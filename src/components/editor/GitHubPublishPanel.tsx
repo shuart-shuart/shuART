@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Entry, SiteSettings, Tag } from '../../types';
 import { ArchiveBundle, DRAFT_BASE_KEY, REPOSITORY, publishArchive, readRepositoryArchive, validateArchive } from '../../services/githubPublishing';
 import { MergeConflictError, type ConflictChoice, type ConflictResolutions, type MergeConflict } from '../../services/archiveMerge';
@@ -7,7 +7,11 @@ import { restoreMissingDrafts } from '../../services/restoreDrafts';
 import { canonicalizeEntryIds } from '../../services/entryIdentity';
 import { summarizePublication } from '../../services/publishSummary';
 
-interface Props { unsavedSettings: boolean; entries: Entry[]; tags: Tag[]; settings: SiteSettings; onPublished: (bundle: ArchiveBundle) => void; }
+interface Props {
+  unsavedSettings: boolean; entries: Entry[]; tags: Tag[]; settings: SiteSettings; onPublished: (bundle: ArchiveBundle) => void;
+  /** Increment to start a publish from elsewhere (the entry editor's Save & publish). */
+  publishRequest?: number;
+}
 
 const FIELD_NAMES: Record<string, string> = {
   title: 'Title', titleZh: 'Chinese title', shortDescription: 'Short description', blocks: 'Content', status: 'Status',
@@ -35,7 +39,7 @@ export function conflictPreview(value: unknown): string {
   return text ? (text.length > 280 ? text.slice(0, 280) + '…' : text) : Array.isArray(value) ? `(${value.length} items)` : '(changed settings)';
 }
 
-export const GitHubPublishPanel: React.FC<Props> = ({entries, tags, settings, onPublished, unsavedSettings}) => {
+export const GitHubPublishPanel: React.FC<Props> = ({entries, tags, settings, onPublished, unsavedSettings, publishRequest = 0}) => {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [commit, setCommit] = useState('');
@@ -127,17 +131,51 @@ export const GitHubPublishPanel: React.FC<Props> = ({entries, tags, settings, on
       await replaceDraft(legacyDraft, 'Previous browser draft recovered. Review it, then Publish to GitHub.');
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Could not recover the previous browser draft.'); }
   }
+  // Save & publish from the entry editor: runs once the saved draft has reached these props.
+  const handledRequest = useRef(publishRequest);
+  useEffect(() => {
+    if (publishRequest === handledRequest.current) return;
+    handledRequest.current = publishRequest;
+    if (!busy) publish();
+  });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (event: PointerEvent) => { if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false); };
+    const esc = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false); };
+    document.addEventListener('pointerdown', close); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc); };
+  }, [menuOpen]);
+  const statusTone = unsavedSettings ? 'bg-amber-500' : changed ? 'bg-sky-600' : deploymentPending ? 'bg-emerald-500 animate-pulse' : 'bg-emerald-600';
   const setAll = (choice: ConflictChoice) => setChoices(Object.fromEntries((conflicts || []).map(c => [c.key, choice])));
 
   return (
-    <section className="my-6 p-5 border border-black/20 space-y-3">
+    <section className="my-5 space-y-3">
       {busy && <div role="dialog" aria-modal="true" aria-label="GitHub publishing in progress" className="fixed inset-0 z-[100] bg-white/95 flex items-center justify-center"><p className="font-editorial text-xl">{message}</p></div>}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div><h2 className="font-editorial text-xl">GitHub publishing</h2><p className="text-xs text-black/60">Save edits to your draft first, then publish them together.</p></div>
-        <button onClick={() => publish()} disabled={busy || unsavedSettings} className="px-4 py-2 bg-black text-white text-xs disabled:opacity-50">{busy ? 'Working…' : 'Publish to GitHub'}</button>
+      <div className="sticky top-0 z-30 -mx-2 px-2 py-2 bg-white/95 backdrop-blur border-y border-black/15 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0 flex items-center gap-2 text-xs">
+          <span className={`inline-block w-2 h-2 rounded-full shrink-0 ${statusTone}`} aria-hidden="true" />
+          <span role="status" className="font-medium">{draftStatus}</span>
+          {commit && <a href={`https://github.com/${REPOSITORY}/commit/${commit}`} target="_blank" rel="noopener noreferrer" className="text-black/60 underline decoration-dotted">commit</a>}
+        </div>
+        <div className="flex items-center gap-2">
+          <div ref={menuRef} className="relative">
+            <button type="button" aria-haspopup="true" aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)} className="px-3 py-2 text-xs border border-black/20 hover:border-black">Backups & options ▾</button>
+            {menuOpen && <div role="menu" className="absolute right-0 mt-1 w-80 max-w-[90vw] bg-white border border-black/20 shadow-lg z-40 p-3 space-y-2 text-xs">
+              <button role="menuitem" disabled={busy} onClick={() => { setMenuOpen(false); const draft = getDraftArchive(); exportArchiveAsJSON(draft.entries, draft.settings); }} className="block w-full text-left py-1 hover:underline">Download backup</button>
+              <button role="menuitem" disabled={busy || unsavedSettings} onClick={() => { setMenuOpen(false); restoreInput.current?.click(); }} className="block w-full text-left py-1 hover:underline">Restore from backup…</button>
+              <button role="menuitem" disabled={busy || unsavedSettings} onClick={() => { setMenuOpen(false); reload(); }} className="block w-full text-left py-1 hover:underline">Discard draft and reload from GitHub</button>
+              {legacyDraft && <button role="menuitem" disabled={busy || unsavedSettings} onClick={() => { setMenuOpen(false); recoverLegacy(); }} className="block w-full text-left py-1 hover:underline">Recover previous editor’s browser draft</button>}
+              <a role="menuitem" href={`https://github.com/${REPOSITORY}/actions`} target="_blank" rel="noopener noreferrer" className="block py-1 hover:underline">Deployment status ↗</a>
+              <p className="pt-2 border-t border-black/10 text-black/60 leading-relaxed">Only Published and Scheduled entries go to GitHub. Drafts and review notes stay in this browser and your backups. The repository is public. Images and PDFs: 2 MB each; link videos externally.</p>
+            </div>}
+          </div>
+          <button onClick={() => publish()} disabled={busy || unsavedSettings} className="px-4 py-2 bg-black text-white text-xs disabled:opacity-50">{busy ? 'Working…' : 'Publish to GitHub'}</button>
+        </div>
       </div>
-      <p role="status" className="text-xs font-medium">{draftStatus}</p>
-      <p className="text-xs text-black/60">Only entries marked Published or Scheduled are committed to GitHub. Draft entries and review notes stay in this browser and your downloaded backups. The repository is public, so publish only content you intend to share. Uploaded images and PDFs are added to public/media when you publish. Limit each file to 2 MB; link videos externally.</p>
+      <input ref={restoreInput} type="file" accept=".json,application/json" onChange={readBackup} className="hidden" aria-label="Choose a backup file to restore" />
+      {message && <p role="status" className="text-sm">{message}</p>}
 
       {conflicts && <div className="border border-amber-600/40 bg-amber-50/40 p-4 space-y-4" aria-label="Choose versions to keep">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -170,16 +208,6 @@ export const GitHubPublishPanel: React.FC<Props> = ({entries, tags, settings, on
         </div>
       </div>}
 
-      <div className="flex flex-wrap gap-4 text-xs">
-        <button disabled={busy} onClick={() => { const draft = getDraftArchive(); exportArchiveAsJSON(draft.entries, draft.settings); }} className="underline decoration-dotted">Download backup</button>
-        <button disabled={busy || unsavedSettings} onClick={() => restoreInput.current?.click()} className="underline decoration-dotted">Restore from backup…</button>
-        <input ref={restoreInput} type="file" accept=".json,application/json" onChange={readBackup} className="hidden" aria-label="Choose a backup file to restore" />
-        <button disabled={busy || unsavedSettings} onClick={reload} className="underline decoration-dotted">Discard draft and reload from GitHub</button>
-        {legacyDraft && <button disabled={busy || unsavedSettings} onClick={recoverLegacy} className="underline decoration-dotted">Recover previous editor’s browser draft</button>}
-        <a href={`https://github.com/${REPOSITORY}/actions`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">Deployment status</a>
-      </div>
-      {message && <p role="status" className="text-sm">{message}</p>}
-      {commit && <a href={`https://github.com/${REPOSITORY}/commit/${commit}`} target="_blank" rel="noopener noreferrer" className="text-xs underline decoration-dotted">View GitHub commit</a>}
     </section>
   );
 };
