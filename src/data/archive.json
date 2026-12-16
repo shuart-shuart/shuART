@@ -775,7 +775,7 @@
           "images": [
             {
               "id": "collected-on-paper-banner",
-              "url": "https://www.objectifs.com.sg/wp-content/uploads/2025/04/Banner-1024x576.jpg",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/collected-on-paper-banner.jpg",
               "alt": "collected on paper — Occasion #1: Time Capsules programme banner",
               "caption": "",
               "credit": ""
@@ -811,7 +811,7 @@
       "images": [
         {
           "id": "collected-on-paper-banner",
-          "url": "https://www.objectifs.com.sg/wp-content/uploads/2025/04/Banner-1024x576.jpg",
+          "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/collected-on-paper-banner.jpg",
           "alt": "collected on paper — Occasion #1: Time Capsules programme banner",
           "caption": "",
           "credit": ""
