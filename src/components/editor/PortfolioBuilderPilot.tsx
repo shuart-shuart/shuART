@@ -214,6 +214,7 @@ export function PortfolioBuilderPilot() {
       (o) =>
         o.confirmed &&
         o.title.trim() &&
+        (!o.catalogueId || !saleFields.edition || o.edition.trim()) &&
         o.availability !== 'unconfirmed' &&
         (!saleFields.price || o.availability === 'nfs' || o.price.trim()),
     );
