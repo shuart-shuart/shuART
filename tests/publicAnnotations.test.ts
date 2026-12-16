@@ -38,7 +38,7 @@ test('markers selected within an existing hyperlink are rendered after the link'
 
 test('public rendering includes accessible mobile notes, dates, GIF controls and ordered additions in static HTML', () => {
   const output = render(entry);
-  for (const text of ['has-note-margins', 'data-note-reference="my-margin"', 'data-mobile-note="my-margin"', 'annotation-my-margin-mobile', '15.12.2026', '16.12.2026', 'A dated addition', 'Play loop', 'GIF paused', 'public-annotation-prose', 'Hide annotations']) assert.ok(output.includes(text), text);
+  for (const text of ['has-note-margins', 'data-note-reference="my-margin"', 'data-mobile-note="my-margin"', 'annotation-my-margin-mobile', '15 Dec 2026', '16 Dec 2026', 'A dated addition', 'Play loop', 'GIF paused', 'public-annotation-prose', 'Hide annotations']) assert.ok(output.includes(text), text);
   assert.ok(output.indexOf('A later paragraph.') < output.indexOf('A dated addition'));
   assert.ok(!output.includes('src="https://example.org/loop.gif"'), 'SSR must not autoplay a GIF without a still preview');
 });

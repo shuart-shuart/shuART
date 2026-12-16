@@ -4,7 +4,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import type { EntryImage, ImageGalleryBlock } from '../types';
 import { formattedTextToPlainText, renderFormattedText } from '../services/formatting';
 
-export function GallerySlideshow({block, onOpen, isLightboxOpen = false}: {block:ImageGalleryBlock;onOpen:(image:EntryImage)=>void;isLightboxOpen?:boolean}) {
+export function GallerySlideshow({block, entryTitle, onOpen, isLightboxOpen = false}: {block:ImageGalleryBlock;entryTitle?:string;onOpen:(image:EntryImage)=>void;isLightboxOpen?:boolean}) {
   const root = useRef<HTMLDivElement>(null);
   const firstImage = block.images[0];
   const firstSource = firstImage ? imageSource(firstImage.url) : undefined;
@@ -69,7 +69,7 @@ export function GallerySlideshow({block, onOpen, isLightboxOpen = false}: {block
           if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){swiped.current=true;change(dx<0?1:-1);}}}
         onClick={()=>{if(swiped.current){swiped.current=false;return;}onOpen(image);}} aria-label={`Enlarge image ${index%count+1} of ${count}`}>
         <span className="absolute inset-0 flex items-center justify-center">
-          <ArtworkImage loading="lazy" src={image.url} alt={formattedTextToPlainText(image.alt || image.caption) || 'Artwork image'}
+          <ArtworkImage loading="lazy" src={image.url} alt={formattedTextToPlainText(image.alt || image.caption || `${entryTitle || block.title || 'Archive'} — documentation image ${index % count + 1}`)}
             className={`w-auto h-auto max-w-full max-h-full object-contain${block.showOutline ? ' border border-black/20' : ''}`} />
         </span>
       </button>
@@ -95,3 +95,4 @@ export function GallerySlideshow({block, onOpen, isLightboxOpen = false}: {block
     </div>}
   </div>;
 }
+

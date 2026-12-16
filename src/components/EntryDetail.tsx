@@ -189,7 +189,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
         {/* Specific editorial warnings / context */}
         {entry.isDevelopingWork && (
           <div className="py-2.5 px-3.5 border-l-2 border-black/30 bg-black/[0.02] text-xs font-mono-quiet text-[#c18f32]">
-            [developing study / working fragment]
+            [study / fragment]
           </div>
         )}
 
@@ -252,7 +252,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
                     {renderWikiText(block.title)}
                   </h4>
                 )}
-                {block.layout === 'carousel' ? <GallerySlideshow block={block} onOpen={setActiveLightboxImage} isLightboxOpen={!!activeLightboxImage} /> : (
+                {block.layout === 'carousel' ? <GallerySlideshow block={block} entryTitle={entry.title} onOpen={setActiveLightboxImage} isLightboxOpen={!!activeLightboxImage} /> : (
                 <div className={block.layout === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 gap-6' : 'space-y-8'}>
                   {block.images.map((img, idx) => (
                     <figure key={img.id || idx} className="space-y-2">
@@ -269,10 +269,10 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
                           loading="lazy"
                         />
                       </button>
-                      {(img.caption || img.credit || img.alt) && (
+                      {(img.caption || img.credit) && (
                         <figcaption className="gallery-caption mx-auto text-center text-xs font-mono-quiet text-black pt-1">
-                          {(img.caption || img.alt) && <span>{renderWikiText(img.caption || img.alt || '')}</span>}
-                          {(img.caption || img.alt) && img.credit && <span aria-hidden="true"> · </span>}
+                          {img.caption && <span>{renderWikiText(img.caption || '')}</span>}
+                          {img.caption && img.credit && <span aria-hidden="true"> · </span>}
                           {img.credit && <span>Photo: {renderWikiText(img.credit)}</span>}
                         </figcaption>
                       )}
@@ -394,5 +394,6 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
     </article>
   );
 };
+
 
 

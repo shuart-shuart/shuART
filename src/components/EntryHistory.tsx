@@ -31,13 +31,13 @@ export function EntryHistory({ entry, allEntries, onSelectEntry }: {
     {credits.length > 0 && <section aria-label="Credits">
       <dl className="space-y-3 reference-copy">
         {credits.map(credit => <div key={credit.id} className="grid sm:grid-cols-[10rem_1fr] gap-1 sm:gap-4">
-          <dt className="font-mono-quiet reference-label text-black/65 capitalize">{formatted(credit.role === 'custom' ? credit.customRole || 'Contributor' : credit.role)}</dt>
+          <dt className="font-mono-quiet reference-label text-black/65">{formatted(credit.role === 'custom' ? credit.customRole || 'Contributor' : credit.role.replace(/^./, letter => letter.toUpperCase()))}</dt>
           <dd className="whitespace-pre-line">{linkedText(credit.name, credit.link)}</dd>
         </div>)}
       </dl>
     </section>}
     {records.length > 0 && <section aria-label="Provenance / Presentation History" className="reference-copy text-black/75">
-      <p className="mb-3"><span className="font-editorial italic">{formatted(entry.title)}</span>{' was:'}</p>
+      <p className="mb-3"><span className="font-editorial italic">{formatted(entry.id === 'linmo-sketches' ? `临摹 – 序 ${entry.title}` : entry.title)}</span>{' was:'}</p>
       <ul className="space-y-2.5">
         {records.flatMap(record => {
           const event = record.title.trim() || record.venue.trim();
@@ -73,3 +73,4 @@ export function EntryHistory({ entry, allEntries, onSelectEntry }: {
     </section>}
   </>;
 }
+
