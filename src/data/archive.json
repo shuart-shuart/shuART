@@ -292,7 +292,7 @@
           "id": "rm2026-after-notation-gallery",
           "type": "image_gallery",
           "title": "Installation views",
-          "layout": "stacked",
+          "layout": "carousel",
           "images": [
             {
               "id": "rm2026-after-notation-9016",
@@ -350,7 +350,9 @@
               "alt": "after notation: copies, notes and traces — RM Gallery, Auckland, 2026",
               "credit": ""
             }
-          ]
+          ],
+          "autoPlay": true,
+          "intervalSeconds": 3
         },
         {
           "id": "block-mx26t3n4-daw7",
@@ -403,7 +405,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-11-28T04:41:44.440Z",
-      "updatedAt": "2026-12-16T03:00:00.000Z"
+      "updatedAt": "2026-12-16T04:08:30.747Z"
     },
     {
       "id": "process-roving-ideas",
