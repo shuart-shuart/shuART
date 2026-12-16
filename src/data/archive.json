@@ -5577,19 +5577,41 @@
             {
               "id": "e75cf080-27d5-44d0-82a9-c08da780bcb0",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/274f79753cef572db1bfc7b08747e1d608f3dca90c9f464e435afa17979ce2e6.jpg",
-              "caption": "",
-              "alt": "",
+              "caption": "Installation view at RM Gallery, Auckland (2026)",
+              "alt": "141%: copies towards the original 大地回春·春回大地",
               "credit": ""
             },
             {
               "id": "a29b46b3-e1ee-443d-84f5-8f56ecc7ffef",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/4c72a783af0378ba53391d79076f6304f3f75cb129d66e29294973c8a333e02c.jpg",
-              "caption": "",
-              "alt": "",
+              "caption": "Installation view at RM Gallery, Auckland (2026)",
+              "alt": "141%: copies towards the original 大地回春·春回大地",
+              "credit": ""
+            },
+            {
+              "id": "2714922a-bd82-4cbe-bee2-bdac65df3513",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/c1c5581576264cc58f204582ac43ef36f74bae4db7d57d52c5187cf258abc253.jpg",
+              "caption": "Installation view at RM Gallery, Auckland (2026)",
+              "alt": "141%: copies towards the original 大地回春·春回大地",
+              "credit": ""
+            },
+            {
+              "id": "4e51528a-3e0d-40c3-9546-441f63ab2369",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/b981c78812b417a35cdf1edf4b5cd38efd36d362612a703b48839949f3591208.jpg",
+              "caption": "Installation view at RM Gallery, Auckland (2026)",
+              "alt": "141%: copies towards the original 大地回春·春回大地",
+              "credit": ""
+            },
+            {
+              "id": "19bd825c-af7a-4cdf-bb03-da7ff17be8f4",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/c188b8c52d0ab57f5c124bc4ccb26567ae9881b0421a7a2145674cfdf83048b8.jpg",
+              "caption": "Installation view at RM Gallery, Auckland (2026)",
+              "alt": "141%: copies towards the original 大地回春·春回大地",
               "credit": ""
             }
           ],
-          "layout": "stacked"
+          "layout": "carousel",
+          "autoPlay": true
         },
         {
           "id": "141-percent-copies-towards-the-original-text",
@@ -5616,35 +5638,6 @@
             }
           ],
           "layout": "stacked"
-        },
-        {
-          "id": "rm2026-141-percent-gallery",
-          "type": "image_gallery",
-          "title": "RM Gallery, Auckland (2026)",
-          "layout": "stacked",
-          "images": [
-            {
-              "id": "rm2026-141-percent-9033",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/rm2026-9033.jpg",
-              "caption": "",
-              "alt": "141%: copies towards the original — RM Gallery, Auckland, 2026",
-              "credit": ""
-            },
-            {
-              "id": "rm2026-141-percent-0351",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/rm2026-0351.jpg",
-              "caption": "",
-              "alt": "141%: copies towards the original — RM Gallery, Auckland, 2026",
-              "credit": ""
-            },
-            {
-              "id": "rm2026-141-percent-9034",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/rm2026-9034.jpg",
-              "caption": "",
-              "alt": "141%: copies towards the original — RM Gallery, Auckland, 2026",
-              "credit": ""
-            }
-          ]
         }
       ],
       "tagIds": [
@@ -5667,7 +5660,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-11-29T11:41:35.930254Z",
-      "updatedAt": "2026-12-16T02:36:00.000Z"
+      "updatedAt": "2026-12-16T04:16:23.200Z"
     },
     {
       "id": "128-views",
