@@ -172,6 +172,8 @@ export type SaleObject = {
   price: string;
   availability: 'unconfirmed' | 'available' | 'reserved' | 'sold' | 'nfs';
   confirmed: boolean;
+  catalogueId?: string;
+  imageId?: string;
 };
 export type SaleFields = { size: boolean; edition: boolean; price: boolean; availability: boolean };
 export const SALE_FIELDS = [
@@ -199,7 +201,7 @@ export function saleText(o: SaleObject, f: SaleFields) {
     .filter(Boolean)
     .join('\n');
 }
-export function parseSaleCSV(t: string, archive: Entry[]): SaleObject[] {
+export function csvRows(t: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [],
     cell = '',
@@ -225,6 +227,10 @@ export function parseSaleCSV(t: string, archive: Entry[]): SaleObject[] {
   if (quoted) throw Error('Unclosed quotation in CSV.');
   row.push(cell);
   if (row.some((v) => v.trim())) rows.push(row);
+  return rows;
+}
+export function parseSaleCSV(t: string, archive: Entry[]): SaleObject[] {
+  const rows = csvRows(t);
   const header = (rows.shift() || []).map((v) =>
     v
       .replace(/^\uFEFF/, '')
