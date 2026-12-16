@@ -20,9 +20,9 @@ test('long annotations move other margin notes down without changing prose posit
   assert.equal(placeMarginNotes([]).height, 0);
 });
 
-test('dates use zero-padded day.month.year independently of locale or timezone', () => {
-  assert.equal(formatAnnotationDate('2026-12-15'), '15.12.2026');
-  assert.equal(formatAnnotationDate('2026-01-02'), '02.01.2026');
+test('dates use day and short month independently of locale or timezone', () => {
+  assert.equal(formatAnnotationDate('2026-12-15'), '15 Dec 2026');
+  assert.equal(formatAnnotationDate('2026-01-02'), '2 Jan 2026');
   assert.equal(formatAnnotationDate('2026'), '2026');
 });
 
@@ -36,6 +36,6 @@ test('desktop notes share an independent rail; mobile disclosures stay under the
   assert.ok(!html.includes('public-annotation-margin'));
   assert.ok(html.indexOf('Second paragraph.') < html.indexOf('class="public-note-rail"'));
   assert.ok(html.includes('data-mobile-note="one"'));
-  assert.ok(html.includes('15.12.2026'));
+  assert.ok(html.includes('15 Dec 2026'));
   assert.match(html, /datetime="2026-12-15"/i);
 });

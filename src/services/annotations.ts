@@ -4,9 +4,12 @@ import { htmlContentToText, sanitizeContentHtml } from './htmlContent';
 
 export const normalizeAnnotationText = (text: string) => text.replace(/\s+/g, ' ').trim();
 
-/** Keep stored ISO dates machine-readable; use day.month.year in labels. */
+/** Keep stored ISO dates machine-readable; use day–month order in labels. */
 export function formatAnnotationDate(date: string): string {
-  return date.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3.$2.$1');
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!match) return date;
+  const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(match[2]) - 1];
+  return month ? `${Number(match[3])} ${month} ${match[1]}` : date;
 }
 
 export function annotationPreviewHtml(block: ContentBlock, entries: Entry[] = []): string {
@@ -72,4 +75,5 @@ export function annotationValidationError(notes: NoteAnnotation[]): string | nul
 export function localCalendarDate(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
+
 
