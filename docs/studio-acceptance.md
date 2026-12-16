@@ -1,29 +1,34 @@
-# Studio draft acceptance
+# Art Career studio acceptance
 
-## Data boundaries
+## Boundaries
 
-Inventory reads Catalogue from an Excel workbook or CSV. The parser excludes historical retail, buyers, transaction rows and source notes. Only Artwork rows are eligible for physical records. An edition specification never creates a physical object. Verify the selected image, object and pricing separately. Review reference matches before using them.
+The editor checks repository push permission. Its client code is public. Never embed records, credentials or private images in source, Vite variables, public assets or tests. The archive publication check and referenced-media copy remain in place. Pages upload and deployment require main and exclude pull requests. The build workflow does not run browser acceptance.
 
-Open Inventory first. The shared session lives outside the editor archive. It holds object records, private reference URLs, movement entries and application drafts. Closing or reloading loses unsaved changes. Portfolio and certificate forms reset on leaving their tabs. Clearing Sales only clears that selection. Clear studio session from Inventory to reset all modules. This cannot remove Google files, browser downloads or previous portfolio history.
+Open Inventory first. Use one unchanged Catalogue workbook or UTF-8 CSV. The editor reads the file locally or imports the selected Excel file through drive.file. Pasting a link does not grant access. Picker needs a restricted browser key for the OAuth project and allowed origin. Keep all secrets out of links and exports. Google scripts run in the editor context once loaded. Use a trusted browser profile.
 
-The master remains read-only. Private changes JSON allows resuming objects and movements with the identical source file. It is unencrypted and includes commercial fields. Keep it outside the repository. Verification is intentionally reset on restore. Export image amendments separately. Movement dates, references and sale amounts are supplied by the operator. Returning from consignment requires a consigned object. No automatic master replacement, stock deduction or certificate issuance occurs.
+- Only Artwork rows support physical objects. A catalogue specification never creates stock. Enter Unique, 1/3, AP 1, PP 1 or HC 1 for a specific object. Use a positive amount such as SGD 100. Check that the number matches the real production record. Free-form source edition limits are not parsed.
+- Select and visually verify the public reference in Inventory. Only published references go to Slides. The optional private photo is a temporary browser URL used locally for certificates. Never upload private media to the website for use in Slides.
+- Application exports may send selected descriptive catalogue fields to Google. Check them before generating. Catalogue selections bypass automatic browser history. Manually downloaded configurations contain IDs and custom text. Sales confirmation is separate. Legacy manual Sales entries do not create inventory objects.
+- Consignments include the consignee, catalogue and object IDs, artwork, year, medium, size, designation and verified retail only. Check the recipient and currency manually. Never send amendment or movement exports as consignment lists.
+- Tabs retain forms. Clearing Sales clears that selection only. Clearing the studio, replacing an existing master or closing the editor loses session work. Download private changes first. Resume requires identical source bytes and resets verification. Save public image amendments separately. Private changes, PDFs and CSVs are unencrypted. Keep them outside the repository. Clearing the studio cannot erase downloaded files, Drive files, browser history or saved application history.
+- A5 certificates require a verified object, its image and specifications. Confirm after checking both sides. Download the unsigned draft and print at 100%. The PDF uses 300 dpi raster pages with browser fonts. Check Chinese glyphs on the intended device. No issued status or issuance record is created.
+- Open Calls is disconnected from the editor. The older isolated fixture exercises only mocked tracker operations.
 
-Inventory photo uploads are browser object URLs for review and certificate printing only. Public image selection is separate. Native Slides uses published archive images. Choose a public image in Inventory to make a series member selectable for an application. A private photo must never be made public for this workflow. Only persist application configuration on a trusted device.
+## Private persistence design (pending approval)
 
-## Open Calls
+The existing master file ID remains authoritative. Do not create, replace or duplicate a workbook. Read the ID, revision/version and content digest consistently before edits. Bind every proposed field change to the base revision, stable object ID, expected old value and unique operation ID. Show a private diff for explicit approval. Keep a local uncommitted patch until verified.
 
-Read Open Calls from a connected spreadsheet or a local CSV. A local file cannot be saved back. Applications keeps one in-memory draft per call, provides a checklist, and copies existing ideas into editable proposal text. Use the shortlist in Portfolio Maker, generate an application deck, return to Applications, attach the latest link and save explicitly. There is no submission action.
+Before any write, re-read remote state and compare the base. A mismatch blocks saving. Show base, local and remote values, retain edits, require per-field decisions and revalidation, then preview the rebased patch. Require atomic conditional writes against the approved revision. A client-side preflight alone cannot prevent races. If the target format or API cannot guarantee this or preserve other workbook content, remain read-only and use reviewed amendments. Re-read after success or timeout and reconcile operation IDs before retry. Never change permissions. Test concurrent edits, expiry, partial failure and ambiguous completion on synthetic data before enabling writes.
 
-Each confirmed save appends a snapshot to a Studio Applications tab in the connected spreadsheet. This creates the tab when absent and writes a named range as a revision marker. All spreadsheet readers can read saved versions. Original columns are never edited. A matching call name and deadline locate the stored application ID. Duplicate keys and changed source rows block saving. Renaming or rescheduling a call requires reconciliation with its prior key. An unrelated change to source notes between the last read and save cannot be ruled out. Confirm saved versions after a network interruption.
+## Formatted catalogue plan
 
-## Test before merging
+Use a separate allowlist of explicitly selected descriptive fields and approved images. Keep price, status, location, condition, movements, buyer data, internal links and notes out by default. Preview page numbers and overflow before local PDF export. Test long bilingual titles, missing photos and private markers. No workbook writes.
 
-The app requests drive.file. Pasting a URL does not grant access. Live testing needs an account that has already granted this app access to the selected files and enabled Sheets, Slides and Drive APIs. Where access is unavailable use local file inputs. Use the optional Picker flow for ungranted files. Do not broaden sharing.
+## Acceptance checklist
 
-Run type checks, the test suite and production build. With Vite on port 3000, run tests/studio_browser.py and tests/portfolio_browser.py using Playwright. The studio fixture uses synthetic data, intercepts Google calls and prints to a real Chromium PDF when QA_PDF is set. Test live consent, account switching, simultaneous tracker saves, revocation, download fidelity, mixed-script typography and physical print dimensions independently in a private test environment. Never commit private fixtures or generated documents.
-
-## File selection and application versions
-
-For a file the OAuth app cannot already open, configure Google Picker in the same project as the OAuth client. Use a restricted browser key with the correct allowed origin and Picker API enabled. The optional browser key entered under Inventory is held in memory until the studio session is cleared or reloaded. Never place a credential in the repository, a URL or a session export. Choose a specific Excel master, image or native tracker. The existing access scope remains unchanged.
-
-Studio Applications keeps its version metadata and proposal snapshot in columns A–C. Hiding columns is only a display setting. Spreadsheet readers can read all of them. Columns D–K display the saved call, deadline, status, open tasks, selected IDs, links, application ID and time. Each save rereads the new revision before reporting success. Do not sort the raw version history or edit its key fields. A missing or unexpected header blocks writes. If a save is uncertain, check the latest revision before retrying.
+- [ ] Run npm ci, npm run lint, npm test and npm run build. Check archive and media diffs against current main before integration.
+- [ ] With Vite on port 3000, Python Playwright, Chromium and PyMuPDF, run tests/editor_browser.py, tests/portfolio_browser.py and tests/studio_browser.py separately. Optional QA_PDF saves the synthetic A5 sample outside Git. OAuth, GitHub, Drive, Sheets and Slides are intercepted. The Portfolio PDF response is simulated.
+- [ ] In the intended browser, use only synthetic records. Test grant, cancel, blocked popup, revocation, Picker and read-only Excel access. Check no permission or source changes.
+- [ ] Compare genuine editable Application and Sales Slides and Drive PDFs with preview. Check public image retrieval, unavailable images, mixed scripts, page count, revisions, stale PDF blocking and retry. Inspect storage, URLs and outgoing requests.
+- [ ] Verify physical print size, duplex alignment, signature clearance and draft markings. Reopen the consignment CSV in the intended spreadsheet software. Confirm designation and currency conventions.
+- [ ] Check current main gallery layouts and editor navigation before any release. Keep the PR in draft pending acceptance.

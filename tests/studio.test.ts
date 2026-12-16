@@ -91,3 +91,80 @@ test('tracker columns restore the application and expose only outstanding tasks 
   assert.equal(row[7], 'HSY-999');
   assert.deepEqual(parseLog([headers, row], callKey(call))?.work, work);
 });
+
+import { designation, validMoney } from '../src/components/editor/portfolio/validation';
+import { identityIssue, canResume } from '../src/components/editor/portfolio/inventory';
+import { lines, A5 } from '../src/components/editor/portfolio/certificate';
+import { parseSaleCSV } from '../src/components/editor/portfolio/model';
+import { table, encodeTable } from '../src/components/editor/portfolio/workbook';
+import { selectFile } from '../src/components/editor/portfolio/picker';
+
+test('monetary format, currency precision and manual sale imports', () => {
+  for (const amount of ['SGD 0', 'ZZZ 1', 'SGD -1', '100', 'SGD 1e3', 'JPY 10.01', 'SGD 3.001']) {
+    assert(!validMoney(amount));
+    assert.throws(() => recordMovement(o, 'Sale', '2026-04-01', 'Example', amount));
+    assert.throws(() => parseSaleCSV('parentId,title,price\na,Example,' + amount, [{ id: 'a' } as Entry]));
+  }
+  assert(validMoney('SGD 0.50'));
+  assert(validMoney('JPY 100'));
+});
+test('actual designations and canonical duplicate identities', () => {
+  for (const value of ['3 + AP', 'AP', '0/3', '4/3', '-1', '1/0']) assert(!designation(value));
+  assert.equal(designation('ap 1'), 'AP1');
+  assert.equal(designation('unique'), 'UNIQUE');
+  const other = { ...o, id: 'other', edition: '1 / 3' };
+  assert(identityIssue(o, [o, other]));
+  assert(!canResume([o, other]));
+  assert.throws(() => consignmentCSV([o, other], [c], 'Example'));
+  for (const bad of [
+    other,
+    { ...other, id: o.id, edition: '2/3' },
+    { ...other, edition: '4/3' },
+    { ...other, status: 'invalid' },
+    { ...other, retail: 'USD -1' },
+  ]) {
+    assert.throws(() =>
+      readChanges(JSON.stringify({ version: 1, source: 'v', objects: [o, bad], events: [] }), 'v', [c]),
+    );
+  }
+});
+test('sale cannot be restored as available', () => {
+  const sale = recordMovement(o, 'Sale', '2026-04-01', 'Example', 'SGD 1');
+  const data = JSON.stringify({ version: 1, source: 'v', objects: [o], events: [sale] });
+  assert.throws(() => readChanges(data, 'v', [c]));
+});
+test('consignment is an allowlist and neutralises spreadsheet formulas', () => {
+  const csv = consignmentCSV(
+    [{ ...o, location: 'HIDDEN', condition: 'HIDDEN' }],
+    [{ ...c, title: '=1+1' }],
+    '+Example',
+  );
+  assert(!/HIDDEN|drive.google|private|condition|location/i.test(csv));
+  assert(csv.includes("'=1+1") && csv.includes("'+Example"));
+  for (const status of ['reserved', 'nfs', 'sold', 'unverified'] as const)
+    assert(!consignmentCSV([{ ...o, status }], [c], 'QA').includes(o.id));
+});
+test('A5 geometry and line wrapping preserve graphemes, blank lines and mixed scripts', () => {
+  assert.deepEqual(
+    A5.map((n) => Math.round((n * 25.4) / 72)),
+    [148, 210],
+  );
+  assert.deepEqual(
+    lines('例A\n\nB', (s) => s.length <= 1),
+    ['例', 'A', '', 'B'],
+  );
+  assert.deepEqual(
+    lines('e\u0301文', (s) => s.length <= 2),
+    ['e\u0301', '文'],
+  );
+  assert.throws(() => lines('字', () => false));
+});
+test('CSV worksheet round trip, oversized files and Picker without a key', async () => {
+  const values = [
+    ['a', 'b'],
+    ['測試', 'A, "B"'],
+  ];
+  assert.deepEqual(await table(new File([encodeTable(values)], 'synthetic.csv'), 'Catalogue'), values);
+  await assert.rejects(table(new File([new Uint8Array(8000001)], 'oversized.xlsx'), 'Catalogue'));
+  await assert.rejects(selectFile('inventory', ' '));
+});
