@@ -124,7 +124,7 @@
               "credit": ""
             }
           ],
-          "layout": "carousel",
+          "layout": "stacked",
           "autoPlay": true,
           "intervalSeconds": 3
         },
@@ -180,7 +180,7 @@
               "credit": ""
             }
           ],
-          "layout": "carousel",
+          "layout": "stacked",
           "autoPlay": true
         },
         {
@@ -480,7 +480,7 @@
               "credit": "gideon-jamie"
             }
           ],
-          "layout": "carousel",
+          "layout": "stacked",
           "autoPlay": true,
           "intervalSeconds": 2
         },
@@ -604,7 +604,7 @@
               "credit": "Marvin Tang"
             }
           ],
-          "layout": "carousel",
+          "layout": "stacked",
           "autoPlay": true,
           "intervalSeconds": 2
         },
@@ -1948,7 +1948,7 @@
               "credit": "Lin Shiau Yu"
             }
           ],
-          "layout": "carousel",
+          "layout": "stacked",
           "autoPlay": true
         },
         {
@@ -2789,7 +2789,7 @@
               "credit": ""
             }
           ],
-          "layout": "carousel",
+          "layout": "grid",
           "autoPlay": true
         }
       ],
@@ -3039,7 +3039,7 @@
               "credit": "dulub studio 嘟嚕"
             }
           ],
-          "layout": "carousel",
+          "layout": "stacked",
           "autoPlay": true,
           "intervalSeconds": 2
         },
@@ -3584,7 +3584,7 @@
               "credit": ""
             }
           ],
-          "layout": "carousel",
+          "layout": "stacked",
           "autoPlay": true
         }
       ],
@@ -3849,7 +3849,7 @@
               "credit": ""
             }
           ],
-          "layout": "carousel",
+          "layout": "grid",
           "autoPlay": true
         }
       ],
@@ -4116,7 +4116,7 @@
               "credit": ""
             }
           ],
-          "layout": "stacked"
+          "layout": "grid"
         }
       ],
       "tagIds": [
@@ -4499,7 +4499,7 @@
               "credit": "dulub studio 嘟嚕"
             }
           ],
-          "layout": "carousel",
+          "layout": "stacked",
           "autoPlay": true,
           "intervalSeconds": 2
         },
@@ -4697,7 +4697,7 @@
               "credit": ""
             }
           ],
-          "layout": "carousel",
+          "layout": "stacked",
           "autoPlay": true,
           "intervalSeconds": 2
         },
@@ -4775,7 +4775,7 @@
               "credit": ""
             }
           ],
-          "layout": "stacked"
+          "layout": "grid"
         }
       ],
       "tagIds": [
@@ -4843,7 +4843,7 @@
               "credit": ""
             }
           ],
-          "layout": "carousel",
+          "layout": "stacked",
           "autoPlay": true,
           "intervalSeconds": 2
         },
@@ -4907,7 +4907,7 @@
               "credit": ""
             }
           ],
-          "layout": "stacked"
+          "layout": "grid"
         }
       ],
       "tagIds": [
@@ -5101,7 +5101,7 @@
               "credit": ""
             }
           ],
-          "layout": "stacked"
+          "layout": "grid"
         }
       ],
       "tagIds": [
@@ -5353,7 +5353,7 @@
               "credit": ""
             }
           ],
-          "layout": "carousel",
+          "layout": "grid",
           "title": "Annotations collected during SAMres Open Studios and spring reprise I (Sep/Oct 2026)",
           "autoPlay": true,
           "intervalSeconds": 2
@@ -5475,7 +5475,7 @@
           "id": "rm2026-spring-reprise-gallery",
           "type": "image_gallery",
           "title": "",
-          "layout": "carousel",
+          "layout": "stacked",
           "images": [
             {
               "id": "rm2026-spring-reprise-9037",
@@ -5748,7 +5748,7 @@
               "credit": ""
             }
           ],
-          "layout": "carousel",
+          "layout": "stacked",
           "title": "",
           "autoPlay": true,
           "intervalSeconds": 3
