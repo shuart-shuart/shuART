@@ -129,3 +129,37 @@ test('deployment rejects private or scheduled entries', () => {
   assert.throws(() => checkPublication([{ status: 'draft' }]));
   assert.throws(() => checkPublication([{ status: 'published', publishAt: '2999-01-01' }]));
 });
+
+import { diagnostic } from '../src/components/editor/portfolio/google';
+test('stage diagnostics never echo Google messages, IDs, credentials or URLs', async (t) => {
+  const secret = 'PRIVATE fake-token https://example.org/secret';
+  assert.equal(diagnostic(new Error(secret), 'AUTH').includes(secret), false);
+  for (const [suffix, status, detail, expected] of [
+    ['', 500, secret, 'CREATE'],
+    ['', 401, secret, 'EXPIRED'],
+    ['', 403, secret, 'ACCESS'],
+    [':batchUpdate', 400, 'Invalid requests[4].createImage ' + secret, 'IMAGE'],
+    [':batchUpdate', 400, secret, 'DRAFT'],
+    ['', 429, secret, 'LIMIT'],
+  ] as const) {
+    const stub = t.mock.method(globalThis, 'fetch', async () =>
+      Response.json({ error: { message: detail } }, { status }),
+    );
+    try {
+      await assert.rejects(api('https://example.org/' + suffix, 'fake-token', {}), (e) => {
+        const msg = diagnostic(e, 'AUTH');
+        assert.ok(msg.startsWith('[PB-' + expected + ' HTTP ' + status + ']'));
+        assert.doesNotMatch(msg, /PRIVATE|fake-token|example.org/);
+        return true;
+      });
+    } finally {
+      stub.mock.restore();
+    }
+  }
+  await assert.rejects(
+    pdfBlob(Response.json({ error: { errors: [{ reason: 'exportSizeLimitExceeded' }] } }, { status: 403 })),
+    /PB-PDF_SIZE/,
+  );
+  await assert.rejects(pdfBlob(new Response(secret, { status: 500 })), /PB-PDF HTTP 500/);
+  await assert.rejects(pdfBlob(new Response(secret)), /PB-PDF_INVALID/);
+});
