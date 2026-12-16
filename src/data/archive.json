@@ -5713,45 +5713,33 @@
       ],
       "blocks": [
         {
-          "id": "128-views-text",
-          "type": "text",
-          "content": "[title]复 128 views[/title] begins with the eight body pages of the score 《大地回春》. The same eight pages are printed over themselves eight times, following the same sequence and procedure. The process is then repeated as a second iteration.\n\nAlthough the instructions remain unchanged, the two sets do not produce identical images. Minute shifts in paper feeding and registration accumulate with every pass, causing lines, characters and notation to separate, overlap and multiply.\n\nThe work uses mechanical repetition to produce difference. Its Chinese title, 此8页非彼8页—“these eight pages are not those eight pages”—points to the discrepancy between an operation that can be repeated exactly and an image that cannot.\n\nThe two iterations are brought together as a 16-page folio, containing 128 acts of copying."
-        },
-        {
           "id": "128-views-images",
           "type": "image_gallery",
           "images": [
             {
-              "id": "3888543b-5341-4c2a-9084-39ab434ca81a",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/279e6a14f729f851eb1014049f5c59f97e265f1cf867e92a4f7357766c7df9fd.jpg",
-              "caption": "",
-              "alt": "",
+              "id": "37e50d7a-3dd4-4fb0-b755-5ad0d49246b6",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/2c4ef0c83ed43a99a4ec122814a7c729e25b81d53cd32b3ba21b64795eea5a1e.jpg",
+              "caption": "Installation view at RM Gallery, Auckland (2026)",
+              "alt": "128 views",
               "credit": ""
             },
             {
               "id": "ba7df652-62d5-4368-b292-1c9bee97bb17",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/068aa075725eada1803f64630ea698937718dfa623211eeb36a3df8c5e8695ea.jpg",
-              "caption": "",
+              "caption": "Installation view at RM Gallery, Auckland (2026)",
               "alt": "128 views",
               "credit": ""
             }
           ],
-          "layout": "stacked"
+          "layout": "carousel",
+          "title": "",
+          "autoPlay": true,
+          "intervalSeconds": 3
         },
         {
-          "id": "rm2026-128-views-gallery",
-          "type": "image_gallery",
-          "title": "RM Gallery, Auckland (2026)",
-          "layout": "stacked",
-          "images": [
-            {
-              "id": "rm2026-128-views-9035",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/rm2026-9035.jpg",
-              "caption": "",
-              "alt": "128 views — RM Gallery, Auckland, 2026",
-              "credit": ""
-            }
-          ]
+          "id": "128-views-text",
+          "type": "text",
+          "content": "[title]复 128 views[/title] begins with the eight body pages of the score 《大地回春》. The same eight pages are printed over themselves eight times, following the same sequence and procedure. The process is then repeated as a second iteration.\n\nAlthough the instructions remain unchanged, the two sets do not produce identical images. Minute shifts in paper feeding and registration accumulate with every pass, causing lines, characters and notation to separate, overlap and multiply.\n\nThe work uses mechanical repetition to produce difference. Its Chinese title, 此8页非彼8页—“these eight pages are not those eight pages”—points to the discrepancy between an operation that can be repeated exactly and an image that cannot.\n\nThe two iterations are brought together as a 16-page folio, containing 128 acts of copying."
         }
       ],
       "tagIds": [
@@ -5785,7 +5773,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-11-29T11:41:35.930254Z",
-      "updatedAt": "2026-12-16T03:00:00.000Z"
+      "updatedAt": "2026-12-16T04:12:36.843Z"
     }
   ],
   "tags": [
