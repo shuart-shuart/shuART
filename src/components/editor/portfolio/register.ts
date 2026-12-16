@@ -55,7 +55,7 @@ export function parseRegisterCSV(
     if (!/^HSY-\d{3,}$/.test(catalogueId) || seen.has(catalogueId) || !title)
       throw Error('Invalid or duplicate catalogue ID at row ' + (index + 2));
     seen.add(catalogueId);
-    if (!includeReferences && type !== 'artwork') return [];
+    if (type === 'retired' || (!includeReferences && type !== 'artwork')) return [];
     const ref = get('website reference');
     let parentId = '';
     try {
@@ -77,7 +77,13 @@ export function parseRegisterCSV(
       edition = get('edition (source)'),
       retail = get('confirmed retail'),
       currency = get('currency');
-    const price = retail ? currency + ' ' + retail : '';
+    // Configuration schedules require a fresh, explicit amount for the selected object.
+    const options = retail.split(';').map((part) => part.trim());
+    const schedule = options.length > 1 && options.every((part) => {
+      const match = /^([1-9]\d{0,2}(?:,\d{3})+|[1-9]\d*)\s+\p{L}[^;]*$/u.exec(part);
+      return match && validMoney(currency + ' ' + match[1].replaceAll(',', ''));
+    });
+    const price = retail && !schedule ? currency + ' ' + retail : '';
     if ((price && !validMoney(price)) || (currency && !validMoney(currency + ' 1')))
       throw Error('Invalid currency or retail amount at row ' + (index + 2));
     if (
