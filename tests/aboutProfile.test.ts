@@ -51,6 +51,6 @@ test('the profile name feeds page titles and search data', () => {
   assert.equal(about.siteName, 'Ada Lee 李');
   const person = (about.schema['@graph'] as any[])[0];
   assert.equal(person.name, 'Ada Lee');
-  assert.equal(person.alternateName, '李');
+  assert.deepEqual(person.alternateName, ['李', 'Lee Ada']);
   assert.equal(person.birthDate, '1990');
 });

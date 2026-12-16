@@ -18,6 +18,16 @@ function imageUrl(raw?:string):string|undefined {
  if(!value||!/^https?:\/\/|^\/(?!\/)/.test(value))return;
  return new URL(value,SITE_ORIGIN).href;
 }
+/** Wide (1200 × 630) image for link previews of the Index, About and subject pages. */
+export const HOME_SHARE_IMAGE='/og-home.jpg';
+/** Other pages about the artist, so search engines connect them to this site. */
+export const EXTERNAL_PROFILES=['https://artandmarket.net/profiles/2025/1/28/hong-shu-ying','https://it.adm.ntu.edu.sg/2021/portfolio/hong-shu-ying-mmiy/'];
+/** "Hong Shu-ying" → also "Hong Shuying" and "Shu-ying Hong", the spellings people search for. */
+export function nameVariants(name:string,nameZh?:string):string[]{
+ const parts=name.trim().split(/\s+/);
+ const variants=[nameZh||'',name.replace(/-/g,''),parts.length===2?`${parts[1]} ${parts[0]}`:'',parts.length===2?`${parts[1].replace(/-/g,'')} ${parts[0]}`:''];
+ return [...new Set(variants.filter(v=>v&&v!==name))];
+}
 export function pageMetadata(route:string,entries:Entry[],tags:Tag[],settings:SiteSettings){
  const ARTIST=siteArtistName(settings),SITE_DESCRIPTION=siteDescription(ARTIST),profile=profileOf(settings.about);
  const published=entries.filter(e=>isPubliclyVisible(e));
@@ -28,15 +38,22 @@ export function pageMetadata(route:string,entries:Entry[],tags:Tag[],settings:Si
  const image=entry?getEntryBlocks(entry).flatMap(b=>b.type==='image_gallery'?b.images:[]).find(i=>imageUrl(i.url)):settings.about?.introImage;
  const url=SITE_ORIGIN+routePath(entry?'entry/'+entry.slug:route==='about'?'about':tag?'tag/'+tag.id:'');
  const noindex=!!route&&route!=='index'&&route!=='about'&&!entry&&!tag;
- const person={'@type':'Person','@id':SITE_ORIGIN+'/#artist',name:profile.name||'Hong Shu-ying',alternateName:profile.name?profile.nameZh||undefined:'方舒颖',...(profile.born?{birthDate:profile.born}:{}),url:SITE_ORIGIN+'/about/'};
- const schema={'@context':'https://schema.org','@graph':[person,entry?{'@type':'CreativeWork','@id':url,name:plain(entry.title),url,description,creator:{'@id':SITE_ORIGIN+'/#artist'},...(imageUrl(image?.url)?{image:imageUrl(image?.url)}:{})}:{'@type':route==='about'?'AboutPage':'CollectionPage','@id':url,url,name:title,description,about:{'@id':SITE_ORIGIN+'/#artist'}}]};
- return {siteName:ARTIST,title,description,url,image:imageUrl(image?.url),imageAlt:plain(image?.alt||image?.caption||entry?.title||ARTIST),noindex,schema};
+ const personName=profile.name||'Hong Shu-ying',personZh=profile.name?profile.nameZh:'方舒颖';
+ const sameAs=[...new Set([...(settings.footer?.links||[]).map(l=>l.url).filter(u=>/^https:\/\//.test(u||'')),...EXTERNAL_PROFILES])];
+ const bio=plain(settings.about?.biography||settings.about?.shortBiography||'');
+ const person={'@type':'Person','@id':SITE_ORIGIN+'/#artist',name:personName,alternateName:nameVariants(personName,personZh),jobTitle:'Artist',...(profile.born?{birthDate:profile.born}:{}),...(/Singapore/.test(bio)?{homeLocation:{'@type':'Place',name:'Singapore'}}:{}),url:SITE_ORIGIN+'/about/',...(sameAs.length?{sameAs}:{})};
+ const workType=entry?(entry.type==='work'?'VisualArtwork':entry.type==='publication'?'Book':entry.type==='note'?'Article':'CreativeWork'):'';
+ const year=entry?.date?.match(/\d{4}/)?.[0];
+ const keywords=entry?tags.filter(t=>entry.tagIds?.includes(t.id)).map(t=>plain(t.label)):[];
+ const pageImage=entry?imageUrl(image?.url):SITE_ORIGIN+HOME_SHARE_IMAGE;
+ const schema={'@context':'https://schema.org','@graph':[person,entry?{'@type':workType,'@id':url,name:plain(entry.title),...(entry.titleZh?{alternateName:entry.titleZh}:{}),url,description,creator:{'@id':SITE_ORIGIN+'/#artist'},...(workType==='Article'?{author:{'@id':SITE_ORIGIN+'/#artist'}}:{}),...(year?{dateCreated:year}:{}),...(workType==='VisualArtwork'&&entry.medium?{artMedium:plain(entry.medium)}:{}),...(keywords.length?{keywords:keywords.join(', ')}:{}),inLanguage:'en',...(imageUrl(image?.url)?{image:imageUrl(image?.url)}:{})}:{'@type':route==='about'?'AboutPage':'CollectionPage','@id':url,url,name:title,description,about:{'@id':SITE_ORIGIN+'/#artist'}}]};
+ return {siteName:ARTIST,title,description,url,image:pageImage,imageAlt:plain((entry?image?.alt||image?.caption:'')||entry?.title||ARTIST),ogType:entry?'article':'website',noindex,schema};
 }
 export function updatePageMetadata(data:ReturnType<typeof pageMetadata>){
  document.title=data.title;
  const meta=(key:string,value:string,property=false)=>{const attr=property?'property':'name';let el=document.head.querySelector(`meta[${attr}="${key}"]`);if(!el){el=document.createElement('meta');el.setAttribute(attr,key);document.head.append(el);}el.setAttribute('content',value);};
  meta('description',data.description);meta('robots',data.noindex?'noindex, nofollow':'index, follow, max-image-preview:large');
- for(const [key,value] of Object.entries({'og:title':data.title,'og:description':data.description,'og:url':data.url,'og:type':'website','og:site_name':data.siteName,'og:image':data.image||'','og:image:alt':data.imageAlt}))meta(key,value,true);
+ for(const [key,value] of Object.entries({'og:title':data.title,'og:description':data.description,'og:url':data.url,'og:type':data.ogType,'og:site_name':data.siteName,'og:image':data.image||'','og:image:alt':data.imageAlt}))meta(key,value,true);
  meta('twitter:card',data.image?'summary_large_image':'summary');meta('twitter:title',data.title);meta('twitter:description',data.description);meta('twitter:image',data.image||'');meta('twitter:image:alt',data.imageAlt);
  let canonical=document.head.querySelector('link[rel="canonical"]');if(!canonical){canonical=document.createElement('link');canonical.setAttribute('rel','canonical');document.head.append(canonical);}canonical.setAttribute('href',data.url);
  let schema=document.getElementById('page-schema');if(!schema){schema=document.createElement('script');schema.id='page-schema';schema.setAttribute('type','application/ld+json');document.head.append(schema);}schema.textContent=JSON.stringify(data.schema);
