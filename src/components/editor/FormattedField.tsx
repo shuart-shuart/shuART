@@ -219,6 +219,7 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
             <span>Link</span>
           </button>
 
+          {!attachedToolbar && <>
           <span className="text-black/20">|</span>
 
           <button
@@ -231,6 +232,7 @@ export const FormattedField: React.FC<FormattedFieldProps> = ({
           >
             {showPreview ? 'Edit' : 'Preview'}
           </button>
+          </>}
           {toolbarEnd && <span className="ml-auto flex items-center pr-1">{toolbarEnd}</span>}
         </div>
       </div>

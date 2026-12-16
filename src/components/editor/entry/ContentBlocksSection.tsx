@@ -48,12 +48,6 @@ export function ContentBlocksSection({ m }: { m: EntryEditorModel }) {
             Removed from the text: {sourceMissing.map(block => blockMarkerLabel(block)).join('; ')}. You will be asked to confirm before saving or switching back.
           </p>}
         </div> : <>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-2">
-          <p className="text-[11px] text-black/60 font-sans max-w-md">
-            Write in the text, then use <strong>Insert</strong> to add images, video, a PDF, a website or HTML where your cursor is. You can also drop images or a PDF onto a text box.
-          </p>
-          <InsertMenu where={cursorDescription} onInsert={kind => handleAddBlock(kind)} onImages={files => insertImages(files)} onPdf={file => insertPdf(file)} />
-        </div>
         {insertStatus && <p role="status" className="text-xs font-mono-quiet text-black/70">{insertStatus}</p>}
 
         {/* Blocks; caret moves in body text are remembered so Insert knows where to go. */}
@@ -73,7 +67,7 @@ export function ContentBlocksSection({ m }: { m: EntryEditorModel }) {
                 onUpdateBlock={handleUpdateBlock}
                 onMoveBlock={handleMoveBlock}
                 onRemoveBlock={handleRemoveBlock}
-                textToolbarExtra={block.type !== 'text' ? undefined : <InsertMenu compact label="Insert here ▾"
+                textToolbarExtra={block.type !== 'text' ? undefined : <InsertMenu compact label="Insert ▾"
                     where={() => { const cursor = cursorForBlock(block.id); return cursor && cursor.caret < block.content.length ? `at your cursor in block ${index + 1}` : `at the end of block ${index + 1}`; }}
                     onInsert={kind => handleAddBlock(kind, cursorForBlock(block.id))}
                     onImages={files => insertImages(files, cursorForBlock(block.id))}
@@ -81,6 +75,11 @@ export function ContentBlocksSection({ m }: { m: EntryEditorModel }) {
               />
             </div>
           ))}
+
+          {blocks.length > 0 && <div className="flex justify-end">
+            <InsertMenu compact label="+ Add at end ▾" where={() => 'at the end of the entry'}
+              onInsert={kind => handleAddBlock(kind, null)} onImages={files => insertImages(files, null)} onPdf={file => insertPdf(file, null)} />
+          </div>}
 
           {blocks.length === 0 && (
             <div className="p-8 text-center border border-dashed border-black/20 text-xs font-editorial italic text-black/40 space-y-3">
