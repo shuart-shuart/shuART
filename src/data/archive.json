@@ -276,7 +276,7 @@
       "datePlaceholder": false,
       "medium": "solo exhibition",
       "dimensions": "RM Gallery, Auckland",
-      "shortDescription": "solo exhibition at RM Gallery, Space R | 4 November – 12 December 2026",
+      "shortDescription": "",
       "credits": [],
       "presentationHistory": [],
       "blocks": [
@@ -347,7 +347,7 @@
       "datePlaceholder": false,
       "medium": "artist instructions",
       "dimensions": "all over SG",
-      "shortDescription": "A self-guided series of text-based artist instructions sited across Singapore, commissioned for Singapore Art Week 2023.",
+      "shortDescription": "",
       "credits": [
         {
           "id": "credit-mvctycb0-1o0m",
@@ -465,7 +465,7 @@
       "datePlaceholder": false,
       "medium": "a roving music truck",
       "dimensions": "all over SG",
-      "shortDescription": "A roving music truck: a mobile music room of toy instruments and artworks to look at and play with.",
+      "shortDescription": "",
       "credits": [
         {
           "id": "credit-mvcmpp9v-d2ok",
@@ -586,21 +586,9 @@
       "title": "collected on paper",
       "type": "project",
       "datePlaceholder": false,
-      "shortDescription": "A Part Time Book Club presentation for Singapore Art Week 2025.",
+      "shortDescription": "",
       "credits": [],
-      "presentationHistory": [
-        {
-          "id": "pres-tidy-collected-on-paper-1",
-          "action": "presented",
-          "title": "Singapore Art Week",
-          "venue": "",
-          "location": "Singapore",
-          "date": "2025",
-          "curator": "",
-          "link": "",
-          "note": ""
-        }
-      ],
+      "presentationHistory": [],
       "blocks": [
         {
           "id": "block-mvcw1pfu-lmh7",
@@ -627,8 +615,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-17T14:50:20.882Z",
-      "updatedAt": "2026-12-16T02:10:00.000Z",
-      "date": "2025"
+      "updatedAt": "2026-12-16T02:10:00.000Z"
     },
     {
       "id": "b-side-books",
@@ -1280,7 +1267,7 @@
         {
           "id": "pres-muu6aj4a-hmbr",
           "title": "A Different Reading",
-          "venue": "Singapore Art Book Fair 2022",
+          "venue": "Singapore Art Book Fair",
           "location": "Singapore",
           "date": "2022",
           "curator": "",
@@ -1289,13 +1276,13 @@
         },
         {
           "id": "pres-muu6cglm-qeks",
-          "title": "牧书计划 Book Nomad",
-          "venue": "Art Book China",
+          "title": "牧书计划 Book Nomad by abC (art book in China)",
+          "venue": "",
           "location": "",
           "date": "2022",
           "curator": "",
           "link": "",
-          "note": ""
+          "note": "Vienna Art Book Fair, Austria; PRINTROOM ROTTERDAM, Netherlands; einBuch.haus, Germany; JBE BOOKS, France; COMMERCE, Milano, Italy; 7th abC Art Book Fair, Shanghai; Kuala Lumpur Art Book Fair, Malaysia; Bangkok Art Book Fair, BANGKOK CITYCITY GALLERY, Thailand; Temporary Press, Singapore"
         }
       ],
       "blocks": [
@@ -2867,7 +2854,7 @@
       "datePlaceholder": false,
       "medium": "Found notation, Archival inkjet print on Canson Rag, mounted on MDF Board",
       "dimensions": "25.4 x 20.3cm each",
-      "shortDescription": "视奏 sight reading removes the notes from jianpu (cipher notation) and attends to what surrounds them: the lines, dots and symbols that tell a musician how to play.",
+      "shortDescription": "视奏 sight reading removes the notes from jianpu (cipher notation) and attends instead to what surrounds them: lines, dots, symbols and annotations that instruct a musician how to play.",
       "credits": [],
       "presentationHistory": [],
       "blocks": [
@@ -3749,7 +3736,7 @@
       "date": "2023–",
       "datePlaceholder": false,
       "medium": "Experimental prints and Video objects",
-      "shortDescription": "迁泉 shifting springs begins with Huishan’s Second Spring (天下第二泉), prized for its tea water and later tied to Abing, who played 二泉映月 there.",
+      "shortDescription": "迁泉 shifting springs begins with Huishan's Second Spring (天下第二泉), historically celebrated for the quality of its water for tea and later closely associated with Abing, who played 二泉映月 (Mirrored Moon in the Erquan Spring) there.",
       "credits": [],
       "presentationHistory": [
         {
@@ -4187,7 +4174,7 @@
       "datePlaceholder": false,
       "medium": "Accordion book, Awagami paper, self-published",
       "dimensions": "62 x 76 x 10mm, 27pp",
-      "shortDescription": "A small accordion book of bougainvillea found on Google Maps Street View walks during the pandemic; the first edition of national flower.",
+      "shortDescription": "",
       "credits": [],
       "presentationHistory": [
         {
@@ -4772,7 +4759,7 @@
       "datePlaceholder": false,
       "medium": "accordion book\nself-published",
       "dimensions": "53 x 92 x 12mm",
-      "shortDescription": "花·瓶·画 flower, vases, paintings and other observations collects the flowers, vases and scroll paintings that stage erhu performances in music videos.",
+      "shortDescription": "花·瓶·画 flower, vases, paintings and other observations collects recurring details from official and amateur erhu music videos: flower arrangements, porcelain vases, scroll paintings and other objects used to stage the performance.",
       "credits": [],
       "presentationHistory": [
         {
@@ -4970,7 +4957,7 @@
       "datePlaceholder": false,
       "medium": "Accordion book, Vellum paper, self-published",
       "dimensions": "40 x 45 x 10mm, 38pp",
-      "shortDescription": "A smaller, more affordable second edition of the national flower accordion book, printed on vellum.",
+      "shortDescription": "",
       "credits": [],
       "presentationHistory": [],
       "blocks": [
