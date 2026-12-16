@@ -50,6 +50,16 @@ const PRESETS = [
   {name:'Residency', limit:15, images:3}, {name:'Exhibition', limit:20, images:4},
   {name:'Publishing', limit:15, images:4}, {name:'Moving image', limit:10, images:3},
 ];
+const CONTENT_FIELDS = [
+  ['year','Year'], ['medium','Medium'], ['dimensions','Dimensions'],
+  ['history','Presentation history'], ['credits','Production credits'],
+  ['captions','Image captions'], ['photoCredits','Photography credits'], ['links','Artwork URL']
+] as const;
+type Field = typeof CONTENT_FIELDS[number][0];
+type ContentOptions = Record<Field, boolean>;
+const DEFAULT_CONTENT: ContentOptions = {year:true,medium:true,dimensions:true,history:false,credits:false,captions:true,photoCredits:true,links:false};
+type DescriptionMode = 'none'|'short'|'custom';
+type Override = {description?: DescriptionMode; text?: string; fields?: Partial<ContentOptions>};
 type Page = {kind:'cover'} | {kind:'intro'|'full'|'pair'; entry:Entry; images:EntryImage[]};
 function compose(entries: Entry[], maxImages: number): Page[] {
   const pages: Page[] = [{kind:'cover'}];
@@ -61,7 +71,7 @@ function compose(entries: Entry[], maxImages: number): Page[] {
   return pages;
 }
 type Presentation = {presentationId:string; pageSize:{width:{magnitude:number;unit:string};height:{magnitude:number;unit:string}}; slides?:{objectId:string}[]};
-function makeRequests(pages: Page[], deck: Presentation, title: string, recipient: string, date: string, descriptions: boolean): Record<string, unknown>[] {
+function makeRequests(pages: Page[], deck: Presentation, title: string, recipient: string, date: string, descriptionMode: DescriptionMode, content: ContentOptions, overrides: Record<string, Override>): Record<string, unknown>[] {
   const pt = (d:{magnitude:number;unit:string}) => d.unit==='EMU'?d.magnitude/12700:d.magnitude;
   const scale = Math.min(pt(deck.pageSize.width)/960,pt(deck.pageSize.height)/540);
   const q: Record<string,unknown>[] = [];
@@ -85,19 +95,24 @@ function makeRequests(pages: Page[], deck: Presentation, title: string, recipien
       txt(p,'contact','hongshuying.art · shuart.shuart@gmail.com',46,450,850,35,13);
       return;
     }
-    const e=a.entry;const heading=[e.titleZh&&!e.title.startsWith(e.titleZh)?e.titleZh:'',e.title].filter(Boolean).join('\n');
+    const e=a.entry;const fields={...content,...overrides[e.id]?.fields};const mode=overrides[e.id]?.description||descriptionMode;const heading=[e.titleZh&&!e.title.startsWith(e.titleZh)?e.titleZh:'',e.title].filter(Boolean).join('\n');
     txt(p,'header','Hong Shu-ying 方舒颖',26,13,350,24,10);
     if(a.kind==='intro'){
       txt(p,'title',heading,26,54,220,105,20.2,true,false,true);
-      txt(p,'meta',[e.date,e.medium,e.dimensions].filter(Boolean).join('\n'),26,170,220,105,12);
-      if(descriptions)txt(p,'description',e.shortDescription||'',26,285,220,185,12.9);
+      const meta=[fields.year?e.date:'',fields.medium?e.medium:'',fields.dimensions?e.dimensions:''].filter(Boolean).join('\n');
+      const description=mode==='custom'?(overrides[e.id]?.text||''):mode==='short'?e.shortDescription:'';
+      const history=fields.history?(e.presentationHistory||[]).map(h=>[h.title,h.venue,h.location,h.date].filter(Boolean).join(' · ')).join('\n'):'';
+      const credits=fields.credits?(e.credits||[]).map(c=>[c.customRole||c.role,c.name].filter(Boolean).join(': ')).join('\n'):'';
+      const body=[meta,description,history?'Presentation history\n'+history:'',credits,fields.links?'https://hongshuying.art/entry/'+encodeURIComponent(e.slug):''].filter(Boolean).join('\n\n');
+      txt(p,'information',body,26,170,220,325,12.9);
+
       if(a.images[0])photo(p,'photo',a.images[0],270,38,664,462);
     }else{
       txt(p,'running',e.title,450,13,484,24,10,true,true);
       if(a.kind==='full')photo(p,'photo',a.images[0],26,38,908,462);
       else {photo(p,'left',a.images[0],26,38,442,462);photo(p,'right',a.images[1],492,38,442,462);}
     }
-    const caption=a.images.map(im=>[im.caption,im.credit?'Photo: '+im.credit:''].filter(Boolean).join(' · ')).filter(Boolean).join(' / ');
+    const caption=a.images.map(im=>[fields.captions?im.caption:'',fields.photoCredits&&im.credit?'Photo: '+im.credit:''].filter(Boolean).join(' · ')).filter(Boolean).join(' / ');
     txt(p,'caption',caption,a.kind==='intro'?270:26,510,a.kind==='intro'?600:850,22,10);
   });
   for(const old of deck.slides||[])q.push({deleteObject:{objectId:old.objectId}});
@@ -113,7 +128,10 @@ export function PortfolioBuilderPilot(){
   const [recipient,setRecipient]=useState('');
   const [title,setTitle]=useState('Selected works');
   const [date,setDate]=useState(localDate);
-  const [descriptions,setDescriptions]=useState(true);
+  const [descriptionMode,setDescriptionMode]=useState<DescriptionMode>('short');
+  const [content,setContent]=useState<ContentOptions>(DEFAULT_CONTENT);
+  const [overrides,setOverrides]=useState<Record<string,Override>>({});
+  function override(id:string, change:Partial<Override>){setOverrides(old=>({...old,[id]:{...old[id],...change}}));}
   const [query,setQuery]=useState('');
   const [busy,setBusy]=useState(false);
   const [status,setStatus]=useState('');
@@ -132,7 +150,7 @@ export function PortfolioBuilderPilot(){
       setStatus('Creating editable Slides…');
       const deck=await api<Presentation>('https://slides.googleapis.com/v1/presentations',token,{title:[title,recipient,date].filter(Boolean).join(' — ')});
       setDeckId(deck.presentationId);
-      await api('https://slides.googleapis.com/v1/presentations/'+deck.presentationId+':batchUpdate',token,{requests:makeRequests(pages,deck,title,recipient,date,descriptions)});
+      await api('https://slides.googleapis.com/v1/presentations/'+deck.presentationId+':batchUpdate',token,{requests:makeRequests(pages,deck,title,recipient,date,descriptionMode,content,overrides)});
       setComplete(true);setStatus('Presentation generated. Review before submitting.');
     }catch(e){setStatus(e instanceof Error?e.message:'Generation failed.');}finally{setBusy(false);}
   }
@@ -159,12 +177,14 @@ export function PortfolioBuilderPilot(){
       <label>Date<input className={inputClass} type="date" value={date} onChange={e=>setDate(e.target.value)}/></label>
       <label>Maximum pages<input className={inputClass} type="number" min={2} max={100} value={limit} onChange={e=>setLimit(Math.max(2,Math.min(100,Number(e.target.value)||2)))}/></label>
       <label>Images per work<input className={inputClass} type="number" min={1} max={8} value={maxImages} onChange={e=>setMaxImages(Math.max(1,Math.min(8,Number(e.target.value)||1)))}/></label>
-      <label><input type="checkbox" checked={descriptions} onChange={e=>setDescriptions(e.target.checked)}/> Include descriptions</label>
+      <label>Default description<select className={inputClass} value={descriptionMode} onChange={e=>setDescriptionMode(e.target.value as DescriptionMode)}><option value="none">None</option><option value="short">Archive short description</option><option value="custom">Custom (enter per artwork)</option></select></label>
     </div>
+    <fieldset className="border border-black/15 p-3"><legend>Artwork information</legend><div className="grid gap-2 sm:grid-cols-2">{CONTENT_FIELDS.map(([key,label])=><label key={key} className="text-sm"><input type="checkbox" checked={content[key]} onChange={e=>setContent(old=>({...old,[key]:e.target.checked}))}/> {label}</label>)}</div><p className="text-xs text-black/60 mt-2">Empty fields are omitted. Long text may need adjustment in Slides.</p></fieldset>
     <div className="grid gap-4 md:grid-cols-2">
       <div><label>Search published works<input className={inputClass} value={query} onChange={e=>setQuery(e.target.value)}/></label>
       <div className="max-h-96 overflow-auto border border-black/10 p-3">{archive.filter(e=>(e.title+' '+(e.titleZh||'')).toLowerCase().includes(query.toLowerCase())).map(e=><label className="block py-2 text-sm" key={e.id}><input type="checkbox" checked={sequence.includes(e.id)} onChange={v=>setSequence(old=>v.target.checked?[...old,e.id]:old.filter(id=>id!==e.id))}/> {e.title} ({images(e).length} images)</label>)}</div></div>
       <div><h3 className="font-editorial text-lg">Selection and page plan</h3>{selected.map((e,i)=><div key={e.id} className="flex items-center gap-2 border-b py-2 text-sm"><span className="flex-1 italic">{e.title}</span><button className={btn} disabled={i===0} onClick={()=>move(i,-1)}>↑</button><button className={btn} disabled={i===selected.length-1} onClick={()=>move(i,1)}>↓</button></div>)}
+      {selected.map(e=><details key={'options-'+e.id} className="border-b py-2 text-sm"><summary className="cursor-pointer">Content overrides — {e.title}</summary><label>Description<select className={inputClass} value={overrides[e.id]?.description||''} onChange={v=>override(e.id,{description:(v.target.value||undefined) as DescriptionMode|undefined})}><option value="">Use portfolio default</option><option value="none">None</option><option value="short">Archive short description</option><option value="custom">Custom</option></select></label>{(overrides[e.id]?.description||descriptionMode)==='custom'&&<textarea className={inputClass} rows={4} value={overrides[e.id]?.text||''} onChange={v=>override(e.id,{text:v.target.value})} placeholder="Portfolio-only description"/>}<div className="grid gap-2 mt-2">{CONTENT_FIELDS.map(([key,label])=><label key={key} className="flex justify-between gap-2">{label}<select value={overrides[e.id]?.fields?.[key]===undefined?'inherit':String(overrides[e.id]?.fields?.[key])} onChange={v=>{const f={...overrides[e.id]?.fields};if(v.target.value==='inherit')delete f[key];else f[key]=v.target.value==='true';override(e.id,{fields:f})}}><option value="inherit">Default</option><option value="true">Include</option><option value="false">Omit</option></select></label>)}</div></details>)}
       <p className="py-2 text-sm">{pages.length} / {limit} pages</p><ol className="text-xs space-y-1">{pages.map((p,i)=><li key={i}>{i+1}. {p.kind==='cover'?'Cover':p.kind+' — '+p.entry.title}</li>)}</ol></div>
     </div>
     {pages.length>limit&&<p role="alert">Page limit exceeded. Reduce the image count or selection.</p>}
