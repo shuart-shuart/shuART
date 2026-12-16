@@ -20,7 +20,7 @@ test('tiles retain complete, independent subject links within a two-line contain
   assert.ok(!card.includes('href="/tag/tag-2/"'));
   assert.ok(card.includes('+1'));
 
-  assert.ok(card.includes('class="block w-full h-auto"'));
+  assert.ok(card.includes('class="artwork-image block w-full h-auto"'));
   assert.ok(!card.includes('object-cover'));
   assert.ok(!card.includes('aspect-[4/3]'));
   assert.ok(card.includes('index-card-subjects'));
@@ -75,13 +75,14 @@ test('directory headings retain five columns, count all matching types, and sepa
  assert.equal((page.match(/role="tooltip"/g)||[]).length,2);
  assert.ok(page.includes('An evolving index<span aria-hidden="true"> · </span>'));
  assert.ok(page.includes('cataloguing developing ideas, found images, working notes and completed works.'));
- assert.ok(page.includes('index-title-italic" aria-hidden="true"'));
+ assert.ok(!page.includes('index-title-italic'));
+ assert.equal((page.match(/>One<\/span>/g)||[]).length,2);
  assert.ok(!page.includes('<article'));
  const mixed=render(['work','note']);
  assert.ok(/Title \(.*?<span[^>]*>2<\/span>\)/.test(mixed));
  assert.equal((mixed.match(/class="index-directory-row"/g)||[]).length,2);
- assert.ok(mixed.includes('aria-label="Remove type filter: Works"'));
- assert.ok(mixed.includes('aria-label="Remove type filter: Notes"'));
+ assert.ok(mixed.includes('aria-label="Remove type filter: work"'));
+ assert.ok(mixed.includes('aria-label="Remove type filter: note"'));
  const defaultPage=renderToStaticMarkup(React.createElement(IndexView,{entries,onSelectEntry(){}}));
  assert.ok(/Title \(.*?<span[^>]*>4<\/span>\)/.test(defaultPage));
 });

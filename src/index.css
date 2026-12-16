@@ -827,3 +827,6 @@
  [data-public-site] *,[data-public-site] *::before,[data-public-site] *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
  .artwork-image { opacity:1!important; animation:none!important; }
 }
+
+/* Work titles are upright in entry prose; About and provenance retain editorial italics. */
+[data-public-site] :is(.entry-reading-column,.note-text-main) .title-style { font-style:normal; }

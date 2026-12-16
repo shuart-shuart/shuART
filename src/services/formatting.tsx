@@ -6,7 +6,7 @@ import { Entry } from '../types';
 /**
  * Text formatting specification:
  * 1. Title style: `[title]styled text[/title]`
- *    Rendered with the site's title serif typography (`font-editorial font-serif not-italic text-black`)
+ *    Rendered with the site's title serif typography (`font-editorial font-serif italic title-style text-black`)
  *    at a scale matching its surrounding context.
  * 2. Hyperlinks: `[Anchor text](url)`
  *    Rendered with a dotted underline, small underline offset, sufficient contrast,
@@ -31,7 +31,7 @@ const DEFAULT_LINK_CLASSES =
   'text-black font-medium underline decoration-dotted underline-offset-4 decoration-black/60 hover:decoration-black hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-black focus-visible:ring-offset-2 transition-colors inline cursor-pointer';
 
 const DEFAULT_TITLE_CLASSES =
-  'font-editorial font-serif not-italic tracking-normal text-black font-normal';
+  'font-editorial font-serif italic title-style tracking-normal text-black font-normal';
 
 /**
  * Parses formatted string containing [title]...[/title], [text](url), and [[wikilink]].

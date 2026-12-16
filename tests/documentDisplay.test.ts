@@ -22,7 +22,7 @@ test('download-only documents render a file link without mounting the inline rea
   assert.match(html, /Download a copy/);
   assert.match(html, /href="https:\/\/raw\.githubusercontent\.com\/shuart-shuart\/shuART\/main\/public\/media\/notes\.pdf" download="notes\.pdf"/);
   assert.doesNotMatch(html, /Loading document|Document reader for|iframe|canvas/);
-  assert.match(renderToStaticMarkup(createElement(DocumentReader, { block: document })), /Loading document/);
+  assert.match(renderToStaticMarkup(createElement(DocumentReader, { block: document })), /View some annotated notes/);
 });
 
 test('download URLs prefer the attached file and reject unsupported schemes', () => {

@@ -48,7 +48,8 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ block }) => {
 
   // Load PDF document using PDF.js without ever triggering browser file downloads
   const loadPdfDocument = useCallback(async () => {
-    if (!isPdf || !pdfUrl) return;
+    if (!isPdf) return;
+    if (!pdfUrl) { setPdfLoading(false); setPdfError('No PDF document is available.'); return; }
     setPdfLoading(true);
     setPdfError(null);
     setCurrentIndex(0);
@@ -63,7 +64,8 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ block }) => {
         withCredentials: false,
       });
 
-      const loadedDoc = await loadingTask.promise;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const loadedDoc = await Promise.race([loadingTask.promise, new Promise<never>((_, reject) => { timer = setTimeout(() => { void loadingTask.destroy(); reject(new Error('The PDF took too long to load.')); }, 15000); })]).finally(() => { if (timer !== undefined) clearTimeout(timer); });
       setPdfDoc(loadedDoc);
       setPdfLoading(false);
     } catch (err: any) {
@@ -525,6 +527,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ block }) => {
           <div className="flex-1 min-h-0 w-full bg-black/[0.015] border border-black/10 flex flex-col items-center justify-center p-8 text-center space-y-3 font-mono-quiet text-xs text-black/60">
             <div className="w-6 h-6 border-2 border-black/20 border-t-black rounded-full animate-spin" />
             <p>Loading PDF facsimile document…</p>
+             {pdfUrl && <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">Open document</a>}
           </div>
         ) : (
           /* Main Stage: Proportions strictly preserved without cropping, fits within available viewport */

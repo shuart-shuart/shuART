@@ -50,3 +50,5 @@ test('visible body phrases remain searchable across inline formatting and link m
  const archive=[{id:'styled',title:'Notes',type:'note',tagIds:[],fullText:'[bold]found[/bold] images and [Source](https://example.org) material'}] as unknown as Entry[];
  for(const q of ['found images','Source material','https://example.org'])assert.equal(filterIndexEntries(archive,tags,readIndexFilters('?q='+encodeURIComponent(q),tags)).length,1,q);
 });
+
+test('search ignores zero-width characters and unusual title spacing',()=>{ const archive=[{id:'paper',title:'|\u200b\u200b\u2005\u2005| on paper',type:'project',tagIds:[]} as unknown as Entry]; assert.equal(filterIndexEntries(archive,tags,readIndexFilters('?q=on+paper',tags)).length,1); });
