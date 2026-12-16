@@ -29,11 +29,13 @@ export function parseRegisterCSV(text: string, archive: Entry[]): RegisterCandid
     if ([title,size,edition,price].some(v => v.length > 500)) throw Error('Catalogue field exceeds 500 characters at row ' + (index + 2));
     const parent = archive.find(e => e.id === parentId);
     const normalize = (v: string) => v.trim().replace(/\s+/g,' ').toLowerCase();
-    const matches = parent ? images(parent).filter(im => normalize(im.caption || '') === normalize(title) || normalize(im.alt || '') === normalize(title)) : [];
+    // A bilingual caption may end with the exact English catalogue title.
+    const sameTitle = (v: string) => normalize(v) === normalize(title) || (/[\u3400-\u9fff]/.test(v) && normalize(v).endsWith(' '+normalize(title)));
+    const matches = parent ? images(parent).filter(im => sameTitle(im.caption || '') || sameTitle(im.alt || '')) : [];
     return [{catalogueId,title,parentId,size,edition,price,imageId: matches.length === 1 ? matches[0].id : undefined}];
   });
 }
 export function registerObject(candidate: RegisterCandidate, parentId: string, archive: Entry[]): SaleObject {
   if (!archive.some(e => e.id === parentId)) throw Error('Choose a public archive entry first.');
-  return {id: crypto.randomUUID(), catalogueId: candidate.catalogueId, parentId, title: candidate.title, size: candidate.size, edition: candidate.edition, price: candidate.price, availability:'unconfirmed', confirmed:false, imageId: parentId === candidate.parentId ? candidate.imageId || '' : ''};
+  return {id: crypto.randomUUID(), catalogueId: candidate.catalogueId, parentId, title: candidate.title, size: candidate.size, edition: '', price: candidate.price, availability:'unconfirmed', confirmed:false, imageId: parentId === candidate.parentId ? candidate.imageId || '' : ''};
 }
