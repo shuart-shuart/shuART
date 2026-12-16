@@ -368,11 +368,6 @@
           "layout": "stacked"
         },
         {
-          "id": "text-1795840873925-1",
-          "type": "text",
-          "content": "[to be updated]"
-        },
-        {
           "id": "block-mx1r02ny-y8mi",
           "type": "document_reader",
           "title": "Room Sheet",
@@ -5607,7 +5602,7 @@
               "id": "04bedc96-e144-44ad-89a6-9ac1b108a235",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/0afea36c4616750af4c82f60330af489afbb4c4fe51ddfe25804aac1573d4cce.jpg",
               "caption": "",
-              "alt": "[more images to come]",
+              "alt": "141%: copies towards the original",
               "credit": ""
             },
             {
@@ -5735,7 +5730,7 @@
               "id": "ba7df652-62d5-4368-b292-1c9bee97bb17",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/068aa075725eada1803f64630ea698937718dfa623211eeb36a3df8c5e8695ea.jpg",
               "caption": "",
-              "alt": "[more images to come]",
+              "alt": "128 views",
               "credit": ""
             }
           ],
