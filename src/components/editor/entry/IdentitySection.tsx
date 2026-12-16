@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { X } from 'lucide-react';
 import { Entry, EntryType } from '../../../types';
 
 import type { EntryEditorModel } from './useEntryEditor';
 
 /** Section 1: titles, URL slug, type, associated projects, date/medium/dimensions and short description. */
 export function IdentitySection({ m }: { m: EntryEditorModel }) {
-  const { title, titleZh, setTitleZh, titleZhLang, setTitleZhLang, slug, setSlug, setHasManuallyEditedSlug, type, setType, status, date, setDate, datePlaceholder, setDatePlaceholder, medium, setMedium, dimensions, setDimensions, shortDescription, setShortDescription, annotations, setEditorTab, annotationPending, associatedProjectIds, isDevelopingWork, setIsDevelopingWork, setValidationError, handleTitleChange, toggleAssociatedProjectId, availableProjects } = m;
+  const { title, titleZh, setTitleZh, titleZhLang, setTitleZhLang, slug, setSlug, setHasManuallyEditedSlug, type, setType, status, date, setDate, medium, setMedium, dimensions, setDimensions, shortDescription, setShortDescription, annotations, setEditorTab, annotationPending, associatedProjectIds, isDevelopingWork, setIsDevelopingWork, setValidationError, handleTitleChange, toggleAssociatedProjectId, availableProjects } = m;
   return (
     <>
       {/* Section 1: Identity & Metadata */}
@@ -45,134 +46,28 @@ export function IdentitySection({ m }: { m: EntryEditorModel }) {
           </div>
         </div>
 
-        {/* Stable URL Slug & Entry Type */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="space-y-1 sm:col-span-2">
-            <div className="flex justify-between items-baseline">
-              <label className="text-xs font-mono-quiet text-black/60">
-                URL Slug (Stable path)
-              </label>
-              <span className="text-[10px] font-mono-quiet text-black/40">
-                Editing title preserves this URL
-              </span>
-            </div>
-            <div className="flex items-center">
-              <span className="text-xs font-mono-quiet text-black/40 px-2.5 py-2 border border-r-0 border-black/20 bg-black/[0.02]">
-                #entry/
-              </span>
-              <input
-                type="text"
-                value={slug}
-                onChange={(e) => {
-                  setSlug(e.target.value);
-                  setHasManuallyEditedSlug(true);
+        {/* Entry type and web address */}
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div role="radiogroup" aria-label="Entry type" className="flex flex-wrap border border-black/20 text-xs">
+            {TYPES.map(([value, label, hint]) => (
+              <button key={value} type="button" role="radio" aria-checked={type === value} title={hint}
+                onClick={() => {
+                  if (type === value) return;
+                  if (annotationPending) { setValidationError('Add or cancel the open annotation before changing the entry type.'); setEditorTab('annotations'); return; }
+                  setType(value);
                 }}
-                placeholder="stable-url-slug"
-                className="flex-1 border border-black/20 focus:border-black px-3 py-2 text-xs font-mono-quiet text-black focus:outline-none"
-                required
-              />
-            </div>
+                className={`px-3 py-1.5 ${type === value ? 'bg-black text-white' : 'text-black/70 hover:bg-black/5'}`}>{label}</button>
+            ))}
           </div>
-
-          <div className="space-y-1">
-            <label className="block text-xs font-mono-quiet text-black/60">
-              Entry Type *
-            </label>
-            <select
-              value={type}
-              onChange={(e) => {
-                if (annotationPending) { setValidationError('Add or cancel the open annotation before changing the entry type.'); setEditorTab('annotations'); return; }
-                setType(e.target.value as EntryType);
-              }}
-              className="w-full border border-black/20 focus:border-black px-3 py-2 text-sm text-black focus:outline-none bg-white font-mono-quiet text-xs"
-            >
-              <option value="work">Work</option>
-              <option value="project">Project</option>
-              <option value="publication">Publication</option>
-              <option value="note">Note (concept, vocabulary, study)</option>
-            </select>
-          </div>
+          <SlugField slug={slug} onChange={value => { setSlug(value); setHasManuallyEditedSlug(true); }} />
         </div>
 
-        {/* Developing study & Associated Projects */}
-        <div className="p-4 border border-black/10 bg-black/[0.015] space-y-4">
-          <div className="flex items-center gap-3">
-            <input
-              type="checkbox"
-              id="developingStudy"
-              checked={isDevelopingWork}
-              onChange={(e) => setIsDevelopingWork(e.target.checked)}
-              className="rounded-none border-black/30 text-black focus:ring-0"
-            />
-            <label htmlFor="developingStudy" className="text-xs text-black/80 font-sans cursor-pointer">
-              <strong>Developing idea or study</strong> (Distinguished from completed artworks in the index; separate from draft/published status)
-            </label>
-          </div>
-
-          {/* Associated Projects Picker (not shown on projects themselves) */}
-          {type !== 'project' && <div className="pt-2 border-t border-black/10 space-y-2">
-            <div className="flex justify-between items-baseline">
-              <label className="text-xs font-mono-quiet text-black/70 font-medium">
-                Associated Projects ({associatedProjectIds.length} assigned)
-              </label>
-              <span className="text-[10px] font-mono-quiet text-black/40">
-                Links entry to stable project pages
-              </span>
-            </div>
-
-            {availableProjects.length > 0 ? (
-              <div className="border border-black/15 p-3 max-h-36 overflow-y-auto space-y-1.5 bg-white">
-                {availableProjects.map((proj) => {
-                  const isChecked = associatedProjectIds.includes(proj.id);
-                  return (
-                    <label
-                      key={proj.id}
-                      className="flex items-center gap-2.5 text-xs text-black/85 hover:bg-black/[0.02] p-1 cursor-pointer font-sans"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => toggleAssociatedProjectId(proj.id)}
-                        className="rounded-none border-black/30"
-                      />
-                      <span className="font-editorial text-sm text-black">{proj.title}</span>
-                      {proj.titleZh && (
-                        <span className="text-xs text-black/50 font-editorial">
-                          ({proj.titleZh})
-                        </span>
-                      )}
-                      <span className="text-[10px] font-mono-quiet text-black/40 ml-auto">
-                        ID: {proj.id}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="text-xs font-mono-quiet text-black/40 italic">
-                No other projects exist in the archive to associate with.
-              </p>
-            )}
-          </div>}
-        </div>
+        {type !== 'project' && <ProjectPicker selected={associatedProjectIds} projects={availableProjects} onToggle={toggleAssociatedProjectId} />}
 
         {/* Date, Medium & Dimensions */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1">
-            <div className="flex justify-between items-baseline">
-              <label className="text-xs font-mono-quiet text-black/60">
-                Date / Year
-              </label>
-              <label className="text-[10px] font-mono-quiet text-black/50 flex items-center gap-1 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={datePlaceholder}
-                  onChange={(e) => setDatePlaceholder(e.target.checked)}
-                  className="rounded-none"
-                />
-                Placeholder
-              </label>
-            </div>
+            <label className="block text-xs font-mono-quiet text-black/60">Date / Year</label>
             <input
               type="text"
               value={date}
@@ -211,19 +106,80 @@ export function IdentitySection({ m }: { m: EntryEditorModel }) {
 
         {/* Short Description */}
         <div className="space-y-1">
-          <label className="block text-xs font-mono-quiet text-black/60">
-            Short Description / Overview *
-          </label>
+          <div className="flex items-baseline justify-between gap-3">
+            <label htmlFor="entry-short-description" className="text-xs font-mono-quiet text-black/60">Short description *</label>
+            <span className={`text-[11px] font-mono-quiet ${shortDescription.length > 180 ? 'text-amber-700' : 'text-black/45'}`}>{shortDescription.length} / 180{shortDescription.length > 180 ? ' · search previews cut the rest' : ''}</span>
+          </div>
           <textarea
+            id="entry-short-description"
             rows={2}
             value={shortDescription}
             onChange={(e) => setShortDescription(e.target.value)}
-            placeholder="Brief summary of the work or inquiry for index and cards…"
+            placeholder="One or two sentences, used on connection cards and in search previews"
             className="w-full border border-black/20 focus:border-black px-3 py-2 text-sm text-black focus:outline-none font-sans"
           />
         </div>
+
+        <label className="flex items-start gap-2.5 text-xs text-black/80">
+          <input type="checkbox" checked={isDevelopingWork} onChange={(e) => setIsDevelopingWork(e.target.checked)} className="mt-0.5 rounded-none border-black/30" />
+          <span><strong className="font-medium">Developing idea or study</strong> <span className="text-black/55">· marked separately from finished works in the index</span></span>
+        </label>
       </div>
 
     </>
+  );
+}
+
+const TYPES: [EntryType, string, string][] = [
+  ['work', 'Work', 'An artwork'],
+  ['project', 'Project', 'An exhibition, collective or ongoing project'],
+  ['publication', 'Publication', 'A book, zine or printed matter'],
+  ['note', 'Note', 'A concept, vocabulary or study'],
+];
+
+/** Shows the web address; editing is one click away (it rarely changes). */
+function SlugField({ slug, onChange }: { slug: string; onChange: (slug: string) => void }) {
+  const [editing, setEditing] = useState(!slug);
+  return (
+    <div className="flex min-w-0 items-center gap-2 text-xs font-mono-quiet text-black/55">
+      <span className="shrink-0">Web address</span>
+      {editing ? (
+        <span className="flex min-w-0 items-center">
+          <span className="border border-r-0 border-black/20 bg-black/[0.02] px-2 py-1.5 text-black/45">/entry/</span>
+          <input aria-label="URL slug" value={slug} onChange={event => onChange(event.target.value)} onBlur={() => slug && setEditing(false)} placeholder="stable-url-slug" required
+            className="w-56 min-w-0 border border-black/20 px-2 py-1.5 text-black focus:border-black focus:outline-none" />
+        </span>
+      ) : (
+        <>
+          <span className="truncate text-black/80" title="Changing the title keeps this address">/entry/{slug}</span>
+          <button type="button" onClick={() => setEditing(true)} className="shrink-0 underline decoration-dotted underline-offset-4 hover:text-black">Edit</button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Chosen projects as removable chips, plus a menu to add another. */
+function ProjectPicker({ selected, projects, onToggle }: { selected: string[]; projects: Entry[]; onToggle: (id: string) => void }) {
+  const chosen = selected.map(id => projects.find(project => project.id === id)).filter((project): project is Entry => !!project);
+  const rest = projects.filter(project => !selected.includes(project.id)).sort((a, b) => a.title.localeCompare(b.title));
+  return (
+    <div className="space-y-1.5">
+      <p id="associated-projects-label" className="text-xs font-mono-quiet text-black/60">Part of project <span className="text-black/40">· listed on the project’s page</span></p>
+      <div className="flex flex-wrap items-center gap-2" aria-labelledby="associated-projects-label">
+        {chosen.map(project => (
+          <span key={project.id} className="inline-flex items-center gap-1 border border-black/25 bg-black/[0.03] py-0.5 pl-2 pr-1 text-xs">
+            <span className="font-editorial text-sm">{project.title}</span>
+            <button type="button" aria-label={`Remove ${project.title}`} onClick={() => onToggle(project.id)} className="p-0.5 text-black/50 hover:text-black"><X size={12} /></button>
+          </span>
+        ))}
+        {rest.length > 0 ? (
+          <select aria-label="Add a project" value="" onChange={event => event.target.value && onToggle(event.target.value)} className="border border-black/20 bg-white px-2 py-1 text-xs text-black/70">
+            <option value="">{chosen.length ? '+ Add another' : '+ Add project'}</option>
+            {rest.map(project => <option key={project.id} value={project.id}>{project.title}{project.titleZh ? ` (${project.titleZh})` : ''}</option>)}
+          </select>
+        ) : !chosen.length && <span className="text-xs text-black/40">No projects yet.</span>}
+      </div>
+    </div>
   );
 }
