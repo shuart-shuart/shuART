@@ -132,7 +132,7 @@ export async function privateImage(url: string, grant?: string) {
   return localImage(await response.blob());
 }
 export async function localImage(blob: Blob) {
-  if (!/^image\/(png|jpeg|webp)$/.test(blob.type) || blob.size > 25000000) throw Error('Unsupported image');
+  if (!/^image\/(png|jpeg|webp|gif)$/.test(blob.type) || blob.size > 25000000) throw Error('Unsupported image');
   const image = await createImageBitmap(blob);
   image.close();
   return URL.createObjectURL(blob);
