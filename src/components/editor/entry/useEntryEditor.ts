@@ -225,7 +225,8 @@ export function useEntryEditor(props: EntryEditorModalProps) {
   const handleAddCredit = () => {
     const newCredit: EntryCredit = {
       id: `credit-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
-      role: 'publisher',
+      role: 'custom',
+      customRole: '',
       name: '',
       link: '',
     };
