@@ -10,7 +10,7 @@ export function copyPublicAssets(out: string) {
     mkdirSync(join(out, folder), { recursive: true });
     copyFileSync(join('public', folder, name), join(out, folder, name));
   }
-  for (const file of ['favicon.png', 'pdf.worker.min.mjs']) copy('', file);
+  for (const file of ['favicon.png', 'pdf.worker.min.mjs', 'og-home.jpg']) copy('', file);
   for (const file of readdirSync('public/fonts')) if (/\.(woff2|css|txt)$/.test(file)) copy('fonts', file);
   for (const file of readdirSync('public/media')) {
     if (!archive.includes('/media/' + file)) continue;

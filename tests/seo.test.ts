@@ -9,7 +9,7 @@ test('published work metadata uses its clean URL, description and own image',()=
  const data=pageMetadata('entry/a-work',[entry],[],settings);
  assert.equal(data.url,SITE_ORIGIN+'/entry/a-work/');assert.match(data.title,/作品 A work/);
  assert.equal(data.description,'A study of copies.');assert.equal(data.image,SITE_ORIGIN+'/media/work.jpg');assert.equal(data.noindex,false);
- assert.equal(data.schema['@graph'][1]['@type'],'CreativeWork');
+ assert.equal(data.schema['@graph'][1]['@type'],'VisualArtwork');assert.equal((data.schema['@graph'][1] as any).alternateName,'作品');assert.equal(data.ogType,'article');
 });
 test('drafts and editor cannot expose their text or images in page metadata',()=>{
  for(const route of ['entry/a-work','editor']){
@@ -40,4 +40,13 @@ test('clean routes, legacy bookmarks and navigation dispatch stay compatible',as
   if(oldWindow)Object.defineProperty(globalThis,'window',oldWindow);else Reflect.deleteProperty(globalThis,'window');
   if(oldEvent)Object.defineProperty(globalThis,'PopStateEvent',oldEvent);else Reflect.deleteProperty(globalThis,'PopStateEvent');
  }
+});
+
+test('artist schema lists name spellings, profiles and a wide home preview image',()=>{
+ const home=pageMetadata('',[],[],{about:{name:'Hong Shu-ying',nameZh:'方舒颖',biography:'Based in Singapore.'},footer:{links:[{id:'ig',label:'@ig',url:'https://www.instagram.com/example'},{id:'mail',label:'mail',url:'mailto:a@b.c'}]}} as unknown as SiteSettings);
+ const person=home.schema['@graph'][0] as any;
+ assert.deepEqual(person.alternateName,['方舒颖','Hong Shuying','Shu-ying Hong','Shuying Hong']);
+ assert.equal(person.jobTitle,'Artist');assert.equal(person.homeLocation.name,'Singapore');
+ assert.ok(person.sameAs.includes('https://www.instagram.com/example'));assert.ok(!person.sameAs.some((u:string)=>u.startsWith('mailto:')));
+ assert.equal(home.image,SITE_ORIGIN+'/og-home.jpg');assert.equal(home.ogType,'website');
 });
