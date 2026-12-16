@@ -5,7 +5,8 @@ import { findBacklinks, slugify } from '../../../services/wiki';
 import { blocksToSource, sourceToBlocks, blockMarkerLabel } from '../../../services/blockSource';
 import { getEntryBlocks, withoutLegacyBodyFields, createBlock, insertBlockAtCursor, mergeAdjacentTextBlocks } from '../../../services/blockUtils';
 import { uploadEntryImageToStorage, uploadEntryFileToStorage } from '../../../services/mediaUploads';
-import { isScheduled, toDateTimeLocal, fromDateTimeLocal } from '../../../services/visibility';
+import { heldForRelease } from '../../../services/publicationSelection';
+import { toDateTimeLocal, fromDateTimeLocal } from '../../../services/visibility';
 import { getLocalTags, saveTag, exportArchiveAsJSON } from '../../../services/storage';
 import { resolveConnectionThumbnail } from '../../../services/connectionThumbnail';
 import { annotationValidationError } from '../../../services/annotations';
@@ -41,7 +42,7 @@ export function useEntryEditor(props: EntryEditorModalProps) {
   });
   // New entries start as drafts so nothing goes public until it is deliberately published.
   const [status, setStatus] = useState<EntryStatus>(entryToEdit?.status || 'draft');
-  const [scheduleEnabled, setScheduleEnabled] = useState(Boolean(entryToEdit?.publishAt && isScheduled(entryToEdit)));
+  const [scheduleEnabled, setScheduleEnabled] = useState(Boolean(entryToEdit && heldForRelease(entryToEdit)));
   const [publishAtInput, setPublishAtInput] = useState(() => toDateTimeLocal(entryToEdit?.publishAt));
   const [date, setDate] = useState(entryToEdit?.date || '');
   const [datePlaceholder, setDatePlaceholder] = useState(entryToEdit?.datePlaceholder || false);
@@ -144,7 +145,7 @@ export function useEntryEditor(props: EntryEditorModalProps) {
       }
 
       setStatus(entryToEdit.status || 'draft');
-      setScheduleEnabled(Boolean(entryToEdit.publishAt && isScheduled(entryToEdit)));
+      setScheduleEnabled(heldForRelease(entryToEdit));
       setPublishAtInput(toDateTimeLocal(entryToEdit.publishAt));
       setDate(entryToEdit.date || '');
       setDatePlaceholder(entryToEdit.datePlaceholder || false);
@@ -555,10 +556,18 @@ export function useEntryEditor(props: EntryEditorModalProps) {
   // Submit Handler
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!confirmPlainText()) { publishAfterSave.current = false; return; }
+    // A failed Save & publish must not carry over to a later Save.
+    const shouldPublish = publishAfterSave.current && !(status === 'published' && scheduleEnabled);
+    publishAfterSave.current = false;
+    if (!confirmPlainText()) return;
     setValidationError('');
     setSaveSuccessMsg(null);
 
+    if (status === 'published' && scheduleEnabled && !fromDateTimeLocal(publishAtInput)) {
+      setValidationError('Choose a valid local reminder time or select Draft.');
+      publishAfterSave.current = false;
+      return;
+    }
     // Validate here so a blocked submit always produces an editor error.
     // Native validation alone can silently prevent onSubmit from running.
     // form.elements also includes controls linked with form="…" (the schedule time in the footer).
@@ -617,7 +626,7 @@ export function useEntryEditor(props: EntryEditorModalProps) {
 
       // Perform write to storage
       await onSave(synced);
-      if (publishAfterSave.current) { publishAfterSave.current = false; onPublishRequest?.(); }
+      if (shouldPublish) onPublishRequest?.();
 
       // Show "Saved" confirmation only after a successful write
       setSaveSuccessMsg('Saved');

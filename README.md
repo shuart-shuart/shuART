@@ -56,17 +56,21 @@ the local draft; this version does not create pull requests.
 
 ### Scheduled publishing
 
-Choose **Scheduled** in an entry's Publication status and pick a date and time
-(in your browser's time zone), then Publish to GitHub as usual. The website hides
-the entry until that time. Every 15 minutes a GitHub Actions check rebuilds the
-site if a scheduled entry is due but not yet deployed, so its page appears within
-about 15–30 minutes of the chosen time (GitHub's scheduler can run late).
-A scheduled entry is committed to this public repository when you publish, so it
-can be read there before its time. GitHub pauses scheduled workflows in repositories
-with no activity for 60 days; any push or manual run re-enables them.
+**Scheduled is a local reminder.** Pick a time, save in this browser and keep a
+private backup. No automatic publication occurs. The editor skips scheduled work
+even after the reminder date. A scheduled revision keeps the last public version
+live. When ready, reopen it, choose **Published**, save, review all pending changes
+and press **Publish to GitHub**. Selecting Published clears the reminder immediately.
+Changing a live entry to **Draft** instead will unpublish it on the next publish.
 
-This is a public repository. Only entries marked Published or Scheduled are committed;
-draft entries and review notes stay in the browser and export backup. They do
+Publish unrelated entries, settings and subjects normally. Keep private names,
+media and links out of shared fields. Remove links to held work if the editor
+blocks publication. The production archive check still rejects future entries.
+The existing scheduled site check cannot read browser drafts. Secure unattended
+release needs private staging and remains deferred.
+
+Only released entries belong in the public repository. Drafts, scheduled edits
+and review notes stay in this browser and private backups. They do
 not sync between devices through GitHub. Publish only content intended for the
 public. Deleted published content remains in Git history. Historical versions
 of this repository already contain sample draft/review content; this migration

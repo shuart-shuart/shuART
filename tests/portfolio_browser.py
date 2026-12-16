@@ -71,7 +71,20 @@ with sync_playwright() as p:
         area.fill(value)
         expect(text('Page 2 · information')).to_be_visible()
         expect(generate).to_be_disabled()
+    area.fill('文'*20001)
+    assert len(area.input_value()) == 20001
+    expect(button('Save configuration')).to_be_disabled()
+    expect(generate).to_be_disabled()
     area.fill('Short 文')
+    cover=label('Cover title')
+    cover.fill('W'*501)
+    assert len(cover.input_value()) == 501
+    expect(text('Shorten Cover title')).to_be_visible()
+    expect(generate).to_be_disabled()
+    expect(button('Save configuration')).to_be_disabled()
+    cover.fill('Selected works')
+    assert not calls
+    expect(generate).to_be_enabled()
     label('Artist biography').check()
     label('First').check()
     label('Exhibitions').check()

@@ -1,5 +1,5 @@
 import React from 'react';
-import { toDateTimeLocal, fromDateTimeLocal, localTimeZoneName } from '../../../services/visibility';
+import { toDateTimeLocal, localTimeZoneName } from '../../../services/visibility';
 import type { EntryEditorModel } from './useEntryEditor';
 
 /** Draft / Published / Scheduled control with the schedule time, shown in the editor footer next to Save. */
@@ -31,14 +31,13 @@ export function StatusControl({ m }: { m: EntryEditorModel }) {
       </div>
       {status === 'published' && scheduleEnabled && <div className="space-y-1">
         <label className="block text-xs font-mono-quiet text-black/60">
-          Goes live on ({localTimeZoneName()})
+          Local reminder ({localTimeZoneName()})
           <input type="datetime-local" form="entry-editor-form" required value={publishAtInput} onChange={event => setPublishAtInput(event.target.value)}
             className="block mt-1 border border-black/20 focus:border-black px-3 py-2 text-sm text-black focus:outline-none" />
         </label>
         <p className="text-xs text-black/60 max-w-prose">
-          {publishAtInput && fromDateTimeLocal(publishAtInput) && Date.parse(fromDateTimeLocal(publishAtInput)!) <= Date.now()
-            ? 'This time has passed, so the entry goes live as soon as you publish.'
-            : 'Hidden on the website until this time, then live within about 30 minutes. Readable in the public GitHub repository once you publish.'}
+          No automatic release. Save a private backup. When ready, select Published, save and publish to GitHub.
+          Until then, scheduled edits stay local and any existing public version stays live.
         </p>
       </div>}
       {status === 'published' && !scheduleEnabled && <p className="text-xs text-black/60">Goes live when you next press Publish to GitHub.</p>}

@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Entry, EntryType, EntryStatus, SiteSettings, Tag } from '../types';
 import { ArchiveBundle } from '../services/githubPublishing';
 import { GitHubPublishPanel } from './editor/GitHubPublishPanel';
-import { isScheduled, formatPublishAt } from '../services/visibility';
+import { heldForRelease } from '../services/publicationSelection';
+import { formatPublishAt } from '../services/visibility';
 import { EditorTagsSection } from './editor/EditorTagsSection';
 import { EditorSettingsSection } from './editor/EditorSettingsSection';
 const PortfolioBuilderPilot = React.lazy(() => import('./editor/PortfolioBuilderPilot').then(m => ({default:m.PortfolioBuilderPilot})));
@@ -99,7 +100,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
 
   const draftCount = entries.filter((e) => e.status === 'draft').length;
   const publishedCount = entries.filter((e) => e.status === 'published').length;
-  const scheduledCount = entries.filter((e) => isScheduled(e)).length;
+  const scheduledCount = entries.filter((e) => heldForRelease(e)).length;
 
   return (
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-8 sm:py-12 animate-fadeIn font-sans">
@@ -108,7 +109,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
         <div className="space-y-1">
           <h1 className="font-editorial text-3xl text-black">Editor</h1>
           <p className="text-xs text-black/60 font-mono-quiet">
-            {publishedCount - scheduledCount} published · {scheduledCount} scheduled · {draftCount} drafts
+            {publishedCount - scheduledCount} published · {scheduledCount} scheduled locally · {draftCount} drafts
           </p>
         </div>
 
@@ -309,7 +310,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       {/* Status */}
                       <td className="py-3.5 px-4 align-top font-mono-quiet">
                         {(() => {
-                          const scheduled = isScheduled(entry);
+                          const scheduled = heldForRelease(entry);
                           const tone = scheduled ? 'border-sky-500/40 text-sky-800 bg-sky-50/50 hover:bg-sky-100'
                             : entry.status === 'published' ? 'border-emerald-500/40 text-emerald-800 bg-emerald-50/50 hover:bg-emerald-100'
                             : 'border-amber-500/40 text-amber-800 bg-amber-50/50 hover:bg-amber-100';
@@ -323,7 +324,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             <span className="capitalize">{scheduled ? 'scheduled' : entry.status}</span>
                           </button>;
                         })()}
-                        {isScheduled(entry) && <div className="mt-1 text-[11px] text-sky-800">{formatPublishAt(entry.publishAt!)}</div>}
+                        {heldForRelease(entry) && <div className="mt-1 text-[11px] text-sky-800">{formatPublishAt(entry.publishAt!) || 'Check reminder date'} · local only</div>}
                       </td>
 
                       {/* Associated Projects */}

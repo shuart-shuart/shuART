@@ -5,6 +5,7 @@ import { MergeConflictError, type ConflictChoice, type ConflictResolutions, type
 import { exportArchiveAsJSON, getDraftArchive, replaceGitHubDraft, getLegacyBrowserArchive, saveDraftArchive, PUBLISHED_ARCHIVE } from '../../services/storage';
 import { restoreMissingDrafts } from '../../services/restoreDrafts';
 import { canonicalizeEntryIds } from '../../services/entryIdentity';
+import { heldForRelease, publicSelection } from '../../services/publicationSelection';
 import { summarizePublication } from '../../services/publishSummary';
 
 interface Props {
@@ -51,7 +52,7 @@ export const GitHubPublishPanel: React.FC<Props> = ({entries, tags, settings, on
   const restoreInput = useRef<HTMLInputElement>(null);
   const legacyDraft = useMemo(() => { try { return getLegacyBrowserArchive(); } catch { return null; } }, []);
   const changed = useMemo(
-    () => summarizePublication(published, { version: 3, entries, tags, settings }).length > 0,
+    () => summarizePublication(published, publicSelection({ version: 3, entries, tags, settings }, published)).length > 0,
     [published, entries, tags, settings],
   );
   const draftStatus = unsavedSettings ? 'Unsaved Site edits'
@@ -168,12 +169,16 @@ export const GitHubPublishPanel: React.FC<Props> = ({entries, tags, settings, on
               <button role="menuitem" disabled={busy || unsavedSettings} onClick={() => { setMenuOpen(false); reload(); }} className="block w-full text-left py-1 hover:underline">Discard draft and reload from GitHub</button>
               {legacyDraft && <button role="menuitem" disabled={busy || unsavedSettings} onClick={() => { setMenuOpen(false); recoverLegacy(); }} className="block w-full text-left py-1 hover:underline">Recover previous editor’s browser draft</button>}
               <a role="menuitem" href={`https://github.com/${REPOSITORY}/actions`} target="_blank" rel="noopener noreferrer" className="block py-1 hover:underline">Deployment status ↗</a>
-              <p className="pt-2 border-t border-black/10 text-black/60 leading-relaxed">Only Published and Scheduled entries go to GitHub. Drafts and review notes stay in this browser and your backups. The repository is public. Images and PDFs: 2 MB each; link videos externally.</p>
+              <p className="pt-2 border-t border-black/10 text-black/60 leading-relaxed">Only Published entries go to GitHub. Scheduled changes, drafts and review notes stay in this browser and your backups. The repository is public. Images and PDFs: 2 MB each; link videos externally.</p>
             </div>}
           </div>
           <button onClick={() => publish()} disabled={busy || unsavedSettings} className="px-4 py-2 bg-black text-white text-xs disabled:opacity-50">{busy ? 'Working…' : 'Publish to GitHub'}</button>
         </div>
       </div>
+      {entries.some(heldForRelease) && <p role="status" className="text-sm text-amber-800">
+        Scheduled changes stay in this browser, even after the reminder date. Existing public versions remain live.
+        Download a private backup. When ready, edit the entry, select Published, save and publish to GitHub.
+      </p>}
       <input ref={restoreInput} type="file" accept=".json,application/json" onChange={readBackup} className="hidden" aria-label="Choose a backup file to restore" />
       {message && <p role="status" className="text-sm">{message}</p>}
 
@@ -200,9 +205,9 @@ export const GitHubPublishPanel: React.FC<Props> = ({entries, tags, settings, on
       </div>}
 
       {pendingBackup && <div className="border border-black/20 p-4 space-y-3" aria-label="Restore from backup">
-        <p className="text-sm">This backup has {pendingBackup.entries.length} entries ({pendingBackup.entries.filter(e => e.status === 'draft').length} drafts). How should it be restored? Nothing is published until you press Publish to GitHub.</p>
+        <p className="text-sm">This backup has {pendingBackup.entries.length} entries ({pendingBackup.entries.filter(e => e.status === 'draft' || heldForRelease(e)).length} drafts or scheduled entries). How should it be restored? Nothing is published until you press Publish to GitHub.</p>
         <div className="flex flex-wrap gap-3 text-xs">
-          <button type="button" onClick={() => restore('missing')} className="px-3 py-2 border border-black/30 hover:border-black">Add missing drafts only</button>
+          <button type="button" onClick={() => restore('missing')} className="px-3 py-2 border border-black/30 hover:border-black">Add missing drafts and scheduled entries</button>
           <button type="button" onClick={() => { if (window.confirm('Replace your whole draft (entries, subjects and settings) with this backup?')) restore('replace'); }} className="px-3 py-2 border border-black/30 hover:border-black">Replace my draft with this backup</button>
           <button type="button" onClick={() => setPendingBackup(null)} className="underline decoration-dotted">Cancel</button>
         </div>

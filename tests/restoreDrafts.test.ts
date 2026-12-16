@@ -20,3 +20,15 @@ test('draft restoration adds missing drafts without replacing current entries, t
   assert.equal(restoreMissingDrafts(result.bundle, backup).restoredCount, 0);
   assert.equal(current.entries.length, 1);
 });
+
+test('a missing local reminder survives backup recovery even after its date',()=>{
+  const empty={version:3,entries:[],settings:{},tags:[]} as unknown as ArchiveBundle;
+  const backup: ArchiveBundle = {...empty, entries:[{
+    id:'pending', slug:'pending', title:'Reminder', type:'work', status:'published',
+    publishAt:'2000-01-01T00:00:00Z', tagIds:[], relatedEntryIds:[], subjects:[],
+    shortDescription:'', createdAt:'', updatedAt:''
+  }]};
+  const result=restoreMissingDrafts(empty,backup);
+  assert.equal(result.restoredCount,1);
+  assert.equal(result.bundle.entries[0].publishAt,backup.entries[0].publishAt);
+});

@@ -283,3 +283,91 @@ test('publishes more than 20 MB of new media with progress and one final archive
   assert.equal(result.bundle.entries[0].images!.length,11);
   assert.ok(result.bundle.entries[0].images!.every(image=>!image.url.startsWith('data:')));
 });
+
+test('scheduled work, embedded media and private subjects stay local while unrelated edits publish', async () => {
+  setup(); await connect();
+  const draft = bundle();
+  const reminder = '2999-01-01T12:00:00Z';
+  draft.entries.push({...draft.entries[0], id:'pending',slug:'pending',title:'HELD WORK',
+    publishAt:reminder,tagIds:['held-tag'],images:[{id:'test',url:'data:image/png;base64,cHJpdmF0ZQ=='}]});
+  draft.tags.push({id:'held-tag',label:'HELD SUBJECT'});
+  draft.entries[1].title='Public change';
+  draft.settings.showWander=false;
+  const result=await publishArchive(draft,'content-old',undefined,summary=>{
+    assert.doesNotMatch(summary.join(' '),/HELD/);
+    return true;
+  });
+  assert.equal(result.publicBundle.entries[1].title,'Public change');
+  assert.equal(result.publicBundle.settings.showWander,false);
+  assert.equal(result.bundle.entries[2].publishAt,reminder);
+  assert.equal(result.bundle.tags.length,2);
+  assert.equal(result.publicBundle.tags.length,1);
+  assert.doesNotMatch(JSON.stringify(calls),/pending|HELD|held-tag|2999-|cHJpdmF0ZQ/);
+  assert.equal(calls.filter(c=>c.path==='/git/blobs').length,1);
+});
+
+test('a scheduled revision preserves its public version, including across a slug change',async()=>{
+  for(const rename of [true,false]){
+    setup(); await connect();
+    const draft=bundle();
+    const edit=draft.entries[0];
+    if(rename){edit.aliases=[edit.id]; edit.id=edit.slug='new-secret-slug';}
+    edit.title='HELD VERSION';
+    edit.publishAt='2999-01-01T00:00:00Z';
+    draft.entries[1].title='Other update';
+    const result=await publishArchive(draft,'content-old');
+    assert.equal(result.publicBundle.entries[0].title,'Entry 0');
+    assert.equal(result.publicBundle.entries[0].slug,'entry-0');
+    assert.equal(result.bundle.entries[0].title,'HELD VERSION');
+    assert.doesNotMatch(JSON.stringify(calls),/HELD VERSION|new-secret-slug/);
+    delete edit.publishAt;
+    assert.equal((await prepareArchiveMedia(draft)).bundle.entries[0].title,'HELD VERSION');
+  }
+});
+
+test('a passed, empty or malformed reminder never grants publication permission',async()=>{
+  for(const publishAt of ['2000-01-01T10:00:00Z','bad date','']){
+    const draft=bundle();
+    draft.entries[0].publishAt=publishAt;
+    const result=await prepareArchiveMedia(draft);
+    assert.deepEqual(result.bundle.entries.map(e=>e.id),['entry-1']);
+  }
+});
+
+test('private links and shared pending media stop publication before writes',async()=>{
+  for(const kind of ['subject','related','inline','media']){
+    setup(); await connect();
+    const draft=bundle();
+    const image={id:'new-image',url:'data:image/png;base64,cHJpdmF0ZQ=='};
+    draft.entries.push({...draft.entries[1],id:'secret',slug:'secret',status:'draft',images:[image]});
+    if(kind==='related') draft.entries[0].relatedEntryIds=['secret'];
+    if(kind==='subject') draft.tags[0].linkedNoteId='secret';
+    if(kind==='inline') draft.entries[0].shortDescription='Read [[secret|a note]]';
+    if(kind==='media') draft.entries[0].images=[image];
+    await assert.rejects(publishArchive(draft,'content-old'),/Nothing was uploaded/);
+    assert.ok(calls.every(c=>c.method==='GET'));
+  }
+});
+
+test('scheduled work cannot overwrite independent remote changes during refresh',async()=>{
+  setup(); await connect();
+  contentSha='content-new';
+  remote.entries[0].shortDescription='New remote description';
+  const draft=bundle();
+  draft.entries[0].publishAt='2999-12-31T00:00:00Z';
+  draft.entries[0].title='HELD EDIT';
+  draft.entries[1].title='Second work';
+  const result=await publishArchive(draft,'content-old');
+  assert.equal(result.publicBundle.entries[0].shortDescription,'New remote description');
+  assert.equal(result.publicBundle.entries[0].title,'Entry 0');
+  assert.equal(result.bundle.entries[0].title,'HELD EDIT');
+  assert.equal(result.publicBundle.entries[1].title,'Second work');
+  assert.doesNotMatch(JSON.stringify(calls),/HELD EDIT/);
+});
+
+test('an unsafe repository baseline requires review before any writes', async()=>{
+  setup(); await connect();
+  remote.entries[0].publishAt='2999-01-01T00:00:00Z';
+  await assert.rejects(publishArchive(bundle(),'content-old'),/unreleased entry/);
+  assert.ok(calls.every(c=>c.method==='GET'));
+});
