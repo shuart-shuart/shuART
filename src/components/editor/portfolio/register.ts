@@ -1,7 +1,7 @@
 import type { Entry } from '../../../types';
 import { csvRows, images, type SaleObject } from './model';
 
-export type RegisterCandidate = { catalogueId: string; title: string; parentId: string; size: string; edition: string; price: string; imageId?: string };
+export type RegisterCandidate = { catalogueId: string; title: string; parentId: string; size: string; edition: string; price: string; imageId?: string; year?: string; medium?: string };
 export function parseRegisterCSV(text: string, archive: Entry[]): RegisterCandidate[] {
   const rows = csvRows(text);
   const header = (rows.shift() || []).map(v => v.replace(/^\uFEFF/, '').trim().toLowerCase());
@@ -32,7 +32,7 @@ export function parseRegisterCSV(text: string, archive: Entry[]): RegisterCandid
     // A bilingual caption may end with the exact English catalogue title.
     const sameTitle = (v: string) => normalize(v) === normalize(title) || (/[\u3400-\u9fff]/.test(v) && normalize(v).endsWith(' '+normalize(title)));
     const matches = parent ? images(parent).filter(im => sameTitle(im.caption || '') || sameTitle(im.alt || '')) : [];
-    return [{catalogueId,title,parentId,size,edition,price,imageId: matches.length === 1 ? matches[0].id : undefined}];
+    return [{catalogueId,title,parentId,size,edition,price,year:get('year (source)').slice(0,100),medium:get('medium').slice(0,500),imageId: matches.length === 1 ? matches[0].id : undefined}];
   });
 }
 export function registerObject(candidate: RegisterCandidate, parentId: string, archive: Entry[]): SaleObject {
