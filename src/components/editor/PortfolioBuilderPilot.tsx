@@ -1,0 +1,174 @@
+import React, { useMemo, useState } from 'react';
+import { PUBLISHED_ARCHIVE } from '../../services/storage';
+import { isPubliclyVisible } from '../../services/visibility';
+import type { Entry, EntryImage } from '../../types';
+
+const CLIENT = '347360406155-jutojjv0nqhrgdghppuc9goc8a0q517c.apps.googleusercontent.com';
+type TokenResponse = { access_token?: string; error?: string };
+type GoogleOAuth = { initTokenClient: (options: {client_id: string; scope: string; callback: (r: TokenResponse) => void; error_callback: () => void}) => {requestAccessToken: (options: {prompt: string}) => void} };
+function oauth(): GoogleOAuth | undefined {
+  return (window as unknown as {google?: {accounts?: {oauth2?: GoogleOAuth}}}).google?.accounts?.oauth2;
+}
+let googleLoad: Promise<void> | undefined;
+function loadGoogle() {
+  if (oauth()) return Promise.resolve();
+  if (!googleLoad) googleLoad = new Promise<void>((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.onload = () => resolve();
+    s.onerror = () => { s.remove(); googleLoad = undefined; reject(new Error('Google sign-in could not load.')); };
+    document.head.append(s);
+  });
+  return googleLoad;
+}
+function authorize(): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const g = oauth();
+    if (!g) return reject(new Error('Google sign-in is still loading. Try again.'));
+    g.initTokenClient({client_id: CLIENT, scope: 'https://www.googleapis.com/auth/drive.file',
+      callback: r => r.access_token ? resolve(r.access_token) : reject(new Error(r.error || 'Google sign-in failed.')),
+      error_callback: () => reject(new Error('Google sign-in was cancelled or blocked.'))
+    }).requestAccessToken({prompt: ''});
+  });
+}
+async function api<T>(url: string, token: string, body?: unknown): Promise<T> {
+  const r = await fetch(url, {method: body === undefined ? 'GET' : 'POST',
+    headers: {Authorization: 'Bearer '+token, ...(body === undefined ? {} : {'Content-Type': 'application/json'})},
+    ...(body === undefined ? {} : {body: JSON.stringify(body)})});
+  if (!r.ok) throw new Error('Google API returned HTTP '+r.status+'. '+(await r.text()).slice(0,240));
+  return r.json() as Promise<T>;
+}
+function images(e: Entry): EntryImage[] {
+  const gallery = (e.blocks || []).flatMap(b => b.type === 'image_gallery' ? b.images : []);
+  return (gallery.length ? gallery : e.images || []).filter(i => /^https:\/\//.test(i.url));
+}
+function localDate() {
+  const d = new Date();
+  return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+}
+const PRESETS = [
+  {name:'Residency', limit:15, images:3}, {name:'Exhibition', limit:20, images:4},
+  {name:'Publishing', limit:15, images:4}, {name:'Moving image', limit:10, images:3},
+];
+type Page = {kind:'cover'} | {kind:'intro'|'full'|'pair'; entry:Entry; images:EntryImage[]};
+function compose(entries: Entry[], maxImages: number): Page[] {
+  const pages: Page[] = [{kind:'cover'}];
+  for (const entry of entries) {
+    const im = images(entry).slice(0,maxImages);
+    pages.push({kind:'intro',entry,images:im.slice(0,1)});
+    for(let i=1;i<im.length;i+=2) pages.push({kind:im.length-i===1?'full':'pair',entry,images:im.slice(i,i+2)});
+  }
+  return pages;
+}
+type Presentation = {presentationId:string; pageSize:{width:{magnitude:number;unit:string};height:{magnitude:number;unit:string}}; slides?:{objectId:string}[]};
+function makeRequests(pages: Page[], deck: Presentation, title: string, recipient: string, date: string, descriptions: boolean): Record<string, unknown>[] {
+  const pt = (d:{magnitude:number;unit:string}) => d.unit==='EMU'?d.magnitude/12700:d.magnitude;
+  const scale = Math.min(pt(deck.pageSize.width)/960,pt(deck.pageSize.height)/540);
+  const q: Record<string,unknown>[] = [];
+  const rect = (p:string,x:number,y:number,w:number,h:number) => ({pageObjectId:p,size:{width:{magnitude:w*scale,unit:'PT'},height:{magnitude:h*scale,unit:'PT'}},transform:{scaleX:1,scaleY:1,translateX:x*scale,translateY:y*scale,unit:'PT'}});
+  const txt = (p:string,k:string,t:string,x:number,y:number,w:number,h:number,n:number,italic=false,end=false,serif=false) => {
+    if(!t.trim())return;
+    const objectId=p+'_'+k;
+    q.push({createShape:{objectId,shapeType:'TEXT_BOX',elementProperties:rect(p,x,y,w,h)}},{insertText:{objectId,text:t}},{updateTextStyle:{objectId,textRange:{type:'ALL'},style:{fontFamily:serif?'Georgia':'Arial',fontSize:{magnitude:n*scale,unit:'PT'},italic},fields:'fontFamily,fontSize,italic'}});
+    if(italic) for(const m of t.matchAll(/[\u3400-\u9fff\u3000-\u303f\uff00-\uffef]+/g)) q.push({updateTextStyle:{objectId,textRange:{type:'FIXED_RANGE',startIndex:m.index!,endIndex:m.index!+m[0].length},style:{italic:false},fields:'italic'}});
+    if(end)q.push({updateParagraphStyle:{objectId,textRange:{type:'ALL'},style:{alignment:'END'},fields:'alignment'}});
+  };
+  const photo = (p:string,k:string,im:EntryImage,x:number,y:number,w:number,h:number) => q.push({createImage:{objectId:p+'_'+k,url:im.url,elementProperties:rect(p,x,y,w,h)}});
+  pages.forEach((a,i)=>{
+    const p='studio_page_'+String(i).padStart(3,'0');
+    q.push({createSlide:{objectId:p,slideLayoutReference:{predefinedLayout:'BLANK'}}},{updatePageProperties:{objectId:p,pageProperties:{pageBackgroundFill:{solidFill:{color:{rgbColor:{red:1,green:1,blue:1}},alpha:1}}},fields:'pageBackgroundFill'}});
+    txt(p,'number',String(i+1).padStart(2,'0'),882,510,52,20,10,false,true);
+    if(a.kind==='cover'){
+      txt(p,'name','Hong Shu-ying 方舒颖',46,120,850,58,29.5,false,false,true);
+      txt(p,'title',title,46,190,850,50,22,false,false,true);
+      txt(p,'purpose',['Prepared for: '+recipient,date,'Application portfolio'].join('\n'),46,250,850,90,15.6);
+      txt(p,'contact','hongshuying.art · shuart.shuart@gmail.com',46,450,850,35,13);
+      return;
+    }
+    const e=a.entry;const heading=[e.titleZh&&!e.title.startsWith(e.titleZh)?e.titleZh:'',e.title].filter(Boolean).join('\n');
+    txt(p,'header','Hong Shu-ying 方舒颖',26,13,350,24,10);
+    if(a.kind==='intro'){
+      txt(p,'title',heading,26,54,220,105,20.2,true,false,true);
+      txt(p,'meta',[e.date,e.medium,e.dimensions].filter(Boolean).join('\n'),26,170,220,105,12);
+      if(descriptions)txt(p,'description',e.shortDescription||'',26,285,220,185,12.9);
+      if(a.images[0])photo(p,'photo',a.images[0],270,38,664,462);
+    }else{
+      txt(p,'running',e.title,450,13,484,24,10,true,true);
+      if(a.kind==='full')photo(p,'photo',a.images[0],26,38,908,462);
+      else {photo(p,'left',a.images[0],26,38,442,462);photo(p,'right',a.images[1],492,38,442,462);}
+    }
+    const caption=a.images.map(im=>[im.caption,im.credit?'Photo: '+im.credit:''].filter(Boolean).join(' · ')).filter(Boolean).join(' / ');
+    txt(p,'caption',caption,a.kind==='intro'?270:26,510,a.kind==='intro'?600:850,22,10);
+  });
+  for(const old of deck.slides||[])q.push({deleteObject:{objectId:old.objectId}});
+  return q;
+}
+
+export function PortfolioBuilderPilot(){
+  const archive = useMemo(()=>PUBLISHED_ARCHIVE.entries.filter(e=>isPubliclyVisible(e)&&e.type!=='note'),[]);
+  const [sequence,setSequence]=useState<string[]>([]);
+  const [preset,setPreset]=useState(0);
+  const [limit,setLimit]=useState(15);
+  const [maxImages,setMaxImages]=useState(3);
+  const [recipient,setRecipient]=useState('');
+  const [title,setTitle]=useState('Selected works');
+  const [date,setDate]=useState(localDate);
+  const [descriptions,setDescriptions]=useState(true);
+  const [query,setQuery]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [status,setStatus]=useState('');
+  const [ready,setReady]=useState(false);
+  const [deckId,setDeckId]=useState('');
+  const [complete,setComplete]=useState(false);
+  const selected=sequence.map(id=>archive.find(e=>e.id===id)).filter((e): e is Entry=>!!e);
+  const pages=compose(selected,maxImages);
+  React.useEffect(()=>{let live=true;loadGoogle().then(()=>{if(live)setReady(true)}).catch(e=>{if(live)setStatus(e.message)});return()=>{live=false}},[]);
+  function move(i:number,delta:number){setSequence(old=>{const next=[...old];[next[i],next[i+delta]]=[next[i+delta],next[i]];return next;});}
+  async function generate(){
+    if(busy||!selected.length||pages.length>limit)return;
+    setBusy(true);setDeckId('');setComplete(false);setStatus('Connecting to Google…');
+    try{
+      const token=await authorize();
+      setStatus('Creating editable Slides…');
+      const deck=await api<Presentation>('https://slides.googleapis.com/v1/presentations',token,{title:[title,recipient,date].filter(Boolean).join(' — ')});
+      setDeckId(deck.presentationId);
+      await api('https://slides.googleapis.com/v1/presentations/'+deck.presentationId+':batchUpdate',token,{requests:makeRequests(pages,deck,title,recipient,date,descriptions)});
+      setComplete(true);setStatus('Presentation generated. Review before submitting.');
+    }catch(e){setStatus(e instanceof Error?e.message:'Generation failed.');}finally{setBusy(false);}
+  }
+  async function pdf(){
+    if(!deckId||!complete||busy)return;
+    setBusy(true);
+    try{
+      const token=await authorize();
+      const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(deckId)+'/export?mimeType=application%2Fpdf',{headers:{Authorization:'Bearer '+token}});
+      if(!r.ok)throw new Error('PDF export failed: '+r.status);
+      const blob=await r.blob();if(await blob.slice(0,5).text()!=='%PDF-')throw new Error('Invalid PDF response.');
+      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='portfolio.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      setStatus('PDF downloaded.');
+    }catch(e){setStatus(e instanceof Error?e.message:'PDF failed.');}finally{setBusy(false);}
+  }
+  const inputClass='border border-black/20 bg-white p-2 w-full text-sm';
+  const btn='border border-black/20 px-3 py-2 text-xs disabled:opacity-40 hover:border-black';
+  return <section className="space-y-5">
+    <div><h2 className="font-editorial text-2xl">Portfolio builder — public artwork pilot</h2><p className="text-sm text-black/60">Uses the deployed public archive only. No draft data, prices or private images are loaded. Google account access governs the generated files; this editor tab is not server-side access control.</p></div>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <label>Preset<select className={inputClass} value={preset} onChange={e=>{const i=Number(e.target.value);setPreset(i);setLimit(PRESETS[i].limit);setMaxImages(PRESETS[i].images)}}>{PRESETS.map((p,i)=><option key={p.name} value={i}>{p.name}</option>)}</select></label>
+      <label>Prepared for<input className={inputClass} value={recipient} onChange={e=>setRecipient(e.target.value)}/></label>
+      <label>Cover title<input className={inputClass} value={title} onChange={e=>setTitle(e.target.value)}/></label>
+      <label>Date<input className={inputClass} type="date" value={date} onChange={e=>setDate(e.target.value)}/></label>
+      <label>Maximum pages<input className={inputClass} type="number" min={2} max={100} value={limit} onChange={e=>setLimit(Math.max(2,Math.min(100,Number(e.target.value)||2)))}/></label>
+      <label>Images per work<input className={inputClass} type="number" min={1} max={8} value={maxImages} onChange={e=>setMaxImages(Math.max(1,Math.min(8,Number(e.target.value)||1)))}/></label>
+      <label><input type="checkbox" checked={descriptions} onChange={e=>setDescriptions(e.target.checked)}/> Include descriptions</label>
+    </div>
+    <div className="grid gap-4 md:grid-cols-2">
+      <div><label>Search published works<input className={inputClass} value={query} onChange={e=>setQuery(e.target.value)}/></label>
+      <div className="max-h-96 overflow-auto border border-black/10 p-3">{archive.filter(e=>(e.title+' '+(e.titleZh||'')).toLowerCase().includes(query.toLowerCase())).map(e=><label className="block py-2 text-sm" key={e.id}><input type="checkbox" checked={sequence.includes(e.id)} onChange={v=>setSequence(old=>v.target.checked?[...old,e.id]:old.filter(id=>id!==e.id))}/> {e.title} ({images(e).length} images)</label>)}</div></div>
+      <div><h3 className="font-editorial text-lg">Selection and page plan</h3>{selected.map((e,i)=><div key={e.id} className="flex items-center gap-2 border-b py-2 text-sm"><span className="flex-1 italic">{e.title}</span><button className={btn} disabled={i===0} onClick={()=>move(i,-1)}>↑</button><button className={btn} disabled={i===selected.length-1} onClick={()=>move(i,1)}>↓</button></div>)}
+      <p className="py-2 text-sm">{pages.length} / {limit} pages</p><ol className="text-xs space-y-1">{pages.map((p,i)=><li key={i}>{i+1}. {p.kind==='cover'?'Cover':p.kind+' — '+p.entry.title}</li>)}</ol></div>
+    </div>
+    {pages.length>limit&&<p role="alert">Page limit exceeded. Reduce the image count or selection.</p>}
+    <div className="flex gap-2 flex-wrap"><button className={btn} disabled={!ready||busy||!selected.length||pages.length>limit} onClick={generate}>Generate Google Slides</button>{deckId&&<a className={btn} href={'https://docs.google.com/presentation/d/'+encodeURIComponent(deckId)+'/edit'} target="_blank" rel="noopener noreferrer">{complete?'Edit in Google Slides':'Inspect incomplete draft'}</a>}<button className={btn} disabled={!complete||busy} onClick={pdf}>Download PDF</button></div>
+    <p role="status" className="text-sm">{status}</p>
+  </section>;
+}
