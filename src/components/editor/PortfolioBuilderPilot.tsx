@@ -32,6 +32,7 @@ import {
 } from './portfolio/model';
 import { layout, makeRequests, Preview, type Presentation } from './portfolio/layout';
 import { diagnostic, draftFailure, api, authorize, loadGoogle, pdfBlob } from './portfolio/google';
+import { parseRegisterCSV, registerObject, type RegisterCandidate } from './portfolio/register';
 const about = PUBLISHED_ARCHIVE.settings.about;
 const choices = options(about);
 export function PortfolioBuilderPilot() {
@@ -72,6 +73,21 @@ export function PortfolioBuilderPilot() {
   const [complete, setComplete] = useState(false);
 
   const [saleObjects, setSaleObjects] = useState<SaleObject[]>([]);
+  const [register, setRegister] = useState<RegisterCandidate[]>([]);
+  const [registerQuery, setRegisterQuery] = useState('');
+  const [registerParents, setRegisterParents] = useState<Record<string,string>>({});
+  async function importRegister(file: File) {
+    setBusy(true);
+    try {
+      if (file.size > 2_000_000) throw Error('CSV exceeds 2 MB.');
+      const candidates = parseRegisterCSV(await file.text(), archive);
+      if (!candidates.length) throw Error('No individual artwork rows found.');
+      setRegister(candidates);
+      setRegisterParents({});
+      setStatus('Loaded ' + candidates.length + ' artwork records. Choose an artwork and verify its edition, image and availability.');
+    } catch (e) { setStatus(e instanceof Error ? e.message : 'Invalid catalogue CSV.'); }
+    finally { setBusy(false); }
+  }
   const [saleSelection, setSaleSelection] = useState<string[]>([]);
   const [saleFields, setSaleFields] = useState<SaleFields>({
     size: true,
@@ -187,7 +203,7 @@ export function PortfolioBuilderPilot() {
         { kind: 'cover' },
         ...selectedObjects.flatMap((o) => {
           const e = archive.find((e) => e.id === o.parentId);
-          return e ? [{ kind: 'sale' as const, entry: e, object: o, images: chosenImages(e, 1, {}) }] : [];
+          return e ? [{ kind: 'sale' as const, entry: e, object: o, images: o.imageId === undefined && !o.catalogueId ? chosenImages(e, 1, {}) : images(e).filter(im => im.id === o.imageId).slice(0, 1) }] : [];
         }),
       ]
     : compose(selected, maxImages, overrides, extras, about);
@@ -490,6 +506,29 @@ export function PortfolioBuilderPilot() {
                 Download archive IDs
               </button>
             </div>
+            <div className="border border-black/15 p-3 space-y-2">
+              <h3 className="font-medium">Private catalogue import</h3>
+              <p className="text-xs">Export only the Catalogue worksheet from Excel as UTF-8 CSV. Read locally; no workbook upload or persistent storage. Parent links are matched against the public archive. Historical prices, transactions and internal notes are ignored. Edition specifications are not proof of produced stock.</p>
+              <label className="text-xs">Import catalogue CSV <input type="file" accept=".csv,text/csv" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importRegister(f); }} /></label>
+              {register.length > 0 && <>
+                <input className={inputClass} aria-label="Search catalogue" placeholder="Search catalogue ID or artwork" value={registerQuery} onChange={e=>setRegisterQuery(e.target.value)} />
+                <p className="text-xs">{register.length} candidate artworks; choose an individual record to add.</p>
+                <div className="max-h-80 overflow-auto space-y-2">
+                  {register.filter(c => (c.catalogueId+' '+c.title).toLowerCase().includes(registerQuery.toLowerCase())).map(c => {
+                    const parent = registerParents[c.catalogueId] ?? c.parentId;
+                    return <div key={c.catalogueId} className="border-b border-black/10 py-2 space-y-1">
+                      <p>{c.catalogueId} · {c.title}</p>
+                      <p className="text-xs">{c.size} · {c.edition}</p>
+                      <select aria-label={'Archive parent for '+c.catalogueId} className={inputClass} value={parent} onChange={e=>setRegisterParents(old=>({...old,[c.catalogueId]:e.target.value}))}>
+                        <option value="">Choose matching public artwork or series</option>
+                        {archive.map(e=><option key={e.id} value={e.id}>{e.title}</option>)}
+                      </select>
+                      <button className={btn} disabled={!parent} onClick={()=>{const o=registerObject(c,parent,archive);setSaleObjects(old=>[...old,o]);setSaleSelection(old=>[...old,o.id]);}}>Add edition candidate</button>
+                    </div>;
+                  })}
+                </div>
+              </>}
+            </div>
             <div className="grid gap-2 sm:grid-cols-2">
               <label>
                 Parent artwork
@@ -543,6 +582,15 @@ export function PortfolioBuilderPilot() {
                   />{' '}
                   Include {o.title}
                 </label>
+                {o.catalogueId && <p className="text-xs">Catalogue: {o.catalogueId}. Enter the actual edition number and verify the object before export.</p>}
+                <label className="block">Artwork image
+                  <select className={inputClass} value={o.imageId ?? '__default'} onChange={e=>changeSale(o.id,{imageId:e.target.value==='__default'?undefined:e.target.value,confirmed:false})}>
+                    {!o.catalogueId && <option value="__default">First series reference image</option>}
+                    <option value="">No image</option>
+                    {images(archive.find(e=>e.id===o.parentId)!).map((im,i)=><option key={im.id} value={im.id}>{im.caption || im.alt || 'Image '+(i+1)}</option>)}
+                  </select>
+                </label>
+                {o.imageId && images(archive.find(e=>e.id===o.parentId)!).filter(im=>im.id===o.imageId).map(im=><img key={im.id} src={im.url} alt={im.alt || 'Selected artwork reference'} className="max-h-32 object-contain" />)}
                 <div className="grid gap-2 sm:grid-cols-2">
                   {(['title', 'size', 'edition', 'price'] as const).map((k) => (
                     <label key={k}>
@@ -612,6 +660,9 @@ export function PortfolioBuilderPilot() {
                   salesLimit[1](30);
                   setSaleFields({ size: true, edition: true, price: true, availability: true });
                   setSaleObjects([]);
+                  setRegister([]);
+                  setRegisterQuery('');
+                  setRegisterParents({});
                   setSaleSelection([]);
                   saleRecipient[1]('');
                   saleTitle[1]('Sales portfolio');
