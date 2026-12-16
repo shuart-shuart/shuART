@@ -50,6 +50,7 @@ export async function table(file: File, sheet: string): Promise<string[][]> {
         if (!col) continue;
         const i = [...col].reduce((n, c) => 26 * n + c.charCodeAt(0) - 64, 0) - 1;
         if (i > 100) throw Error('Too many worksheet columns.');
+        if (i in cells) throw Error('Duplicate worksheet cell.');
         const t = cell.getAttribute('t'),
           v = tags(cell, 'v')[0]?.textContent || '';
         cells[i] =

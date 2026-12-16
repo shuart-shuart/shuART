@@ -1,3 +1,4 @@
+import { validMoney, designation } from './validation';
 import type { RegisterCandidate } from './register';
 export type ObjectStatus = 'unverified' | 'available' | 'reserved' | 'consigned' | 'sold' | 'nfs';
 export type InventoryObject = {
@@ -22,11 +23,38 @@ export function newObject(c: RegisterCandidate): InventoryObject {
     verified: false,
   };
 }
+export function identityIssue(o: InventoryObject, all: InventoryObject[]) {
+  const key = designation(o.edition);
+  if (!key) return 'Enter Unique, 1/3 or AP 1 (actual object, not edition size).';
+  if (
+    all.some(
+      (other) =>
+        other !== o &&
+        (other.id === o.id || (other.catalogueId === o.catalogueId && designation(other.edition) === key)),
+    )
+  )
+    return 'Duplicate object ID or designation. Resolve it before verification.';
+  if (o.retail && !validMoney(o.retail)) return 'Use currency and positive amount, e.g. SGD 100.';
+  if (o.status === 'unverified') return 'Choose availability.';
+  return '';
+}
+export function canResume(objects: InventoryObject[]) {
+  return objects.every(
+    (o) =>
+      (!o.retail || validMoney(o.retail)) &&
+      (!o.edition ||
+        (!!designation(o.edition) &&
+          !objects.some(
+            (x) =>
+              x !== o && x.catalogueId === o.catalogueId && designation(x.edition) === designation(o.edition),
+          ))),
+  );
+}
 export function eligible(o: InventoryObject) {
   return (
     o.verified &&
-    !!o.edition.trim() &&
-    !!o.retail.trim() &&
+    !!designation(o.edition) &&
+    validMoney(o.retail) &&
     (o.status === 'available' || o.status === 'consigned')
   );
 }
@@ -42,6 +70,16 @@ export function consignmentCSV(
   catalogue: RegisterCandidate[],
   recipient: string,
 ) {
+  if (
+    !recipient.trim() ||
+    objects.some(
+      (o) =>
+        eligible(o) &&
+        (identityIssue(o, objects) ||
+          !catalogue.some((c) => c.catalogueId === o.catalogueId && c.physical !== false)),
+    )
+  )
+    throw Error('Check consignee and object identities.');
   return csvTable([
     [
       'Consignee',
@@ -130,8 +168,14 @@ export function recordMovement(
   reference: string,
   amount: string,
 ): Movement {
-  if (!o.verified || !o.edition.trim() || !date || !reference.trim() || (kind === 'Sale' && !amount.trim()))
-    throw Error('Verify object, date, reference and sale amount.');
+  if (
+    !o.verified ||
+    !designation(o.edition) ||
+    !date ||
+    !reference.trim() ||
+    (kind === 'Sale' && !validMoney(amount))
+  )
+    throw Error('Verify object, date, reference and sale amount (e.g. SGD 100).');
   if (
     kind === 'Return'
       ? o.status !== 'consigned'
@@ -166,10 +210,13 @@ export function readChanges(raw: string, digest: string, catalogue: RegisterCand
   const parsed = JSON.parse(raw);
   if (
     !digest ||
+    !parsed ||
     parsed.version !== 1 ||
     parsed.source !== digest ||
     !Array.isArray(parsed.objects) ||
-    !Array.isArray(parsed.events)
+    parsed.objects.length > 5000 ||
+    !Array.isArray(parsed.events) ||
+    parsed.events.length > 10000
   )
     throw Error('Choose the same master revision as this change set.');
   const ids = new Set<string>();
@@ -180,7 +227,9 @@ export function readChanges(raw: string, digest: string, catalogue: RegisterCand
   const objects: InventoryObject[] = parsed.objects.map((o: InventoryObject) => {
     if (
       !catalogue.some((c) => c.catalogueId === o.catalogueId && c.physical !== false) ||
-      !text(o.id) ||
+      !/^[a-zA-Z0-9_-]{1,128}$/.test(text(o.id)) ||
+      (o.edition && !designation(text(o.edition))) ||
+      (o.retail && !validMoney(text(o.retail))) ||
       ids.has(o.id) ||
       !['unverified', 'available', 'reserved', 'consigned', 'sold', 'nfs'].includes(o.status)
     )
@@ -197,10 +246,20 @@ export function readChanges(raw: string, digest: string, catalogue: RegisterCand
       verified: false,
     };
   });
+  if (!canResume(objects)) throw Error('Invalid price or duplicate designation.');
   const events: Movement[] = parsed.events.map((m: Movement) => {
     if (
-      !objects.some((o) => o.id === m.objectId && o.catalogueId === m.catalogueId) ||
+      !objects.some(
+        (o) =>
+          o.id === m.objectId &&
+          o.catalogueId === m.catalogueId &&
+          designation(o.edition) === designation(text(m.edition)) &&
+          designation(o.edition),
+      ) ||
       !['Sale', 'Consignment', 'Return'].includes(m.kind) ||
+      !text(m.date) ||
+      !text(m.reference).trim() ||
+      (m.kind === 'Sale' ? !validMoney(text(m.amount)) : m.amount !== '') ||
       !text(m.id) ||
       ids.has(m.id)
     )
@@ -217,5 +276,13 @@ export function readChanges(raw: string, digest: string, catalogue: RegisterCand
       amount: text(m.amount),
     };
   });
+  for (const object of objects) {
+    const last = events.filter((m) => m.objectId === object.id).at(-1);
+    if (last && object.status !== movementStatus(last.kind)) throw Error('Event and status disagree.');
+  }
   return { objects, events };
+}
+
+export function movementStatus(kind: Movement['kind']): ObjectStatus {
+  return kind === 'Sale' ? 'sold' : kind === 'Return' ? 'available' : 'consigned';
 }

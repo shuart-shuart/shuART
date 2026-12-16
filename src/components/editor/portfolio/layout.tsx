@@ -1,3 +1,4 @@
+import { PanelActive } from '../StudioSession';
 import React from 'react';
 import type { EntryImage } from '../../../types';
 import {
@@ -265,8 +266,10 @@ export function Preview({
   visible: boolean;
   onOverflow: (issues: string[]) => void;
 }) {
+  const active = React.useContext(PanelActive);
   const ref = React.useRef<HTMLDivElement>(null);
   React.useLayoutEffect(() => {
+    if (!active) return;
     const root = ref.current!;
     function measure() {
       const errors = Array.from(root.querySelectorAll<HTMLElement>('[data-box]'))
@@ -277,7 +280,7 @@ export function Preview({
     measure();
     document.fonts?.addEventListener('loadingdone', measure);
     return () => document.fonts?.removeEventListener('loadingdone', measure);
-  }, [plan, onOverflow]);
+  }, [plan, onOverflow, active]);
   return (
     <div
       ref={ref}

@@ -109,7 +109,7 @@ test('CSV validation, unconfirmed and NFS suppression', () => {
     'parentId,title\na,A,B',
   ])
     assert.throws(() => parseSaleCSV(bad, [e]));
-  const [o] = parseSaleCSV('parentId,title,price\r\na,"Work, A",TEST', [e]);
+  const [o] = parseSaleCSV('parentId,title,price\r\na,"Work, A",SGD 100', [e]);
   const fields = { size: true, edition: true, price: true, availability: true };
   assert.equal(saleText(o, fields), '');
   assert.equal(

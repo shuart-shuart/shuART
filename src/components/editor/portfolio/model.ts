@@ -1,3 +1,4 @@
+import { validMoney, designation } from './validation';
 import type { Entry, EntryImage, AboutContent } from '../../../types';
 export function images(e: Entry): EntryImage[] {
   const gallery = (e.blocks || []).flatMap((b) => (b.type === 'image_gallery' ? b.images : []));
@@ -254,6 +255,8 @@ export function parseSaleCSV(t: string, archive: Entry[]): SaleObject[] {
       title = get('title');
     if (!archive.some((e) => e.id === parentId) || !title)
       throw Error('Row ' + (i + 2) + ': unknown parentId or missing title.');
+    if ((get('price') && !validMoney(get('price'))) || (get('edition') && !designation(get('edition'))))
+      throw Error('Row ' + (i + 2) + ': use a price such as SGD 100 and an edition such as 1/3 or Unique.');
     return {
       id: crypto.randomUUID(),
       parentId,

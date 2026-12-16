@@ -1,3 +1,5 @@
+import {identityIssue,fingerprint} from './portfolio/inventory';
+import {validMoney,designation} from './portfolio/validation';
 import {useStudio} from './StudioSession';
 import {applicationEntries} from './portfolio/register';
 import React, { useMemo, useState } from 'react';
@@ -81,6 +83,18 @@ export function PortfolioBuilderPilot() {
   const [complete, setComplete] = useState(false);
 
   const [saleObjects, setSaleObjects] = useState<SaleObject[]>([]);
+  // Invalidate even when the operator changes a price back to its old value.
+  React.useLayoutEffect(()=>{
+    if(!studio)return;
+    setSaleObjects(old=>!old.some(s=>s.catalogueId)?old:old.map(s=>{
+      if(!s.catalogueId)return s;
+      const o=studio.objects.find(x=>x.id===s.id && x.catalogueId===s.catalogueId);
+      const c=studio.catalogue.find(x=>x.catalogueId===s.catalogueId);
+      if(!o || !c?.parentId)return {...s,confirmed:false,availability:'unconfirmed',imageId:'',price:'',edition:''};
+      return {...s,confirmed:false,edition:o.edition,price:o.retail,parentId:c.parentId,imageId:c.imageId||'',
+        availability:!o.verified||identityIssue(o,studio.objects)||o.status==='consigned'||o.status==='unverified'?'unconfirmed':o.status};
+    }));
+  },[studio?.objects,studio?.catalogue]);
   const [temporary, setRegister] = useState<RegisterCandidate[]>([]);
   const register = studio?.catalogue.length ? studio.catalogue.filter(c=>c.physical!==false) : temporary;
   const [registerQuery, setRegisterQuery] = useState('');
@@ -89,9 +103,9 @@ export function PortfolioBuilderPilot() {
     setBusy(true);
     try {
       if (file.size > 2_000_000) throw Error('CSV exceeds 2 MB.');
-      const candidates = parseRegisterCSV(await file.text(), archive);
+      const candidates = parseRegisterCSV(await file.text(), archive,!!studio);
       if (!candidates.length) throw Error('No individual artwork rows found.');
-      if(studio)studio.replace(candidates);else setRegister(candidates);
+      if(studio)studio.replace(candidates,await fingerprint(file));else setRegister(candidates);
       setRegisterParents({});
       setStatus('Loaded ' + candidates.length + ' artwork records. Choose an artwork and verify its edition, image and availability.');
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Invalid catalogue CSV.'); }
@@ -217,16 +231,17 @@ export function PortfolioBuilderPilot() {
         }),
       ]
     : compose(selected, maxImages, overrides, extras, about);
-  const hasSelection = salesMode ? selectedObjects.length > 0 : selected.length > 0;
+  const hasSelection = salesMode ? selectedObjects.length > 0 : selected.length > 0 && selected.length===sequence.length;
   const salesReady =
     !salesMode ||
     selectedObjects.every(
       (o) =>
         o.confirmed &&
         o.title.trim() &&
-        (!o.catalogueId || (o.edition.trim() && o.imageId && images(archive.find(e=>e.id===o.parentId)!).some(im=>im.id===o.imageId))) &&
+        (!o.edition.trim() || !!designation(o.edition)) &&
+        (!o.catalogueId || (designation(o.edition) && o.imageId && images(archive.find(e=>e.id===o.parentId)!).some(im=>im.id===o.imageId))) &&
         o.availability !== 'unconfirmed' &&
-        (!saleFields.price || o.availability === 'nfs' || o.price.trim()),
+        (!saleFields.price || o.availability === 'nfs' || validMoney(o.price)),
     );
   // Associate exports with the inputs used when generation started, including edits during OAuth.
   const revision = useMemo(
@@ -245,6 +260,7 @@ export function PortfolioBuilderPilot() {
       content,
       overrides,
       extras,
+      salesMode ? studio?.objects : null,
       saleObjects,
       saleSelection,
       saleFields,
@@ -351,6 +367,10 @@ export function PortfolioBuilderPilot() {
         slides?.length === pages.length &&
         slides.every((slide, i) => slide.objectId === 'studio_page_' + String(i).padStart(3, '0'));
       const existing = retry ? await api<Presentation>(endpoint, token) : deck;
+      if (liveRevision.current !== revision) {
+        setStatus('Settings changed. Inspect the incomplete deck and generate again.');
+        return;
+      }
       if (!matches(existing.slides)) {
         if (
           retry &&
@@ -365,6 +385,10 @@ export function PortfolioBuilderPilot() {
         if (!Array.isArray(result?.replies) || result.replies.length !== requests.length)
           throw draftFailure('DRAFT');
       }
+      if (liveRevision.current !== revision) {
+        setStatus('Settings changed during generation. Review the Drive file and regenerate.');
+        return;
+      }
       setDraft(undefined);
       setIncomplete((old) => old.filter((x) => x !== id));
       if(!salesMode&&application)studio?.setGenerated(old=>({...old,[application]:'https://docs.google.com/presentation/d/'+id+'/edit'}));
@@ -372,7 +396,7 @@ export function PortfolioBuilderPilot() {
       setGeneratedRevision(revision);
       setComplete(true);
       setStatus('Presentation generated. Review before submitting.');
-      if (remember && !salesMode)
+      if (remember && !salesMode && !sequence.some(id=>id.startsWith('catalogue-')) && !Object.keys(overrides).some(id=>id.startsWith('catalogue-')))
         saveHistory(
           [
             {
@@ -474,7 +498,7 @@ export function PortfolioBuilderPilot() {
               Use only collector-facing data. No buyer names, base prices or internal notes. Imported prices
               are unconfirmed until reviewed. Images are series references, not verified object photographs.
               Sales data stays out of application configurations, portfolio history and URL parameters.
-              Clearing this session removes temporary builder data. Generated Drive files, downloaded PDFs and
+              Clearing Sales removes only this selection and its form data. Shared Inventory stays until Clear studio session. Generated Drive files, downloaded PDFs and
               browser download history remain.
             </p>
             <div className="flex flex-wrap gap-2">
@@ -528,7 +552,7 @@ export function PortfolioBuilderPilot() {
             <div className="border border-black/15 p-3 space-y-2">
               <h3 className="font-medium">Private catalogue import</h3>
               <p className="text-xs">Export only the Catalogue worksheet from Excel as UTF-8 CSV. Read locally; no workbook upload or persistent storage. Parent links are matched against the public archive. Historical prices, transactions and internal notes are ignored. Edition specifications are not proof of produced stock.</p>
-              {studio?.objects.filter(o=>o.verified).map(o=>{
+              {studio?.objects.filter(o=>o.verified&&!identityIssue(o,studio.objects)&&o.status!=='consigned').map(o=>{
                 const c=register.find(x=>x.catalogueId===o.catalogueId);
                 if(!c||!c.parentId)return null;
                 return <button className={btn} key={o.id} disabled={saleObjects.some(s=>s.id===o.id)} onClick={()=>{
@@ -539,7 +563,8 @@ export function PortfolioBuilderPilot() {
                 }}>Add verified object · {c.catalogueId} · {o.edition}</button>
               })}
               {!studio?.catalogue.length&&<label className="text-xs">Import catalogue CSV <input type="file" accept=".csv,text/csv" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importRegister(f); }} /></label>}
-              {register.length > 0 && <>
+              {studio && <p>Verify objects and set their public images in Inventory. Consigned objects require a return before reuse.</p>}
+              {!studio && register.length > 0 && <>
                 <input className={inputClass} aria-label="Search catalogue" placeholder="Search catalogue ID or artwork" value={registerQuery} onChange={e=>setRegisterQuery(e.target.value)} />
                 <p className="text-xs">{register.length} candidate artworks; choose an individual record to add.</p>
                 <div className="max-h-80 overflow-auto space-y-2">
@@ -611,9 +636,9 @@ export function PortfolioBuilderPilot() {
                   />{' '}
                   Include {o.title}
                 </label>
-                {o.catalogueId && <p className="text-xs">Catalogue: {o.catalogueId}. Choose an image, enter the actual edition and confirm the object before export.</p>}
+                {o.catalogueId && <p className="text-xs">Catalogue: {o.catalogueId}. Edit linked objects and public images in Inventory. Remove deleted objects from this selection.</p>}
                 <label className="block">Artwork image
-                  <select className={inputClass} value={o.imageId ?? '__default'} onChange={e=>changeSale(o.id,{imageId:e.target.value==='__default'?undefined:e.target.value,confirmed:false})}>
+                  <select disabled={!!studio && !!o.catalogueId} className={inputClass} value={o.imageId ?? '__default'} onChange={e=>changeSale(o.id,{imageId:e.target.value==='__default'?undefined:e.target.value,confirmed:false})}>
                     {!o.catalogueId && <option value="__default">First series reference image</option>}
                     <option value="">No image</option>
                     {images(archive.find(e=>e.id===o.parentId)!).map((im,i)=><option key={im.id} value={im.id}>{im.caption || im.alt || 'Image '+(i+1)}</option>)}
@@ -627,7 +652,7 @@ export function PortfolioBuilderPilot() {
                       <input
                         autoComplete="off"
                         className={inputClass}
-                        value={o[k]}
+                        disabled={!!studio && !!o.catalogueId} value={o[k]}
                         onChange={(e) => changeSale(o.id, { [k]: e.target.value, confirmed: false })}
                       />
                     </label>
@@ -636,7 +661,7 @@ export function PortfolioBuilderPilot() {
                     Availability
                     <select
                       className={inputClass}
-                      value={o.availability}
+                      disabled={!!studio && !!o.catalogueId} value={o.availability}
                       onChange={(e) =>
                         changeSale(o.id, {
                           availability: e.target.value as SaleObject['availability'],
@@ -704,7 +729,7 @@ export function PortfolioBuilderPilot() {
               Clear sales session
             </button>
             {!salesReady && (
-              <p role="alert">Confirm each selected object before generating a sales portfolio.</p>
+              <p role="alert">Check image, edition (Unique or 1/3), availability and price (e.g. SGD 100), then confirm each selected object.</p>
             )}
           </fieldset>
         )}
@@ -751,7 +776,7 @@ export function PortfolioBuilderPilot() {
                 disabled={salesMode}
                 onChange={(e) => setRemember(e.target.checked)}
               />{' '}
-              Save successful generation history on this browser
+              Save successful generation history on this browser (catalogue selections excluded)
             </label>
             <details>
               <summary className="text-sm cursor-pointer">Generation history ({history.length})</summary>
@@ -970,7 +995,7 @@ export function PortfolioBuilderPilot() {
           {!salesMode && (
             <div>
               <label>
-                Search published works and matched catalogue items
+                {selected.length!==sequence.length && <span role="alert">Missing catalogue match. Restore the image in Inventory.</span>}Search published works and matched catalogue items
                 <input
                   autoComplete="off"
                   className={inputClass}

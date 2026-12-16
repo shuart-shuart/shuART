@@ -15,3 +15,5 @@ private-studio/
 *.xlsm
 private-studio-changes*.json
 consignment-list*.csv
+private-*.csv
+unsigned-certificate-draft*.pdf

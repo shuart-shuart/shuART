@@ -15,6 +15,9 @@ import {
   type Movement,
   newObject,
   eligible,
+  identityIssue,
+  canResume,
+  movementStatus,
   consignmentCSV,
   objectPatchCSV,
   imagePatchCSV,
@@ -63,7 +66,7 @@ export function StudioInventory() {
     try {
       const event = recordMovement(o, kind, eventDate, reference, amount);
       setEvents((old) => [...old, event]);
-      change(o.id, { status: kind === 'Sale' ? 'sold' : kind === 'Return' ? 'available' : 'consigned' });
+      change(o.id, { status: movementStatus(kind) });
       setReference('');
       setAmount('');
       setEventDate('');
@@ -109,7 +112,9 @@ export function StudioInventory() {
       if (!next.length) throw Error('No artwork records found.');
       if (
         catalogue.length &&
-        !window.confirm('Replace catalogue and clear temporary object records? Export your changes first.')
+        !window.confirm(
+          'Replace catalogue and clear ALL studio forms, images and records? Export your changes first.',
+        )
       )
         return;
       replace(next, await fingerprint(f));
@@ -122,11 +127,17 @@ export function StudioInventory() {
       setFilter('all');
       setStatus(next.length + ' catalogue records loaded.');
     } catch (e) {
-      setStatus('Unable to import. Choose a valid Catalogue workbook or UTF-8 CSV with unique HSY IDs.');
+      setStatus(
+        e instanceof Error &&
+          /^(Invalid currency|Invalid or duplicate|Missing record|Catalogue field)/.test(e.message)
+          ? e.message
+          : 'Unable to import. Choose a valid Catalogue workbook or UTF-8 CSV with unique HSY IDs.',
+      );
     } finally {
       setBusy(false);
     }
   }
+  const usable = (o: InventoryObject) => eligible(o) && !identityIssue(o, objects);
   const visible = catalogue.filter(
     (c) =>
       (c.title + ' ' + c.catalogueId).toLowerCase().includes(query.toLowerCase()) &&
@@ -208,7 +219,8 @@ export function StudioInventory() {
         className={button}
         disabled={busy}
         onClick={() => {
-          if (confirm('Discard all studio session data including unsaved application drafts?')) replace([]);
+          if (confirm('Discard all studio session data including unsaved portfolio and certificate drafts?'))
+            replace([]);
         }}
       >
         Clear studio session
@@ -222,7 +234,7 @@ export function StudioInventory() {
         </p>
         <button
           className={button}
-          disabled={!digest || !objects.length}
+          disabled={!digest || !objects.length || !canResume(objects)}
           onClick={() =>
             download(
               new Blob([JSON.stringify({ version: 1, source: digest, objects, events })], {
@@ -235,6 +247,9 @@ export function StudioInventory() {
           Download private changes
         </button>
         <label>
+          {!canResume(objects) && (
+            <span>Resolve duplicate or invalid designations and prices before saving.</span>
+          )}
           Resume changes
           <input
             type="file"
@@ -263,7 +278,7 @@ export function StudioInventory() {
       <p role="status">{status}</p>
       <p className="text-sm">
         {catalogue.length} catalogue records · {catalogue.filter((c) => imageFor(c)).length} image references
-        · {objects.length} session objects · {objects.filter(eligible).length} eligible for consignment
+        · {objects.length} session objects · {objects.filter(usable).length} eligible for consignment
       </p>
       <div className="flex flex-wrap gap-2">
         <input
@@ -397,6 +412,7 @@ export function StudioInventory() {
                       Actual edition / unique designation
                       <input
                         className={input}
+                        disabled={events.some((m) => m.objectId === o.id)}
                         value={o.edition}
                         onChange={(e) => change(o.id, { edition: e.target.value })}
                       />
@@ -405,6 +421,7 @@ export function StudioInventory() {
                       Availability
                       <select
                         className={input}
+                        disabled={events.some((m) => m.objectId === o.id)}
                         value={o.status}
                         onChange={(e) => change(o.id, { status: e.target.value as ObjectStatus })}
                       >
@@ -426,8 +443,8 @@ export function StudioInventory() {
                     <label className="block text-xs">
                       <input
                         type="checkbox"
-                        disabled={!o.edition.trim() || o.status === 'unverified'}
-                        checked={o.verified}
+                        disabled={!!identityIssue(o, objects)}
+                        checked={o.verified && !identityIssue(o, objects)}
                         onChange={(e) => {
                           const checked = e.target.checked;
                           if (!checked) setSelected((old) => old.filter((id) => id !== o.id));
@@ -436,13 +453,14 @@ export function StudioInventory() {
                           );
                         }}
                       />{' '}
-                      I have verified this object's identity and details
+                      I have verified this object's identity and details{' '}
                     </label>
+                    <span className="block text-xs">{identityIssue(o, objects)}</span>
                     <label className="block text-xs">
                       <input
                         type="checkbox"
-                        disabled={!eligible(o)}
-                        checked={selected.includes(o.id) && eligible(o)}
+                        disabled={!usable(o)}
+                        checked={selected.includes(o.id) && usable(o)}
                         onChange={(e) =>
                           setSelected((old) =>
                             e.target.checked ? [...old, o.id] : old.filter((i) => i !== o.id),
@@ -453,7 +471,7 @@ export function StudioInventory() {
                     </label>
                     <button
                       className={button}
-                      disabled={!o.verified}
+                      disabled={!o.verified || !!identityIssue(o, objects)}
                       onClick={() => {
                         setEventFor(o.id);
                         setReference('');
@@ -504,7 +522,11 @@ export function StudioInventory() {
                             />
                           </label>
                         )}
-                        <button className={button} disabled={!o.verified} onClick={() => addEvent(o)}>
+                        <button
+                          className={button}
+                          disabled={!o.verified || !!identityIssue(o, objects)}
+                          onClick={() => addEvent(o)}
+                        >
                           Record and update availability
                         </button>
                       </div>
@@ -543,11 +565,11 @@ export function StudioInventory() {
         />
         <button
           className={button}
-          disabled={!recipient.trim() || !objects.some((o) => selected.includes(o.id) && eligible(o))}
+          disabled={!recipient.trim() || !objects.some((o) => selected.includes(o.id) && usable(o))}
           onClick={() =>
             exportCSV(
               consignmentCSV(
-                objects.filter((o) => selected.includes(o.id)),
+                objects.filter((o) => selected.includes(o.id) && usable(o)),
                 catalogue,
                 recipient,
               ),

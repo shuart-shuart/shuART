@@ -53,8 +53,17 @@ with sync_playwright() as p:
             click('Publish to GitHub')
         page.get_by_text('Committed to GitHub. The public site').wait_for()
 
+    expect(page.get_by_role('button', name='Inventory',exact=True)).to_have_count(0)
     page.locator('input[type=password]').fill('github_pat_synthetic_local_test')
     click('Connect GitHub')
+    expect(page.get_by_role('button', name='Applications', exact=True)).to_have_count(0)
+    page.get_by_role('button', name=re.compile('^inventory$',re.I)).click()
+    page.get_by_label('Consignee').fill('STUDIO-ONLY-TEST')
+    page.get_by_role('button', name=re.compile('^certificates$',re.I)).click()
+    expect(page.get_by_text('Certificates — A5')).to_be_visible()
+    page.get_by_role('button', name=re.compile('^inventory$',re.I)).click()
+    expect(page.get_by_label('Consignee')).to_have_value('STUDIO-ONLY-TEST')
+    page.get_by_role('button',name=re.compile('^Entries ')).click()
     warning = page.get_by_text('Scheduled changes stay in this browser')
     for name, mode in [('Hidden sample', 'Scheduled'), ('Public sample', 'Published')]:
         click('+ New Entry')
@@ -83,4 +92,5 @@ with sync_playwright() as p:
     expect(warning).to_have_count(0)
     publish()
     assert 'Hidden sample' in str(writes)
+    assert 'STUDIO-ONLY-TEST' not in str(writes)+str(page.context.storage_state())
     print('Local editor, scheduled hold and explicit manual release passed')

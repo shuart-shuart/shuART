@@ -1,3 +1,4 @@
+import { validMoney } from './validation';
 import type { Entry } from '../../../types';
 import { csvRows, images, type SaleObject } from './model';
 
@@ -48,12 +49,13 @@ export function parseRegisterCSV(
   return rows.flatMap((r, index) => {
     const get = (k: string) => (r[header.indexOf(k)] || '').trim();
     const type = get('record type').toLowerCase();
-    if (!includeReferences && type !== 'artwork') return [];
+    if (!type) throw Error('Missing record type at row ' + (index + 2));
     const catalogueId = get('catalogue id'),
       title = get('artwork / title');
     if (!/^HSY-\d{3,}$/.test(catalogueId) || seen.has(catalogueId) || !title)
       throw Error('Invalid or duplicate catalogue ID at row ' + (index + 2));
     seen.add(catalogueId);
+    if (!includeReferences && type !== 'artwork') return [];
     const ref = get('website reference');
     let parentId = '';
     try {
@@ -75,12 +77,14 @@ export function parseRegisterCSV(
       edition = get('edition (source)'),
       retail = get('confirmed retail'),
       currency = get('currency');
-    const price =
-      retail && /^[A-Z]{3}$/.test(currency) && /^\d+(?:\.\d{1,2})?$/.test(retail)
-        ? currency + ' ' + retail
-        : '';
-    if ([title, size, edition, price].some((v) => v.length > 500))
-      throw Error('Catalogue field exceeds 500 characters at row ' + (index + 2));
+    const price = retail ? currency + ' ' + retail : '';
+    if ((price && !validMoney(price)) || (currency && !validMoney(currency + ' 1')))
+      throw Error('Invalid currency or retail amount at row ' + (index + 2));
+    if (
+      [title, size, edition, get('medium')].some((v) => v.length > 500) ||
+      get('year (source)').length > 100
+    )
+      throw Error('Catalogue field too long at row ' + (index + 2));
     const parent = archive.find((e) => e.id === parentId);
     const normalize = (v: string) => v.trim().replace(/\s+/g, ' ').toLowerCase();
     // A bilingual caption may end with the exact English catalogue title.
@@ -105,8 +109,8 @@ export function parseRegisterCSV(
         imageLink: /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(imageLink)
           ? imageLink
           : undefined,
-        year: get('year (source)').slice(0, 100),
-        medium: get('medium').slice(0, 500),
+        year: get('year (source)'),
+        medium: get('medium'),
         imageId: known?.id ?? (matches.length === 1 ? matches[0].id : undefined),
       },
     ];
@@ -132,6 +136,7 @@ export function registerObject(candidate: RegisterCandidate, parentId: string, a
 // Never spread a private workbook row or inventory object into this representation.
 export function applicationEntries(candidates: RegisterCandidate[], archive: Entry[]): Entry[] {
   return candidates.flatMap((c) => {
+    if (c.physical === false) return [];
     const parent = archive.find((e) => e.id === c.parentId);
     const image = parent && images(parent).find((i) => i.id === c.imageId);
     if (!parent || !image) return [];

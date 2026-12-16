@@ -23,7 +23,7 @@ type Host = {
   google?: { picker?: Picker };
   gapi?: { load: (name: string, opts: { callback: () => void; onerror: () => void }) => void };
 };
-const host = window as unknown as Host;
+const host = globalThis as unknown as Host;
 async function loadPicker() {
   if (host.google?.picker) return host.google.picker;
   await new Promise<void>((resolve, reject) => {

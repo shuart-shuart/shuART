@@ -1,7 +1,7 @@
 import React, { useState, useContext } from 'react';
 import type { RegisterCandidate } from './portfolio/register';
 import type { InventoryObject, Movement } from './portfolio/inventory';
-export type StudioTab = 'inventory' | 'portfolio' | 'certificates' | 'applications';
+export type StudioTab = 'inventory' | 'portfolio' | 'certificates';
 export type Brief = { id: string; title: string; ids: string[] };
 function useData() {
   const [pickerKey, setPickerKey] = useState('');
@@ -15,7 +15,10 @@ function useData() {
   }
   React.useEffect(() => release, []);
   function attach(id: string, url: string) {
-    if (photos[id]) {URL.revokeObjectURL(photos[id]);urls.current.delete(photos[id]);}
+    if (photos[id]) {
+      URL.revokeObjectURL(photos[id]);
+      urls.current.delete(photos[id]);
+    }
     urls.current.add(url);
     setPhotos((old) => ({ ...old, [id]: url }));
   }
@@ -34,7 +37,7 @@ function useData() {
     setBrief(undefined);
     setGenerated({});
     if (!rows.length) setPickerKey('');
-    if (catalogue.length || !rows.length) setEpoch(n=>n+1);
+    if (catalogue.length || !rows.length) setEpoch((n) => n + 1);
   }
   return {
     pickerKey,
@@ -72,8 +75,17 @@ export function StudioSession({ children, go }: { children: React.ReactNode; go:
 }
 
 // Mount lazily (especially Google scripts), retain unsaved forms until explicit reset.
-export function StudioPanel({active,children}:{active:boolean;children:React.ReactNode}) {
-  const [visited,setVisited]=useState(false);
-  React.useEffect(()=>{if(active)setVisited(true)},[active]);
-  return active||visited ? <div hidden={!active}><React.Suspense fallback={<p>Loading studio…</p>}>{children}</React.Suspense></div> : null;
+export const PanelActive = React.createContext(true);
+export function StudioPanel({ active, children }: { active: boolean; children: React.ReactNode }) {
+  const [visited, setVisited] = useState(false);
+  React.useEffect(() => {
+    if (active) setVisited(true);
+  }, [active]);
+  return active || visited ? (
+    <div hidden={!active}>
+      <React.Suspense fallback={<p>Loading studio…</p>}>
+        <PanelActive.Provider value={active}>{children}</PanelActive.Provider>
+      </React.Suspense>
+    </div>
+  ) : null;
 }
