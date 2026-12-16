@@ -187,9 +187,9 @@ export function DocumentBlockEditor({ block, entryId, allEntries, onUpdateBlock,
         </div>
       </div>
 
-      <label className="block space-y-1 text-xs">
-        <span>Display</span>
-        <select className="w-full border border-black/25 bg-white p-2 text-sm"
+      <label className="block space-y-1">
+        <span className="block text-[11px] font-mono-quiet text-black/60">Display</span>
+        <select className="w-full border border-black/25 bg-white p-2 text-xs"
           value={block.displayMode === 'download_only' ? 'download_only' : block.allowDownload === false ? 'view_only' : 'inline'}
           onChange={event => onUpdateBlock({
             ...block,

@@ -701,7 +701,8 @@
 @media(max-width:859px) { .index-natural-grid { grid-template-columns:minmax(0,1fr); } }
 
 /* Entry authoring controls are scoped to body fields. */
-.formatted-body-toolbar > button,.body-editor-mode { min-width:44px; min-height:44px; }
+.formatted-body-toolbar > button { min-width:30px; min-height:30px; }
+@media (pointer: coarse) { .formatted-body-toolbar > button,.body-editor-mode { min-width:44px; min-height:44px; } }
 .formatted-body-toolbar > button[aria-pressed="true"] { background:var(--page-text); color:var(--page-background); }
 .formatted-body-toolbar button:focus-visible,.body-editor-mode:focus-visible { outline:1px dotted var(--page-control-text); outline-offset:2px; }
 .html-content .title-style { font-family:var(--font-display-serif); font-style:italic; }
@@ -807,3 +808,7 @@
 .skip-link { position:absolute; left:16px; top:-100px; z-index:100; background:#fff; color:#000; padding:8px 12px; border:1px solid rgb(0 0 0 / .3); font-size:14px; }
 .skip-link:focus { top:12px; }
 #main-content:focus { outline:none; }
+
+/* Editor: small formatted fields show their toolbar only while in use (no layout jump). */
+.formatted-field-quiet:not(:focus-within) .formatted-field-toolbar { visibility:hidden; }
+@media (hover: hover) { .formatted-field-quiet:hover .formatted-field-toolbar { visibility:visible; } }
