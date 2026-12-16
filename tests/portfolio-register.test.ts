@@ -61,3 +61,12 @@ test('reject malformed schema, prices and hidden duplicate IDs across record typ
   }
   assert.throws(() => parseRegisterCSV(header.replace('Currency', 'Confirmed retail') + '\n' + row, archive));
 });
+
+test('skip retired IDs even in studio and never pick a configuration price automatically', () => {
+  const retired = row.replace('Artwork', 'Retired');
+  assert.deepEqual(parseRegisterCSV(header + '\n' + retired, archive, true), []);
+  const schedule = row.replace('100,SGD', '"2,300 full set; 400 component",SGD');
+  const [c] = parseRegisterCSV(header + '\n' + schedule, archive, true);
+  assert.equal(c.price, '');
+  assert.throws(() => parseRegisterCSV(header + '\n' + schedule.replace('400 component', 'invalid'), archive, true));
+});
