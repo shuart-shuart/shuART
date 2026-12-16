@@ -1,3 +1,4 @@
+import "./checkPortfolioPublication";
 import {execFileSync} from 'node:child_process';
 import {writeFileSync} from 'node:fs';
 import archive from '../src/data/archive.json';

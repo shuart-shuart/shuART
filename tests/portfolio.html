@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8" />
+<main></main>
+<script type="module">
+  import React from 'react';
+  import { createRoot } from 'react-dom/client';
+  import '/src/index.css';
+  window.auth = 'ok';
+  window.google = {
+    accounts: {
+      oauth2: {
+        initTokenClient: (opts) => ({
+          requestAccessToken: () => {
+            if (auth === 'blocked') opts.error_callback();
+            else opts.callback(auth === 'ok' ? { access_token: 'fake-token' } : { error: 'denied' });
+          },
+        }),
+      },
+    },
+  };
+  const { PUBLISHED_ARCHIVE: a } = await import('/src/services/storage.ts');
+  a.entries = ['Alpha', 'Beta'].map((title, i) => ({
+    id: String(i),
+    status: 'published',
+    title,
+    titleZh: '作品',
+    date: '2025',
+    shortDescription: 'Mixed 中文',
+    images: i
+      ? []
+      : [1, 2, 3, 4].map((id) => ({
+          id: String(id),
+          url: 'https://example.org/' + id,
+          caption: 'Photo ' + id,
+        })),
+  }));
+  a.settings.about = {
+    shortBiography: 'Bio',
+    sections: [
+      {
+        id: 's',
+        role: 'statement',
+        items: [
+          { id: '1', title: 'First', text: 'One' },
+          { id: '2', title: 'Second', text: 'Two' },
+        ],
+      },
+    ],
+    highlights: [{ id: 'h', title: 'Exhibitions', text: 'Here' }],
+  };
+  const { PortfolioBuilderPilot } = await import('/src/components/editor/PortfolioBuilderPilot.tsx');
+  createRoot(document.querySelector('main')).render(React.createElement(PortfolioBuilderPilot));
+</script>
