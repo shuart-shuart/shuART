@@ -3,7 +3,7 @@ import {entryBodyText} from './blockUtils';
 import {entryTags} from './canonicalTags';
 import {formattedTextToPlainText} from './formatting';
 import {DEFAULT_INDEX_SORT,type IndexSort} from './indexSorting';
-export const INDEX_TYPES=[{value:'work',label:'Works'},{value:'project',label:'Projects'},{value:'publication',label:'Publications'},{value:'note',label:'Notes'}] as const;
+export const INDEX_TYPES=[{value:'work',label:'work'},{value:'project',label:'project'},{value:'publication',label:'publication'},{value:'note',label:'note'}] as const;
 export interface IndexFilters {searchQuery:string;selectedTypes:EntryType[];subjectIds:string[];sort:IndexSort;}
 export const subjectSlug=(tag:Pick<Tag,'label'|'id'>)=>tag.label.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||tag.id;
 export const subjectKey=(tag:Pick<Tag,'label'>)=>tag.label.trim().toLocaleLowerCase();
@@ -24,12 +24,13 @@ export function indexFilterQuery(search:string,filters:IndexFilters,tags:Tag[]):
  return params.size?'?'+params.toString():'';
 }
 export function filterIndexEntries(entries:Entry[],tags:Tag[],filters:IndexFilters):Entry[]{
- const query=filters.searchQuery.trim().toLocaleLowerCase();
+ const normalise=(value:string)=>value.replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\s+/gu,' ').trim().toLocaleLowerCase();
+ const query=normalise(filters.searchQuery);
  const subjects=new Set(tags.filter(tag=>filters.subjectIds.includes(tag.id)).map(subjectKey));
  return entries.filter(entry=>{
   if(filters.selectedTypes.length&&!filters.selectedTypes.includes(entry.type))return false;
   const assigned=entryTags(entry,tags);
   if(subjects.size&&!assigned.some(t=>subjects.has(subjectKey(t))))return false;
-  return !query||[entry.title,entry.titleZh,entry.shortDescription,entryBodyText(entry),entry.medium,...assigned.map(t=>t.label),...(entry.subjects||[])].some(value=>value?.toLocaleLowerCase().includes(query)||formattedTextToPlainText(value).toLocaleLowerCase().includes(query));
+  return !query||[entry.title,entry.titleZh,entry.shortDescription,entryBodyText(entry),entry.medium,...assigned.map(t=>t.label),...(entry.subjects||[])].some(value=>normalise(value||'').includes(query)||normalise(formattedTextToPlainText(value)).includes(query));
  });
 }

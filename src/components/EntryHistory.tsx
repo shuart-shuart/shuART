@@ -7,7 +7,7 @@ import { renderFormattedText } from '../services/formatting';
 function safeLink(value?: string): string | undefined {
   const url = value?.trim();
   if (!url) return undefined;
-  if (/^(https?:\/\/|mailto:|#entry\/)/i.test(url)) return url;
+  if (/^(https?:\/\/|mailto:|#entry\/|\/entry\/)/i.test(url)) return url;
   return /^[^\s:/]+\.[^\s:]+$/.test(url) ? `https://${url}` : undefined;
 }
 
@@ -19,7 +19,7 @@ export function EntryHistory({ entry, allEntries, onSelectEntry }: {
   const formatted = (text: string) => renderFormattedText(text, { allEntries, onSelectEntry });
   const linkedText = (text: string, url?: string) => {
     const href = safeLink(url);
-    return href ? <a href={href} target={href.startsWith('#') ? undefined : '_blank'} rel="noopener noreferrer" className="underline decoration-dotted underline-offset-4 text-black/70 hover:text-black">
+    return href ? <a href={href} target={href.startsWith('#') || href.startsWith('/') ? undefined : '_blank'} rel="noopener noreferrer" className="underline decoration-dotted underline-offset-4 text-black/70 hover:text-black">
       {renderFormattedText(text, { allEntries, disableLinks: true })}
     </a> : formatted(text);
   };

@@ -191,7 +191,9 @@
 }
 
 /* Reading text uses the full entry width on every screen. */
-.entry-reading-column { width: 100%; max-width: none; }
+.entry-reading-column { width: 100%; max-width: 68ch; }
+.entry-reading-column:has(.html-content) { max-width:none; }
+.entry-reading-column .html-content :is(p, li, blockquote) { max-width:68ch; }
 .gallery-caption { text-wrap: pretty; overflow-wrap: break-word; }
 
 /* Explicit Chinese title runs follow the independently selected CJK family. */
@@ -313,7 +315,7 @@
 .about-label { font-size:12px; line-height:1.5; letter-spacing:.08em; text-transform:uppercase; color:var(--page-muted); font-weight:400; }
 .about-lead h1 { font-size:24px; line-height:1.4; text-wrap:balance; max-width:680px; }
 .about-bio { grid-area:bio; scroll-margin-top:calc(var(--site-header-height,80px) + 24px); }
-.about-page .about-prose { font-size:16px; line-height:1.7; max-width:620px; color:var(--page-text); }
+.about-page .about-prose { font-size:16px; line-height:1.7; max-width:68ch; color:var(--page-text); }
 .credential-copy { font-size:15px; line-height:1.6; color:var(--page-text); }
 .about-statements { grid-area:statement; min-width:0; }
 .about-statement-row { display:grid; grid-template-columns:32px minmax(0,1fr); gap:0; padding:24px 0; }
@@ -395,7 +397,7 @@
 .index-directory-row:is(:hover,:focus-within) .index-entry-link,.index-mobile-directory li:is(:hover,:focus-within) .index-entry-link,.index-natural-grid article:is(:hover,:focus-within) .index-entry-link { text-decoration:underline; }
 .index-entry-link:focus-visible { outline:2px solid #444; outline-offset:3px; }
 .index-row-subjects .subject-tag,.index-row-subjects .index-subject-overflow,.index-tile-subjects .subject-tag { position:relative; z-index:1; }
-.index-type { text-transform:capitalize; }
+.index-type { text-transform:none; }
 .index-study-label { color:#856018; font:400 11px/1.4 var(--font-sans); white-space:nowrap; }
 .index-medium { overflow-wrap:break-word; }
 .index-mobile-directory { list-style:none; padding:0; margin:0; }
@@ -562,13 +564,8 @@
  .index-row-subjects .subject-tag { display:inline-block; max-width:100%; vertical-align:top; overflow-wrap:anywhere; }
  .index-directory-row:is(:hover,:focus-within) { background:transparent; }
  .index-row-title .index-entry-link { display:grid; grid-template-columns:minmax(0,1fr); }
- /* Reserve both title styles in the same cell so italic hover cannot resize rows. */
- .index-title-upright,.index-title-italic { grid-area:1 / 1; }
- .index-title-italic { font-style:italic; opacity:0; }
  .index-row-title .index-study-label { font-style:normal; }
  .index-directory-row:has(.index-row-title .index-entry-link:focus-visible) { background:#EFEEE9; }
- .index-directory-row:has(.index-row-title .index-entry-link:focus-visible) .index-title-upright { opacity:0; }
- .index-directory-row:has(.index-row-title .index-entry-link:focus-visible) .index-title-italic { opacity:1; }
  .index-refinement .index-row-title .index-entry-link:focus-visible { outline:1px solid var(--page-control-text); outline-offset:3px; }
 }
 @media(min-width:1100px) {
@@ -579,8 +576,6 @@
 }
 @media(min-width:860px) and (hover:hover) {
  .index-directory-row:hover { background:#EFEEE9; }
- .index-directory-row:hover .index-title-upright { opacity:0; }
- .index-directory-row:hover .index-title-italic { opacity:1; }
 }
 
 /* Quiet dotted underlines for Index links and selected controls. */
@@ -705,7 +700,7 @@
 @media (pointer: coarse) { .formatted-body-toolbar > button,.body-editor-mode { min-width:44px; min-height:44px; } }
 .formatted-body-toolbar > button[aria-pressed="true"] { background:var(--page-text); color:var(--page-background); }
 .formatted-body-toolbar button:focus-visible,.body-editor-mode:focus-visible { outline:1px dotted var(--page-control-text); outline-offset:2px; }
-.html-content .title-style { font-family:var(--font-display-serif); font-style:italic; }
+.html-content .title-style { font-family:var(--font-display-serif); font-style:normal; }
 .body-html-source,.body-inline-code,.html-content :not(pre) > code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
 .body-inline-code,.html-content :not(pre) > code { font-size:.9em; }
 
@@ -812,3 +807,23 @@
 /* Editor: small formatted fields show their toolbar only while in use (no layout jump). */
 .formatted-field-quiet:not(:focus-within) .formatted-field-toolbar { visibility:hidden; }
 @media (hover: hover) { .formatted-field-quiet:hover .formatted-field-toolbar { visibility:visible; } }
+
+/* Public typography and motion refinements. */
+[data-public-site] { font-synthesis:none; }
+[data-public-site] :is(h1,h2,h3,.index-entry-link,.connection-title) { text-spacing-trim:trim-start; font-feature-settings:"halt"; }
+[data-public-site] [lang="zh-Hant"] { font-family:var(--font-sans-hant, "Noto Sans TC", "Noto Sans SC", sans-serif); }
+[data-public-site] .font-editorial[lang="zh-Hant"], [data-public-site] .font-editorial [lang="zh-Hant"], [data-public-site] .title-style [lang="zh-Hant"] { font-family:var(--font-serif-hant, "Noto Serif TC", "Noto Serif SC", serif); }
+[data-public-site] .title-style [lang="zh-Hans"] { font-family:var(--font-display-serif); }
+.public-note-text .note-text-main p,.public-note-lead .note-text-main p,.about-prose p { max-width:68ch; }
+.index-directory-row,.index-mobile-directory li { transition:background-color .15s ease; }
+.index-refinement .index-entry-link { text-decoration-line:underline; text-decoration-style:dotted; text-decoration-color:transparent; transition:text-decoration-color .15s ease; }
+.index-refinement :is(.index-directory-row,.index-mobile-directory li,.index-natural-grid article):is(:hover,:focus-within) .index-entry-link { text-decoration-color:currentColor; }
+[data-public-site] .animate-fadeIn { animation:none; }
+@media(prefers-reduced-motion:no-preference) {
+ .artwork-image.is-loaded { animation:archive-image-reveal .3s ease both; }
+ @keyframes archive-image-reveal { from { opacity:0; } to { opacity:1; } }
+}
+@media(prefers-reduced-motion:reduce) {
+ [data-public-site] *,[data-public-site] *::before,[data-public-site] *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+ .artwork-image { opacity:1!important; animation:none!important; }
+}

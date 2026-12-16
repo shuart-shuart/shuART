@@ -36,14 +36,14 @@ const EditorAuthModal = lazy(() => import('./components/EditorAuthModal').then(m
 const EntryEditorModal = lazy(() => import('./components/EntryEditorModal').then(module => ({ default: module.EntryEditorModal })));
 
 export default function App() {
-  const [entries, setEntries] = useState<Entry[]>([]);
-  const [tags, setTags] = useState<Tag[]>([]);
+  const [entries, setEntries] = useState<Entry[]>(PUBLISHED_ARCHIVE.entries);
+  const [tags, setTags] = useState<Tag[]>(PUBLISHED_ARCHIVE.tags);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   useEffect(() => {
     for (const family of new Set(Object.values(resolveFonts(siteSettings.fonts)))) loadGoogleFont(family).catch(() => {});
   }, [siteSettings.fonts]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [currentView, setCurrentView] = useState<ViewMode>('index');
+  const [isLoading, setIsLoading] = useState(false);
+  const [currentView, setCurrentView] = useState<ViewMode>(()=>{const route=currentRoute();return route.startsWith('entry/')?'entry':route.startsWith('tag/')?'tag':route==='about'?'about':'index';});
   const [indexState, setIndexState] = useState<IndexViewState>();
   const indexScroll = useRef(0);
   const indexScrollPaused = useRef(false);
@@ -61,8 +61,8 @@ export default function App() {
     const frame = requestAnimationFrame(() => { window.scrollTo({ top: indexScroll.current, behavior: 'instant' }); indexScrollPaused.current = false; });
     return () => cancelAnimationFrame(frame);
   }, [currentView, isLoading]);
-  const [selectedEntrySlug, setSelectedEntrySlug] = useState<string | null>(null);
-  const [selectedTagId, setSelectedTagId] = useState<string | null>(null);
+  const [selectedEntrySlug, setSelectedEntrySlug] = useState<string | null>(()=>currentRoute().startsWith('entry/')?currentRoute().slice(6):null);
+  const [selectedTagId, setSelectedTagId] = useState<string | null>(()=>currentRoute().startsWith('tag/')?currentRoute().slice(4):null);
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
 
 
@@ -135,7 +135,7 @@ export default function App() {
       setSelectedTagId(null);
       setCurrentView('entry');
       navigateRoute(`#entry/${target.slug}`);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'instant' });
     } else {
       setSelectedEntrySlug(slugOrId);
       setSelectedTagId(null);
@@ -157,7 +157,7 @@ export default function App() {
     setSelectedEntrySlug(null);
     setCurrentView('tag');
     navigateRoute(`#tag/${targetId}`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [tags]);
 
   // Random entry wanderer: Strictly chooses from published entries
@@ -251,7 +251,7 @@ export default function App() {
     setSelectedEntrySlug(null);
     setSelectedTagId(null);
     navigateRoute(view === 'index' ? '' : `#${view}`);
-    if (view !== 'index') window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (view !== 'index') window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const handleFilterBySubject = (subject: string) => {

@@ -3,7 +3,7 @@ import type {Entry,SiteSettings,Tag} from '../types';
 import {formattedTextToPlainText} from './formatting';
 import {getEntryBlocks} from './blockUtils';
 import {routePath} from './routes';
-import {siteMediaUrl} from './imageVariants';
+import {siteMediaUrl,mediaFileName} from './imageVariants';
 import {SITE_ORIGIN} from './site';
 export {SITE_ORIGIN};
 import {DEFAULT_ARTIST,profileOf,siteArtistName} from './aboutProfile';
@@ -13,7 +13,8 @@ export const SITE_DESCRIPTION=siteDescription(ARTIST);
 export function plain(text:string=''):string{return formattedTextToPlainText(text).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();}
 function excerpt(text:string):string {const value=plain(text);if(value.length<=180)return value;return value.slice(0,177).replace(/\s+\S*$/,'')+'…';}
 function imageUrl(raw?:string):string|undefined {
- const value=siteMediaUrl(raw);
+ const file=raw?mediaFileName(raw):null;
+ const value=file?`/media/${encodeURIComponent(file)}`:siteMediaUrl(raw);
  if(!value||!/^https?:\/\/|^\/(?!\/)/.test(value))return;
  return new URL(value,SITE_ORIGIN).href;
 }
@@ -36,7 +37,7 @@ export function updatePageMetadata(data:ReturnType<typeof pageMetadata>){
  const meta=(key:string,value:string,property=false)=>{const attr=property?'property':'name';let el=document.head.querySelector(`meta[${attr}="${key}"]`);if(!el){el=document.createElement('meta');el.setAttribute(attr,key);document.head.append(el);}el.setAttribute('content',value);};
  meta('description',data.description);meta('robots',data.noindex?'noindex, nofollow':'index, follow, max-image-preview:large');
  for(const [key,value] of Object.entries({'og:title':data.title,'og:description':data.description,'og:url':data.url,'og:type':'website','og:site_name':data.siteName,'og:image':data.image||'','og:image:alt':data.imageAlt}))meta(key,value,true);
- meta('twitter:card',data.image?'summary_large_image':'summary');meta('twitter:title',data.title);meta('twitter:description',data.description);meta('twitter:image',data.image||'');
+ meta('twitter:card',data.image?'summary_large_image':'summary');meta('twitter:title',data.title);meta('twitter:description',data.description);meta('twitter:image',data.image||'');meta('twitter:image:alt',data.imageAlt);
  let canonical=document.head.querySelector('link[rel="canonical"]');if(!canonical){canonical=document.createElement('link');canonical.setAttribute('rel','canonical');document.head.append(canonical);}canonical.setAttribute('href',data.url);
  let schema=document.getElementById('page-schema');if(!schema){schema=document.createElement('script');schema.id='page-schema';schema.setAttribute('type','application/ld+json');document.head.append(schema);}schema.textContent=JSON.stringify(data.schema);
 }

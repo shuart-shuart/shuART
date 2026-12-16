@@ -158,7 +158,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
 
         {/* Quiet editorial metadata line */}
         <div className="flex flex-wrap items-center gap-2 text-xs sm:text-[13px] text-black/60 font-mono-quiet pt-1">
-          <span className="capitalize text-black font-medium">{entry.type}</span>
+          <span className="text-black font-medium">{entry.type}</span>
           {entry.date && (
             <>
               <span aria-hidden="true" className="text-black/30">·</span>
@@ -266,7 +266,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
                         <ArtworkImage
                           src={img.url}
                           alt={formattedTextToPlainText(img.alt || img.caption || entry.title)}
-                          className={`mx-auto w-auto max-w-full h-auto object-contain max-h-[70vh] transition-opacity hover:opacity-95${block.showOutline ? ' border border-black/20' : ''}`}
+                          className={`mx-auto w-auto max-w-full h-auto object-contain max-h-[70vh] hover:opacity-95${block.showOutline ? ' border border-black/20' : ''}`}
                           loading="lazy"
                         />
                       </button>
@@ -357,7 +357,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
               const thumbnail = resolveConnectionThumbnail(getEntryBlocks(item), item.connectionThumbnail);
               return <li key={item.id} className="connection-card px-3 py-3 hover:bg-black/5 focus-within:bg-black/5 transition-colors">
                 <a className="connection-image-link" aria-label={`Open ${formattedTextToPlainText(item.title)}`} href={routePath(`#entry/${item.slug}`)} onClick={event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onSelectEntry(item.slug);}}><span className="connection-thumb"><ConnectionThumbnail {...thumbnail} fallback={<span className="font-editorial text-sm">{formattedTextToPlainText(item.titleZh || item.title)}</span>}/></span></a>
-                <div className="connection-copy"><span className="block reference-label font-mono-quiet text-black/60 capitalize">
+                <div className="connection-copy"><span className="block reference-label font-mono-quiet text-black/60">
                   {item.type}
                 </span>
                 <div>

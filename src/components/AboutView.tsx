@@ -1,9 +1,7 @@
 import {chineseText} from '../services/chineseText';
-import {useReducedMotion} from '../services/useReducedMotion';
-import {motion} from 'motion/react';
 import {DEFAULT_GLOSSARY} from '../data/glossary';
 import {createGlossaryLinker,pageAuthoredLinks,aboutTextFields,type GlossaryMatch} from '../services/glossary';
-import React, { useId, useRef, useState, useEffect, useLayoutEffect } from 'react';
+import React, { useId, useRef, useState, useEffect } from 'react';
 import { Entry, SiteSettings, ViewMode, Tag } from '../types';
 import { DEFAULT_ABOUT } from '../data/siteContent';
 import { renderFormattedText } from '../services/formatting';
@@ -15,14 +13,8 @@ interface AboutViewProps { siteSettings: SiteSettings; allEntries?: Entry[]; onN
 export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries = [],tags=[],onGlossaryMatch,initialBioExpanded=false }) => {
   const content = siteSettings.about ?? DEFAULT_ABOUT;
   const [expanded, setExpanded] = useState(initialBioExpanded);
-  const reduced=useReducedMotion();
   const sidebarRef=useRef<HTMLElement>(null);
-  const bioContentRef=useRef<HTMLDivElement>(null);
   const [sidebarFits,setSidebarFits]=useState(false);
-  const [bioHeight,setBioHeight]=useState<number>();
-  const [bioTransition,setBioTransition]=useState(false);
-  const bioTimer=useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(()=>()=>{if(bioTimer.current)clearTimeout(bioTimer.current);},[]);
   useEffect(()=>{
     const sidebar=sidebarRef.current;if(!sidebar)return;
     let active=true;
@@ -36,18 +28,10 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
     window.addEventListener('resize',measure);document.fonts?.ready.then(()=>{if(active)measure();});
     return ()=>{active=false;observer.disconnect();window.removeEventListener('resize',measure);};
   },[]);
-  useLayoutEffect(()=>{
-    const element=bioContentRef.current;if(!element)return;
-    const measure=()=>setBioHeight(element.getBoundingClientRect().height);
-    measure();const observer=new ResizeObserver(measure);observer.observe(element);return ()=>observer.disconnect();
-  },[]);
   const toggleBio=()=>{
     const top=bioRef.current?.getBoundingClientRect().top;
     const headerHeight=document.querySelector('header')?.getBoundingClientRect().height||80;
     if(top!==undefined&&(expanded||top<headerHeight))bioRef.current?.scrollIntoView({block:'start',behavior:'instant'});
-    setBioTransition(true);
-    if(bioTimer.current)clearTimeout(bioTimer.current);
-    bioTimer.current=setTimeout(()=>setBioTransition(false),250);
     setExpanded(value=>!value);
   };
   const bioId = useId();
@@ -81,7 +65,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
         {credentials}
       </aside>
       <section ref={bioRef} aria-label="Biography" className="about-bio about-prose">
-        <motion.div className="about-bio-height" initial={false} animate={{height:bioHeight??'auto'}} transition={{duration:reduced||!bioTransition?0:.2}}><div ref={bioContentRef}>
+        <div className="about-bio-height"><div>
         {hasShortBio&&<div hidden={expanded} className="space-y-5">{paragraphs(content.shortBiography!,!expanded)}</div>}
         <div id={bioId} hidden={hasShortBio&&!expanded} className="space-y-5">
           {paragraphs(content.biography,!hasShortBio||expanded)}
@@ -90,7 +74,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
             {section.items.map(item=><div key={item.id} className="space-y-3">{item.title.trim()&&<h3>{render(item.title)}</h3>}{paragraphs(item.text,!hasShortBio||expanded)}</div>)}
           </React.Fragment>)}
         </div>
-        </div></motion.div>
+        </div></div>
         {hasShortBio&&<button type="button" className="mt-4 text-[15px] underline underline-offset-4" aria-expanded={expanded} aria-controls={bioId} onClick={toggleBio}>{expanded?'Show less ↑':'Read more ↓'}</button>}
       </section>
       <div className="about-statements">

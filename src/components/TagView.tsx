@@ -148,7 +148,7 @@ export const TagView: React.FC<TagViewProps> = ({
               <article key={entry.id} className="tag-entry-card relative group p-6 border border-black/10 bg-white flex flex-col justify-between space-y-3">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-xs font-mono-quiet text-black/65">
-                    <span className="capitalize text-black font-medium">{entry.type}</span>
+                    <span className="text-black font-medium">{entry.type}</span>
                     {entry.date && (
                       <>
                         <span aria-hidden="true">·</span>
