@@ -1,11 +1,47 @@
+const scope = 'https://www.googleapis.com/auth/drive.file';
+// Only fixed messages and numeric HTTP status can cross into the UI.
+// Never interpolate API error bodies, request URLs, user data or thrown messages.
+const messages = {
+  LOAD: 'Google sign-in could not load. Check your connection and browser restrictions, then retry loading.',
+  AUTH: 'Sign-in failed. Retry with the account that owns the presentation.',
+  BLOCKED: 'Google popup blocked. Allow popups for this site and try again.',
+  CLOSED: 'Sign-in cancelled. Retry and finish the Google prompt.',
+  DENIED: 'Google authorisation denied. Retry and allow access to files created by this app.',
+  TIMEOUT: 'Sign-in timed out. Check the popup and try again.',
+  EXPIRED: 'Access expired. Sign in again with the same account.',
+  ACCESS:
+    'File access denied. Check the account and allow app file access. If this continues, check API permissions.',
+  CREATE: 'Slide creation could not be verified. Check Drive before retrying to avoid a duplicate.',
+  DRAFT: 'Presentation incomplete. Inspect the draft in Drive. Retry with unchanged settings to verify it.',
+  CHANGED: 'Draft changed in Drive. Inspect it and start a new presentation.',
+  SIZE: 'Missing slide dimensions. Inspect the draft and start a new presentation.',
+  IMAGE:
+    'Google could not retrieve an image. Check that selected images open without sign-in. Replace or deselect unavailable images before generating again.',
+  PDF: 'PDF export failed. Open the presentation, check access and retry Download PDF.',
+  PDF_INVALID: 'Invalid or incomplete PDF. Retry Download PDF. If it persists, export directly from Slides.',
+  PDF_SIZE: 'PDF exceeds the Drive export limit. Reduce the selection or download from Slides.',
+  LIMIT: 'Google request limit reached. Wait a few minutes before retrying.',
+};
+type Code = keyof typeof messages;
+class Diagnostic extends Error {
+  constructor(code: Code, status?: number) {
+    super('[PB-' + code + (status ? ' HTTP ' + status : '') + '] ' + messages[code]);
+  }
+}
+export function diagnostic(error: unknown, fallback: Code) {
+  return (error instanceof Diagnostic ? error : new Diagnostic(fallback)).message;
+}
+export function draftFailure(code: 'CREATE' | 'SIZE' | 'CHANGED' | 'DRAFT') {
+  return new Diagnostic(code);
+}
 export const CLIENT = '347360406155-jutojjv0nqhrgdghppuc9goc8a0q517c.apps.googleusercontent.com';
-export type TokenResponse = { access_token?: string; error?: string };
+export type TokenResponse = { access_token?: string; scope?: string; error?: string };
 export type GoogleOAuth = {
   initTokenClient: (options: {
     client_id: string;
     scope: string;
     callback: (r: TokenResponse) => void;
-    error_callback: () => void;
+    error_callback: (event?: { type?: string }) => void;
   }) => { requestAccessToken: (options: { prompt: string }) => void };
 };
 export function oauth(): GoogleOAuth | undefined {
@@ -29,7 +65,7 @@ export function loadGoogle() {
         s.onload = null;
         s.remove();
         googleLoad = undefined;
-        reject(new Error('Google sign-in could not load.'));
+        reject(new Diagnostic('LOAD'));
       };
       document.head.append(s);
     });
@@ -38,20 +74,30 @@ export function loadGoogle() {
 export function authorize(): Promise<string> {
   return new Promise((resolve, reject) => {
     const g = oauth();
-    if (!g) return reject(new Error('Google sign-in is still loading. Try again.'));
-    const timer = setTimeout(() => reject(new Error('Sign-in timed out. Allow popups and retry.')), 120000);
+    if (!g) return reject(new Diagnostic('LOAD'));
+    const timer = setTimeout(() => reject(new Diagnostic('TIMEOUT')), 120000);
     g.initTokenClient({
       client_id: CLIENT,
-      scope: 'https://www.googleapis.com/auth/drive.file',
+      scope,
       callback: (r) => {
         clearTimeout(timer);
+        if (r.scope !== undefined && !r.scope.split(/\s+/).includes(scope))
+          return reject(new Diagnostic('ACCESS'));
         return r.access_token
           ? resolve(r.access_token)
-          : reject(new Error('Sign-in cancelled or denied. Retry and allow file access.'));
+          : reject(new Diagnostic(r.error === 'access_denied' ? 'DENIED' : 'AUTH'));
       },
-      error_callback: () => {
+      error_callback: (event) => {
         clearTimeout(timer);
-        reject(new Error('Google sign-in was cancelled or blocked.'));
+        reject(
+          new Diagnostic(
+            event?.type === 'popup_failed_to_open'
+              ? 'BLOCKED'
+              : event?.type === 'popup_closed'
+                ? 'CLOSED'
+                : 'AUTH',
+          ),
+        );
       },
     }).requestAccessToken({ prompt: '' });
   });
@@ -67,22 +113,37 @@ export async function api<T>(url: string, token: string, body?: unknown): Promis
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 
-  checkResponse(r);
+  const batch = url.endsWith(':batchUpdate');
+  await checkResponse(r, batch || body === undefined ? 'DRAFT' : 'CREATE', batch);
   return r.json() as Promise<T>;
 }
-export function checkResponse(r: Response) {
-  if ([401, 403].includes(r.status))
-    throw Error('Access expired or denied. Sign in again with the same account and allow access.');
-  if (!r.ok) throw Error('Google request failed (' + r.status + '). Check the selected images and retry.');
+async function checkResponse(r: Response, stage: 'DRAFT' | 'CREATE' | 'PDF', batch = false) {
+  if (r.ok) return;
+  const status = r.status;
+  if (status === 401) throw new Diagnostic('EXPIRED', status);
+  if (status === 429) throw new Diagnostic('LIMIT', status);
+  if (batch || stage === 'PDF') {
+    const detail = await r.json().catch(() => null);
+    const error = detail?.error;
+    if (stage === 'PDF' && error?.errors?.[0]?.reason === 'exportSizeLimitExceeded')
+      throw new Diagnostic('PDF_SIZE', status);
+    if (
+      batch &&
+      typeof error?.message === 'string' &&
+      /createImage|fetching the image|image (?:url|could not be retrieved|not found)/i.test(error.message)
+    )
+      throw new Diagnostic('IMAGE', status);
+  }
+  throw new Diagnostic(status === 403 ? 'ACCESS' : stage, status);
 }
 export async function pdfBlob(r: Response) {
-  checkResponse(r);
+  await checkResponse(r, 'PDF');
   const blob = await r.blob();
   if (
     blob.type.split(';')[0] !== 'application/pdf' ||
     (await blob.slice(0, 5).text()) !== '%PDF-' ||
     !(await blob.slice(-1024).text()).trimEnd().endsWith('%%EOF')
   )
-    throw Error('Invalid or incomplete PDF. Retry export.');
+    throw new Diagnostic('PDF_INVALID');
   return blob;
 }

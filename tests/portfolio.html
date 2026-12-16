@@ -10,8 +10,11 @@
       oauth2: {
         initTokenClient: (opts) => ({
           requestAccessToken: () => {
-            if (auth === 'blocked') opts.error_callback();
-            else opts.callback(auth === 'ok' ? { access_token: 'fake-token' } : { error: 'denied' });
+            if (auth === 'blocked') opts.error_callback({ type: 'popup_failed_to_open' });
+            else if (auth === 'cancel') opts.error_callback({ type: 'popup_closed' });
+            else if (auth === 'scope') opts.callback({ access_token: 'fake-token', scope: 'openid' });
+            else if (auth === 'throw') throw Error('PRIVATE fake-token');
+            else opts.callback(auth === 'ok' ? { access_token: 'fake-token' } : { error: 'access_denied' });
           },
         }),
       },

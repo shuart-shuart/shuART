@@ -9,6 +9,8 @@ with sync_playwright() as p:
     page.on('pageerror', lambda error: print(str(error)[:160]))
     page.on('dialog', lambda dialog: dialog.accept())
     calls = []
+    urls = []
+    page.on('request',lambda request:urls.append(request.url))
     def google(route):
         req = route.request
         if req.method=='OPTIONS':return route.fulfill(headers={'access-control-allow-origin':'*','access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET, POST'})
@@ -86,12 +88,15 @@ with sync_playwright() as p:
         button('Save configuration').click()
     assert 'PRIVATE' not in export.value.path().read_text()
     label('Save successful').check()
-    for state in ['blocked','cancel']:
+    for state,code in [('blocked','BLOCKED'),('cancel','CLOSED'),('scope','ACCESS'),('deny','DENIED'),('throw','AUTH')]:
         page.evaluate('v=>window.auth=v',state)
         generate.click()
-        expect(text('cancelled')).to_be_visible()
+        expect(text('[PB-'+code+']')).to_be_visible()
+        assert 'fake-token' not in page.locator('main').inner_text()
     page.evaluate("window.auth='ok'")
     generate.click()
+    expect(text('[PB-DRAFT HTTP 503]')).to_be_visible()
+    assert 'private error' not in page.locator('main').inner_text()
     expect(text('Inspect incomplete draft')).to_be_visible()
     expect(pdf).to_be_disabled()
     generate.click()
@@ -117,6 +122,10 @@ with sync_playwright() as p:
     expect(label('Prepared for')).to_have_value('PRIVATE CLIENT')
     generate.click()
     expect(pdf).to_be_enabled()
+    expect(text('Generated Drive files, downloaded PDFs')).to_be_visible()
+    assert 'PRIVATE' in str(calls)
+    assert 'PRIVATE' not in str(urls)+page.url+str(page.context.storage_state())
+    assert page.evaluate('sessionStorage.length')==0
     label('Retail price (include currency)').fill('Changed')
     expect(pdf).to_be_disabled()
     expect(generate).to_be_disabled()

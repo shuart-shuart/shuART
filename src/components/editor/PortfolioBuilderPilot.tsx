@@ -31,7 +31,7 @@ import {
   type Page,
 } from './portfolio/model';
 import { layout, makeRequests, Preview, type Presentation } from './portfolio/layout';
-import { api, authorize, loadGoogle, pdfBlob } from './portfolio/google';
+import { diagnostic, draftFailure, api, authorize, loadGoogle, pdfBlob } from './portfolio/google';
 const about = PUBLISHED_ARCHIVE.settings.about;
 const choices = options(about);
 export function PortfolioBuilderPilot() {
@@ -265,7 +265,7 @@ export function PortfolioBuilderPilot() {
         if (live) setReady(true);
       })
       .catch((e) => {
-        if (live) setStatus(e.message);
+        if (live) setStatus(diagnostic(e, 'LOAD'));
       });
     return () => {
       live = false;
@@ -286,25 +286,26 @@ export function PortfolioBuilderPilot() {
     setDeckId('');
     setComplete(false);
     setStatus('Connecting to Google…');
+    let stage: 'AUTH' | 'CREATE' | 'DRAFT' = 'AUTH';
     try {
       const token = await authorize();
       if (liveRevision.current !== revision) return;
       setStatus('Creating editable Slides…');
       const retry = draft?.revision === revision ? draft.deck : undefined;
+      stage = retry ? 'DRAFT' : 'CREATE';
       const deck =
         retry ??
         (await api<Presentation>('https://slides.googleapis.com/v1/presentations', token, {
           title: [title, recipient, date].filter(Boolean).join(' — '),
         }));
       const id = deck.presentationId;
-      if (!id || !/^[-\w]+$/.test(id))
-        throw Error('Creation could not be verified. Check Drive before retrying.');
+      if (typeof id !== 'string' || !id || !/^[-\w]+$/.test(id)) throw draftFailure('CREATE');
+      stage = 'DRAFT';
       setDeckId(id);
       setDraft({ revision, deck });
       setIncomplete((old) => Array.from(new Set([...old, id])));
       const endpoint = 'https://slides.googleapis.com/v1/presentations/' + id;
-      if (!deck.pageSize?.width || !deck.pageSize?.height)
-        throw Error('Missing slide dimensions. Inspect draft and start a new presentation.');
+      if (!deck.pageSize?.width || !deck.pageSize?.height) throw draftFailure('SIZE');
       const requests = makeRequests(plan, deck);
       const matches = (slides: Presentation['slides']) =>
         slides?.length === pages.length &&
@@ -316,13 +317,13 @@ export function PortfolioBuilderPilot() {
           JSON.stringify(existing.slides?.map((s) => s.objectId)) !==
             JSON.stringify(deck.slides?.map((s) => s.objectId))
         )
-          throw Error('Draft changed in Drive. Inspect it and start a new version.');
+          throw draftFailure('CHANGED');
         const result = await api<{ replies?: unknown[] }>(endpoint + ':batchUpdate', token, {
           requests,
           ...(deck.revisionId ? { writeControl: { requiredRevisionId: deck.revisionId } } : {}),
         });
-        if (result?.replies?.length !== requests.length)
-          throw Error('Incomplete Google response. Retry to verify the draft.');
+        if (!Array.isArray(result?.replies) || result.replies.length !== requests.length)
+          throw draftFailure('DRAFT');
       }
       setDraft(undefined);
       setIncomplete((old) => old.filter((x) => x !== id));
@@ -344,11 +345,7 @@ export function PortfolioBuilderPilot() {
           ].slice(0, 30),
         );
     } catch (e) {
-      setStatus(
-        e instanceof Error && e.constructor === Error
-          ? e.message
-          : 'Generation interrupted. Check Drive before retrying.',
-      );
+      setStatus(diagnostic(e, stage));
     } finally {
       setBusy(false);
     }
@@ -356,9 +353,12 @@ export function PortfolioBuilderPilot() {
   async function pdf() {
     if (!deckId || !currentDeck || busy) return;
     setBusy(true);
+    let stage: 'AUTH' | 'PDF' = 'AUTH';
     try {
       const token = await authorize();
       if (liveRevision.current !== revision) return;
+      stage = 'PDF';
+      setStatus('Exporting PDF…');
       const r = await fetch(
         'https://www.googleapis.com/drive/v3/files/' +
           encodeURIComponent(deckId) +
@@ -371,9 +371,7 @@ export function PortfolioBuilderPilot() {
       download(blob, generatedName + '.pdf');
       setStatus('PDF downloaded.');
     } catch (e) {
-      setStatus(
-        e instanceof Error && e.constructor === Error ? e.message : 'PDF export interrupted. Retry download.',
-      );
+      setStatus(diagnostic(e, stage));
     } finally {
       setBusy(false);
     }
@@ -428,8 +426,9 @@ export function PortfolioBuilderPilot() {
             <p className="text-xs">
               Use only collector-facing data. No buyer names, base prices or internal notes. Imported prices
               are unconfirmed until reviewed. Images are series references, not verified object photographs.
-              Sales records are not saved in configuration or browser history; switching tabs or refreshing
-              may discard them.
+              Sales data stays out of application configurations, portfolio history and URL parameters.
+              Clearing this session removes temporary builder data. Generated Drive files, downloaded PDFs and
+              browser download history remain.
             </p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -587,7 +586,11 @@ export function PortfolioBuilderPilot() {
               className={btn}
               disabled={busy}
               onClick={() => {
-                if (window.confirm('Discard all session sales records?')) {
+                if (
+                  window.confirm(
+                    'Clear temporary sales data? Drive files, downloaded PDFs and browser download history will remain.',
+                  )
+                ) {
                   setDraft(undefined);
                   setIncomplete([]);
                   setStatus('Sales session cleared.');
@@ -1118,7 +1121,7 @@ export function PortfolioBuilderPilot() {
                   setReady(true);
                   setStatus('');
                 })
-                .catch(() => setStatus('Google sign-in unavailable. Check your connection and retry.'))
+                .catch(() => setStatus(diagnostic(null, 'LOAD')))
             }
           >
             Retry Google sign-in loading
@@ -1175,6 +1178,9 @@ export function PortfolioBuilderPilot() {
         )}
         <p role="status" className="text-sm">
           {busy ? 'Working… ' + status : status}
+          {status.startsWith('[PB-') && (
+            <span className="block text-xs">For support, share only the code in brackets.</span>
+          )}
         </p>
       </fieldset>
     </section>
