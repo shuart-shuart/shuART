@@ -58,18 +58,26 @@ const CONTENT_FIELDS = [
 type Field = typeof CONTENT_FIELDS[number][0];
 type ContentOptions = Record<Field, boolean>;
 const DEFAULT_CONTENT: ContentOptions = {year:true,medium:true,dimensions:true,history:false,credits:false,captions:true,photoCredits:true,links:false};
-type DescriptionMode = 'none'|'short'|'custom';
-type Override = {description?: DescriptionMode; text?: string; fields?: Partial<ContentOptions>};
-type Page = {kind:'cover'} | {kind:'intro'|'full'|'pair'; entry:Entry; images:EntryImage[]};
-function compose(entries: Entry[], maxImages: number): Page[] {
+type DescriptionMode = 'none'|'short'|'full'|'custom';
+type Override = {description?: DescriptionMode; text?: string; fields?: Partial<ContentOptions>; imageIds?: string[]};
+type Page = {kind:'cover'} | {kind:'text'; title:string; text:string} | {kind:'intro'|'full'|'pair'; entry:Entry; images:EntryImage[]};
+function chosenImages(entry:Entry,maxImages:number,overrides:Record<string,Override>){const all=images(entry);const ids=overrides[entry.id]?.imageIds;return (ids===undefined?all:ids.map(id=>all.find(im=>im.id===id)).filter((im):im is EntryImage=>!!im)).slice(0,maxImages);}
+function compose(entries: Entry[], maxImages: number, overrides:Record<string,Override>, extras: {bio:boolean;statement:boolean;highlights:boolean}): Page[] {
   const pages: Page[] = [{kind:'cover'}];
   for (const entry of entries) {
-    const im = images(entry).slice(0,maxImages);
+    const im = chosenImages(entry,maxImages,overrides);
     pages.push({kind:'intro',entry,images:im.slice(0,1)});
     for(let i=1;i<im.length;i+=2) pages.push({kind:im.length-i===1?'full':'pair',entry,images:im.slice(i,i+2)});
   }
+  const about=PUBLISHED_ARCHIVE.settings.about;
+  if(extras.bio&&about?.shortBiography)pages.push({kind:'text',title:'Artist biography',text:plain(about.shortBiography)});
+  if(extras.statement)for(const sec of about?.sections||[])if(sec.role==='statement')for(const item of sec.items)pages.push({kind:'text',title:'Artist statement',text:plain([item.title,item.text].join('\n\n'))});
+  if(extras.highlights)for(const h of about?.highlights||[])pages.push({kind:'text',title:h.title,text:plain(h.text)+(about?.cvUrl?'\n\nFull CV: '+about.cvUrl:'')});
   return pages;
 }
+function plain(t:string){return t.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\[\/?title\]/g,'').replace(/<[^>]*>/g,'');}
+function description(e:Entry,mode:DescriptionMode,o?:Override){return mode==='custom'?o?.text||'':mode==='short'?e.shortDescription:mode==='full'?plain((e.blocks||[]).filter(b=>b.type==='text').map(b=>b.content).join('\n\n')||e.fullText||e.shortDescription):'';}
+function info(e:Entry,mode:DescriptionMode,content:ContentOptions,o?:Override){const f={...content,...o?.fields};const meta=[f.year?e.date:'',f.medium?e.medium:'',f.dimensions?e.dimensions:''].filter(Boolean).join('\n');const h=f.history?(e.presentationHistory||[]).map(h=>[h.title,h.venue,h.location,h.date].filter(Boolean).join(' · ')).join('\n'):'';const c=f.credits?(e.credits||[]).map(c=>[c.customRole||c.role,c.name].filter(Boolean).join(': ')).join('\n'):'';return [meta,description(e,o?.description||mode,o),h?'Presentation history\n'+h:'',c,f.links?'https://hongshuying.art/entry/'+encodeURIComponent(e.slug):''].filter(Boolean).join('\n\n');}
 type Presentation = {presentationId:string; pageSize:{width:{magnitude:number;unit:string};height:{magnitude:number;unit:string}}; slides?:{objectId:string}[]};
 function makeRequests(pages: Page[], deck: Presentation, title: string, recipient: string, date: string, descriptionMode: DescriptionMode, content: ContentOptions, overrides: Record<string, Override>): Record<string, unknown>[] {
   const pt = (d:{magnitude:number;unit:string}) => d.unit==='EMU'?d.magnitude/12700:d.magnitude;
@@ -95,15 +103,12 @@ function makeRequests(pages: Page[], deck: Presentation, title: string, recipien
       txt(p,'contact','hongshuying.art · shuart.shuart@gmail.com',46,450,850,35,13);
       return;
     }
+    if(a.kind==='text'){txt(p,'header','Hong Shu-ying 方舒颖',26,13,350,24,10);txt(p,'title',a.title,46,65,850,50,20.2,false,false,true);txt(p,'body',a.text,46,130,850,365,15.6);return;}
     const e=a.entry;const fields={...content,...overrides[e.id]?.fields};const mode=overrides[e.id]?.description||descriptionMode;const heading=[e.titleZh&&!e.title.startsWith(e.titleZh)?e.titleZh:'',e.title].filter(Boolean).join('\n');
     txt(p,'header','Hong Shu-ying 方舒颖',26,13,350,24,10);
     if(a.kind==='intro'){
       txt(p,'title',heading,26,54,220,105,20.2,true,false,true);
-      const meta=[fields.year?e.date:'',fields.medium?e.medium:'',fields.dimensions?e.dimensions:''].filter(Boolean).join('\n');
-      const description=mode==='custom'?(overrides[e.id]?.text||''):mode==='short'?e.shortDescription:'';
-      const history=fields.history?(e.presentationHistory||[]).map(h=>[h.title,h.venue,h.location,h.date].filter(Boolean).join(' · ')).join('\n'):'';
-      const credits=fields.credits?(e.credits||[]).map(c=>[c.customRole||c.role,c.name].filter(Boolean).join(': ')).join('\n'):'';
-      const body=[meta,description,history?'Presentation history\n'+history:'',credits,fields.links?'https://hongshuying.art/entry/'+encodeURIComponent(e.slug):''].filter(Boolean).join('\n\n');
+      const body=info(e,mode,content,overrides[e.id]);
       txt(p,'information',body,26,170,220,325,12.9);
 
       if(a.images[0])photo(p,'photo',a.images[0],270,38,664,462);
@@ -132,6 +137,8 @@ export function PortfolioBuilderPilot(){
   const [content,setContent]=useState<ContentOptions>(DEFAULT_CONTENT);
   const [overrides,setOverrides]=useState<Record<string,Override>>({});
   function override(id:string, change:Partial<Override>){setOverrides(old=>({...old,[id]:{...old[id],...change}}));}
+  const [extras,setExtras]=useState({bio:false,statement:false,highlights:false});
+  const [preview,setPreview]=useState(false);
   const [query,setQuery]=useState('');
   const [busy,setBusy]=useState(false);
   const [status,setStatus]=useState('');
@@ -139,7 +146,7 @@ export function PortfolioBuilderPilot(){
   const [deckId,setDeckId]=useState('');
   const [complete,setComplete]=useState(false);
   const selected=sequence.map(id=>archive.find(e=>e.id===id)).filter((e): e is Entry=>!!e);
-  const pages=compose(selected,maxImages);
+  const pages=compose(selected,maxImages,overrides,extras);
   React.useEffect(()=>{let live=true;loadGoogle().then(()=>{if(live)setReady(true)}).catch(e=>{if(live)setStatus(e.message)});return()=>{live=false}},[]);
   function move(i:number,delta:number){setSequence(old=>{const next=[...old];[next[i],next[i+delta]]=[next[i+delta],next[i]];return next;});}
   async function generate(){
@@ -177,16 +184,21 @@ export function PortfolioBuilderPilot(){
       <label>Date<input className={inputClass} type="date" value={date} onChange={e=>setDate(e.target.value)}/></label>
       <label>Maximum pages<input className={inputClass} type="number" min={2} max={100} value={limit} onChange={e=>setLimit(Math.max(2,Math.min(100,Number(e.target.value)||2)))}/></label>
       <label>Images per work<input className={inputClass} type="number" min={1} max={8} value={maxImages} onChange={e=>setMaxImages(Math.max(1,Math.min(8,Number(e.target.value)||1)))}/></label>
-      <label>Default description<select className={inputClass} value={descriptionMode} onChange={e=>setDescriptionMode(e.target.value as DescriptionMode)}><option value="none">None</option><option value="short">Archive short description</option><option value="custom">Custom (enter per artwork)</option></select></label>
+      <label>Default description<select className={inputClass} value={descriptionMode} onChange={e=>setDescriptionMode(e.target.value as DescriptionMode)}><option value="none">None</option><option value="short">Archive short description</option><option value="full">Archive full text</option><option value="custom">Custom (enter per artwork)</option></select></label>
     </div>
     <fieldset className="border border-black/15 p-3"><legend>Artwork information</legend><div className="grid gap-2 sm:grid-cols-2">{CONTENT_FIELDS.map(([key,label])=><label key={key} className="text-sm"><input type="checkbox" checked={content[key]} onChange={e=>setContent(old=>({...old,[key]:e.target.checked}))}/> {label}</label>)}</div><p className="text-xs text-black/60 mt-2">Empty fields are omitted. Long text may need adjustment in Slides.</p></fieldset>
+    <fieldset className="border border-black/15 p-3"><legend>Additional pages</legend>{([["bio","Short biography"],["statement","Artist statement (one page per section)"],["highlights","Career highlights and CV link"]] as const).map(([k,l])=><label className="block text-sm" key={k}><input type="checkbox" checked={extras[k]} onChange={e=>setExtras(old=>({...old,[k]:e.target.checked}))}/> {l}</label>)}</fieldset>
     <div className="grid gap-4 md:grid-cols-2">
       <div><label>Search published works<input className={inputClass} value={query} onChange={e=>setQuery(e.target.value)}/></label>
       <div className="max-h-96 overflow-auto border border-black/10 p-3">{archive.filter(e=>(e.title+' '+(e.titleZh||'')).toLowerCase().includes(query.toLowerCase())).map(e=><label className="block py-2 text-sm" key={e.id}><input type="checkbox" checked={sequence.includes(e.id)} onChange={v=>setSequence(old=>v.target.checked?[...old,e.id]:old.filter(id=>id!==e.id))}/> {e.title} ({images(e).length} images)</label>)}</div></div>
       <div><h3 className="font-editorial text-lg">Selection and page plan</h3>{selected.map((e,i)=><div key={e.id} className="flex items-center gap-2 border-b py-2 text-sm"><span className="flex-1 italic">{e.title}</span><button className={btn} disabled={i===0} onClick={()=>move(i,-1)}>↑</button><button className={btn} disabled={i===selected.length-1} onClick={()=>move(i,1)}>↓</button></div>)}
-      {selected.map(e=><details key={'options-'+e.id} className="border-b py-2 text-sm"><summary className="cursor-pointer">Content overrides — {e.title}</summary><label>Description<select className={inputClass} value={overrides[e.id]?.description||''} onChange={v=>override(e.id,{description:(v.target.value||undefined) as DescriptionMode|undefined})}><option value="">Use portfolio default</option><option value="none">None</option><option value="short">Archive short description</option><option value="custom">Custom</option></select></label>{(overrides[e.id]?.description||descriptionMode)==='custom'&&<textarea className={inputClass} rows={4} value={overrides[e.id]?.text||''} onChange={v=>override(e.id,{text:v.target.value})} placeholder="Portfolio-only description"/>}<div className="grid gap-2 mt-2">{CONTENT_FIELDS.map(([key,label])=><label key={key} className="flex justify-between gap-2">{label}<select value={overrides[e.id]?.fields?.[key]===undefined?'inherit':String(overrides[e.id]?.fields?.[key])} onChange={v=>{const f={...overrides[e.id]?.fields};if(v.target.value==='inherit')delete f[key];else f[key]=v.target.value==='true';override(e.id,{fields:f})}}><option value="inherit">Default</option><option value="true">Include</option><option value="false">Omit</option></select></label>)}</div></details>)}
-      <p className="py-2 text-sm">{pages.length} / {limit} pages</p><ol className="text-xs space-y-1">{pages.map((p,i)=><li key={i}>{i+1}. {p.kind==='cover'?'Cover':p.kind+' — '+p.entry.title}</li>)}</ol></div>
+      {selected.map(e=><details key={'images-'+e.id} className="border-b py-2 text-sm"><summary>Choose images — {e.title}</summary><p className="text-xs">First selected image is the introduction; the maximum images setting still applies.</p><button className={btn} onClick={()=>override(e.id,{imageIds:undefined})}>Reset image selection</button><div className="grid grid-cols-2 gap-2">{images(e).map(im=>{const ids=overrides[e.id]?.imageIds??images(e).slice(0,maxImages).map(x=>x.id);const i=ids.indexOf(im.id);return <div key={im.id} className="border p-1"><img src={im.url} alt={im.alt||im.caption||e.title} loading="lazy" className="w-full h-24 object-contain"/><label><input type="checkbox" checked={i>=0} onChange={v=>override(e.id,{imageIds:v.target.checked?[...ids,im.id]:ids.filter(x=>x!==im.id)})}/> {i>=0?'Image '+(i+1):'Include'}</label>{i>=0&&<span><button className={btn} disabled={i===0} onClick={()=>{const next=[...ids];[next[i-1],next[i]]=[next[i],next[i-1]];override(e.id,{imageIds:next})}}>↑</button><button className={btn} disabled={i===ids.length-1} onClick={()=>{const next=[...ids];[next[i+1],next[i]]=[next[i],next[i+1]];override(e.id,{imageIds:next})}}>↓</button></span>}</div>})}</div></details>)}
+      {selected.map(e=><details key={'options-'+e.id} className="border-b py-2 text-sm"><summary className="cursor-pointer">Content overrides — {e.title}</summary><label>Description<select className={inputClass} value={overrides[e.id]?.description||''} onChange={v=>override(e.id,{description:(v.target.value||undefined) as DescriptionMode|undefined})}><option value="">Use portfolio default</option><option value="none">None</option><option value="short">Archive short description</option><option value="full">Archive full text</option><option value="custom">Custom</option></select></label>{(overrides[e.id]?.description||descriptionMode)==='custom'&&<textarea className={inputClass} rows={4} value={overrides[e.id]?.text||''} onChange={v=>override(e.id,{text:v.target.value})} placeholder="Portfolio-only description"/>}<div className="grid gap-2 mt-2">{CONTENT_FIELDS.map(([key,label])=><label key={key} className="flex justify-between gap-2">{label}<select value={overrides[e.id]?.fields?.[key]===undefined?'inherit':String(overrides[e.id]?.fields?.[key])} onChange={v=>{const f={...overrides[e.id]?.fields};if(v.target.value==='inherit')delete f[key];else f[key]=v.target.value==='true';override(e.id,{fields:f})}}><option value="inherit">Default</option><option value="true">Include</option><option value="false">Omit</option></select></label>)}</div></details>)}
+      <p className="py-2 text-sm">{pages.length} / {limit} pages</p><ol className="text-xs space-y-1">{pages.map((p,i)=><li key={i}>{i+1}. {p.kind==='cover'?'Cover':p.kind==='text'?p.title:p.kind+' — '+p.entry.title}</li>)}</ol></div>
     </div>
+    <button className={btn} onClick={()=>setPreview(v=>!v)}>{preview?"Hide":"Show"} visual preview</button>
+    {preview&&<div className="grid gap-3 sm:grid-cols-2">{pages.map((p,i)=><div key={i} className="border border-black/20 bg-white aspect-video relative overflow-hidden p-3 text-[10px]"><span className="absolute bottom-1 right-2">{String(i+1).padStart(2,"0")}</span>{p.kind==="cover"?<div className="pt-8"><h3 className="font-editorial text-lg">Hong Shu-ying 方舒颖</h3><p>{title}</p><p>{recipient} · {date}</p></div>:p.kind==="text"?<><h3>{p.title}</h3><p className="whitespace-pre-wrap">{p.text}</p></>:<div className="flex h-[95%] gap-2">{p.kind==="intro"&&<div className="w-[25%] shrink-0 overflow-hidden"><em>{p.entry.title}</em><p className="whitespace-pre-wrap mt-2">{info(p.entry,descriptionMode,content,overrides[p.entry.id])}</p></div>}{p.images.map(im=><img key={im.id} className="min-w-0 flex-1 object-contain" src={im.url} alt={im.alt||p.entry.title} loading="lazy"/>)}</div>}</div>)}</div>}
+    {selected.filter(e=>info(e,descriptionMode,content,overrides[e.id]).length>850).map(e=><p key={e.id} role="status" className="text-xs text-amber-800">Text may overflow: {e.title}. Shorten or edit in Slides.</p>)}
     {pages.length>limit&&<p role="alert">Page limit exceeded. Reduce the image count or selection.</p>}
     <div className="flex gap-2 flex-wrap"><button className={btn} disabled={!ready||busy||!selected.length||pages.length>limit} onClick={generate}>Generate Google Slides</button>{deckId&&<a className={btn} href={'https://docs.google.com/presentation/d/'+encodeURIComponent(deckId)+'/edit'} target="_blank" rel="noopener noreferrer">{complete?'Edit in Google Slides':'Inspect incomplete draft'}</a>}<button className={btn} disabled={!complete||busy} onClick={pdf}>Download PDF</button></div>
     <p role="status" className="text-sm">{status}</p>
