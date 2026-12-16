@@ -2,7 +2,6 @@ import React,{useId,useRef} from 'react';
 import type {Entry,TextBlock,HtmlBlock} from '../../types';
 import {FormattedField} from './FormattedField';
 import {HtmlContent} from '../HtmlContent';
-import {formattedBodyToHtml} from '../../services/bodyHtml';
 import {TEXT_TREATMENTS,toggleTextTreatment,type TextTreatment} from '../../services/textTreatments';
 interface Props {block:TextBlock|HtmlBlock;entries:Entry[];onChange:(block:TextBlock|HtmlBlock)=>void;/** Extra toolbar controls (the entry editor's Insert here). */toolbarExtra?:React.ReactNode;}
 export function BodyTextEditor({block,entries,onChange,toolbarExtra}:Props){
@@ -15,7 +14,7 @@ export function BodyTextEditor({block,entries,onChange,toolbarExtra}:Props){
   requestAnimationFrame(()=>{source.current?.focus();source.current?.setSelectionRange(result.newStart,result.newEnd);});
  };
  if(block.type==='text')return <FormattedField label="Body text" attachedToolbar
-  toolbarEnd={<span className="flex items-center gap-3">{toolbarExtra}<button type="button" className="body-editor-mode text-[11px] underline decoration-dotted underline-offset-4 text-black/70 hover:text-black" onClick={()=>onChange({id:block.id,type:'html',content:formattedBodyToHtml(block.content,entries)})}>Edit as HTML</button></span>}
+  toolbarEnd={toolbarExtra}
   helperText="Select text to format it (Ctrl/Cmd+B, I, U). Blank line = new paragraph; start a line with - for a bullet."
   value={block.content} onChange={content=>onChange({...block,content})} placeholder="Write entry text here…" multiline basicFormatting rows={Math.min(24,Math.max(4,lines(block.content)+1))} allEntries={entries}/>;
  return <div className="space-y-3">

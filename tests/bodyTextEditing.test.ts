@@ -48,10 +48,10 @@ test('HTML conversion preserves formatted prose, titles, working links, lists an
  assert.equal('fullText' in entry,false,'duplicate body copy is not stored');assert.equal('images' in entry,false);
  assert.equal(sanitizeContentHtml('<p><del>old</del><span class="title-style unwanted" onclick="bad()">Book</span><script>bad()</script></p>'),'<p><del>old</del><span class="title-style">Book</span></p>');
 });
-test('body editor exposes basic text tools and a labelled HTML source editor without nested forms',()=>{
+test('body editor exposes basic text tools (no HTML conversion) while HTML blocks keep a labelled HTML source editor without nested forms',()=>{
  const text=renderToStaticMarkup(React.createElement('form',null,React.createElement(BodyTextEditor,{block:{id:'a',type:'text',content:'Text'},entries:[],onChange(){}})));
  for(const treatment of TEXT_TREATMENTS)assert.ok(text.includes(`aria-label="${treatment.label}"`));
- assert.ok(text.includes('Edit as HTML'));assert.equal((text.match(/<form/g)||[]).length,1);
+ assert.ok(!text.includes('Edit as HTML'),'text blocks no longer convert to HTML (Plain text is the source view)');assert.equal((text.match(/<form/g)||[]).length,1);
  const html=renderToStaticMarkup(React.createElement(BodyTextEditor,{block:{id:'a',type:'html',content:'<p><strong>Text</strong></p>'},entries:[],onChange(){}}));
  assert.ok(html.includes('HTML editor'));assert.ok(html.includes('HTML preview'));assert.ok(html.includes('<strong>Text</strong>'));
 });
