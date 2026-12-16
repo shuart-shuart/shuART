@@ -283,8 +283,8 @@
       "date": "2026",
       "datePlaceholder": false,
       "medium": "Solo exhibition",
-      "dimensions": "RM Gallery, Auckland",
-      "shortDescription": "solo exhibition at RM Gallery, Auckland, on scores that are copied, annotated and passed between hands | 4 Nov – 12 Dec 2026",
+      "dimensions": "RM Gallery, Auckland · 4 Nov–12 Dec 2026",
+      "shortDescription": "A solo exhibition at RM Gallery, Auckland, of scores that are copied, annotated and passed between hands.",
       "credits": [],
       "presentationHistory": [],
       "blocks": [
@@ -405,7 +405,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-11-28T04:41:44.440Z",
-      "updatedAt": "2026-12-16T04:08:30.747Z"
+      "updatedAt": "2026-12-16T05:00:00.000Z"
     },
     {
       "id": "process-roving-ideas",
@@ -415,8 +415,8 @@
       "date": "2023",
       "datePlaceholder": false,
       "medium": "Artist instructions",
-      "dimensions": "all over SG",
-      "shortDescription": "self-guided art experience of site-specific artist instructions to carry out across Singapore | Singapore Art Week, 6 Jan – 5 Feb 2023",
+      "dimensions": "All over Singapore · 6 Jan–5 Feb 2023",
+      "shortDescription": "A self-guided art experience of site-specific artist instructions to carry out across Singapore, for Singapore Art Week 2023.",
       "credits": [
         {
           "id": "credit-mvctycb0-1o0m",
@@ -520,7 +520,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-17T20:10:37.853Z",
-      "updatedAt": "2026-12-16T03:00:00.000Z"
+      "updatedAt": "2026-12-16T05:00:00.000Z"
     },
     {
       "id": "dingdongbeep",
@@ -533,8 +533,8 @@
       "date": "2023",
       "datePlaceholder": false,
       "medium": "A roving music truck",
-      "dimensions": "all over SG",
-      "shortDescription": "a roving music truck: a mobile music room of toy instruments and artworks to look at and play with | Singapore Art Week 2023",
+      "dimensions": "All over Singapore · 2023",
+      "shortDescription": "A roving music truck: a mobile music room of toy instruments and artworks to look at and play with, for Singapore Art Week 2023.",
       "credits": [
         {
           "id": "credit-mvcmpp9v-d2ok",
@@ -644,7 +644,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-17T16:49:00.404Z",
-      "updatedAt": "2026-12-16T03:00:00.000Z"
+      "updatedAt": "2026-12-16T05:00:00.000Z"
     },
     {
       "id": "collected-on-paper",
@@ -655,7 +655,7 @@
       "title": "collected on paper",
       "type": "project",
       "datePlaceholder": false,
-      "shortDescription": "book showcase co-programmed with Objectifs, for reading art books slowly with notes from their makers | Occasion #1: Time Capsules, 14 Sep – 21 Dec 2024",
+      "shortDescription": "A book showcase co-programmed with Objectifs, for reading art books slowly with notes from their makers.",
       "credits": [],
       "presentationHistory": [
         {
@@ -696,8 +696,10 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-17T14:50:20.882Z",
-      "updatedAt": "2026-12-16T03:00:00.000Z",
-      "date": "2024"
+      "updatedAt": "2026-12-16T05:00:00.000Z",
+      "date": "2024",
+      "medium": "Series of email interviews",
+      "dimensions": "Objectifs, Singapore · Occasion #1: Time Capsules, 14 Sep–21 Dec 2024"
     },
     {
       "id": "b-side-books",
@@ -750,9 +752,9 @@
       "type": "project",
       "date": "2024",
       "datePlaceholder": false,
-      "medium": "solo exhibition",
-      "dimensions": "Esplanade Community Wall, Singapore",
-      "shortDescription": "solo presentation about 二泉映月 Erquan Yingyue and 阿炳 Abing | Esplanade, 18 Jan – 12 May 2024",
+      "medium": "Solo exhibition",
+      "dimensions": "Esplanade Community Wall, Singapore · 18 Jan–12 May 2024",
+      "shortDescription": "A solo presentation about 二泉映月 Erquan Yingyue and 阿炳 Abing on the Esplanade Community Wall.",
       "credits": [
         {
           "id": "credit-mv46pye7-laek",
@@ -878,7 +880,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-11T19:12:20.515Z",
-      "updatedAt": "2026-12-16T03:00:00.000Z"
+      "updatedAt": "2026-12-16T05:00:00.000Z"
     },
     {
       "id": "dblspce",
@@ -891,8 +893,8 @@
       "date": "2024",
       "datePlaceholder": false,
       "medium": "Artist residency",
-      "dimensions": "dblspce, Singapore",
-      "shortDescription": "a month at dblspce with 错别字, miswritten and evolved characters, and how these become familiar within a group | November 2024",
+      "dimensions": "dblspce, Singapore · November 2024",
+      "shortDescription": "A month at dblspce with 错别字, miswritten and evolved characters, and how these become familiar within a group.",
       "credits": [
         {
           "id": "credit-mv46n3kz-zns5",
@@ -929,7 +931,7 @@
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-10-11T18:55:29.276Z",
-      "updatedAt": "2026-12-16T03:00:00.000Z"
+      "updatedAt": "2026-12-16T05:00:00.000Z"
     },
     {
       "id": "klj",
@@ -942,8 +944,8 @@
       "date": "2022",
       "datePlaceholder": false,
       "medium": "Duo show",
-      "dimensions": "21 May to 5 June 2022",
-      "shortDescription": "duo exhibition of the 2021 Kwek Leng Joo Prize of Excellence in Photography recipients, curated by Berny Tan | Gillman Barracks, 21 May – 5 Jun 2022",
+      "dimensions": "Gillman Barracks, Singapore · 21 May–5 Jun 2022",
+      "shortDescription": "A duo exhibition of the 2021 Kwek Leng Joo Prize of Excellence in Photography recipients, curated by Berny Tan at Gillman Barracks.",
       "credits": [
         {
           "id": "credit-mv46897f-ejlh",
@@ -1137,7 +1139,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-11T18:44:12.571Z",
-      "updatedAt": "2026-12-16T03:00:00.000Z"
+      "updatedAt": "2026-12-16T05:00:00.000Z"
     },
     {
       "id": "bichu",
@@ -1150,9 +1152,9 @@
       "type": "project",
       "date": "2024",
       "datePlaceholder": false,
-      "medium": "solo exhibition",
-      "dimensions": "窯座 Yao Alternative Art Space, Taichung",
-      "shortDescription": "solo presentation of hand-copied and annotated jianpu (cipher notation) | Yao Alternative Art Space, Taichung, 23 Mar – 7 Apr 2024",
+      "medium": "Solo exhibition",
+      "dimensions": "窯座 Yao Alternative Art Space, Taichung · 23 Mar–7 Apr 2024",
+      "shortDescription": "A solo presentation of hand-copied and annotated jianpu (cipher notation) at Yao Alternative Art Space, Taichung.",
       "credits": [],
       "presentationHistory": [
         {
@@ -1315,7 +1317,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-11T18:35:13.102Z",
-      "updatedAt": "2026-12-16T03:00:00.000Z"
+      "updatedAt": "2026-12-16T05:00:00.000Z"
     },
     {
       "id": "biji",
@@ -5612,7 +5614,7 @@
               "id": "04bedc96-e144-44ad-89a6-9ac1b108a235",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/0afea36c4616750af4c82f60330af489afbb4c4fe51ddfe25804aac1573d4cce.jpg",
               "caption": "",
-              "alt": "141%: copies towards the original",
+              "alt": "",
               "credit": ""
             },
             {
@@ -5829,8 +5831,8 @@
       "nameZh": "方舒颖",
       "born": "1997",
       "tagline": "hoards images and stories to make sense of how things are learned and passed on.",
-      "shortBiography": "Working across moving images, prints and printed matter, her practice begins with images, notations and other vernacular working documents in circulation. She grew up in amateur Chinese orchestras, where learning happened through photocopied scores, handwritten annotations and imitation.\n\nShe co-founded Part Time Book Club, an informal collective that widens public access to art books, and initiated |      | on paper, a resource-lean residency centred on conversations and four sheets of A4 paper.",
-      "biography": "Working across moving images, prints, and printed matter, her practice begins with images, notations and other vernacular working documents in circulation. She is interested in the drifts, contradictions and adaptations that allow shared ways of knowing and working to remain legible as they pass through different hands and contexts.\n\nShe grew up in amateur Chinese orchestras, where learning took place through photocopied scores, handwritten annotations and imitation. Alongside this, she spent her teenage years collecting and reposting images online. These parallel habits shaped how she looks at vernacular working documents—not simply as records, but as evidence of how information, knowledge and conventions are continually transmitted, adjusted and kept alive through use.\n\nThis curiosity extends beyond the studio. She co-founded Part Time Book Club, an informal collective that expands public access to art books through gatherings and exchanges. In response to limited access to formal residencies and the demands of international travel, she also initiated |      | on paper, a resource-lean residency centred on conversations and four sheets of A4 paper, grounded in the belief that meaningful artistic exchange can grow from modest resources.\n\nHong Shu-ying received the Kwek Leng Joo Prize of Excellence in Photography and was featured in the 6th Women in Film and Photography Showcase by Objectifs Centre for Photography and Film (SG). She has presented solo exhibitions at Esplanade (SG, 2024), Yao Alternative Art Space 窯座 (TW, 2024), and RM Gallery (NZ, 2026). Her work has also been shown at Three Shadows Xiamen Photography Art Centre and Pingyao International Photography Festival (CN); Jakarta International Photography Festival (IN); PRINTROOM (NL); CICA Museum (KR); Pon Ding 朋丁 (TW); and DECK, I_S_L_A_N_D_S Peninsula, Art Outreach, and ADM Gallery (SG). She holds a BFA (Hons) in Media Art (Photography) from the School of Art, Design and Media, Nanyang Technological University, Singapore. She was recently a resident at the Singapore Art Museum.",
+      "shortBiography": "Working across moving images, prints and printed matter, her practice begins with images, notations and other vernacular working documents in circulation. She grew up in amateur Chinese orchestras, where learning happened through photocopied scores, handwritten annotations and imitation.\n\nShe co-founded Part Time Book Club, an informal collective that widens public access to art books, and initiated [|      | on paper](#entry/onpaper), a resource-lean residency centred on conversations and four sheets of A4 paper.",
+      "biography": "Working across moving images, prints, and printed matter, her practice begins with images, notations and other vernacular working documents in circulation. She is interested in the drifts, contradictions and adaptations that allow shared ways of knowing and working to remain legible as they pass through different hands and contexts.\n\nShe grew up in amateur Chinese orchestras, where learning took place through photocopied scores, handwritten annotations and imitation. Alongside this, she spent her teenage years collecting and reposting images online. These parallel habits shaped how she looks at vernacular working documents—not simply as records, but as evidence of how information, knowledge and conventions are continually transmitted, adjusted and kept alive through use.\n\nThis curiosity extends beyond the studio. She co-founded Part Time Book Club, an informal collective that expands public access to art books through gatherings and exchanges. In response to limited access to formal residencies and the demands of international travel, she also initiated [|      | on paper](#entry/onpaper), a resource-lean residency centred on conversations and four sheets of A4 paper, grounded in the belief that meaningful artistic exchange can grow from modest resources.\n\nHong Shu-ying received the Kwek Leng Joo Prize of Excellence in Photography and was featured in the 6th Women in Film and Photography Showcase by Objectifs Centre for Photography and Film (SG). She has presented solo exhibitions at Esplanade (SG, 2024), Yao Alternative Art Space 窯座 (TW, 2024), and RM Gallery (NZ, 2026). Her work has also been shown at Three Shadows Xiamen Photography Art Centre and Pingyao International Photography Festival (CN); Jakarta International Photography Festival (IN); PRINTROOM (NL); CICA Museum (KR); Pon Ding 朋丁 (TW); and DECK, I_S_L_A_N_D_S Peninsula, Art Outreach, and ADM Gallery (SG). She holds a BFA (Hons) in Media Art (Photography) from the School of Art, Design and Media, Nanyang Technological University, Singapore. She was recently a resident at the Singapore Art Museum.",
       "introImage": {
         "id": "about-score",
         "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/e01645868c65f9ee6ba6c8f992088f02a3d9483787af703bf91a31cc4cab1fc5.jpg",
@@ -5853,7 +5855,7 @@
         {
           "id": "recognition",
           "title": "Education & Recognition",
-          "text": "Kwek Leng Joo Prize of Excellence in Photography\n\n[title]Inheritance[/title], Women in Film and Photography Showcase, \nObjectifs - Centre for Photography & Film\n\nBFA (Hons) Media Art (Photography), \nNanyang Technological University"
+          "text": "Kwek Leng Joo Prize of Excellence in Photography\n\n[title]Inheritance[/title], Women in Film and Photography Showcase, \nObjectifs – Centre for Photography & Film\n\nBFA (Hons) Media Art (Photography), \nNanyang Technological University"
         },
         {
           "id": "education-residency",

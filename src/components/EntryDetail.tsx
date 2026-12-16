@@ -4,7 +4,6 @@ import {DEFAULT_GLOSSARY} from '../data/glossary';
 import {createGlossaryLinker,entryAuthoredLinks,parsedHtml,type GlossaryMatch} from '../services/glossary';
 import type {GlossaryRecord} from '../types';
 import {routePath} from '../services/routes';
-import { connectionDescription } from '../services/connectionDescription';
 import { ConnectionThumbnail } from './ConnectionThumbnail';
 import { resolveConnectionThumbnail } from '../services/connectionThumbnail';
 import { ArtworkImage } from './ArtworkImage';
@@ -116,7 +115,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
   return (
     <article onClick={followAnnotation} data-notes-hidden={notesHidden || undefined} className={`max-w-4xl mx-auto px-5 sm:px-8 py-5 sm:py-7 animate-fadeIn${hasAnnotations ? ' annotated-note-entry' : ''}${annotationModel.margins.length ? ' has-note-margins' : ''}`}>
       {/* Top Back / Action bar */}
-      <div className="entry-back sticky z-20 bg-white py-3 flex flex-wrap justify-between items-center gap-3 mb-6 text-sm font-mono-quiet text-black/65">
+      <div className="entry-back bg-white py-3 flex flex-wrap justify-between items-center gap-3 mb-6 text-sm font-mono-quiet text-black/65">
         <button
           onClick={onNavigateBack}
           className="hover:text-black flex items-center gap-1"
@@ -168,7 +167,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
           {entry.medium && (
             <>
               <span aria-hidden="true" className="text-black/30">·</span>
-              <span>{entry.medium}</span>
+              <span>{chineseText(entry.medium)}</span>
             </>
           )}
           {entry.dimensions && (
@@ -205,7 +204,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
       {/* Short Description / Lead paragraph */}
       {entry.shortDescription && (hasAnnotations
         ? <NoteTextBlock block={{ id: 'entry-short-description', type: 'text', content: entry.shortDescription }} margins={annotationModel.margins} entry={entry} entries={allEntries} renderTree={renderNoteTree} renderText={renderWikiText} onOpen={setActiveLightboxImage} />
-        : <div className="entry-reading-column font-editorial body-copy text-black/80 leading-[1.6] mb-8 border-b border-black/5 pb-8">{renderBody(entry.shortDescription)}</div>
+        : <div className="mb-8 border-b border-black/5 pb-8"><div className="entry-reading-column font-editorial body-copy text-black/80 leading-[1.6]">{renderBody(entry.shortDescription)}</div></div>
       )}
 
       {/* Ordered Content Blocks (Text, Image Gallery, Document Reader, Video) */}
@@ -353,7 +352,8 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
           </h3>
           <ul className={`grid grid-cols-1 ${connections.length > 1 ? 'md:grid-cols-2' : ''} gap-x-8 gap-y-4`}>
             {connections.map(item => {
-              const description = connectionDescription(item);
+              // Cards show the description as written: each is a full sentence (see the content guide in the editor).
+              const description = item.shortDescription || '';
               const thumbnail = resolveConnectionThumbnail(getEntryBlocks(item), item.connectionThumbnail);
               return <li key={item.id} className="connection-card px-3 py-3 hover:bg-black/5 focus-within:bg-black/5 transition-colors">
                 <a className="connection-image-link" aria-label={`Open ${formattedTextToPlainText(item.title)}`} href={routePath(`#entry/${item.slug}`)} onClick={event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onSelectEntry(item.slug);}}><span className="connection-thumb"><ConnectionThumbnail {...thumbnail} fallback={<span className="font-editorial text-sm">{formattedTextToPlainText(item.titleZh || item.title)}</span>}/></span></a>

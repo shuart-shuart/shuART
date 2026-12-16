@@ -30,7 +30,8 @@ export function GallerySlideshow({block, onOpen, isLightboxOpen = false}: {block
     return () => observer.disconnect();
   }, []);
   const [index,setIndex] = useState(0);
-  const [paused,setPaused] = useState(false);
+  // Slideshows never advance on their own until the visitor presses Play.
+  const [paused,setPaused] = useState(true);
   const [hovered,setHovered] = useState(false);
   const [focused,setFocused] = useState(false);
   const [reducedMotion,setReducedMotion] = useState(false);
@@ -44,7 +45,7 @@ export function GallerySlideshow({block, onOpen, isLightboxOpen = false}: {block
   const automatic=visible && !!block.autoPlay && !paused && !hovered && !focused && !reducedMotion && !isLightboxOpen && count>1;
   useEffect(()=>{
     if (!automatic) return;
-    const interval=window.setInterval(()=>setIndex(current=>(current+1)%count),Math.min(20,Math.max(2,block.intervalSeconds || 5))*1000);
+    const interval=window.setInterval(()=>setIndex(current=>(current+1)%count),Math.min(20,Math.max(6,block.intervalSeconds || 6))*1000);
     return ()=>window.clearInterval(interval);
   },[automatic,count,block.intervalSeconds]);
   if (!count) return null;

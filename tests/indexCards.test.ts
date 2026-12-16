@@ -72,7 +72,9 @@ test('directory headings retain five columns, count all matching types, and sepa
  assert.ok(!page.includes('index-sort-trigger'));
  assert.ok(page.includes('aria-label="Filter by type"'));
  assert.ok(page.includes('aria-label="Filter by subjects"'));
- assert.equal((page.match(/role="tooltip"/g)||[]).length,2);
+ // The view toggles carry no hover tooltip, so nothing covers the Sort button beside them.
+ assert.equal((page.match(/role="tooltip"/g)||[]).length,0);
+ assert.ok(page.includes('aria-label="Tiles view"'));
  assert.ok(page.includes('An evolving index<span aria-hidden="true"> · </span>'));
  assert.ok(page.includes('cataloguing developing ideas, found images, working notes and completed works.'));
  assert.ok(!page.includes('index-title-italic'));
