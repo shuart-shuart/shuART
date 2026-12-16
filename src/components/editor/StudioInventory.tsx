@@ -1,62 +1,549 @@
-import React,{useState,useMemo} from 'react';
+import { useStudio } from './StudioSession';
+import { table, encodeTable } from './portfolio/workbook';
+import { privateImage, localImage, readFile } from './portfolio/drive';
+import React, { useState, useMemo } from 'react';
 import { PUBLISHED_ARCHIVE } from '../../services/storage';
 import { isPubliclyVisible } from '../../services/visibility';
 import { images, download } from './portfolio/model';
 import { parseRegisterCSV, type RegisterCandidate } from './portfolio/register';
-import { newObject, eligible, consignmentCSV, objectPatchCSV, imagePatchCSV, type InventoryObject, type ObjectStatus } from './portfolio/inventory';
-const input='border border-black/20 bg-white p-2 text-sm w-full';
-const button='border border-black/20 px-3 py-2 text-xs hover:border-black disabled:opacity-40';
-const statuses: ObjectStatus[]=['unverified','available','reserved','consigned','sold','nfs'];
-export function StudioInventory(){
- const archive=useMemo(()=>PUBLISHED_ARCHIVE.entries.filter(e=>isPubliclyVisible(e)&&e.type!=='note'),[]);
- const [catalogue,setCatalogue]=useState<RegisterCandidate[]>([]);
- const [objects,setObjects]=useState<InventoryObject[]>([]);
- const [query,setQuery]=useState(''),[filter,setFilter]=useState('all'),[grid,setGrid]=useState(true),[recipient,setRecipient]=useState(''),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);
- const [selected,setSelected]=useState<string[]>([]);
- const imageFor=(c:RegisterCandidate)=>{const e=archive.find(x=>x.id===c.parentId);return e?images(e).find(im=>im.id===c.imageId):undefined;};
- const change=(id:string,p:Partial<InventoryObject>)=>setObjects(old=>old.map(o=>o.id===id?{...o,...p,verified:false}:o));
- const updateCatalogue=(id:string,p:Partial<RegisterCandidate>)=>setCatalogue(old=>old.map(c=>c.catalogueId===id?{...c,...p}:c));
- async function load(f:File){
-  setBusy(true);
-  try{if(f.size>2_000_000)throw Error('CSV exceeds 2 MB.');
-   const next=parseRegisterCSV(await f.text(),archive);
-   if(!next.length)throw Error('No artwork records found.');
-   if(objects.length&&!window.confirm('Replace catalogue and clear temporary object records? Export your changes first.'))return;
-   setCatalogue(next);setObjects([]);setSelected([]);setStatus(next.length+' artwork records loaded.');
-  }catch(e){setStatus(e instanceof Error?e.message:'Import failed.');}finally{setBusy(false);}
- }
- const visible=catalogue.filter(c=>(c.title+' '+c.catalogueId).toLowerCase().includes(query.toLowerCase())&&(filter==='all'||(filter==='unmatched'?!imageFor(c):objects.some(o=>o.catalogueId===c.catalogueId&&o.status===filter))));
- const exportCSV=(s:string,name:string)=>download(new Blob(['\uFEFF'+s],{type:'text/csv;charset=utf-8'}),name);
- return <section className="space-y-4">
-  <h2 className="font-editorial text-2xl">Inventory &amp; Sales</h2>
-  <p className="text-sm text-black/60">Session only. Import the Catalogue worksheet as UTF-8 CSV. No automatic creation of physical stock, no Drive write-back, no GitHub publishing. Export changes before leaving this tab.</p>
-  <label>Catalogue CSV <input type="file" accept=".csv,text/csv" disabled={busy} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void load(f);}}/></label>
-  <p role="status">{status}</p>
-  <p className="text-sm">{catalogue.length} catalogue records · {catalogue.filter(c=>imageFor(c)).length} image references · {objects.length} session objects · {objects.filter(eligible).length} eligible for consignment</p>
-  <div className="flex flex-wrap gap-2"><input className={input} aria-label="Search inventory" placeholder="Search title or HSY ID" value={query} onChange={e=>setQuery(e.target.value)}/><select className={input} aria-label="Filter inventory" value={filter} onChange={e=>setFilter(e.target.value)}>{['all','unmatched',...statuses].map(s=><option key={s}>{s}</option>)}</select><button className={button} onClick={()=>setGrid(!grid)}>{grid?'List view':'Grid view'}</button></div>
-  <div className={grid?'grid gap-3 sm:grid-cols-2 lg:grid-cols-3':'space-y-3'}>{visible.map(c=>{
-   const parent=archive.find(e=>e.id===c.parentId),im=imageFor(c);
-   return <article key={c.catalogueId} className="border border-black/15 p-3 space-y-2">
-    {im?<img src={im.url} alt={im.alt||c.title} loading="lazy" className="w-full h-40 object-contain"/>:<div className="h-24 bg-black/5 flex items-center justify-center text-xs">Image unassigned</div>}
-    <p className="text-xs">{c.catalogueId} · {c.year}</p><h3 className="font-medium">{c.title}</h3><p className="text-xs">{c.medium} · {c.size} · {c.edition}</p>
-    <label className="text-xs">Archive entry<select className={input} value={c.parentId} onChange={e=>updateCatalogue(c.catalogueId,{parentId:e.target.value,imageId:undefined})}><option value="">Unassigned</option>{archive.map(e=><option key={e.id} value={e.id}>{e.title}</option>)}</select></label>
-    <label className="text-xs">Image reference (verify visually)<select className={input} value={c.imageId||''} onChange={e=>updateCatalogue(c.catalogueId,{imageId:e.target.value||undefined})}><option value="">Unassigned</option>{parent&&images(parent).map((i,n)=><option key={i.id} value={i.id}>{i.caption||i.alt||'Image '+(n+1)}</option>)}</select></label>
-    <button className={button} onClick={()=>setObjects(old=>[...old,newObject(c)])}>Add physical object</button>
-    {objects.filter(o=>o.catalogueId===c.catalogueId).map(o=><div key={o.id} className="border-t border-black/10 pt-2 space-y-1">
-      <label className="text-xs">Actual edition / unique designation<input className={input} value={o.edition} onChange={e=>change(o.id,{edition:e.target.value})}/></label>
-      <label className="text-xs">Availability<select className={input} value={o.status} onChange={e=>change(o.id,{status:e.target.value as ObjectStatus})}>{statuses.map(s=><option key={s}>{s}</option>)}</select></label>
-      {(['location','condition','retail'] as const).map(k=><label key={k} className="text-xs">{k}<input className={input} value={o[k]} onChange={e=>change(o.id,{[k]:e.target.value})}/></label>)}
-      <label className="block text-xs"><input type="checkbox" disabled={!o.edition.trim()||o.status==='unverified'} checked={o.verified} onChange={e=>setObjects(old=>old.map(x=>x.id===o.id?{...x,verified:e.target.checked}:x))}/> I have verified this object's identity and details</label>
-      <label className="block text-xs"><input type="checkbox" disabled={!eligible(o)} checked={selected.includes(o.id)&&eligible(o)} onChange={e=>setSelected(old=>e.target.checked?[...old,o.id]:old.filter(i=>i!==o.id))}/> Include in consignment list</label>
-      <button className={button} onClick={()=>{setObjects(old=>old.filter(x=>x.id!==o.id));setSelected(old=>old.filter(x=>x!==o.id));}}>Remove session object</button>
-    </div>)}
-   </article>;
-  })}</div>
-  <div className="space-y-2 border border-black/15 p-3"><h3>Exports</h3><input className={input} aria-label="Consignee" placeholder="Consignee" value={recipient} onChange={e=>setRecipient(e.target.value)}/>
-   <button className={button} disabled={!recipient.trim()||!objects.some(o=>selected.includes(o.id)&&eligible(o))} onClick={()=>exportCSV(consignmentCSV(objects.filter(o=>selected.includes(o.id)),catalogue,recipient),'consignment-list.csv')}>Export selected consignment list</button>
-   <button className={button} disabled={!objects.length} onClick={()=>exportCSV(objectPatchCSV(objects),'private-object-amendments.csv')}>Export private object amendments</button>
-   <button className={button} disabled={!catalogue.some(c=>imageFor(c))} onClick={()=>exportCSV(imagePatchCSV(catalogue,Object.fromEntries(catalogue.map(c=>[c.catalogueId,imageFor(c)?.url||'']))),'image-link-amendments.csv')}>Export image mapping</button>
-   <p className="text-xs">Amendment files are for review against the master, not replacement registers.</p>
-  </div>
- </section>;
+import {
+  recordMovement,
+  readChanges,
+  movementCSV,
+  fingerprint,
+  type Movement,
+  newObject,
+  eligible,
+  consignmentCSV,
+  objectPatchCSV,
+  imagePatchCSV,
+  type InventoryObject,
+  type ObjectStatus,
+} from './portfolio/inventory';
+const input = 'border border-black/20 bg-white p-2 text-sm w-full';
+const button = 'border border-black/20 px-3 py-2 text-xs hover:border-black disabled:opacity-40';
+const statuses: ObjectStatus[] = ['unverified', 'available', 'reserved', 'consigned', 'sold', 'nfs'];
+export function StudioInventory() {
+  const archive = useMemo(
+    () => PUBLISHED_ARCHIVE.entries.filter((e) => isPubliclyVisible(e) && e.type !== 'note'),
+    [],
+  );
+  const { photos, attach, catalogue, setCatalogue, objects, setObjects, replace, events, setEvents, digest } =
+    useStudio()!;
+  const [eventFor, setEventFor] = useState(''),
+    [kind, setKind] = useState<Movement['kind']>('Sale'),
+    [eventDate, setEventDate] = useState(''),
+    [reference, setReference] = useState(''),
+    [amount, setAmount] = useState('');
+  function addEvent(o: InventoryObject) {
+    try {
+      const event = recordMovement(o, kind, eventDate, reference, amount);
+      setEvents((old) => [...old, event]);
+      change(o.id, { status: kind === 'Sale' ? 'sold' : kind === 'Return' ? 'available' : 'consigned' });
+      setReference('');
+      setAmount('');
+      setEventDate('');
+      setEventFor('');
+      setStatus('Recorded locally. Reverify updated status before reuse.');
+    } catch (e) {
+      setStatus((e as Error).message);
+    }
+  }
+  const [drive, setDrive] = useState('');
+  const [query, setQuery] = useState(''),
+    [filter, setFilter] = useState('all'),
+    [grid, setGrid] = useState(true),
+    [recipient, setRecipient] = useState(''),
+    [status, setStatus] = useState(''),
+    [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  async function photo(c: RegisterCandidate, file?: File) {
+    setBusy(true);
+    try {
+      attach(c.catalogueId, file ? await localImage(file) : await privateImage(c.imageLink!));
+      setStatus('Private image available for review and certificate only.');
+    } catch {
+      setStatus('Check app access or select a local JPEG, PNG or WebP up to 25 MB.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  const imageFor = (c: RegisterCandidate) => {
+    const e = archive.find((x) => x.id === c.parentId);
+    return e ? images(e).find((im) => im.id === c.imageId) : undefined;
+  };
+  const change = (id: string, p: Partial<InventoryObject>) => {
+    setSelected((old) => old.filter((k) => k !== id));
+    setObjects((old) => old.map((o) => (o.id === id ? { ...o, ...p, verified: false } : o)));
+  };
+  const updateCatalogue = (id: string, p: Partial<RegisterCandidate>) =>
+    setCatalogue((old) => old.map((c) => (c.catalogueId === id ? { ...c, ...p } : c)));
+  async function load(f: File) {
+    setBusy(true);
+    try {
+      const next = parseRegisterCSV(encodeTable(await table(f, 'Catalogue')), archive, true);
+      if (!next.length) throw Error('No artwork records found.');
+      if (
+        catalogue.length &&
+        !window.confirm('Replace catalogue and clear temporary object records? Export your changes first.')
+      )
+        return;
+      replace(next, await fingerprint(f));
+      setSelected([]);
+      setReference('');
+      setAmount('');
+      setRecipient('');
+      setEventFor('');
+      setQuery('');
+      setFilter('all');
+      setStatus(next.length + ' catalogue records loaded.');
+    } catch (e) {
+      setStatus('Unable to import. Choose a valid Catalogue workbook or UTF-8 CSV with unique HSY IDs.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  const visible = catalogue.filter(
+    (c) =>
+      (c.title + ' ' + c.catalogueId).toLowerCase().includes(query.toLowerCase()) &&
+      (filter === 'all' ||
+        (filter === 'unmatched'
+          ? !imageFor(c)
+          : objects.some((o) => o.catalogueId === c.catalogueId && o.status === filter))),
+  );
+  const exportCSV = (s: string, name: string) =>
+    download(new Blob(['\uFEFF' + s], { type: 'text/csv;charset=utf-8' }), name);
+  return (
+    <fieldset className="space-y-4 min-w-0" disabled={busy}>
+      <h2 className="font-editorial text-2xl">Inventory &amp; Sales</h2>
+      <p className="text-sm text-black/60">
+        Session only. Load the Excel master or Catalogue CSV once for all studio tabs. No automatic creation
+        of physical stock, no Drive write-back, no GitHub publishing. Export changes before closing the
+        editor.
+      </p>
+      <label>
+        Catalogue Excel or CSV{' '}
+        <input
+          type="file"
+          accept=".xlsx,.csv,text/csv"
+          disabled={busy}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (f) void load(f);
+          }}
+        />
+      </label>
+      <details>
+        <summary>Read master from Google Drive</summary>
+        <p>
+          Requires existing app access to this Excel file. If unavailable, choose the downloaded workbook
+          above. No changes are written to Drive.
+        </p>
+        <input
+          className={input}
+          aria-label="Excel Drive link"
+          value={drive}
+          onChange={(e) => setDrive(e.target.value)}
+        />
+        <button
+          className={button}
+          disabled={busy || !drive}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await load(await readFile(drive));
+            } catch {
+              setStatus('Cannot read file. Check app access or choose the local workbook.');
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Load Excel
+        </button>
+      </details>
+      <button
+        className={button}
+        disabled={busy}
+        onClick={() => {
+          if (confirm('Discard all studio session data including unsaved application drafts?')) replace([]);
+        }}
+      >
+        Clear studio session
+      </button>
+      <details>
+        <summary>Resume private object changes</summary>
+        <p>
+          These files contain private prices and references. Keep them private. Resume against the same
+          unchanged source file. Objects need verification again. Manual image choices use the separate image
+          amendments export.
+        </p>
+        <button
+          className={button}
+          disabled={!digest || !objects.length}
+          onClick={() =>
+            download(
+              new Blob([JSON.stringify({ version: 1, source: digest, objects, events })], {
+                type: 'application/json',
+              }),
+              'private-studio-changes.json',
+            )
+          }
+        >
+          Download private changes
+        </button>
+        <label>
+          Resume changes
+          <input
+            type="file"
+            accept=".json"
+            disabled={!digest || objects.length > 0 || busy}
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (!f) return;
+              setBusy(true);
+              try {
+                if (f.size > 4000000) throw Error();
+                const restored = readChanges(await f.text(), digest, catalogue);
+                setObjects(restored.objects);
+                setEvents(restored.events);
+                setStatus('Restored. Reverify each object.');
+              } catch {
+                setStatus('Cannot resume. Check the file and original master revision.');
+              } finally {
+                setBusy(false);
+              }
+            }}
+          />
+        </label>
+      </details>
+      <p role="status">{status}</p>
+      <p className="text-sm">
+        {catalogue.length} catalogue records · {catalogue.filter((c) => imageFor(c)).length} image references
+        · {objects.length} session objects · {objects.filter(eligible).length} eligible for consignment
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <input
+          className={input}
+          aria-label="Search inventory"
+          placeholder="Search title or HSY ID"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <select
+          className={input}
+          aria-label="Filter inventory"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        >
+          {['all', 'unmatched', ...statuses].map((s) => (
+            <option key={s}>{s}</option>
+          ))}
+        </select>
+        <button className={button} onClick={() => setGrid(!grid)}>
+          {grid ? 'List view' : 'Grid view'}
+        </button>
+      </div>
+      <div className={grid ? 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3' : 'space-y-3'}>
+        {visible.map((c) => {
+          const parent = archive.find((e) => e.id === c.parentId),
+            im = imageFor(c);
+          return (
+            <article key={c.catalogueId} className="border border-black/15 p-3 space-y-2">
+              {c.imageLink && (
+                <a href={c.imageLink} target="_blank" rel="noopener noreferrer">
+                  Review private Drive reference
+                </a>
+              )}
+              <details>
+                <summary>Private reference for certificate</summary>
+                {c.imageLink && (
+                  <button className={button} disabled={busy} onClick={() => photo(c)}>
+                    Load from Drive
+                  </button>
+                )}
+                <input
+                  aria-label={'Private image ' + c.catalogueId}
+                  disabled={busy}
+                  type="file"
+                  accept="image/jpeg,image/webp,image/png"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (file) void photo(c, file);
+                  }}
+                />
+                <p>Session only. For Slides, select a public image separately.</p>
+              </details>
+              {photos[c.catalogueId] ? (
+                <img
+                  src={photos[c.catalogueId]}
+                  alt="Private reference"
+                  className="w-full h-40 object-contain"
+                />
+              ) : im ? (
+                <img
+                  src={im.url}
+                  alt={im.alt || c.title}
+                  loading="lazy"
+                  className="w-full h-40 object-contain"
+                />
+              ) : (
+                <div className="h-24 bg-black/5 flex items-center justify-center text-xs">
+                  Image unassigned
+                </div>
+              )}
+              <p className="text-xs">
+                {c.catalogueId} · {c.year}
+              </p>
+              <h3 className="font-medium">{c.title}</h3>
+              <p className="text-xs">
+                {c.medium} · {c.size} · {c.edition}
+              </p>
+              <label className="text-xs">
+                Archive entry
+                <select
+                  className={input}
+                  value={c.parentId}
+                  onChange={(e) =>
+                    updateCatalogue(c.catalogueId, { parentId: e.target.value, imageId: undefined })
+                  }
+                >
+                  <option value="">Unassigned</option>
+                  {archive.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-xs">
+                Image reference (verify visually)
+                <select
+                  className={input}
+                  value={c.imageId || ''}
+                  onChange={(e) => updateCatalogue(c.catalogueId, { imageId: e.target.value || undefined })}
+                >
+                  <option value="">Unassigned</option>
+                  {parent &&
+                    images(parent).map((i, n) => (
+                      <option key={i.id} value={i.id}>
+                        {i.caption || i.alt || 'Image ' + (n + 1)}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              {c.physical !== false ? (
+                <button className={button} onClick={() => setObjects((old) => [...old, newObject(c)])}>
+                  Add physical object
+                </button>
+              ) : (
+                <p>{c.recordType} · reference only</p>
+              )}
+              {objects
+                .filter((o) => o.catalogueId === c.catalogueId)
+                .map((o) => (
+                  <div key={o.id} className="border-t border-black/10 pt-2 space-y-1">
+                    <p className="text-xs break-all">Object ID · {o.id}</p>
+                    <label className="text-xs">
+                      Actual edition / unique designation
+                      <input
+                        className={input}
+                        value={o.edition}
+                        onChange={(e) => change(o.id, { edition: e.target.value })}
+                      />
+                    </label>
+                    <label className="text-xs">
+                      Availability
+                      <select
+                        className={input}
+                        value={o.status}
+                        onChange={(e) => change(o.id, { status: e.target.value as ObjectStatus })}
+                      >
+                        {statuses.map((s) => (
+                          <option key={s}>{s}</option>
+                        ))}
+                      </select>
+                    </label>
+                    {(['location', 'condition', 'retail'] as const).map((k) => (
+                      <label key={k} className="text-xs">
+                        {k}
+                        <input
+                          className={input}
+                          value={o[k]}
+                          onChange={(e) => change(o.id, { [k]: e.target.value })}
+                        />
+                      </label>
+                    ))}
+                    <label className="block text-xs">
+                      <input
+                        type="checkbox"
+                        disabled={!o.edition.trim() || o.status === 'unverified'}
+                        checked={o.verified}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          if (!checked) setSelected((old) => old.filter((id) => id !== o.id));
+                          setObjects((old) =>
+                            old.map((x) => (x.id === o.id ? { ...x, verified: checked } : x)),
+                          );
+                        }}
+                      />{' '}
+                      I have verified this object's identity and details
+                    </label>
+                    <label className="block text-xs">
+                      <input
+                        type="checkbox"
+                        disabled={!eligible(o)}
+                        checked={selected.includes(o.id) && eligible(o)}
+                        onChange={(e) =>
+                          setSelected((old) =>
+                            e.target.checked ? [...old, o.id] : old.filter((i) => i !== o.id),
+                          )
+                        }
+                      />{' '}
+                      Include in consignment list
+                    </label>
+                    <button
+                      className={button}
+                      disabled={!o.verified}
+                      onClick={() => {
+                        setEventFor(o.id);
+                        setReference('');
+                        setAmount('');
+                        setEventDate('');
+                      }}
+                    >
+                      Record movement
+                    </button>
+                    {eventFor === o.id && (
+                      <div className="space-y-2">
+                        <label>
+                          Event
+                          <select
+                            className={input}
+                            value={kind}
+                            onChange={(e) => setKind(e.target.value as Movement['kind'])}
+                          >
+                            <option>Sale</option>
+                            <option>Consignment</option>
+                            <option>Return</option>
+                          </select>
+                        </label>
+                        <label>
+                          Event date
+                          <input
+                            className={input}
+                            type="date"
+                            value={eventDate}
+                            onChange={(e) => setEventDate(e.target.value)}
+                          />
+                        </label>
+                        <label>
+                          Agreement or invoice reference
+                          <input
+                            className={input}
+                            value={reference}
+                            onChange={(e) => setReference(e.target.value)}
+                          />
+                        </label>
+                        {kind === 'Sale' && (
+                          <label>
+                            Agreed amount including currency
+                            <input
+                              className={input}
+                              value={amount}
+                              onChange={(e) => setAmount(e.target.value)}
+                            />
+                          </label>
+                        )}
+                        <button className={button} disabled={!o.verified} onClick={() => addEvent(o)}>
+                          Record and update availability
+                        </button>
+                      </div>
+                    )}
+                    {events
+                      .filter((m) => m.objectId === o.id)
+                      .map((m) => (
+                        <p key={m.id}>
+                          {m.date} · {m.kind} · {m.reference} · {m.amount}
+                        </p>
+                      ))}
+                    <button
+                      className={button}
+                      disabled={events.some((m) => m.objectId === o.id)}
+                      onClick={() => {
+                        setObjects((old) => old.filter((x) => x.id !== o.id));
+                        setSelected((old) => old.filter((x) => x !== o.id));
+                      }}
+                    >
+                      Remove session object
+                    </button>
+                  </div>
+                ))}
+            </article>
+          );
+        })}
+      </div>
+      <div className="space-y-2 border border-black/15 p-3">
+        <h3>Exports</h3>
+        <input
+          className={input}
+          aria-label="Consignee"
+          placeholder="Consignee"
+          value={recipient}
+          onChange={(e) => setRecipient(e.target.value)}
+        />
+        <button
+          className={button}
+          disabled={!recipient.trim() || !objects.some((o) => selected.includes(o.id) && eligible(o))}
+          onClick={() =>
+            exportCSV(
+              consignmentCSV(
+                objects.filter((o) => selected.includes(o.id)),
+                catalogue,
+                recipient,
+              ),
+              'consignment-list.csv',
+            )
+          }
+        >
+          Export selected consignment list
+        </button>
+        <button
+          className={button}
+          disabled={!objects.length}
+          onClick={() => exportCSV(objectPatchCSV(objects), 'private-object-amendments.csv')}
+        >
+          Export private object amendments
+        </button>
+        <button
+          className={button}
+          disabled={!catalogue.some((c) => imageFor(c))}
+          onClick={() =>
+            exportCSV(
+              imagePatchCSV(
+                catalogue,
+                Object.fromEntries(catalogue.map((c) => [c.catalogueId, imageFor(c)?.url || ''])),
+              ),
+              'image-link-amendments.csv',
+            )
+          }
+        >
+          Export image mapping
+        </button>
+        <button
+          className={button}
+          disabled={!events.length}
+          onClick={() => exportCSV(movementCSV(events), 'private-movements.csv')}
+        >
+          Export private movements
+        </button>
+        <p className="text-xs">
+          Amendment files are for review against the master, not replacement registers.
+        </p>
+      </div>
+    </fieldset>
+  );
 }

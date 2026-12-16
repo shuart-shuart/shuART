@@ -1,3 +1,5 @@
+import {useStudio} from './StudioSession';
+import {applicationEntries} from './portfolio/register';
 import React, { useMemo, useState } from 'react';
 import { PUBLISHED_ARCHIVE } from '../../services/storage';
 import { isPubliclyVisible } from '../../services/visibility';
@@ -40,6 +42,12 @@ export function PortfolioBuilderPilot() {
     () => PUBLISHED_ARCHIVE.entries.filter((e) => isPubliclyVisible(e) && e.type !== 'note'),
     [],
   );
+  const studio=useStudio();
+  const individual=useMemo(()=>applicationEntries(studio?.catalogue||[],archive),[studio?.catalogue,archive]);
+  const works=useMemo(()=>[...individual,...archive],[individual,archive]);
+  const brief=studio?.brief;
+  const missing=brief?.ids.filter(id=>!individual.some(e=>e.id==='catalogue-'+id))||[];
+  const [application,setApplication]=useState('');
   const [sequence, setSequence] = useState<string[]>([]);
   const [preset, setPreset] = useState(0);
 
@@ -73,7 +81,8 @@ export function PortfolioBuilderPilot() {
   const [complete, setComplete] = useState(false);
 
   const [saleObjects, setSaleObjects] = useState<SaleObject[]>([]);
-  const [register, setRegister] = useState<RegisterCandidate[]>([]);
+  const [temporary, setRegister] = useState<RegisterCandidate[]>([]);
+  const register = studio?.catalogue.length ? studio.catalogue.filter(c=>c.physical!==false) : temporary;
   const [registerQuery, setRegisterQuery] = useState('');
   const [registerParents, setRegisterParents] = useState<Record<string,string>>({});
   async function importRegister(file: File) {
@@ -82,7 +91,7 @@ export function PortfolioBuilderPilot() {
       if (file.size > 2_000_000) throw Error('CSV exceeds 2 MB.');
       const candidates = parseRegisterCSV(await file.text(), archive);
       if (!candidates.length) throw Error('No individual artwork rows found.');
-      setRegister(candidates);
+      if(studio)studio.replace(candidates);else setRegister(candidates);
       setRegisterParents({});
       setStatus('Loaded ' + candidates.length + ' artwork records. Choose an artwork and verify its edition, image and availability.');
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Invalid catalogue CSV.'); }
@@ -137,7 +146,7 @@ export function PortfolioBuilderPilot() {
     }
   }
 
-  const [history, setHistory] = useState<HistoryItem[]>(() => readHistory(archive, about));
+  const [history, setHistory] = useState<HistoryItem[]>(() => readHistory(works, about));
   const [remember, setRemember] = useState(false);
   const [generatedName, setGeneratedName] = useState('portfolio');
   const config = (): Config => ({
@@ -155,8 +164,9 @@ export function PortfolioBuilderPilot() {
     extras,
   });
   function restore(raw: unknown) {
-    const c = validateConfig(raw, archive, about);
+    const c = validateConfig(raw, works, about);
     setSalesMode(false);
+    setApplication('');
     setSequence(c.sequence);
     setPreset(c.preset);
     setLimit(c.limit);
@@ -194,7 +204,7 @@ export function PortfolioBuilderPilot() {
     }
   }
 
-  const selected = sequence.map((id) => archive.find((e) => e.id === id)).filter((e): e is Entry => !!e);
+  const selected = sequence.map((id) => works.find((e) => e.id === id)).filter((e): e is Entry => !!e);
   const selectedObjects = saleSelection
     .map((id) => saleObjects.find((o) => o.id === id))
     .filter((o): o is SaleObject => !!o);
@@ -214,7 +224,7 @@ export function PortfolioBuilderPilot() {
       (o) =>
         o.confirmed &&
         o.title.trim() &&
-        (!o.catalogueId || !saleFields.edition || o.edition.trim()) &&
+        (!o.catalogueId || (o.edition.trim() && o.imageId && images(archive.find(e=>e.id===o.parentId)!).some(im=>im.id===o.imageId))) &&
         o.availability !== 'unconfirmed' &&
         (!saleFields.price || o.availability === 'nfs' || o.price.trim()),
     );
@@ -223,6 +233,7 @@ export function PortfolioBuilderPilot() {
     () => Symbol(),
     [
       salesMode,
+      works,
       sequence,
       preset,
       limit,
@@ -262,7 +273,7 @@ export function PortfolioBuilderPilot() {
   if (title.length > 500) textLimits.push('Shorten Cover title to 500 characters or fewer.');
   if (recipient.length > 500) textLimits.push('Shorten Prepared for to 500 characters or fewer.');
   if (!salesMode) {
-    for (const e of archive) {
+    for (const e of works) {
       if ((overrides[e.id]?.text?.length ?? 0) > 20000) {
         textLimits.push(`Select ${e.title} and shorten its custom description to 20,000 characters or fewer.`);
       }
@@ -356,6 +367,7 @@ export function PortfolioBuilderPilot() {
       }
       setDraft(undefined);
       setIncomplete((old) => old.filter((x) => x !== id));
+      if(!salesMode&&application)studio?.setGenerated(old=>({...old,[application]:'https://docs.google.com/presentation/d/'+id+'/edit'}));
       setGeneratedName(name);
       setGeneratedRevision(revision);
       setComplete(true);
@@ -370,7 +382,7 @@ export function PortfolioBuilderPilot() {
               pages: pages.length,
               config: snapshot,
             },
-            ...readHistory(archive, about).filter((h) => h.id !== deck.presentationId),
+            ...readHistory(works, about).filter((h) => h.id !== deck.presentationId),
           ].slice(0, 30),
         );
     } catch (e) {
@@ -412,8 +424,14 @@ export function PortfolioBuilderPilot() {
       <fieldset disabled={busy} className="space-y-5 min-w-0">
         <div>
           <h2 className="font-editorial text-2xl">Portfolio builder</h2>
+          {brief&&!salesMode&&<div className="border p-3">
+           <p>Application · {brief.title} · {brief.ids.length} shortlisted</p>
+           {missing.length>0?<p role="alert">Choose public images in Inventory before loading {missing.join(', ')}.</p>:
+           <button className={btn} onClick={()=>{setApplication(brief.id);setSequence(brief.ids.map(id=>'catalogue-'+id));setTitle(brief.title)}}>Use application shortlist</button>}
+           {application===brief.id&&<p>After generation, attach the Slides link in Applications.</p>}
+          </div>}
           <p className="text-sm text-black/60">
-            Public archive images; optional session-only commercial data. Google account access governs the
+            Public archive images and optional session-only commercial data. Google account access governs the
             generated files. This editor tab is not server-side access control.
           </p>
         </div>
@@ -510,7 +528,17 @@ export function PortfolioBuilderPilot() {
             <div className="border border-black/15 p-3 space-y-2">
               <h3 className="font-medium">Private catalogue import</h3>
               <p className="text-xs">Export only the Catalogue worksheet from Excel as UTF-8 CSV. Read locally; no workbook upload or persistent storage. Parent links are matched against the public archive. Historical prices, transactions and internal notes are ignored. Edition specifications are not proof of produced stock.</p>
-              <label className="text-xs">Import catalogue CSV <input type="file" accept=".csv,text/csv" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importRegister(f); }} /></label>
+              {studio?.objects.filter(o=>o.verified).map(o=>{
+                const c=register.find(x=>x.catalogueId===o.catalogueId);
+                if(!c||!c.parentId)return null;
+                return <button className={btn} key={o.id} disabled={saleObjects.some(s=>s.id===o.id)} onClick={()=>{
+                  const candidate=registerObject(c,c.parentId,archive);
+                  const availability:SaleObject['availability']=o.status==='consigned'||o.status==='unverified'?'unconfirmed':o.status;
+                  setSaleObjects(old=>[...old,{...candidate,id:o.id,edition:o.edition,price:o.retail,availability}]);
+                  setSaleSelection(old=>[...old,o.id]);
+                }}>Add verified object · {c.catalogueId} · {o.edition}</button>
+              })}
+              {!studio?.catalogue.length&&<label className="text-xs">Import catalogue CSV <input type="file" accept=".csv,text/csv" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importRegister(f); }} /></label>}
               {register.length > 0 && <>
                 <input className={inputClass} aria-label="Search catalogue" placeholder="Search catalogue ID or artwork" value={registerQuery} onChange={e=>setRegisterQuery(e.target.value)} />
                 <p className="text-xs">{register.length} candidate artworks; choose an individual record to add.</p>
@@ -583,7 +611,7 @@ export function PortfolioBuilderPilot() {
                   />{' '}
                   Include {o.title}
                 </label>
-                {o.catalogueId && <p className="text-xs">Catalogue: {o.catalogueId}. Enter the actual edition number and verify the object before export.</p>}
+                {o.catalogueId && <p className="text-xs">Catalogue: {o.catalogueId}. Choose an image, enter the actual edition and confirm the object before export.</p>}
                 <label className="block">Artwork image
                   <select className={inputClass} value={o.imageId ?? '__default'} onChange={e=>changeSale(o.id,{imageId:e.target.value==='__default'?undefined:e.target.value,confirmed:false})}>
                     {!o.catalogueId && <option value="__default">First series reference image</option>}
@@ -649,7 +677,7 @@ export function PortfolioBuilderPilot() {
               onClick={() => {
                 if (
                   window.confirm(
-                    'Clear temporary sales data? Drive files, downloaded PDFs and browser download history will remain.',
+                    'Clear this sales selection? Shared inventory stays in memory until Clear studio session. Drive files, downloaded PDFs and browser download history will remain.',
                   )
                 ) {
                   setDraft(undefined);
@@ -942,7 +970,7 @@ export function PortfolioBuilderPilot() {
           {!salesMode && (
             <div>
               <label>
-                Search published works
+                Search published works and matched catalogue items
                 <input
                   autoComplete="off"
                   className={inputClass}
@@ -951,9 +979,9 @@ export function PortfolioBuilderPilot() {
                 />
               </label>
               <div className="max-h-96 overflow-auto border border-black/10 p-3">
-                {archive
+                {works
                   .filter((e) =>
-                    (e.title + ' ' + (e.titleZh || '')).toLowerCase().includes(query.toLowerCase()),
+                    (e.id+' '+e.title + ' ' + (e.titleZh || '')).toLowerCase().includes(query.toLowerCase()),
                   )
                   .map((e) => (
                     <label className="block py-2 text-sm" key={e.id}>
@@ -967,7 +995,7 @@ export function PortfolioBuilderPilot() {
                           )
                         }
                       />{' '}
-                      {e.title} ({images(e).length} images)
+                      {e.id.startsWith('catalogue-')?e.id.slice(10)+' · ':''}{e.title} ({images(e).length} images)
                     </label>
                   ))}
               </div>

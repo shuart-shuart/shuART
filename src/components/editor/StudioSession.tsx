@@ -1,0 +1,67 @@
+import React, { useState, useContext } from 'react';
+import type { RegisterCandidate } from './portfolio/register';
+import type { InventoryObject, Movement } from './portfolio/inventory';
+export type StudioTab = 'inventory' | 'portfolio' | 'certificates' | 'applications';
+export type Brief = { id: string; title: string; ids: string[] };
+function useData() {
+  const [catalogue, setCatalogue] = useState<RegisterCandidate[]>([]);
+  const [objects, setObjects] = useState<InventoryObject[]>([]);
+  const [photos, setPhotos] = useState<Record<string, string>>({});
+  const urls = React.useRef(new Set<string>());
+  function release() {
+    urls.current.forEach((url) => URL.revokeObjectURL(url));
+    urls.current.clear();
+  }
+  React.useEffect(() => release, []);
+  function attach(id: string, url: string) {
+    urls.current.add(url);
+    setPhotos((old) => ({ ...old, [id]: url }));
+  }
+  const [events, setEvents] = useState<Movement[]>([]);
+  const [digest, setDigest] = useState('');
+  const [brief, setBrief] = useState<Brief>();
+  const [generated, setGenerated] = useState<Record<string, string>>({});
+  const [epoch, setEpoch] = useState(0);
+  function replace(rows: RegisterCandidate[], hash = '') {
+    release();
+    setPhotos({});
+    setDigest(hash);
+    setEvents([]);
+    setCatalogue(rows);
+    setObjects([]);
+    setBrief(undefined);
+    setGenerated({});
+    if (!rows.length) setEpoch((n) => n + 1);
+  }
+  return {
+    photos,
+    attach,
+    events,
+    setEvents,
+    digest,
+    catalogue,
+    setCatalogue,
+    objects,
+    setObjects,
+    brief,
+    setBrief,
+    generated,
+    setGenerated,
+    epoch,
+    replace,
+  };
+}
+const Context = React.createContext<(ReturnType<typeof useData> & { go: (t: StudioTab) => void }) | null>(
+  null,
+);
+export function useStudio() {
+  return useContext(Context);
+}
+export function StudioSession({ children, go }: { children: React.ReactNode; go: (t: StudioTab) => void }) {
+  const data = useData();
+  return (
+    <Context.Provider value={{ ...data, go }}>
+      <React.Fragment key={data.epoch}>{children}</React.Fragment>
+    </Context.Provider>
+  );
+}
