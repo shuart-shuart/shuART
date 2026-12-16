@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><main></main>
+<script type="module">
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import '/src/index.css';
+import {StudioSession,StudioPanel} from '../src/components/editor/StudioSession';
+import {StudioInventory} from '../src/components/editor/StudioInventory';
+import {StudioCertificates} from '../src/components/editor/StudioCertificates';
+import {StudioApplications} from '../src/components/editor/StudioApplications';
+import {PortfolioBuilderPilot} from '../src/components/editor/PortfolioBuilderPilot';
+import {PUBLISHED_ARCHIVE} from '../src/services/storage';
+window.google={accounts:{oauth2:{initTokenClient:opts=>({requestAccessToken:()=>opts.callback({access_token:'mock'})})}}};
+PUBLISHED_ARCHIVE.entries=[{id:'sample',slug:'sample',title:'Sample series',status:'published',type:'work',images:[{id:'test',url:'https://example.org/test.png',caption:'Print'}]}];
+const h=React.createElement;
+function Harness(){
+ const [tab,go]=React.useState('inventory');
+ return h(StudioSession,{go},
+ ...['inventory','portfolio','certificates','applications'].map(t=>h('button',{key:t,onClick:()=>go(t)},t)),
+ h('div',{hidden:tab!=='applications'},h(StudioApplications)),
+ ...Object.entries({inventory:StudioInventory,portfolio:PortfolioBuilderPilot,certificates:StudioCertificates}).map(([name,component])=>h(StudioPanel,{key:name,active:tab===name},h(component))));
+}
+createRoot(document.querySelector('main')).render(h(Harness));
+</script>

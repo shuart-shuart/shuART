@@ -1,3 +1,7 @@
+import {identityIssue,fingerprint} from './portfolio/inventory';
+import {validMoney,designation} from './portfolio/validation';
+import {useStudio} from './StudioSession';
+import {applicationEntries} from './portfolio/register';
 import React, { useMemo, useState } from 'react';
 import { PUBLISHED_ARCHIVE } from '../../services/storage';
 import { isPubliclyVisible } from '../../services/visibility';
@@ -32,6 +36,7 @@ import {
 } from './portfolio/model';
 import { layout, makeRequests, Preview, type Presentation } from './portfolio/layout';
 import { diagnostic, draftFailure, api, authorize, loadGoogle, pdfBlob } from './portfolio/google';
+import { parseRegisterCSV, registerObject, type RegisterCandidate } from './portfolio/register';
 const about = PUBLISHED_ARCHIVE.settings.about;
 const choices = options(about);
 export function PortfolioBuilderPilot() {
@@ -39,6 +44,12 @@ export function PortfolioBuilderPilot() {
     () => PUBLISHED_ARCHIVE.entries.filter((e) => isPubliclyVisible(e) && e.type !== 'note'),
     [],
   );
+  const studio=useStudio();
+  const individual=useMemo(()=>applicationEntries(studio?.catalogue||[],archive),[studio?.catalogue,archive]);
+  const works=useMemo(()=>[...individual,...archive],[individual,archive]);
+  const brief=studio?.brief;
+  const missing=brief?.ids.filter(id=>!individual.some(e=>e.id==='catalogue-'+id))||[];
+  const [application,setApplication]=useState('');
   const [sequence, setSequence] = useState<string[]>([]);
   const [preset, setPreset] = useState(0);
 
@@ -72,6 +83,34 @@ export function PortfolioBuilderPilot() {
   const [complete, setComplete] = useState(false);
 
   const [saleObjects, setSaleObjects] = useState<SaleObject[]>([]);
+  // Invalidate even when the operator changes a price back to its old value.
+  React.useLayoutEffect(()=>{
+    if(!studio)return;
+    setSaleObjects(old=>!old.some(s=>s.catalogueId)?old:old.map(s=>{
+      if(!s.catalogueId)return s;
+      const o=studio.objects.find(x=>x.id===s.id && x.catalogueId===s.catalogueId);
+      const c=studio.catalogue.find(x=>x.catalogueId===s.catalogueId);
+      if(!o || !c?.parentId)return {...s,confirmed:false,availability:'unconfirmed',imageId:'',price:'',edition:''};
+      return {...s,confirmed:false,edition:o.edition,price:o.retail,parentId:c.parentId,imageId:c.imageId||'',
+        availability:!o.verified||identityIssue(o,studio.objects)||o.status==='consigned'||o.status==='unverified'?'unconfirmed':o.status};
+    }));
+  },[studio?.objects,studio?.catalogue]);
+  const [temporary, setRegister] = useState<RegisterCandidate[]>([]);
+  const register = studio?.catalogue.length ? studio.catalogue.filter(c=>c.physical!==false) : temporary;
+  const [registerQuery, setRegisterQuery] = useState('');
+  const [registerParents, setRegisterParents] = useState<Record<string,string>>({});
+  async function importRegister(file: File) {
+    setBusy(true);
+    try {
+      if (file.size > 2_000_000) throw Error('CSV exceeds 2 MB.');
+      const candidates = parseRegisterCSV(await file.text(), archive,!!studio);
+      if (!candidates.length) throw Error('No individual artwork rows found.');
+      if(studio)studio.replace(candidates,await fingerprint(file));else setRegister(candidates);
+      setRegisterParents({});
+      setStatus('Loaded ' + candidates.length + ' artwork records. Choose an artwork and verify its edition, image and availability.');
+    } catch (e) { setStatus(e instanceof Error ? e.message : 'Invalid catalogue CSV.'); }
+    finally { setBusy(false); }
+  }
   const [saleSelection, setSaleSelection] = useState<string[]>([]);
   const [saleFields, setSaleFields] = useState<SaleFields>({
     size: true,
@@ -121,7 +160,7 @@ export function PortfolioBuilderPilot() {
     }
   }
 
-  const [history, setHistory] = useState<HistoryItem[]>(() => readHistory(archive, about));
+  const [history, setHistory] = useState<HistoryItem[]>(() => readHistory(works, about));
   const [remember, setRemember] = useState(false);
   const [generatedName, setGeneratedName] = useState('portfolio');
   const config = (): Config => ({
@@ -139,8 +178,9 @@ export function PortfolioBuilderPilot() {
     extras,
   });
   function restore(raw: unknown) {
-    const c = validateConfig(raw, archive, about);
+    const c = validateConfig(raw, works, about);
     setSalesMode(false);
+    setApplication('');
     setSequence(c.sequence);
     setPreset(c.preset);
     setLimit(c.limit);
@@ -178,7 +218,7 @@ export function PortfolioBuilderPilot() {
     }
   }
 
-  const selected = sequence.map((id) => archive.find((e) => e.id === id)).filter((e): e is Entry => !!e);
+  const selected = sequence.map((id) => works.find((e) => e.id === id)).filter((e): e is Entry => !!e);
   const selectedObjects = saleSelection
     .map((id) => saleObjects.find((o) => o.id === id))
     .filter((o): o is SaleObject => !!o);
@@ -187,25 +227,28 @@ export function PortfolioBuilderPilot() {
         { kind: 'cover' },
         ...selectedObjects.flatMap((o) => {
           const e = archive.find((e) => e.id === o.parentId);
-          return e ? [{ kind: 'sale' as const, entry: e, object: o, images: chosenImages(e, 1, {}) }] : [];
+          return e ? [{ kind: 'sale' as const, entry: e, object: o, images: o.imageId === undefined && !o.catalogueId ? chosenImages(e, 1, {}) : images(e).filter(im => im.id === o.imageId).slice(0, 1) }] : [];
         }),
       ]
     : compose(selected, maxImages, overrides, extras, about);
-  const hasSelection = salesMode ? selectedObjects.length > 0 : selected.length > 0;
+  const hasSelection = salesMode ? selectedObjects.length > 0 : selected.length > 0 && selected.length===sequence.length;
   const salesReady =
     !salesMode ||
     selectedObjects.every(
       (o) =>
         o.confirmed &&
         o.title.trim() &&
+        (!o.edition.trim() || !!designation(o.edition)) &&
+        (!o.catalogueId || (designation(o.edition) && o.imageId && images(archive.find(e=>e.id===o.parentId)!).some(im=>im.id===o.imageId))) &&
         o.availability !== 'unconfirmed' &&
-        (!saleFields.price || o.availability === 'nfs' || o.price.trim()),
+        (!saleFields.price || o.availability === 'nfs' || validMoney(o.price)),
     );
   // Associate exports with the inputs used when generation started, including edits during OAuth.
   const revision = useMemo(
     () => Symbol(),
     [
       salesMode,
+      works,
       sequence,
       preset,
       limit,
@@ -217,6 +260,7 @@ export function PortfolioBuilderPilot() {
       content,
       overrides,
       extras,
+      salesMode ? studio?.objects : null,
       saleObjects,
       saleSelection,
       saleFields,
@@ -245,7 +289,7 @@ export function PortfolioBuilderPilot() {
   if (title.length > 500) textLimits.push('Shorten Cover title to 500 characters or fewer.');
   if (recipient.length > 500) textLimits.push('Shorten Prepared for to 500 characters or fewer.');
   if (!salesMode) {
-    for (const e of archive) {
+    for (const e of works) {
       if ((overrides[e.id]?.text?.length ?? 0) > 20000) {
         textLimits.push(`Select ${e.title} and shorten its custom description to 20,000 characters or fewer.`);
       }
@@ -323,6 +367,10 @@ export function PortfolioBuilderPilot() {
         slides?.length === pages.length &&
         slides.every((slide, i) => slide.objectId === 'studio_page_' + String(i).padStart(3, '0'));
       const existing = retry ? await api<Presentation>(endpoint, token) : deck;
+      if (liveRevision.current !== revision) {
+        setStatus('Settings changed. Inspect the incomplete deck and generate again.');
+        return;
+      }
       if (!matches(existing.slides)) {
         if (
           retry &&
@@ -337,13 +385,18 @@ export function PortfolioBuilderPilot() {
         if (!Array.isArray(result?.replies) || result.replies.length !== requests.length)
           throw draftFailure('DRAFT');
       }
+      if (liveRevision.current !== revision) {
+        setStatus('Settings changed during generation. Review the Drive file and regenerate.');
+        return;
+      }
       setDraft(undefined);
       setIncomplete((old) => old.filter((x) => x !== id));
+      if(!salesMode&&application)studio?.setGenerated(old=>({...old,[application]:'https://docs.google.com/presentation/d/'+id+'/edit'}));
       setGeneratedName(name);
       setGeneratedRevision(revision);
       setComplete(true);
       setStatus('Presentation generated. Review before submitting.');
-      if (remember && !salesMode)
+      if (remember && !salesMode && !sequence.some(id=>id.startsWith('catalogue-')) && !Object.keys(overrides).some(id=>id.startsWith('catalogue-')))
         saveHistory(
           [
             {
@@ -353,7 +406,7 @@ export function PortfolioBuilderPilot() {
               pages: pages.length,
               config: snapshot,
             },
-            ...readHistory(archive, about).filter((h) => h.id !== deck.presentationId),
+            ...readHistory(works, about).filter((h) => h.id !== deck.presentationId),
           ].slice(0, 30),
         );
     } catch (e) {
@@ -395,8 +448,14 @@ export function PortfolioBuilderPilot() {
       <fieldset disabled={busy} className="space-y-5 min-w-0">
         <div>
           <h2 className="font-editorial text-2xl">Portfolio builder</h2>
+          {brief&&!salesMode&&<div className="border p-3">
+           <p>Application · {brief.title} · {brief.ids.length} shortlisted</p>
+           {missing.length>0?<p role="alert">Choose public images in Inventory before loading {missing.join(', ')}.</p>:
+           <button className={btn} onClick={()=>{setApplication(brief.id);setSequence(brief.ids.map(id=>'catalogue-'+id));setTitle(brief.title)}}>Use application shortlist</button>}
+           {application===brief.id&&<p>After generation, attach the Slides link in Applications.</p>}
+          </div>}
           <p className="text-sm text-black/60">
-            Public archive images; optional session-only commercial data. Google account access governs the
+            Public archive images and optional session-only commercial data. Google account access governs the
             generated files. This editor tab is not server-side access control.
           </p>
         </div>
@@ -439,7 +498,7 @@ export function PortfolioBuilderPilot() {
               Use only collector-facing data. No buyer names, base prices or internal notes. Imported prices
               are unconfirmed until reviewed. Images are series references, not verified object photographs.
               Sales data stays out of application configurations, portfolio history and URL parameters.
-              Clearing this session removes temporary builder data. Generated Drive files, downloaded PDFs and
+              Clearing Sales removes only this selection and its form data. Shared Inventory stays until Clear studio session. Generated Drive files, downloaded PDFs and
               browser download history remain.
             </p>
             <div className="flex flex-wrap gap-2">
@@ -489,6 +548,40 @@ export function PortfolioBuilderPilot() {
               >
                 Download archive IDs
               </button>
+            </div>
+            <div className="border border-black/15 p-3 space-y-2">
+              <h3 className="font-medium">Private catalogue import</h3>
+              <p className="text-xs">Export only the Catalogue worksheet from Excel as UTF-8 CSV. Read locally; no workbook upload or persistent storage. Parent links are matched against the public archive. Historical prices, transactions and internal notes are ignored. Edition specifications are not proof of produced stock.</p>
+              {studio?.objects.filter(o=>o.verified&&!identityIssue(o,studio.objects)&&o.status!=='consigned').map(o=>{
+                const c=register.find(x=>x.catalogueId===o.catalogueId);
+                if(!c||!c.parentId)return null;
+                return <button className={btn} key={o.id} disabled={saleObjects.some(s=>s.id===o.id)} onClick={()=>{
+                  const candidate=registerObject(c,c.parentId,archive);
+                  const availability:SaleObject['availability']=o.status==='consigned'||o.status==='unverified'?'unconfirmed':o.status;
+                  setSaleObjects(old=>[...old,{...candidate,id:o.id,edition:o.edition,price:o.retail,availability}]);
+                  setSaleSelection(old=>[...old,o.id]);
+                }}>Add verified object · {c.catalogueId} · {o.edition}</button>
+              })}
+              {!studio?.catalogue.length&&<label className="text-xs">Import catalogue CSV <input type="file" accept=".csv,text/csv" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importRegister(f); }} /></label>}
+              {studio && <p>Verify objects and set their public images in Inventory. Consigned objects require a return before reuse.</p>}
+              {!studio && register.length > 0 && <>
+                <input className={inputClass} aria-label="Search catalogue" placeholder="Search catalogue ID or artwork" value={registerQuery} onChange={e=>setRegisterQuery(e.target.value)} />
+                <p className="text-xs">{register.length} candidate artworks; choose an individual record to add.</p>
+                <div className="max-h-80 overflow-auto space-y-2">
+                  {register.filter(c => (c.catalogueId+' '+c.title).toLowerCase().includes(registerQuery.toLowerCase())).map(c => {
+                    const parent = registerParents[c.catalogueId] ?? c.parentId;
+                    return <div key={c.catalogueId} className="border-b border-black/10 py-2 space-y-1">
+                      <p>{c.catalogueId} · {c.title}</p>
+                      <p className="text-xs">{c.size} · {c.edition}</p>
+                      <select aria-label={'Archive parent for '+c.catalogueId} className={inputClass} value={parent} onChange={e=>setRegisterParents(old=>({...old,[c.catalogueId]:e.target.value}))}>
+                        <option value="">Choose matching public artwork or series</option>
+                        {archive.map(e=><option key={e.id} value={e.id}>{e.title}</option>)}
+                      </select>
+                      <button className={btn} disabled={!parent} onClick={()=>{const o=registerObject(c,parent,archive);setSaleObjects(old=>[...old,o]);setSaleSelection(old=>[...old,o.id]);}}>Add edition candidate</button>
+                    </div>;
+                  })}
+                </div>
+              </>}
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               <label>
@@ -543,6 +636,15 @@ export function PortfolioBuilderPilot() {
                   />{' '}
                   Include {o.title}
                 </label>
+                {o.catalogueId && <p className="text-xs">Catalogue: {o.catalogueId}. Edit linked objects and public images in Inventory. Remove deleted objects from this selection.</p>}
+                <label className="block">Artwork image
+                  <select disabled={!!studio && !!o.catalogueId} className={inputClass} value={o.imageId ?? '__default'} onChange={e=>changeSale(o.id,{imageId:e.target.value==='__default'?undefined:e.target.value,confirmed:false})}>
+                    {!o.catalogueId && <option value="__default">First series reference image</option>}
+                    <option value="">No image</option>
+                    {images(archive.find(e=>e.id===o.parentId)!).map((im,i)=><option key={im.id} value={im.id}>{im.caption || im.alt || 'Image '+(i+1)}</option>)}
+                  </select>
+                </label>
+                {o.imageId && images(archive.find(e=>e.id===o.parentId)!).filter(im=>im.id===o.imageId).map(im=><img key={im.id} src={im.url} alt={im.alt || 'Selected artwork reference'} className="max-h-32 object-contain" />)}
                 <div className="grid gap-2 sm:grid-cols-2">
                   {(['title', 'size', 'edition', 'price'] as const).map((k) => (
                     <label key={k}>
@@ -550,7 +652,7 @@ export function PortfolioBuilderPilot() {
                       <input
                         autoComplete="off"
                         className={inputClass}
-                        value={o[k]}
+                        disabled={!!studio && !!o.catalogueId} value={o[k]}
                         onChange={(e) => changeSale(o.id, { [k]: e.target.value, confirmed: false })}
                       />
                     </label>
@@ -559,7 +661,7 @@ export function PortfolioBuilderPilot() {
                     Availability
                     <select
                       className={inputClass}
-                      value={o.availability}
+                      disabled={!!studio && !!o.catalogueId} value={o.availability}
                       onChange={(e) =>
                         changeSale(o.id, {
                           availability: e.target.value as SaleObject['availability'],
@@ -600,7 +702,7 @@ export function PortfolioBuilderPilot() {
               onClick={() => {
                 if (
                   window.confirm(
-                    'Clear temporary sales data? Drive files, downloaded PDFs and browser download history will remain.',
+                    'Clear this sales selection? Shared inventory stays in memory until Clear studio session. Drive files, downloaded PDFs and browser download history will remain.',
                   )
                 ) {
                   setDraft(undefined);
@@ -612,6 +714,9 @@ export function PortfolioBuilderPilot() {
                   salesLimit[1](30);
                   setSaleFields({ size: true, edition: true, price: true, availability: true });
                   setSaleObjects([]);
+                  setRegister([]);
+                  setRegisterQuery('');
+                  setRegisterParents({});
                   setSaleSelection([]);
                   saleRecipient[1]('');
                   saleTitle[1]('Sales portfolio');
@@ -624,7 +729,7 @@ export function PortfolioBuilderPilot() {
               Clear sales session
             </button>
             {!salesReady && (
-              <p role="alert">Confirm each selected object before generating a sales portfolio.</p>
+              <p role="alert">Check image, edition (Unique or 1/3), availability and price (e.g. SGD 100), then confirm each selected object.</p>
             )}
           </fieldset>
         )}
@@ -671,7 +776,7 @@ export function PortfolioBuilderPilot() {
                 disabled={salesMode}
                 onChange={(e) => setRemember(e.target.checked)}
               />{' '}
-              Save successful generation history on this browser
+              Save successful generation history on this browser (catalogue selections excluded)
             </label>
             <details>
               <summary className="text-sm cursor-pointer">Generation history ({history.length})</summary>
@@ -890,7 +995,7 @@ export function PortfolioBuilderPilot() {
           {!salesMode && (
             <div>
               <label>
-                Search published works
+                {selected.length!==sequence.length && <span role="alert">Missing catalogue match. Restore the image in Inventory.</span>}Search published works and matched catalogue items
                 <input
                   autoComplete="off"
                   className={inputClass}
@@ -899,9 +1004,9 @@ export function PortfolioBuilderPilot() {
                 />
               </label>
               <div className="max-h-96 overflow-auto border border-black/10 p-3">
-                {archive
+                {works
                   .filter((e) =>
-                    (e.title + ' ' + (e.titleZh || '')).toLowerCase().includes(query.toLowerCase()),
+                    (e.id+' '+e.title + ' ' + (e.titleZh || '')).toLowerCase().includes(query.toLowerCase()),
                   )
                   .map((e) => (
                     <label className="block py-2 text-sm" key={e.id}>
@@ -915,7 +1020,7 @@ export function PortfolioBuilderPilot() {
                           )
                         }
                       />{' '}
-                      {e.title} ({images(e).length} images)
+                      {e.id.startsWith('catalogue-')?e.id.slice(10)+' · ':''}{e.title} ({images(e).length} images)
                     </label>
                   ))}
               </div>
