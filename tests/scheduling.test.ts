@@ -29,6 +29,6 @@ test('publish summary names scheduled entries and SEO ignores entries not yet li
   const settings = { about: { title: '', artistName: '', biography: '', contactTitle: '', contactText: '', sections: [] } } as any;
   const current: ArchiveBundle = { version: 3, entries: [], tags: [], settings };
   const draft: ArchiveBundle = { version: 3, entries: [entry({ slug: 'soon', id: 'soon', title: 'Soon', publishAt: future })], tags: [], settings };
-  assert.ok(summarizePublication(current, draft).some(line => line.startsWith('Scheduled, hidden until') && line.endsWith('Soon')));
+  assert.ok(summarizePublication(current, draft).some(line => line.startsWith('Local reminder only, manual release required after') && line.endsWith('Soon')));
   assert.notEqual(pageMetadata('entry/soon', draft.entries, [], settings).title.startsWith('Soon'), true);
 });

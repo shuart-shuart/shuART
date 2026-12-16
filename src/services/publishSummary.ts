@@ -34,7 +34,7 @@ export function summarizePublication(current: ArchiveBundle, draft: ArchiveBundl
   compareRecords(current.tags, draft.tags, 'subject', tag => tag.label, tag => tag);
   const before = new Map(current.entries.map(entry => [entry.id, entry.publishAt]));
   for (const entry of draft.entries) {
-    if (isScheduled(entry) && before.get(entry.id) !== entry.publishAt) changes.push(`Scheduled, hidden until ${formatPublishAt(entry.publishAt!)} · ${entry.title}`);
+    if (isScheduled(entry) && before.get(entry.id) !== entry.publishAt) changes.push(`Local reminder only, manual release required after ${formatPublishAt(entry.publishAt!)} · ${entry.title}`);
   }
 
   const { updatedAt: previousTime, updatedBy: previousEditor, ...previous } = current.settings;

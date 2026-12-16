@@ -335,7 +335,7 @@ export default function App() {
     const makingDraft = target.status === 'published';
     const question = makingDraft
       ? `Change “${target.title}” to Draft?\n\nIt will be removed from the public site the next time you publish to GitHub.`
-      : `Mark “${target.title}” as Published?\n\nIt goes live the next time you publish to GitHub${target.publishAt && Date.parse(target.publishAt) > Date.now() ? ' (at its scheduled time)' : ''}.`;
+      : `Mark “${target.title}” as Published?\n\n${target.publishAt !== undefined ? 'The reminder stays local. Edit the entry and select Published to release it.' : 'It goes live the next time you publish to GitHub.'}`;
     if (!window.confirm(question)) return;
 
     const updatedEntry: Entry = {

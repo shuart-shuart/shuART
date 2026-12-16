@@ -1,10 +1,11 @@
+import { heldForRelease } from './publicationSelection';
 import type { ArchiveBundle } from './githubPublishing';
 
 export function restoreMissingDrafts(current: ArchiveBundle, backup: ArchiveBundle) {
   const ids = new Set(current.entries.map(entry => entry.id));
   const slugs = new Set(current.entries.map(entry => entry.slug));
   const restored = backup.entries.filter(entry => {
-    if (entry.status !== 'draft' || ids.has(entry.id) || slugs.has(entry.slug)) return false;
+    if ((entry.status !== 'draft' && !heldForRelease(entry)) || ids.has(entry.id) || slugs.has(entry.slug)) return false;
     ids.add(entry.id); slugs.add(entry.slug);
     return true;
   });

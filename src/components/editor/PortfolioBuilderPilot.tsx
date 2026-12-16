@@ -240,6 +240,18 @@ export function PortfolioBuilderPilot() {
     [revision],
   );
   const [issues, setIssues] = useState<string[]>([]);
+  // Browser maxlength silently drops pasted characters before layout can measure them.
+  const textLimits: string[] = [];
+  if (title.length > 500) textLimits.push('Shorten Cover title to 500 characters or fewer.');
+  if (recipient.length > 500) textLimits.push('Shorten Prepared for to 500 characters or fewer.');
+  if (!salesMode) {
+    for (const e of archive) {
+      if ((overrides[e.id]?.text?.length ?? 0) > 20000) {
+        textLimits.push(`Select ${e.title} and shorten its custom description to 20,000 characters or fewer.`);
+      }
+    }
+  }
+  const textBlocked = issues.length > 0 || textLimits.length > 0;
   const [draft, setDraft] = useState<{ revision: symbol; deck: Presentation }>();
   const appDrafts = useState<string[]>([]),
     saleDrafts = useState<string[]>([]);
@@ -252,7 +264,7 @@ export function PortfolioBuilderPilot() {
     };
   }, [revision]);
   const currentDeck =
-    !issues.length &&
+    !textBlocked &&
     complete &&
     revision === generatedRevision &&
     salesReady &&
@@ -279,7 +291,7 @@ export function PortfolioBuilderPilot() {
     });
   }
   async function generate() {
-    if (issues.length || busy || !hasSelection || !salesReady || pages.length > limit) return;
+    if (textBlocked || busy || !hasSelection || !salesReady || pages.length > limit) return;
     const snapshot = config();
     const name = fileName(title, date);
     setBusy(true);
@@ -621,7 +633,7 @@ export function PortfolioBuilderPilot() {
             <legend>Reuse a portfolio</legend>
             <div className="flex flex-wrap gap-2 items-center">
               <button
-                disabled={busy || salesMode}
+                disabled={busy || salesMode || textLimits.length > 0}
                 className={btn}
                 onClick={() =>
                   download(
@@ -745,7 +757,6 @@ export function PortfolioBuilderPilot() {
             <input
               autoComplete="off"
               className={inputClass}
-              maxLength={500}
               value={recipient}
               onChange={(e) => setRecipient(e.target.value)}
             />
@@ -755,7 +766,6 @@ export function PortfolioBuilderPilot() {
             <input
               autoComplete="off"
               className={inputClass}
-              maxLength={500}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
@@ -1036,7 +1046,6 @@ export function PortfolioBuilderPilot() {
                       autoComplete="off"
                       className={inputClass}
                       rows={4}
-                      maxLength={20000}
                       value={overrides[e.id]?.text || ''}
                       onChange={(v) => override(e.id, { text: v.target.value })}
                       placeholder="Portfolio-only description"
@@ -1092,10 +1101,12 @@ export function PortfolioBuilderPilot() {
         </button>
 
         <Preview plan={plan} visible={preview} onOverflow={setIssues} />
+        {textLimits.map(message => <p role="alert" key={message}>{message}</p>)}
         {issues.map((issue) => (
           <p role="alert" key={issue}>
-            {issue} exceeds the text box. Shorten the text, omit optional fields or use compact additional
-            pages.
+            {issue} exceeds the text box. Edit the cover or use Content overrides → Description → Custom to shorten the text.
+            For captions, omit optional fields. For additional pages, try Compact text or deselect the item.
+            Generation stays disabled until all warnings clear.
           </p>
         ))}
         {pages.map((p, i) =>
@@ -1149,7 +1160,7 @@ export function PortfolioBuilderPilot() {
           <button
             className={btn}
             disabled={
-              !!issues.length || !ready || busy || !hasSelection || !salesReady || pages.length > limit
+              textBlocked || !ready || busy || !hasSelection || !salesReady || pages.length > limit
             }
             onClick={generate}
           >

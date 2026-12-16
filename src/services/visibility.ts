@@ -1,14 +1,14 @@
 import type { Entry } from '../types';
 
 /**
- * Whether visitors may see an entry right now. A Published entry with a
- * future `publishAt` is committed to GitHub but stays hidden until that time.
+ * Visitor visibility for released content. The editor separately holds local schedules.
  */
 export function isPubliclyVisible(entry: Pick<Entry, 'status' | 'publishAt'>, now = Date.now()): boolean {
   if (entry.status !== 'published') return false;
-  if (!entry.publishAt) return true;
+  if (entry.publishAt === undefined) return true;
+  if (typeof entry.publishAt !== 'string' || !entry.publishAt.trim()) return false;
   const at = Date.parse(entry.publishAt);
-  return !Number.isFinite(at) || at <= now;
+  return Number.isFinite(at) && at <= now;
 }
 
 /** Published with a publish time still in the future. */

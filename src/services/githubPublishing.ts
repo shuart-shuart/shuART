@@ -4,7 +4,8 @@ import { canonicalizeEntryIds } from './entryIdentity';
 import legacyMediaUrls from '../data/legacyMediaUrls.json';
 import { summarizePublication } from './publishSummary';
 import { mergeArchive, type ConflictResolutions } from './archiveMerge';
-import { withoutLegacyBodyFields } from './blockUtils';
+import { isPubliclyVisible } from './visibility';
+import { heldForRelease, publicSelection, checkPublicReferences } from './publicationSelection';
 import { canShrink, shrinkImageToLimit } from './imageShrink';
 import type { Entry, SiteSettings, Tag } from '../types';
 
@@ -115,10 +116,17 @@ export async function stageMediaFile(file: File): Promise<string> {
   });
 }
 
-export async function prepareArchiveMedia(bundle: ArchiveBundle): Promise<{ bundle: ArchiveBundle; media: {path: string; base64: string}[] }> {
+export async function prepareArchiveMedia(bundle: ArchiveBundle, current?: ArchiveBundle): Promise<{ bundle: ArchiveBundle; media: {path: string; base64: string}[] }> {
   validateArchive(bundle);
   bundle = canonicalizeEntryIds(bundle);
-  const publicBundle: ArchiveBundle = { ...bundle, entries: bundle.entries.filter(entry => entry.status === 'published').map(({ notesForArtist, ...entry }) => withoutLegacyBodyFields(entry)) };
+  // A remote archive already containing private records needs human review.
+  // Never mistake a future record for a safe fallback or silently drop it.
+  if (current?.entries.some(entry => !isPubliclyVisible(entry))) {
+    throw Error('The repository contains an unreleased entry. Review the remote archive before publishing. Nothing was uploaded.');
+  }
+  const publicBundle = publicSelection(bundle, current);
+  validateArchive(publicBundle);
+  checkPublicReferences(bundle, publicBundle);
   const media = new Map<string, {path: string; base64: string}>();
   async function visit(value: any): Promise<any> {
     if (typeof value === 'string' && Object.prototype.hasOwnProperty.call(legacyMediaUrls, value)) return (legacyMediaUrls as Record<string,string>)[value];
@@ -169,9 +177,10 @@ export async function publishArchive(bundle: ArchiveBundle, expectedContentSha: 
       draft = mergeArchive(base, bundle, current.bundle, resolutions);
     }
     onProgress('Preparing content and media…');
-    const prepared = await prepareArchiveMedia(draft);
+    const prepared = await prepareArchiveMedia(draft, current.bundle);
     const publishedEntries = new Map(prepared.bundle.entries.map(entry => [entry.id, entry]));
     const localBundle: ArchiveBundle = { ...draft, entries: draft.entries.map(entry => {
+      if (entry.status === 'draft' || heldForRelease(entry)) return entry;
       const published = publishedEntries.get(entry.id);
       return published ? { ...published, ...(entry.notesForArtist !== undefined ? { notesForArtist: entry.notesForArtist } : {}) } : entry;
     }) };

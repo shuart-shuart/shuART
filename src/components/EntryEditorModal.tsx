@@ -33,6 +33,10 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
   const [previewEntry, setPreviewEntry] = useState<Entry | null>(null);
   const { credits, presentationHistory, selectedTagIds, relatedEntryIds, notesForArtist, submitForm, onPublishRequest, isNew, targetId, title, slug, type, status, medium, shortDescription, blocks, annotations, setAnnotations, editorTab, setEditorTab, setAnnotationPending, isSaving, saveSuccessMsg, validationError, setValidationError, exportUnsavedEntry, handleFormSubmit, requestClose, dialogRef, isOpen, allEntries } = m;
   if (!isOpen) return null;
+  const scheduled = status === 'published' && m.scheduleEnabled;
+  const savedNotice = scheduled
+    ? 'Saved locally. Select Published and publish to GitHub when ready to release.'
+    : 'Saved to your browser draft. Publish to GitHub to update the live site.';
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 flex items-center justify-center p-3 sm:p-6 animate-fadeIn">
@@ -78,7 +82,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
               <div className="flex items-center gap-2">
                 <span className="inline-block w-2 h-2 rounded-full bg-emerald-600"></span>
                 <span className="font-medium">Saved ✓</span>
-                <span className="text-emerald-800">Saved to your browser draft. Publish to GitHub to update the live site.</span>
+                <span className="text-emerald-800">{savedNotice}</span>
               </div>
             </div>
           )}
@@ -117,7 +121,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
               <p role="alert" className="text-xs text-red-700">{validationError}</p>
               <button type="button" onClick={exportUnsavedEntry} className="text-xs underline decoration-dotted">Export backup including unsaved entry</button>
             </div>}
-            {saveSuccessMsg && <p role="status" className="text-xs text-emerald-700">Saved to your browser draft. Publish to GitHub to update the live site.</p>}
+            {saveSuccessMsg && <p role="status" className="text-xs text-emerald-700">{savedNotice}</p>}
           <div className="flex flex-wrap justify-between items-start gap-x-6 gap-y-3">
             <StatusControl m={m} />
             <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 ml-auto [&>button]:whitespace-nowrap">
@@ -137,7 +141,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
               >
                 {isSaving ? 'Saving…' : saveSuccessMsg ? 'Saved ✓' : isNew ? 'Create & Save' : 'Save'}
               </button>
-              {onPublishRequest && !saveSuccessMsg && <button type="button" disabled={isSaving} onClick={() => submitForm(true)}
+              {onPublishRequest && !scheduled && !saveSuccessMsg && <button type="button" disabled={isSaving} onClick={() => submitForm(true)}
                 title="Save, then publish all pending changes to GitHub"
                 className="px-4 sm:px-5 py-2 text-xs font-mono-quiet font-medium bg-black text-white hover:bg-black/85 disabled:opacity-50">
                 Save & publish
