@@ -15,6 +15,7 @@ function useData() {
   }
   React.useEffect(() => release, []);
   function attach(id: string, url: string) {
+    if (photos[id]) {URL.revokeObjectURL(photos[id]);urls.current.delete(photos[id]);}
     urls.current.add(url);
     setPhotos((old) => ({ ...old, [id]: url }));
   }
@@ -32,10 +33,8 @@ function useData() {
     setObjects([]);
     setBrief(undefined);
     setGenerated({});
-    if (!rows.length) {
-      setPickerKey('');
-      setEpoch((n) => n + 1);
-    }
+    if (!rows.length) setPickerKey('');
+    if (catalogue.length || !rows.length) setEpoch(n=>n+1);
   }
   return {
     pickerKey,
@@ -70,4 +69,11 @@ export function StudioSession({ children, go }: { children: React.ReactNode; go:
       <React.Fragment key={data.epoch}>{children}</React.Fragment>
     </Context.Provider>
   );
+}
+
+// Mount lazily (especially Google scripts), retain unsaved forms until explicit reset.
+export function StudioPanel({active,children}:{active:boolean;children:React.ReactNode}) {
+  const [visited,setVisited]=useState(false);
+  React.useEffect(()=>{if(active)setVisited(true)},[active]);
+  return active||visited ? <div hidden={!active}><React.Suspense fallback={<p>Loading studio…</p>}>{children}</React.Suspense></div> : null;
 }

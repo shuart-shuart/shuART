@@ -69,14 +69,14 @@ jobs:
           python3 -m pip install pypdf==6.10.0
           python3 scripts/export_cv.py
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist
 
   deploy:
     # Depend on the build result explicitly: the skipped schedule-check job
     # (on pushes) would otherwise make GitHub skip this job too.
-    if: ${{ !cancelled() && needs.build.result == 'success' && github.event_name != 'pull_request' }}
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     needs: build
     runs-on: ubuntu-latest
     permissions:

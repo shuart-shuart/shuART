@@ -8,3 +8,10 @@ coverage/
 !.env.example
 
 public/derived-media/
+
+# Local studio imports and private exports
+private-studio/
+*.xlsx
+*.xlsm
+private-studio-changes*.json
+consignment-list*.csv

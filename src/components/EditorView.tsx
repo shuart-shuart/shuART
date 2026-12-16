@@ -1,4 +1,4 @@
-import {StudioSession} from './editor/StudioSession';
+import {StudioSession, StudioPanel} from './editor/StudioSession';
 import React, { useState } from 'react';
 import { Entry, EntryType, EntryStatus, SiteSettings, Tag } from '../types';
 import { ArchiveBundle } from '../services/githubPublishing';
@@ -9,7 +9,6 @@ import { EditorTagsSection } from './editor/EditorTagsSection';
 import { EditorSettingsSection } from './editor/EditorSettingsSection';
 const PortfolioBuilderPilot = React.lazy(() => import('./editor/PortfolioBuilderPilot').then(m => ({default:m.PortfolioBuilderPilot})));
 
-const StudioApplications = React.lazy(()=>import('./editor/StudioApplications').then(m=>({default:m.StudioApplications})));
 const StudioInventory = React.lazy(() => import('./editor/StudioInventory').then(m => ({default:m.StudioInventory})));
 const StudioCertificates = React.lazy(() => import('./editor/StudioCertificates').then(m => ({default:m.StudioCertificates})));
 
@@ -34,7 +33,7 @@ interface EditorViewProps {
   onReturnToPublic?: () => void;
 }
 
-type EditorTab = 'entries' | 'tags' | 'site' | 'portfolio' | 'inventory' | 'certificates' | 'applications';
+type EditorTab = 'entries' | 'tags' | 'site' | 'portfolio' | 'inventory' | 'certificates';
 
 export const EditorView: React.FC<EditorViewProps> = ({
   publishRequest = 0,
@@ -182,7 +181,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
             Site
           </button>
           <button type="button" onClick={() => setActiveTab('portfolio')} aria-current={activeTab === 'portfolio' ? 'page' : undefined} className={`py-3 relative transition-colors ${activeTab === 'portfolio' ? 'text-black font-medium border-b-2 border-black -mb-px' : 'text-black/50 hover:text-black'}`}>Portfolio</button>
-          {(['inventory','certificates','applications'] as const).map(tab=><button key={tab} type="button" onClick={()=>setActiveTab(tab)} aria-current={activeTab===tab?'page':undefined} className={`py-3 capitalize ${activeTab===tab?'border-b-2 border-black text-black':'text-black/50'}`}>{tab}</button>)}
+          {(['inventory','certificates'] as const).map(tab=><button key={tab} type="button" onClick={()=>setActiveTab(tab)} aria-current={activeTab===tab?'page':undefined} className={`py-3 capitalize ${activeTab===tab?'border-b-2 border-black text-black':'text-black/50'}`}>{tab}</button>)}
         </nav>
 
         {/* Backend & Persistence Status Badge */}
@@ -440,10 +439,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
 
       <StudioSession go={setActiveTab}>
         <React.Suspense fallback={<p>Loading studio…</p>}>
-          {activeTab==='inventory' && <StudioInventory/>}
-          {activeTab==='certificates' && <StudioCertificates/>}
-          {activeTab==='portfolio' && <PortfolioBuilderPilot/>}
-          <div hidden={activeTab!=='applications'}><StudioApplications/></div>
+          <StudioPanel active={activeTab==='inventory'}><StudioInventory/></StudioPanel>
+          <StudioPanel active={activeTab==='certificates'}><StudioCertificates/></StudioPanel>
+          <StudioPanel active={activeTab==='portfolio'}><PortfolioBuilderPilot/></StudioPanel>
         </React.Suspense>
       </StudioSession>
 

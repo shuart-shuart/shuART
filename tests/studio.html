@@ -3,7 +3,7 @@
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import '/src/index.css';
-import {StudioSession} from '../src/components/editor/StudioSession';
+import {StudioSession,StudioPanel} from '../src/components/editor/StudioSession';
 import {StudioInventory} from '../src/components/editor/StudioInventory';
 import {StudioCertificates} from '../src/components/editor/StudioCertificates';
 import {StudioApplications} from '../src/components/editor/StudioApplications';
@@ -17,7 +17,7 @@ function Harness(){
  return h(StudioSession,{go},
  ...['inventory','portfolio','certificates','applications'].map(t=>h('button',{key:t,onClick:()=>go(t)},t)),
  h('div',{hidden:tab!=='applications'},h(StudioApplications)),
- tab==='applications'?null:h({inventory:StudioInventory,portfolio:PortfolioBuilderPilot,certificates:StudioCertificates}[tab]));
+ ...Object.entries({inventory:StudioInventory,portfolio:PortfolioBuilderPilot,certificates:StudioCertificates}).map(([name,component])=>h(StudioPanel,{key:name,active:tab===name},h(component))));
 }
 createRoot(document.querySelector('main')).render(h(Harness));
 </script>
