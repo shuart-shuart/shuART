@@ -1,3 +1,4 @@
+import { withCurrentSettings } from './aboutProfile';
 import { annotationValidationError } from './annotations';
 import { canonicalizeEntryIds } from './entryIdentity';
 import legacyMediaUrls from '../data/legacyMediaUrls.json';
@@ -57,14 +58,14 @@ export function validateArchive(value: unknown): asserts value is ArchiveBundle 
   const glossary=bundle.settings.glossary;
   if(glossary!==undefined&&(!Array.isArray(glossary)||glossary.some(record=>!record||typeof record.id!=='string'||typeof record.destination!=='string'||!Array.isArray(record.aliases)||record.aliases.some(alias=>typeof alias!=='string')||record.suppressedPages!==undefined&&(!Array.isArray(record.suppressedPages)||record.suppressedPages.some(page=>typeof page!=='string')))))throw new Error('Invalid inline-link glossary settings.');
   const about = bundle.settings.about;
-  if (about && (['title','artistName','biography','contactTitle','contactText'].some(key => typeof (about as any)[key] !== 'string') || !Array.isArray(about.sections) || about.sections.some(section => !section || typeof section.id !== 'string' || typeof section.title !== 'string' || typeof section.text !== 'string' || !Array.isArray(section.items) || section.items.some(item => !item || typeof item.id !== 'string' || typeof item.title !== 'string' || typeof item.text !== 'string')))) throw new Error('Invalid About page settings.');
+  if (about && (typeof about.biography !== 'string' || ['title','artistName','contactTitle','contactText','name','nameZh','born','tagline','cvUrl'].some(key => (about as any)[key] !== undefined && typeof (about as any)[key] !== 'string') || !Array.isArray(about.sections) || about.sections.some(section => !section || typeof section.id !== 'string' || typeof section.title !== 'string' || typeof section.text !== 'string' || !Array.isArray(section.items) || section.items.some(item => !item || typeof item.id !== 'string' || typeof item.title !== 'string' || typeof item.text !== 'string')))) throw new Error('Invalid About page settings.');
   if (about?.shortBiography !== undefined && typeof about.shortBiography !== 'string') throw new Error('Invalid short About biography.');
   if (about?.introImage && (typeof about.introImage.url !== 'string' || (about.introImage.alt !== undefined && typeof about.introImage.alt !== 'string'))) throw new Error('Invalid About image.');
   const crop = about?.introImage?.crop;
   if (crop && (!Number.isFinite(crop.ratio) || crop.ratio < 0.1 || crop.ratio > 10 || !Number.isFinite(crop.zoom) || crop.zoom < 1 || crop.zoom > 3 || !Number.isFinite(crop.x) || crop.x < 0 || crop.x > 100 || !Number.isFinite(crop.y) || crop.y < 0 || crop.y > 100)) throw new Error('Invalid About image crop.');
   if (about?.highlights && (!Array.isArray(about.highlights) || about.highlights.some(item => !item || typeof item.id !== 'string' || typeof item.title !== 'string' || typeof item.text !== 'string'))) throw new Error('Invalid About summary columns.');
   const footer = bundle.settings.footer;
-  if (footer && (typeof footer.artistName !== 'string' || typeof footer.description !== 'string' || !Array.isArray(footer.links) || footer.links.some(link => !link || typeof link.id !== 'string' || typeof link.label !== 'string' || typeof link.url !== 'string'))) throw new Error('Invalid footer settings.');
+  if (footer && (!Array.isArray(footer.links) || footer.links.some(link => !link || typeof link.id !== 'string' || typeof link.label !== 'string' || typeof link.url !== 'string'))) throw new Error('Invalid footer settings.');
   const ids = new Set<string>();
   const slugs = new Set<string>();
   for (const entry of bundle.entries) {
@@ -80,7 +81,7 @@ export async function readRepositoryArchive(ref = 'main'): Promise<{ bundle: Arc
   if (!file.content || file.encoding !== 'base64') throw new Error('The archive file could not be read.');
   const bundle = JSON.parse(decodeUtf8(file.content));
   validateArchive(bundle);
-  return { bundle: canonicalizeEntryIds(bundle), sha: file.sha };
+  return { bundle: withCurrentSettings(canonicalizeEntryIds(bundle)), sha: file.sha };
 }
 export async function connectGitHub(token: string) {
   disconnectGitHub();
@@ -150,7 +151,7 @@ export async function readArchiveBlob(sha: string): Promise<ArchiveBundle> {
   if (blob.encoding !== 'base64' || !blob.content) throw new Error('The original draft baseline could not be read. Export your draft backup before reloading repository content.');
   const bundle = JSON.parse(decodeUtf8(blob.content));
   validateArchive(bundle);
-  return bundle;
+  return withCurrentSettings(bundle);
 }
 
 export async function publishArchive(bundle: ArchiveBundle, expectedContentSha: string, onProgress: (message: string) => void = () => {}, confirmChanges?: (changes: string[]) => boolean, resolutions: ConflictResolutions = {}) {

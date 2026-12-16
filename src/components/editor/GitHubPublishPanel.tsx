@@ -54,7 +54,7 @@ export const GitHubPublishPanel: React.FC<Props> = ({entries, tags, settings, on
     () => summarizePublication(published, { version: 3, entries, tags, settings }).length > 0,
     [published, entries, tags, settings],
   );
-  const draftStatus = unsavedSettings ? 'Unsaved About or Settings edits'
+  const draftStatus = unsavedSettings ? 'Unsaved Site edits'
     : changed ? 'Draft saved · public changes pending'
       : deploymentPending ? 'Committed to GitHub · check deployment'
         : 'No pending public changes in this draft';

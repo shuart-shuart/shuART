@@ -9,6 +9,7 @@ import { DEFAULT_ABOUT } from '../data/siteContent';
 import { renderFormattedText } from '../services/formatting';
 import { ScoreImage } from './ScoreImage';
 import { CvLinks } from './CvLinks';
+import { artistDisplayName, taglineOf, stripStatementNumber } from '../services/aboutProfile';
 
 interface AboutViewProps { siteSettings: SiteSettings; allEntries?: Entry[]; onNavigateView: (view: ViewMode) => void; tags?:Tag[]; onGlossaryMatch?:(match:GlossaryMatch)=>void; initialBioExpanded?:boolean; }
 export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries = [],tags=[],onGlossaryMatch,initialBioExpanded=false }) => {
@@ -56,14 +57,9 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
   const paragraphs = (text: string,auto=false) => text.split(/\n\s*\n/).filter(p=>p.trim()).map((p,i)=><p key={i} className="whitespace-pre-line">{chineseText(auto?glossary.link(render(p)):render(p))}</p>);
   const biographySections=content.sections.filter(s=>s.role==='biography');
   const hasShortBio=!!content.shortBiography?.trim();
-  const name=content.title.replace(/\s*\(b\.\s*\d{4}\)\s*/i,' ').trim();
-  // Older editor saves can contain either a tagline or a complete lead sentence.
-  const latinName=name.replace(/[\p{Script=Han}]+/gu,'').replace(/\s+/g,' ').trim();
-  let tagline=content.artistName.trim();
-  for(const prefix of [name,latinName].sort((a,b)=>b.length-a.length)) {
-    if(prefix&&tagline.toLocaleLowerCase().startsWith(prefix.toLocaleLowerCase())&&(!tagline[prefix.length]||/\s/u.test(tagline[prefix.length]))) {tagline=tagline.slice(prefix.length).trim();break;}
-  }
-  const lead=`${name} ${tagline}`.trim();
+  const tagline=taglineOf(content);
+  const name=artistDisplayName(content);
+  const lead=[name,tagline].filter(Boolean).join(' ');
   const credentials=<section aria-label="Selected background" className="about-credentials">
     {(content.highlights||[]).filter(item=>item.title.trim()||item.text.trim()).map(item=><div key={item.id} className="space-y-2">
       {item.title.trim()&&<h2 className="about-label">{render(item.title)}</h2>}
@@ -104,11 +100,10 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
           <div className="about-statement">
             {section.items.map((item,i)=><div key={item.id} className="about-statement-row">
               <span className="statement-number font-editorial" aria-hidden="true">{i+1}</span>
-              <div><h3 className="statement-heading font-editorial"><span className="sr-only">{i+1}. </span>{render(item.title.replace(/^\s*\d+\]\s*/,'').replace(/\s*\n\s*/g,' '))}</h3><div className="about-prose mt-3 space-y-5">{paragraphs(item.text,true)}</div></div>
+              <div><h3 className="statement-heading font-editorial"><span className="sr-only">{i+1}. </span>{render(stripStatementNumber(item.title).replace(/\s*\n\s*/g,' '))}</h3><div className="about-prose mt-3 space-y-5">{paragraphs(item.text,true)}</div></div>
             </div>)}
           </div>
         </section>)}
-        {content.contactText.trim() && !siteSettings.footer?.links.some(link=>content.contactText.includes(link.url)) && <section className="about-prose"><h2 className="about-label">{content.contactTitle}</h2>{paragraphs(content.contactText)}</section>}
       </div>
     </article>
   </div>;

@@ -36,7 +36,7 @@ test('website embeds defer loading and retain a direct link; frames have a title
 });
 
 test('CV text and icon form one PDF link opening in a new tab', () => {
-  const content = { ...DEFAULT_ABOUT, sections: [{ id: 'cv-links', title: 'CV', text: '[View CV](https://example.org/cv) · [Download CV (PDF)](https://example.org/cv.pdf)', items: [] }] };
+  const content = { ...DEFAULT_ABOUT, cvUrl: undefined, sections: [{ id: 'cv-links', title: 'CV', text: '[View CV](https://example.org/cv) · [Download CV (PDF)](https://example.org/cv.pdf)', items: [] }] };
   const html = renderToStaticMarkup(React.createElement(CvLinks, { content }));
   assert.ok(!html.includes('href="https://example.org/cv"'));
   assert.equal((html.match(/<a /g) || []).length, 1);
@@ -50,18 +50,17 @@ test('CV text and icon form one PDF link opening in a new tab', () => {
   assert.ok(!legacy.includes(' download='));
 });
 
-test('CV sits beside About in navigation; repeated contact is hidden while custom contact text remains', () => {
-  const about = { ...DEFAULT_ABOUT, contactTitle: 'Contact', contactText: '[hello@example.org](mailto:hello@example.org)', sections: [{ id: 'cv-links', title: 'CV', text: '[View CV](https://example.org/cv) · [Download CV (PDF)](https://example.org/cv.pdf)', items: [] }] };
-  const settings = { about, footer: { artistName: 'Artist', description: '', links: [{ id: 'email', label: 'hello@example.org', url: 'mailto:hello@example.org' }] } } as unknown as SiteSettings;
+test('CV sits beside About in navigation; contact details appear once, in the footer', () => {
+  const about = { ...DEFAULT_ABOUT, cvUrl: 'https://example.org/cv.pdf' };
+  const settings = { about, footer: { links: [{ id: 'email', label: 'hello@example.org', url: 'mailto:hello@example.org' }, { id: 'site', label: 'Studio', url: 'studio.example.org' }, { id: 'plain', label: '', url: 'news@example.org' }] } } as unknown as SiteSettings;
   const header = renderToStaticMarkup(React.createElement(Header, { currentView: 'entry', onNavigateView() {}, onRandomWander() {}, showWander: true, about }));
   assert.ok(header.indexOf('>About</button>') < header.indexOf('aria-label="View CV as PDF"'));
   assert.ok(header.indexOf('aria-label="View CV as PDF"') < header.indexOf('aria-label="Shuffle'));
-  assert.ok(header.includes('aria-label="View CV as PDF"'));
   const page = renderToStaticMarkup(React.createElement(AboutView, { siteSettings: settings, onNavigateView() {} }));
   assert.ok(!page.includes('mailto:hello@example.org'));
-  assert.ok(!page.includes('Download CV'));
+  assert.ok(page.includes('href="https://example.org/cv.pdf"'));
   const footer = renderToStaticMarkup(React.createElement(Footer, { siteSettings: settings, onNavigateView() {} }));
-  assert.ok(footer.includes('mailto:hello@example.org'));
-  const custom = renderToStaticMarkup(React.createElement(AboutView, { siteSettings: { ...settings, about: { ...about, contactText: 'For studio visits, please email hello@example.org.' } }, onNavigateView() {} }));
-  assert.ok(custom.includes('For studio visits'));
+  assert.ok(footer.includes('href="mailto:hello@example.org">hello@example.org</a>'));
+  assert.ok(footer.includes('href="https://studio.example.org" target="_blank" rel="noopener noreferrer">Studio</a>'));
+  assert.ok(footer.includes('href="mailto:news@example.org">news@example.org</a>'));
 });

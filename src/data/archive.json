@@ -5600,76 +5600,25 @@
   ],
   "settings": {
     "about": {
-      "title": "Hong Shu-ying 方舒颖 (b. 1997)",
-      "artistName": "Hong Shu-ying hoards images and stories to make sense of how things are learned and passed on. ",
-      "biography": "Working across moving images, prints, and printed matter, her practice begins with images, notations and other vernacular working documents in circulation. She is interested in the drifts, contradictions and adaptations that allow shared ways of knowing and working to remain legible as they pass through different hands and contexts.\n\nShe grew up in amateur Chinese orchestras, where learning took place through photocopied scores, handwritten annotations and imitation. Alongside this, she spent her teenage years collecting and reposting images online. These parallel habits shaped how she looks at vernacular working documents—not simply as records, but as evidence of how information, knowledge and conventions are continually transmitted, adjusted and kept alive through use.",
-      "sections": [
-        {
-          "id": "601cdd76-a762-4f96-a225-e2735fc7968e",
-          "title": "",
-          "text": "",
-          "items": [
-            {
-              "id": "e7ceb77c-0f7e-4d61-9dba-32000101af86",
-              "title": "",
-              "text": "This curiosity extends beyond the studio. She co-founded Part Time Book Club, an informal collective that expands public access to art books through gatherings and exchanges. In response to limited access to formal residencies and the demands of international travel, she also initiated |      | on paper, a resource-lean residency centred on conversations and four sheets of A4 paper, grounded in the belief that meaningful artistic exchange can grow from modest resources."
-            },
-            {
-              "id": "5ea3134a-f762-44cd-a3c0-447fdcd92e01",
-              "title": "",
-              "text": "Hong Shu-ying received the Kwek Leng Joo Prize of Excellence in Photography and was featured in the 6th Women in Film and Photography Showcase by Objectifs Centre for Photography and Film (SG). She has presented solo exhibitions at Esplanade (SG, 2024), Yao Alternative Art Space 窯座 (TW, 2024), and RM Gallery (NZ, 2026). Her work has also been shown at Three Shadows Xiamen Photography Art Centre and Pingyao International Photography Festival (CN); Jakarta International Photography Festival (IN); PRINTROOM (NL); CICA Museum (KR); Pon Ding 朋丁 (TW); and DECK, I_S_L_A_N_D_S Peninsula, Art Outreach, and ADM Gallery (SG). She holds a BFA (Hons) in Media Art (Photography) from the School of Art, Design and Media, Nanyang Technological University, Singapore. She was recently a resident at the Singapore Art Museum."
-            }
-          ],
-          "role": "biography"
-        },
-        {
-          "id": "cv-links",
-          "title": "CV",
-          "text": "[View CV](https://docs.google.com/document/d/1_OY8wvQR3cKLKiYQLEl0nrDDjGw3BIRiRcHcXFH3Q4o/edit?usp=drivesdk) · [Download CV (PDF)](https://docs.google.com/document/d/1_OY8wvQR3cKLKiYQLEl0nrDDjGw3BIRiRcHcXFH3Q4o/export?format=pdf)",
-          "items": []
-        },
-        {
-          "id": "structure",
-          "title": "STATEMENT",
-          "text": "",
-          "items": [
-            {
-              "id": "item-0",
-              "title": "1] I think of copying as an imperfect system. ",
-              "text": "No copy is ever identical to what came before it, yet copies continue to function. A blurred photocopy remains readable. A contradictory instructional diagram still teaches. A handwritten annotation continues to direct a performance. Rather than treating these differences as failures of reproduction, I am interested in how images and notations keep working through the gaps, mistranslations and contradictions that emerge between copies."
-            },
-            {
-              "id": "item-1",
-              "title": "2] My work begins with vernacular working documents: ",
-              "text": "notations, annotations, instructional diagrams, mass printed media and found images shaped by everyday practices of use. I am drawn to them and hoard them before I know why. They are not neutral records. They carry the traces of circulation and of decisions made to keep them usable. Their surfaces bear the marks of handling, correction, repetition and interpretation, evidence that they have passed through many hands before I held them in mine."
-            },
-            {
-              "id": "item-2",
-              "title": "3] Rather than extracting them from their original contexts, I borrow from the systems of copying and translation already embedded within them: ",
-              "text": "a photocopying protocol, a tracing method, a convention of annotation, a cataloguing system, an indexing structure, a compression standard, an editing strategy, a publishing format.  I work with these documents first as images, reading them photographically even when I no longer use a camera. A flatbed scanner or a screenshot suits this because it refuses the distinction between document and image. A conductor's score, a handwritten note, a GPS photodome and a newspaper clipping all become flat images, entering the same visual field before being reinterpreted through procedures inherited from their own histories."
-            },
-            {
-              "id": "item-3",
-              "title": "4] This understanding grew from nearly two decades inside amateur Chinese orchestras.",
-              "text": "I eventually served as scores librarian. My role was to maintain the scores cabinet: counting parts, photocopying missing copies, incorporating corrections from rehearsals, and preparing versions that could still be played when we had limited instruments or musicians. Scores were rarely stable. They accumulated annotations, revisions and practical adaptations, sometimes becoming so extensively reworked that they effectively became new master copies."
-            },
-            {
-              "id": "d377b39a-870a-491e-9289-732cb3b24bad",
-              "title": "5] Learning rarely took place through pristine scores.",
-              "text": "Techniques were acquired by watching, listening and imitating, and even the notation adapted. In the orchestras I grew up in, we knew a pair of annotation symbols as turtle and dollar sign rather than by their original [Italian] names, because the old names made less sense to a roomful of children learning from borrowed conventions. The symbols stayed useful because the people using them adapted them."
-            },
-            {
-              "id": "acb80d3e-909b-4b56-a94b-03495e21c6f6",
-              "title": "6] Meaning does not simply move away from an origin.",
-              "text": "It is continually adjusted by the people who need it to remain usable. What interests me are these quiet acts of maintenance, which let shared systems of knowing and working carry on as they pass through different hands, gathering small contradictions, adaptations and new ways of being understood."
-            }
-          ],
-          "role": "statement"
-        }
-      ],
-      "contactTitle": "Contact",
-      "contactText": "[shuart.shuart@gmail.com](mailto:shuart.shuart@gmail.com)",
+      "name": "Hong Shu-ying",
+      "nameZh": "方舒颖",
+      "born": "1997",
+      "tagline": "hoards images and stories to make sense of how things are learned and passed on.",
       "shortBiography": "Working across moving images, prints and printed matter, her practice begins with images, notations and other vernacular working documents in circulation. She grew up in amateur Chinese orchestras, where learning happened through photocopied scores, handwritten annotations and imitation.\n\nShe co-founded Part Time Book Club, an informal collective that widens public access to art books, and initiated |      | on paper, a resource-lean residency centred on conversations and four sheets of A4 paper.",
+      "biography": "Working across moving images, prints, and printed matter, her practice begins with images, notations and other vernacular working documents in circulation. She is interested in the drifts, contradictions and adaptations that allow shared ways of knowing and working to remain legible as they pass through different hands and contexts.\n\nShe grew up in amateur Chinese orchestras, where learning took place through photocopied scores, handwritten annotations and imitation. Alongside this, she spent her teenage years collecting and reposting images online. These parallel habits shaped how she looks at vernacular working documents—not simply as records, but as evidence of how information, knowledge and conventions are continually transmitted, adjusted and kept alive through use.\n\nThis curiosity extends beyond the studio. She co-founded Part Time Book Club, an informal collective that expands public access to art books through gatherings and exchanges. In response to limited access to formal residencies and the demands of international travel, she also initiated |      | on paper, a resource-lean residency centred on conversations and four sheets of A4 paper, grounded in the belief that meaningful artistic exchange can grow from modest resources.\n\nHong Shu-ying received the Kwek Leng Joo Prize of Excellence in Photography and was featured in the 6th Women in Film and Photography Showcase by Objectifs Centre for Photography and Film (SG). She has presented solo exhibitions at Esplanade (SG, 2024), Yao Alternative Art Space 窯座 (TW, 2024), and RM Gallery (NZ, 2026). Her work has also been shown at Three Shadows Xiamen Photography Art Centre and Pingyao International Photography Festival (CN); Jakarta International Photography Festival (IN); PRINTROOM (NL); CICA Museum (KR); Pon Ding 朋丁 (TW); and DECK, I_S_L_A_N_D_S Peninsula, Art Outreach, and ADM Gallery (SG). She holds a BFA (Hons) in Media Art (Photography) from the School of Art, Design and Media, Nanyang Technological University, Singapore. She was recently a resident at the Singapore Art Museum.",
+      "introImage": {
+        "id": "about-score",
+        "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/e01645868c65f9ee6ba6c8f992088f02a3d9483787af703bf91a31cc4cab1fc5.jpg",
+        "alt": "",
+        "caption": "",
+        "crop": {
+          "ratio": 1.5,
+          "zoom": 1.25,
+          "x": 69,
+          "y": 42
+        }
+      },
+      "cvUrl": "https://docs.google.com/document/d/1_OY8wvQR3cKLKiYQLEl0nrDDjGw3BIRiRcHcXFH3Q4o/edit",
       "highlights": [
         {
           "id": "solo-exhibitions",
@@ -5687,22 +5636,48 @@
           "text": "Community & Education Residency, \nSingapore Art Museum (2026, SG)\n\nPatra Artist-in-Residence Programme, \nChiang Mai (2026, TH)\n\n#4: In Proximities, \ndblspce Residency  (2024, SG)\n\nTraditional Arts Residency, \nNational Arts Council (2024, SG)\n\n|      | on paper (2025–, co-initiator)\nPart Time Book Club (2024–, co-founder)\ndingdongbeep! (2023, artist-initiator)"
         }
       ],
-      "introImage": {
-        "id": "about-score",
-        "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/e01645868c65f9ee6ba6c8f992088f02a3d9483787af703bf91a31cc4cab1fc5.jpg",
-        "alt": "",
-        "caption": "",
-        "crop": {
-          "ratio": 1.5,
-          "zoom": 1.25,
-          "x": 69,
-          "y": 42
+      "sections": [
+        {
+          "id": "structure",
+          "title": "STATEMENT",
+          "text": "",
+          "items": [
+            {
+              "id": "item-0",
+              "title": "I think of copying as an imperfect system.",
+              "text": "No copy is ever identical to what came before it, yet copies continue to function. A blurred photocopy remains readable. A contradictory instructional diagram still teaches. A handwritten annotation continues to direct a performance. Rather than treating these differences as failures of reproduction, I am interested in how images and notations keep working through the gaps, mistranslations and contradictions that emerge between copies."
+            },
+            {
+              "id": "item-1",
+              "title": "My work begins with vernacular working documents:",
+              "text": "notations, annotations, instructional diagrams, mass printed media and found images shaped by everyday practices of use. I am drawn to them and hoard them before I know why. They are not neutral records. They carry the traces of circulation and of decisions made to keep them usable. Their surfaces bear the marks of handling, correction, repetition and interpretation, evidence that they have passed through many hands before I held them in mine."
+            },
+            {
+              "id": "item-2",
+              "title": "Rather than extracting them from their original contexts, I borrow from the systems of copying and translation already embedded within them:",
+              "text": "a photocopying protocol, a tracing method, a convention of annotation, a cataloguing system, an indexing structure, a compression standard, an editing strategy, a publishing format.  I work with these documents first as images, reading them photographically even when I no longer use a camera. A flatbed scanner or a screenshot suits this because it refuses the distinction between document and image. A conductor's score, a handwritten note, a GPS photodome and a newspaper clipping all become flat images, entering the same visual field before being reinterpreted through procedures inherited from their own histories."
+            },
+            {
+              "id": "item-3",
+              "title": "This understanding grew from nearly two decades inside amateur Chinese orchestras.",
+              "text": "I eventually served as scores librarian. My role was to maintain the scores cabinet: counting parts, photocopying missing copies, incorporating corrections from rehearsals, and preparing versions that could still be played when we had limited instruments or musicians. Scores were rarely stable. They accumulated annotations, revisions and practical adaptations, sometimes becoming so extensively reworked that they effectively became new master copies."
+            },
+            {
+              "id": "d377b39a-870a-491e-9289-732cb3b24bad",
+              "title": "Learning rarely took place through pristine scores.",
+              "text": "Techniques were acquired by watching, listening and imitating, and even the notation adapted. In the orchestras I grew up in, we knew a pair of annotation symbols as turtle and dollar sign rather than by their original [Italian] names, because the old names made less sense to a roomful of children learning from borrowed conventions. The symbols stayed useful because the people using them adapted them."
+            },
+            {
+              "id": "acb80d3e-909b-4b56-a94b-03495e21c6f6",
+              "title": "Meaning does not simply move away from an origin.",
+              "text": "It is continually adjusted by the people who need it to remain usable. What interests me are these quiet acts of maintenance, which let shared systems of knowing and working carry on as they pass through different hands, gathering small contradictions, adaptations and new ways of being understood."
+            }
+          ],
+          "role": "statement"
         }
-      }
+      ]
     },
     "footer": {
-      "artistName": "Hong Shu-ying 方舒颖",
-      "description": "",
       "links": [
         {
           "id": "email",
