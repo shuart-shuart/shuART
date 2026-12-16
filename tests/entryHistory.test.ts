@@ -9,6 +9,17 @@ const render = (fields: Partial<Entry>) => renderToStaticMarkup(React.createElem
   entry: { title: 'Test work', ...fields } as Entry, allEntries: [], onSelectEntry: () => {},
 }));
 
+test('in the aisle keeps the study-trip note beneath Bearings rather than adding a provenance item', () => {
+  const html = render({ id: 'asm', title: 'in the aisle', presentationHistory: [
+    { id: 'festival', title: 'Pingyao', venue: '', location: '', date: '2019', note: '' },
+    { id: 'bearings', title: 'Bearings', venue: 'ADM Gallery', location: 'Singapore', date: '2019', note: '[title]in the aisle[/title] was made during a 14-day study trip to Edinburgh that was organised by NTU School of Art, Design and Media.' },
+  ] });
+  assert.equal((html.match(/<li /g) || []).length, 2);
+  const bearings = html.slice(html.indexOf('Bearings'), html.lastIndexOf('</li>'));
+  assert.ok(bearings.includes('was made during a 14-day study trip to Edinburgh'));
+  assert.ok(!bearings.includes('<li '));
+});
+
 test('empty credits and history do not create public sections', () => {
   assert.equal(render({ credits: [], presentationHistory: [] }), '');
 });
@@ -66,3 +77,4 @@ test('provenance extracts a repeated-title development note into its own arrow w
   assert.ok(html.includes('made during a study trip.'));
   assert.ok(html.includes('lucide-arrow-right'));
 });
+

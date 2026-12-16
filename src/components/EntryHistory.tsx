@@ -45,7 +45,8 @@ export function EntryHistory({ entry, allEntries, onSelectEntry }: {
           const details = [venueDetail, record.location, record.date].filter(value => value?.trim());
           const hasSentence = event || details.length > 0 || record.curator?.trim() || record.link?.trim();
           const withoutTitle = connectionDescription({ ...entry, shortDescription: record.note || '' });
-          const separateNote = withoutTitle !== record.note && /^was\s+/i.test(withoutTitle);
+          const keepBearingsNote = entry.id === 'asm' && record.title === 'Bearings';
+          const separateNote = !keepBearingsNote && withoutTitle !== record.note && /^was\s+/i.test(withoutTitle);
           const note = separateNote ? withoutTitle.replace(/^was\s+/i, '') : record.note;
           const line = (key: string, content: React.ReactNode) => <li key={key} className="flex items-start gap-2.5">
             <ArrowRight size={14} strokeWidth={1} aria-hidden="true" className="shrink-0 mt-1" />
