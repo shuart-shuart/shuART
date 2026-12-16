@@ -4,6 +4,7 @@ import type { InventoryObject, Movement } from './portfolio/inventory';
 export type StudioTab = 'inventory' | 'portfolio' | 'certificates' | 'applications';
 export type Brief = { id: string; title: string; ids: string[] };
 function useData() {
+  const [pickerKey, setPickerKey] = useState('');
   const [catalogue, setCatalogue] = useState<RegisterCandidate[]>([]);
   const [objects, setObjects] = useState<InventoryObject[]>([]);
   const [photos, setPhotos] = useState<Record<string, string>>({});
@@ -31,9 +32,14 @@ function useData() {
     setObjects([]);
     setBrief(undefined);
     setGenerated({});
-    if (!rows.length) setEpoch((n) => n + 1);
+    if (!rows.length) {
+      setPickerKey('');
+      setEpoch((n) => n + 1);
+    }
   }
   return {
+    pickerKey,
+    setPickerKey,
     photos,
     attach,
     events,

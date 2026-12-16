@@ -1,3 +1,4 @@
+import { selectFile } from './portfolio/picker';
 import { useStudio } from './StudioSession';
 import { table, encodeTable } from './portfolio/workbook';
 import { privateImage, localImage, readFile } from './portfolio/drive';
@@ -24,6 +25,29 @@ const input = 'border border-black/20 bg-white p-2 text-sm w-full';
 const button = 'border border-black/20 px-3 py-2 text-xs hover:border-black disabled:opacity-40';
 const statuses: ObjectStatus[] = ['unverified', 'available', 'reserved', 'consigned', 'sold', 'nfs'];
 export function StudioInventory() {
+  const { pickerKey, setPickerKey } = useStudio()!;
+  async function choose(c?: RegisterCandidate) {
+    setBusy(true);
+    try {
+      const result = await selectFile(c ? 'photo' : 'inventory', pickerKey);
+      if (!result) return;
+      const url = 'https://drive.google.com/file/d/' + result.id + '/view';
+      if (c) {
+        if (
+          c.imageLink &&
+          c.imageLink !== url &&
+          !confirm('Different Drive file. Use it only as a temporary certificate reference?')
+        )
+          return;
+        attach(c.catalogueId, await privateImage(url, result.token));
+        setStatus('Private image loaded for this session.');
+      } else await load(await readFile(url, result.token));
+    } catch {
+      setStatus('Selection failed. Check Picker setup or use a local file.');
+    } finally {
+      setBusy(false);
+    }
+  }
   const archive = useMemo(
     () => PUBLISHED_ARCHIVE.entries.filter((e) => isPubliclyVisible(e) && e.type !== 'note'),
     [],
@@ -136,6 +160,23 @@ export function StudioInventory() {
       </label>
       <details>
         <summary>Read master from Google Drive</summary>
+        <label>
+          Optional Google Picker browser key for this session
+          <input
+            className={input}
+            type="password"
+            autoComplete="off"
+            value={pickerKey}
+            onChange={(e) => setPickerKey(e.target.value)}
+          />
+        </label>
+        <p>
+          Use only a restricted browser key for the studio Google project. Clear studio session to forget it.
+          Never enter a client secret.
+        </p>
+        <button className={button} disabled={!pickerKey || busy} onClick={() => choose()}>
+          Choose Excel from Drive
+        </button>
         <p>
           Requires existing app access to this Excel file. If unavailable, choose the downloaded workbook
           above. No changes are written to Drive.
@@ -259,6 +300,11 @@ export function StudioInventory() {
               )}
               <details>
                 <summary>Private reference for certificate</summary>
+                {pickerKey && (
+                  <button className={button} onClick={() => choose(c)}>
+                    Choose image from Drive
+                  </button>
+                )}
                 {c.imageLink && (
                   <button className={button} disabled={busy} onClick={() => photo(c)}>
                     Load from Drive

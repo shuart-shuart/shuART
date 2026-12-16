@@ -18,6 +18,12 @@ Each confirmed save appends a snapshot to a Studio Applications tab in the conne
 
 ## Test before merging
 
-The app requests drive.file. Pasting a URL does not grant access. Live testing needs an account that has already granted this app access to the selected files and enabled Sheets, Slides and Drive APIs. Where access is unavailable use local file inputs. A separate file-selection authorisation flow is still needed for ungranted files. Do not broaden sharing.
+The app requests drive.file. Pasting a URL does not grant access. Live testing needs an account that has already granted this app access to the selected files and enabled Sheets, Slides and Drive APIs. Where access is unavailable use local file inputs. Use the optional Picker flow for ungranted files. Do not broaden sharing.
 
 Run type checks, the test suite and production build. With Vite on port 3000, run tests/studio_browser.py and tests/portfolio_browser.py using Playwright. The studio fixture uses synthetic data, intercepts Google calls and prints to a real Chromium PDF when QA_PDF is set. Test live consent, account switching, simultaneous tracker saves, revocation, download fidelity, mixed-script typography and physical print dimensions independently in a private test environment. Never commit private fixtures or generated documents.
+
+## File selection and application versions
+
+For a file the OAuth app cannot already open, configure Google Picker in the same project as the OAuth client. Use a restricted browser key with the correct allowed origin and Picker API enabled. The optional browser key entered under Inventory is held in memory until the studio session is cleared or reloaded. Never place a credential in the repository, a URL or a session export. Choose a specific Excel master, image or native tracker. The existing access scope remains unchanged.
+
+Studio Applications keeps its version metadata and proposal snapshot in columns A–C. Hiding columns is only a display setting. Spreadsheet readers can read all of them. Columns D–K display the saved call, deadline, status, open tasks, selected IDs, links, application ID and time. Each save rereads the new revision before reporting success. Do not sort the raw version history or edit its key fields. A missing or unexpected header blocks writes. If a save is uncertain, check the latest revision before retrying.

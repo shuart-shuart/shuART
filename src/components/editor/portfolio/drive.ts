@@ -15,9 +15,9 @@ export function fileId(url: string) {
   if (!m) throw Error('Invalid link');
   return m[1];
 }
-export async function readFile(url: string) {
+export async function readFile(url: string, grant?: string) {
   const id = fileId(url),
-    token = await connect();
+    token = grant ?? (await connect());
   const r = await fetch('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media', {
     headers: { Authorization: 'Bearer ' + token },
   });
@@ -33,6 +33,37 @@ async function sheets(id: string, token: string, path: string, body?: unknown) {
   if (!r.ok) throw Error('Unavailable');
   return r.json();
 }
+export const headers = [
+  'Call key',
+  'Revision',
+  'Application JSON',
+  'Call',
+  'Deadline',
+  'Status',
+  'Outstanding tasks',
+  'Selected artwork IDs',
+  'Document links',
+  'Application ID',
+  'Saved (UTC)',
+];
+export function logRow(key: string, version: string, work: Work, call: string[]) {
+  return [
+    key,
+    version,
+    JSON.stringify(work),
+    call[0],
+    call[6],
+    work.status,
+    work.tasks
+      .filter((t) => !t.done)
+      .map((t) => t.text)
+      .join('\n'),
+    work.ids.join(', '),
+    work.links,
+    work.id,
+    new Date().toISOString(),
+  ];
+}
 export async function tracker(id: string, token: string) {
   const meta = await sheets(id, token, '?fields=sheets(properties(sheetId,title))');
   const log = meta.sheets.find(
@@ -40,9 +71,9 @@ export async function tracker(id: string, token: string) {
   );
   const calls = parseCalls((await sheets(id, token, "/values/'Open%20Calls'!A1:G5000")).values || []);
   const rows: string[][] = log
-    ? (await sheets(id, token, "/values/'Studio%20Applications'!A1:C5000")).values || []
+    ? (await sheets(id, token, "/values/'Studio%20Applications'!A1:K5000")).values || []
     : [];
-  if (log && rows[0]?.join('|') !== 'Call key|Revision|Application JSON') throw Error('Unknown sheet');
+  if (log && rows[0]?.join('|') !== headers.join('|')) throw Error('Unknown sheet');
   return { calls, rows, logId: log?.properties.sheetId as number | undefined };
 }
 export const callKey = (row: string[]) => JSON.stringify([row[0], row[6]]);
@@ -81,20 +112,19 @@ export async function saveWork(id: string, call: string[], expected: string, wor
         appendCells: {
           sheetId,
           fields: 'userEnteredValue',
-          rows: [
-            ...(logId === undefined ? [values(['Call key', 'Revision', 'Application JSON'])] : []),
-            values([key, version, JSON.stringify(work)]),
-          ],
+          rows: [...(logId === undefined ? [values(headers)] : []), values(logRow(key, version, work, call))],
         },
       },
     ],
   });
+  const confirmed = await tracker(id, token);
+  if (parseLog(confirmed.rows, key)?.version !== version) throw Error('Save not confirmed');
   return version;
 }
 
 // Object URLs stay outside public archive data, configuration JSON and Slides.
-export async function privateImage(url: string) {
-  const token = await connect();
+export async function privateImage(url: string, grant?: string) {
+  const token = grant ?? (await connect());
   const response = await fetch('https://www.googleapis.com/drive/v3/files/' + fileId(url) + '?alt=media', {
     headers: { Authorization: 'Bearer ' + token },
   });

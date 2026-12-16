@@ -8,6 +8,7 @@ with sync_playwright() as pw:
  p=ctx.new_page()
  p.set_default_timeout(7000)
  errors=[];payload=[];writes=[]
+ tracker_rows=[['Call key','Revision','Application JSON','Call','Deadline','Status','Outstanding tasks','Selected artwork IDs','Document links','Application ID','Saved (UTC)']]
  p.on('pageerror',lambda e:errors.append(str(e)))
  def handle(route):
   req=route.request
@@ -17,9 +18,12 @@ with sync_playwright() as pw:
   if 'sheets.googleapis.com' in req.url:
    if req.method=='POST':
     writes.append(req.post_data_json)
+    values=writes[-1]['requests'][-1]['appendCells']['rows'][-1]['values']
+    tracker_rows.append([v['userEnteredValue']['stringValue'] for v in values])
     return reply(json={})
+   if 'Studio%20Applications' in req.url:return reply(json={'values':tracker_rows})
    if '/values/' in req.url:return reply(json={'values':[['Call','Application info needed','Show when/how','HOW','Idea','Cost','Deadline'],['Sample call','CV\nStatement','Summer','Online','Original notes','Free','Tomorrow']]})
-   return reply(json={'sheets':[]})
+   return reply(json={'sheets':[{'properties':{'sheetId':77,'title':'Studio Applications'}}]})
   if 'slides.googleapis.com' in req.url:
    if req.url.endswith('batchUpdate'):
     payload.append(req.post_data)
@@ -55,8 +59,20 @@ with sync_playwright() as pw:
  label('I confirm').check();click('Generate Google Slides');expect(p.get_by_text('Edit in Google Slides')).to_be_visible()
  assert '9876' in payload[-1]
  print('Sales passed')
- click('applications');label('Tracker URL').fill('https://docs.google.com/spreadsheets/d/mock/edit')
- click('Connect tracker');label('Open call',exact=True).select_option(index=1)
+ click('inventory')
+ p.get_by_text('Read master from Google Drive').click()
+ label('Optional Google Picker').fill('mock-browser-key')
+ p.evaluate('''() => {
+ window.google.picker={
+ DocsView:class{setMimeTypes(mime){this.mime=mime}},
+ PickerBuilder:class{
+ setAppId(){return this} setDeveloperKey(){return this} setOAuthToken(){return this}
+ addView(view){this.view=view;return this} setCallback(cb){this.cb=cb;return this}
+ build(){return this} dispose(){} setVisible(){this.cb({action:'picked',docs:[{id:'mock',mimeType:this.view.mime}]})}
+ }};
+ }''')
+ click('applications')
+ click('Choose tracker from Drive');label('Open call',exact=True).select_option(index=1)
  expect(label('Proposal')).to_have_value('Original notes')
  label('Done 1').check();label('HSY-001 · Print').check();click('Open shortlist in Portfolio Maker')
  click('Use application shortlist');click('Generate Google Slides')
@@ -66,6 +82,13 @@ with sync_playwright() as pw:
  p.on('dialog',lambda d:d.accept());click('Save version to tracker')
  expect(p.get_by_text('Saved a version',exact=False)).to_be_visible()
  assert 'testdeck' in json.dumps(writes) and '9876' not in json.dumps(writes)
+ assert tracker_rows[1][3:8]==['Sample call','Tomorrow','Considering','Statement','HSY-001']
+ click('Connect tracker');label('Open call',exact=True).select_option(index=1)
+ expect(label('Supporting materials')).to_have_value('https://docs.google.com/presentation/d/testdeck/edit')
+ tracker_rows[-1][1]='external-revision'
+ click('Save version to tracker')
+ expect(p.get_by_text('Save not confirmed',exact=False)).to_be_visible()
+ assert len(writes)==1
  assert not errors,errors
  print('Application and shared data passed')
  b.close()

@@ -1,3 +1,4 @@
+import { selectFile } from './portfolio/picker';
 import React, { useState } from 'react';
 import { useStudio } from './StudioSession';
 import { columns, parseCalls, parseLog, startWork, type Work } from './portfolio/applications';
@@ -19,14 +20,17 @@ export function StudioApplications() {
     work = drafts[index];
   const update = (patch: Partial<Work>) =>
     setDrafts((old) => ({ ...old, [index]: { ...old[index], ...patch } }));
-  async function load(file?: File) {
+  async function load(file?: File, pick = false) {
     if (Object.keys(drafts).length && !confirm('Replace the loaded calls and discard unsaved edits?')) return;
     setBusy(true);
     try {
-      const id = file ? '' : fileId(url);
+      const chosen = pick ? await selectFile('tracker', studio.pickerKey) : null;
+      if (pick && !chosen) return;
+      const id = file ? '' : (chosen?.id ?? fileId(url));
       const next = file
         ? { calls: parseCalls(await table(file, 'Open Calls')), rows: [] }
-        : await tracker(id, await connect());
+        : await tracker(id, chosen?.token ?? (await connect()));
+      if (chosen) setUrl('https://docs.google.com/spreadsheets/d/' + chosen.id + '/edit');
       studio.setBrief(undefined);
       setCalls(next.calls);
       setRows(next.rows);
@@ -76,6 +80,11 @@ export function StudioApplications() {
       <button className={button} disabled={!url} onClick={() => load()}>
         Connect tracker
       </button>
+      {studio.pickerKey && (
+        <button className={button} onClick={() => load(undefined, true)}>
+          Choose tracker from Drive
+        </button>
+      )}
       <input
         type="file"
         aria-label="Open Calls file"
