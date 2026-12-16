@@ -5434,19 +5434,27 @@
       ],
       "blocks": [
         {
-          "id": "block-mx2906lq-uf2k",
+          "id": "rm2026-spring-reprise-gallery",
           "type": "image_gallery",
           "title": "",
+          "layout": "carousel",
           "images": [
             {
-              "id": "1ac14884-40cf-4121-b6d1-9881743ebee8",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/8ea8d76f91b6a97b011822e7509fb03b881a086b78ee6d7754c8e50ce6b1c63b.jpg",
-              "caption": "",
-              "alt": "",
+              "id": "rm2026-spring-reprise-9037",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/rm2026-9037.jpg",
+              "caption": "Installation view at RM Gallery, Auckland (2026)",
+              "alt": "春风吹 spring reprise: variations after 141pp ",
+              "credit": ""
+            },
+            {
+              "id": "rm2026-spring-reprise-9036",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/rm2026-9036.jpg",
+              "caption": "Installation view at RM Gallery, Auckland (2026)",
+              "alt": "春风吹 spring reprise: variations after 141pp ",
               "credit": ""
             }
           ],
-          "layout": "stacked"
+          "autoPlay": true
         },
         {
           "id": "spring-reprise-text",
@@ -5461,33 +5469,11 @@
               "id": "874128e2-2277-49cd-a5d6-c8ae372188c7",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/a62be28fad4f57763cb70f0de14cb289c6c15985439fb509765f65c3b7c4c8af.jpg",
               "caption": "",
-              "alt": "[more images to follow]",
+              "alt": "(making of)",
               "credit": ""
             }
           ],
           "layout": "stacked"
-        },
-        {
-          "id": "rm2026-spring-reprise-gallery",
-          "type": "image_gallery",
-          "title": "RM Gallery, Auckland (2026)",
-          "layout": "stacked",
-          "images": [
-            {
-              "id": "rm2026-spring-reprise-9037",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/rm2026-9037.jpg",
-              "caption": "",
-              "alt": "spring reprise: variations after 141pp — RM Gallery, Auckland, 2026",
-              "credit": ""
-            },
-            {
-              "id": "rm2026-spring-reprise-9036",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/rm2026-9036.jpg",
-              "caption": "",
-              "alt": "spring reprise: variations after 141pp — RM Gallery, Auckland, 2026",
-              "credit": ""
-            }
-          ]
         }
       ],
       "tagIds": [
@@ -5521,7 +5507,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-11-29T11:41:35.930254Z",
-      "updatedAt": "2026-12-16T02:36:00.000Z"
+      "updatedAt": "2026-12-16T04:18:26.373Z"
     },
     {
       "id": "141-percent",
