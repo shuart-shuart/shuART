@@ -211,21 +211,35 @@ export interface NavItemConfig {
 }
 
 export interface AboutContent {
-  title: string;
-  artistName: string;
+  /** Artist name in Latin script, e.g. "Hong Shu-ying". */
+  name?: string;
+  nameZh?: string;
+  /** Year of birth, e.g. "1997" (search-engine data only). */
+  born?: string;
+  /** The sentence after the name in the About heading. */
+  tagline?: string;
   biography: string;
   shortBiography?: string;
   introImage?: EntryImage;
+  /** Google Doc or PDF link for the CV. */
+  cvUrl?: string;
+  /** Background columns; each item is separated by a blank line. */
   highlights?: { id: string; title: string; text: string }[];
+  /** Statement (numbered points) and any further sections. */
   sections: { id: string; title: string; text: string; role?: 'biography' | 'statement' | 'content'; items: { id: string; title: string; text: string }[] }[];
-  contactTitle: string;
-  contactText: string;
+  /** Older saves: replaced by name/nameZh/born, tagline and the links list. */
+  title?: string;
+  artistName?: string;
+  contactTitle?: string;
+  contactText?: string;
 }
 
+/** Contact and social links, shown in the site footer. */
 export interface FooterContent {
-  artistName: string;
-  description: string;
   links: { id: string; label: string; url: string }[];
+  /** Older saves only. */
+  artistName?: string;
+  description?: string;
 }
 
 export interface IndexContent {

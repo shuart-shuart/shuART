@@ -11,11 +11,16 @@ from pypdf import PdfWriter
 def export_cv():
     root = Path(__file__).resolve().parents[1]
     archive = json.loads((root / 'src/data/archive.json').read_text())
-    sections = archive.get('settings', {}).get('about', {}).get('sections', [])
-    section = next((item for item in sections if item.get('id') == 'cv-links'), {})
-    links = re.findall(r'\[([^\]]+)\]\((https://[^\s)]+)\)', section.get('text', ''))
-    download = next((link for link in links if re.search('download', link[0], re.I) or re.search(r'[?&]format=pdf', link[1])), None)
-    source = download or next(iter(links), None)
+    about = archive.get('settings', {}).get('about', {})
+    cv_url = about.get('cvUrl')
+    if isinstance(cv_url, str):
+        source = ('CV', cv_url.strip()) if cv_url.strip() else None
+    else:
+        # Older saves kept the links as text in a 'cv-links' section.
+        section = next((item for item in about.get('sections', []) if item.get('id') == 'cv-links'), {})
+        links = re.findall(r'\[([^\]]+)\]\((https://[^\s)]+)\)', section.get('text', ''))
+        download = next((link for link in links if re.search('download', link[0], re.I) or re.search(r'[?&]format=pdf', link[1])), None)
+        source = download or next(iter(links), None)
     doc = re.match(r'https://docs\.google\.com/document/d/([^/?#]+)(?:[/?#]|$)', source[1]) if source else None
     if not doc:
         print('CV uses a direct external file; no Google Doc export needed.')

@@ -7,12 +7,12 @@ import {Footer,contentPublishDate} from '../src/components/Footer';
 import {Header} from '../src/components/Header';
 import {IndexView} from '../src/components/IndexView';
 import {EntryTitle} from '../src/components/EntryTitle';
-import {DEFAULT_ABOUT} from '../src/data/siteContent';
 import type {Entry,SiteSettings} from '../src/types';
 const render=renderToStaticMarkup;
 const name='Hong Shu-ying 方舒颖';
 const sentence='hoards images and stories to make sense of how things are learned and passed on.';
-const settings={showWander:true,about:{...DEFAULT_ABOUT,title:name+' (b. 1997)'}} as SiteSettings;
+// An older save: the name lived in a page title and the tagline sometimes repeated it.
+const settings={showWander:true,about:{title:name+' (b. 1997)',artistName:'',biography:'',sections:[]}} as unknown as SiteSettings;
 test('legacy taglines and full About sentences render the name exactly once, without rewriting stored copy',()=>{
  for(const artistName of [sentence,'Hong Shu-ying '+sentence,name+' '+sentence]) {
   const original={...settings,about:{...settings.about!,artistName}};

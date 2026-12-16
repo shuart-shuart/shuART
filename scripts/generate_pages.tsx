@@ -12,7 +12,8 @@ import {EntryDetail} from '../src/components/EntryDetail';
 import {TagView} from '../src/components/TagView';
 import {Header} from '../src/components/Header';
 import {Footer} from '../src/components/Footer';
-import {pageMetadata,ARTIST,SITE_ORIGIN} from '../src/services/seo';
+import {pageMetadata,SITE_ORIGIN} from '../src/services/seo';
+import {siteArtistName} from '../src/services/aboutProfile';
 import {routePath} from '../src/services/routes';
 import {fontVariables} from '../src/services/siteFonts';
 import type {Entry,Tag,SiteSettings} from '../src/types';
@@ -33,7 +34,7 @@ for(const [route,originalComponent] of pages){
  const data=pageMetadata(route,entries,tags,settings);
  let html=template.replace(/<title>[\s\S]*?<\/title>/,'').replace(/<meta\b[^>]*(?:name="(?:description|twitter:[^"]*)"|property="og:[^"]*")[^>]*>/g,'');
  const meta=(key:string,value:string,property=false)=>`<meta ${property?'property':'name'}="${key}" content="${escape(value)}">`;
- const head=`<title>${escape(data.title)}</title><link rel="canonical" href="${escape(data.url)}">`+meta('description',data.description)+meta('robots','index, follow, max-image-preview:large')+Object.entries({'og:title':data.title,'og:description':data.description,'og:url':data.url,'og:type':'website','og:site_name':ARTIST,...(data.image?{'og:image':data.image,'og:image:alt':data.imageAlt}:{})}).map(([k,v])=>meta(k,v,true)).join('')+meta('twitter:card',data.image?'summary_large_image':'summary')+meta('twitter:title',data.title)+meta('twitter:description',data.description)+(data.image?meta('twitter:image',data.image):'')+`<script id="page-schema" type="application/ld+json">${JSON.stringify(data.schema).replace(/</g,'\\u003c')}</script>`;
+ const head=`<title>${escape(data.title)}</title><link rel="canonical" href="${escape(data.url)}">`+meta('description',data.description)+meta('robots','index, follow, max-image-preview:large')+Object.entries({'og:title':data.title,'og:description':data.description,'og:url':data.url,'og:type':'website','og:site_name':data.siteName,...(data.image?{'og:image':data.image,'og:image:alt':data.imageAlt}:{})}).map(([k,v])=>meta(k,v,true)).join('')+meta('twitter:card',data.image?'summary_large_image':'summary')+meta('twitter:title',data.title)+meta('twitter:description',data.description)+(data.image?meta('twitter:image',data.image):'')+`<script id="page-schema" type="application/ld+json">${JSON.stringify(data.schema).replace(/</g,'\\u003c')}</script>`;
  const content=renderToString(<div data-public-site="true" style={fontVariables(settings.fonts)} className="font-combo-c"><Header currentView={route==='about'?'about':route===''?'index':'entry'} onNavigateView={noop} onRandomWander={noop} showWander={!!settings.showWander} navOrder={settings.navOrder} about={settings.about}/><main>{component}</main><Footer siteSettings={settings} onNavigateView={noop}/></div>);
  html=html.replace('</head>',head+'<noscript><style>.index-masonry {grid-auto-rows:auto;row-gap:24px}.index-masonry-item {grid-row-end:auto}</style></noscript></head>').replace('<div id="root"></div>',`<div id="root">${content}</div>`);
  if(route==='about'||route.startsWith('entry/'))report.push({page:route,view:route==='about'?'About — short biography':'Entry',matches});
@@ -44,7 +45,7 @@ writeFileSync('dist/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${SITE_ORIGIN
 console.log(`Generated ${pages.length} published pages and sitemap; drafts excluded.`);
 
 // Styled like the site (self-hosted fonts, quiet header) and usable offline from any path depth.
-writeFileSync('dist/404.html',`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found — ${escape(ARTIST)}</title><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/fonts/fonts.css"><style>
+writeFileSync('dist/404.html',`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found — ${escape(siteArtistName(settings))}</title><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/fonts/fonts.css"><style>
 body{margin:0;background:#fcfcfa;color:rgb(0 0 0/.9);font:16px/1.6 'DM Sans',system-ui,sans-serif}
 .wrap{max-width:1216px;margin:0 auto;padding:0 32px}
 header{display:flex;justify-content:space-between;align-items:center;padding:28px 0 18px;border-bottom:1px solid rgb(0 0 0/.12)}

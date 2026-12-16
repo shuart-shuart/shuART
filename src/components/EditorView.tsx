@@ -27,7 +27,7 @@ interface EditorViewProps {
   onReturnToPublic?: () => void;
 }
 
-type EditorTab = 'entries' | 'tags' | 'about' | 'settings';
+type EditorTab = 'entries' | 'tags' | 'site';
 
 export const EditorView: React.FC<EditorViewProps> = ({
   publishRequest = 0,
@@ -164,26 +164,15 @@ export const EditorView: React.FC<EditorViewProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab('about')}
-            aria-current={activeTab === 'about' ? 'page' : undefined}
+            onClick={() => setActiveTab('site')}
+            aria-current={activeTab === 'site' ? 'page' : undefined}
             className={`py-3 relative transition-colors ${
-              activeTab === 'about'
+              activeTab === 'site'
                 ? 'text-black font-medium border-b-2 border-black -mb-px'
                 : 'text-black/50 hover:text-black'
             }`}
           >
-            About
-          </button>
-          <button
-            onClick={() => setActiveTab('settings')}
-            aria-current={activeTab === 'settings' ? 'page' : undefined}
-            className={`py-3 relative transition-colors ${
-              activeTab === 'settings'
-                ? 'text-black font-medium border-b-2 border-black -mb-px'
-                : 'text-black/50 hover:text-black'
-            }`}
-          >
-            Settings
+            Site
           </button>
         </nav>
 
@@ -429,10 +418,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
         />
       )}
 
-      {/* About and Settings share the site draft. */}
-      <div hidden={activeTab !== 'about' && activeTab !== 'settings'}>
+      {/* Kept mounted so unsaved edits survive switching tabs. */}
+      <div hidden={activeTab !== 'site'}>
         <EditorSettingsSection
-          section={activeTab === 'about' ? 'about' : 'settings'}
           onDirtyChange={setUnsavedSettings}
           tags={tags}
           siteSettings={siteSettings}

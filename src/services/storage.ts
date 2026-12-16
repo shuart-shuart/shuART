@@ -4,7 +4,8 @@ import archiveData from '../data/archive.json';
 import { createDraftStore } from './draftStore';
 import { ArchiveBundle, DRAFT_BASE_KEY, isGitHubConnected, disconnectGitHub, readArchiveBlob } from './githubPublishing';
 import { mergeArchive, MergeConflictError } from './archiveMerge';
-export const PUBLISHED_ARCHIVE = canonicalizeEntryIds(archiveData as unknown as ArchiveBundle);
+import { withCurrentSettings } from './aboutProfile';
+export const PUBLISHED_ARCHIVE = withCurrentSettings(canonicalizeEntryIds(archiveData as unknown as ArchiveBundle));
 
 /** Recorded as `updatedBy` on site settings edited in the website editor. */
 export const DESIGNATED_EDITOR_EMAIL = 'work@anotherunit.xyz';
@@ -18,7 +19,7 @@ let rawDraft: ArchiveBundle | undefined;
 let normalizedDraft: ArchiveBundle | undefined;
 const readDraft = () => {
   const raw = draftStore.read();
-  if (raw !== rawDraft) { rawDraft = raw; normalizedDraft = canonicalizeEntryIds(raw); }
+  if (raw !== rawDraft) { rawDraft = raw; normalizedDraft = withCurrentSettings(canonicalizeEntryIds(raw)); }
   return normalizedDraft!;
 };
 function writeDraft(patch: Partial<ArchiveBundle>) {
