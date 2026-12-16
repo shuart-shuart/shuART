@@ -5,6 +5,7 @@ import { GitHubPublishPanel } from './editor/GitHubPublishPanel';
 import { isScheduled, formatPublishAt } from '../services/visibility';
 import { EditorTagsSection } from './editor/EditorTagsSection';
 import { EditorSettingsSection } from './editor/EditorSettingsSection';
+const PortfolioBuilderPilot = React.lazy(() => import('./editor/PortfolioBuilderPilot').then(m => ({default:m.PortfolioBuilderPilot})));
 
 interface EditorViewProps {
   publishRequest?: number;
@@ -27,7 +28,7 @@ interface EditorViewProps {
   onReturnToPublic?: () => void;
 }
 
-type EditorTab = 'entries' | 'tags' | 'site';
+type EditorTab = 'entries' | 'tags' | 'site' | 'portfolio';
 
 export const EditorView: React.FC<EditorViewProps> = ({
   publishRequest = 0,
@@ -174,6 +175,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
           >
             Site
           </button>
+          <button type="button" onClick={() => setActiveTab('portfolio')} aria-current={activeTab === 'portfolio' ? 'page' : undefined} className={`py-3 relative transition-colors ${activeTab === 'portfolio' ? 'text-black font-medium border-b-2 border-black -mb-px' : 'text-black/50 hover:text-black'}`}>Portfolio</button>
         </nav>
 
         {/* Backend & Persistence Status Badge */}
@@ -428,6 +430,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
           onUpdateSiteSettings={onUpdateSiteSettings}
         />
       </div>
+
+      {activeTab === 'portfolio' && <React.Suspense fallback={<p>Loading portfolio builder…</p>}><PortfolioBuilderPilot /></React.Suspense>}
 
       {/* Entry Deletion Confirmation Modal */}
       {entryToDelete && (
