@@ -60,6 +60,25 @@ type ContentOptions = Record<Field, boolean>;
 const DEFAULT_CONTENT: ContentOptions = {year:true,medium:true,dimensions:true,history:false,credits:false,captions:true,photoCredits:true,links:false};
 type DescriptionMode = 'none'|'short'|'full'|'custom';
 type Override = {description?: DescriptionMode; text?: string; fields?: Partial<ContentOptions>; imageIds?: string[]};
+type Config = {version:1; sequence:string[]; preset:number; limit:number; maxImages:number; recipient:string; title:string; date:string; descriptionMode:DescriptionMode; content:ContentOptions; overrides:Record<string,Override>; extras:{bio:boolean;statement:boolean;highlights:boolean}};
+type HistoryItem={id:string;title:string;created:string;pages:number;config:Config};
+const HISTORY_KEY='studio.portfolio.history.v1';
+function readHistory():HistoryItem[]{try{const a=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&/^[\w-]+$/.test(x.id)&&typeof x.title==='string'&&typeof x.created==='string'&&x.config?.version===1).slice(0,30):[];}catch{return [];}}
+function fileName(title:string,date:string){return (('Hong Shu-ying — '+title+' — '+date).replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').trim().slice(0,160)||'portfolio');}
+function record(v:unknown):Record<string,unknown>{return v!==null&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};}
+function mode(v:unknown):v is DescriptionMode{return v==='none'||v==='short'||v==='full'||v==='custom';}
+function bounded(v:unknown,min:number,max:number,fallback:number){return typeof v==='number'&&Number.isFinite(v)?Math.max(min,Math.min(max,Math.floor(v))):fallback;}
+function validateConfig(raw:unknown,archive:Entry[]):Config{
+  const x=record(raw);if(x.version!==1||!Array.isArray(x.sequence))throw Error('Not a supported portfolio configuration.');
+  const str=(v:unknown,fallback='',max=20000)=>typeof v==='string'?v.slice(0,max):fallback;
+  const sequence=Array.from(new Set(x.sequence.filter((id):id is string=>typeof id==='string'&&archive.some(e=>e.id===id))));
+  const content={...DEFAULT_CONTENT};const input=record(x.content);for(const [k] of CONTENT_FIELDS)if(typeof input[k]==='boolean')content[k]=input[k] as boolean;
+  const overrides:Record<string,Override>={};const src=record(x.overrides);
+  for(const e of archive){const o=record(src[e.id]);if(!Object.keys(o).length)continue;const f=record(o.fields);const fields:Partial<ContentOptions>={};for(const [k] of CONTENT_FIELDS)if(typeof f[k]==='boolean')fields[k]=f[k] as boolean;
+    overrides[e.id]={fields,description:mode(o.description)?o.description:undefined,text:str(o.text),imageIds:Array.isArray(o.imageIds)?Array.from(new Set(o.imageIds.filter((id):id is string=>typeof id==='string'&&images(e).some(im=>im.id===id)))):undefined};}
+  const extra=record(x.extras);return {version:1,sequence,preset:bounded(x.preset,0,PRESETS.length-1,0),limit:bounded(x.limit,2,100,15),maxImages:bounded(x.maxImages,1,8,3),recipient:str(x.recipient,'',500),title:str(x.title,'Selected works',500),date:/^\d{4}-\d{2}-\d{2}$/.test(str(x.date))?str(x.date):localDate(),descriptionMode:mode(x.descriptionMode)?x.descriptionMode:'short',content,overrides,extras:{bio:extra.bio===true,statement:extra.statement===true,highlights:extra.highlights===true}};
+}
+function download(blob:Blob,name:string){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 type Page = {kind:'cover'} | {kind:'text'; title:string; text:string} | {kind:'intro'|'full'|'pair'; entry:Entry; images:EntryImage[]};
 function chosenImages(entry:Entry,maxImages:number,overrides:Record<string,Override>){const all=images(entry);const ids=overrides[entry.id]?.imageIds;return (ids===undefined?all:ids.map(id=>all.find(im=>im.id===id)).filter((im):im is EntryImage=>!!im)).slice(0,maxImages);}
 function compose(entries: Entry[], maxImages: number, overrides:Record<string,Override>, extras: {bio:boolean;statement:boolean;highlights:boolean}): Page[] {
@@ -99,7 +118,7 @@ function makeRequests(pages: Page[], deck: Presentation, title: string, recipien
     if(a.kind==='cover'){
       txt(p,'name','Hong Shu-ying 方舒颖',46,120,850,58,29.5,false,false,true);
       txt(p,'title',title,46,190,850,50,22,false,false,true);
-      txt(p,'purpose',['Prepared for: '+recipient,date,'Application portfolio'].join('\n'),46,250,850,90,15.6);
+      txt(p,'purpose',[recipient?'Prepared for: '+recipient:'',date,'Application portfolio'].filter(Boolean).join('\n'),46,250,850,90,15.6);
       txt(p,'contact','hongshuying.art · shuart.shuart@gmail.com',46,450,850,35,13);
       return;
     }
@@ -145,20 +164,29 @@ export function PortfolioBuilderPilot(){
   const [ready,setReady]=useState(false);
   const [deckId,setDeckId]=useState('');
   const [complete,setComplete]=useState(false);
+  const [history,setHistory]=useState<HistoryItem[]>(readHistory);
+  const [remember,setRemember]=useState(false);
+  const [generatedName,setGeneratedName]=useState('portfolio');
+  const config=():Config=>({version:1,sequence,preset,limit,maxImages,recipient,title,date,descriptionMode,content,overrides,extras});
+  function restore(raw:unknown){const c=validateConfig(raw,archive);setSequence(c.sequence);setPreset(c.preset);setLimit(c.limit);setMaxImages(c.maxImages);setRecipient(c.recipient);setTitle(c.title);setDate(c.date);setDescriptionMode(c.descriptionMode);setContent(c.content);setOverrides(c.overrides);setExtras(c.extras);setComplete(false);setDeckId('');setStatus('Configuration restored. Missing archive entries or images are omitted.');}
+  function saveHistory(next:HistoryItem[]){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(next));setHistory(next);return true;}catch{setStatus('Browser storage unavailable. Download a configuration backup instead.');return false;}}
+  async function importConfig(file:File){try{if(file.size>2_000_000)throw Error('Configuration exceeds 2 MB.');restore(JSON.parse(await file.text()));}catch(e){setStatus(e instanceof Error?e.message:'Invalid configuration.');}}
+
   const selected=sequence.map(id=>archive.find(e=>e.id===id)).filter((e): e is Entry=>!!e);
   const pages=compose(selected,maxImages,overrides,extras);
   React.useEffect(()=>{let live=true;loadGoogle().then(()=>{if(live)setReady(true)}).catch(e=>{if(live)setStatus(e.message)});return()=>{live=false}},[]);
   function move(i:number,delta:number){setSequence(old=>{const next=[...old];[next[i],next[i+delta]]=[next[i+delta],next[i]];return next;});}
   async function generate(){
     if(busy||!selected.length||pages.length>limit)return;
-    setBusy(true);setDeckId('');setComplete(false);setStatus('Connecting to Google…');
+    const snapshot=config();const name=fileName(title,date);setBusy(true);setDeckId('');setComplete(false);setStatus('Connecting to Google…');
     try{
       const token=await authorize();
       setStatus('Creating editable Slides…');
       const deck=await api<Presentation>('https://slides.googleapis.com/v1/presentations',token,{title:[title,recipient,date].filter(Boolean).join(' — ')});
       setDeckId(deck.presentationId);
       await api('https://slides.googleapis.com/v1/presentations/'+deck.presentationId+':batchUpdate',token,{requests:makeRequests(pages,deck,title,recipient,date,descriptionMode,content,overrides)});
-      setComplete(true);setStatus('Presentation generated. Review before submitting.');
+      setGeneratedName(name);setComplete(true);setStatus('Presentation generated. Review before submitting.');
+      if(remember)saveHistory([{id:deck.presentationId,title:name,created:new Date().toISOString(),pages:pages.length,config:snapshot},...readHistory().filter(h=>h.id!==deck.presentationId)].slice(0,30));
     }catch(e){setStatus(e instanceof Error?e.message:'Generation failed.');}finally{setBusy(false);}
   }
   async function pdf(){
@@ -169,7 +197,7 @@ export function PortfolioBuilderPilot(){
       const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(deckId)+'/export?mimeType=application%2Fpdf',{headers:{Authorization:'Bearer '+token}});
       if(!r.ok)throw new Error('PDF export failed: '+r.status);
       const blob=await r.blob();if(await blob.slice(0,5).text()!=='%PDF-')throw new Error('Invalid PDF response.');
-      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='portfolio.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      download(blob,generatedName+'.pdf');
       setStatus('PDF downloaded.');
     }catch(e){setStatus(e instanceof Error?e.message:'PDF failed.');}finally{setBusy(false);}
   }
@@ -177,6 +205,12 @@ export function PortfolioBuilderPilot(){
   const btn='border border-black/20 px-3 py-2 text-xs disabled:opacity-40 hover:border-black';
   return <section className="space-y-5">
     <div><h2 className="font-editorial text-2xl">Portfolio builder — public artwork pilot</h2><p className="text-sm text-black/60">Uses the deployed public archive only. No draft data, prices or private images are loaded. Google account access governs the generated files; this editor tab is not server-side access control.</p></div>
+    <fieldset className="border border-black/15 p-3 space-y-2"><legend>Reuse a portfolio</legend>
+      <div className="flex flex-wrap gap-2 items-center"><button disabled={busy} className={btn} onClick={()=>download(new Blob([JSON.stringify(config(),null,2)],{type:'application/json'}),fileName(title,date)+'.json')}>Save configuration</button><label className="text-xs">Restore configuration <input disabled={busy} type="file" accept=".json,application/json" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void importConfig(f)}}/></label></div>
+      <p className="text-xs text-black/60">Configuration files contain selection IDs, recipient, custom text and settings. Keep them private. No photographs or access tokens are saved.</p>
+      <label className="block text-sm"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/> Save successful generation history on this browser</label>
+      <details><summary className="text-sm cursor-pointer">Generation history ({history.length})</summary><p className="text-xs">Stored on this device, not synced or protected by Google login. Clear on shared devices.</p>{history.map(h=><div key={h.id} className="flex gap-2 flex-wrap items-center border-b py-2 text-xs"><span className="flex-1">{h.title} · {h.pages} pages · {h.created.slice(0,10)}</span><a className={btn} href={'https://docs.google.com/presentation/d/'+encodeURIComponent(h.id)+'/edit'} target="_blank" rel="noopener noreferrer">Open Slides</a><button disabled={busy} className={btn} onClick={()=>{try{restore(h.config)}catch(e){setStatus(String(e))}}}>Reuse</button><button disabled={busy} className={btn} onClick={()=>saveHistory(history.filter(x=>x.id!==h.id))}>Forget</button></div>)}{history.length>0&&<button className={btn} disabled={busy} onClick={()=>{if(window.confirm('Clear local portfolio history? Google Slides files are not deleted.'))saveHistory([])}}>Clear local history</button>}</details>
+    </fieldset>
     <div className="grid gap-3 sm:grid-cols-2">
       <label>Preset<select className={inputClass} value={preset} onChange={e=>{const i=Number(e.target.value);setPreset(i);setLimit(PRESETS[i].limit);setMaxImages(PRESETS[i].images)}}>{PRESETS.map((p,i)=><option key={p.name} value={i}>{p.name}</option>)}</select></label>
       <label>Prepared for<input className={inputClass} value={recipient} onChange={e=>setRecipient(e.target.value)}/></label>
