@@ -6330,16 +6330,58 @@
       "annotations": [
         {
           "id": "7a51ecad-f06b-45c6-a484-c07b9aaf326b",
-          "date": "2026-12-16",
+          "date": "2026-12-20",
           "placement": "margin",
           "images": [],
-          "text": "In November 2026, eight months after my stay, the Department of Groundwater Resources reported that nine of 133 groundwater samples from Chiang Mai and Chiang Rai had arsenic above the safety standard ([report](https://www.nationthailand.com/news/general/40073595)).",
+          "text": "In November 2026, eight months after my visit the Department of Groundwater Resources reported that nine of 133 groundwater samples from Chiang Mai and Chiang Rai had arsenic above the safety standard ([report](https://www.nationthailand.com/news/general/40073595)).",
           "anchor": {
             "blockId": "text-b2f3face",
             "exact": "needs its own well",
             "prefix": "as told that every new home built in Chiang Mai ",
             "suffix": "—something to do with taxes, apparently.",
             "start": 51
+          }
+        },
+        {
+          "id": "b537c224-320e-43c7-a0c3-4245648fa66c",
+          "date": "2026-12-20",
+          "text": "When I shared about this with Mit, he told me about his childhood memories of Songkran: running to the temple at six, his ambitious mum making huge flags, and getting drunk for the first time at sixteen. There is so much more dimension and parts to what the festival is (was) and means for people than what I read in the textbook.",
+          "images": [],
+          "placement": "margin",
+          "anchor": {
+            "blockId": "text-8008a4cb",
+            "exact": "my primary school Chinese textbook",
+            "prefix": " of my earliest memories of it is an article in ",
+            "suffix": " about 泼水节—literally, the water-splashing festiv",
+            "start": 245
+          }
+        },
+        {
+          "id": "4bb268b9-e4b2-4ef9-aa31-713b6e412701",
+          "date": "2026-12-20",
+          "text": "[a farce](https://www.youtube.com/watch?v=thcOtLjzwac)",
+          "images": [],
+          "placement": "margin",
+          "anchor": {
+            "blockId": "text-9a93d936",
+            "exact": "boisterous street water fights",
+            "prefix": "temporary images of Songkran we tend to see are ",
+            "suffix": ". But I came to learn that there is much more to",
+            "start": 55
+          }
+        },
+        {
+          "id": "0abaabfd-45b8-4613-a39e-5d0362766779",
+          "date": "2026-12-20",
+          "text": "A lot of my research about how Songkran used to look comes from the eyes of [Uncle Boonserm Satrabhaya](https://www.chiangmaicitylife.com/citylife-articles/say-goodbye-to-legendary-chiang-mai-photographer-uncle-boonserm). He singlehandedly photographed Chiang Mai for decades, including Songkran at Tha Phae Gate in 1954. Many of the pictures we see in boutique hotel and restaurant walls all over the city, and sold as postcards come from him.",
+          "images": [],
+          "placement": "margin",
+          "anchor": {
+            "blockId": "text-3cb71d6c",
+            "exact": "time leaves its traces",
+            "prefix": "As with all things, ",
+            "suffix": ". The layers and shades of blue accumulating acr",
+            "start": 20
           }
         }
       ],
@@ -6376,7 +6418,7 @@
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-12-16T08:14:54.881Z",
-      "updatedAt": "2026-12-16T09:06:41.353Z"
+      "updatedAt": "2026-12-20T12:17:25.159Z"
     }
   ],
   "tags": [
