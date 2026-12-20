@@ -10,6 +10,7 @@ export type InventoryObject = {
   condition: string;
   retail: string;
   verified: boolean;
+  notes?: string;
 };
 export function newObject(c: RegisterCandidate): InventoryObject {
   return {
@@ -21,6 +22,7 @@ export function newObject(c: RegisterCandidate): InventoryObject {
     condition: '',
     retail: c.price,
     verified: false,
+    notes: '',
   };
 }
 export function identityIssue(o: InventoryObject, all: InventoryObject[]) {
@@ -123,6 +125,7 @@ export function objectPatchCSV(objects: InventoryObject[]) {
       'Condition',
       'Retail price',
       'Verified',
+      'Notes',
     ],
     ...objects.map((o) => [
       o.id,
@@ -133,6 +136,7 @@ export function objectPatchCSV(objects: InventoryObject[]) {
       o.condition,
       o.retail,
       o.verified ? 'yes' : 'no',
+      o.notes || '',
     ]),
   ]);
 }
@@ -244,6 +248,7 @@ export function readChanges(raw: string, digest: string, catalogue: RegisterCand
       condition: text(o.condition),
       retail: text(o.retail),
       verified: false,
+      notes: o.notes === undefined ? '' : text(o.notes),
     };
   });
   if (!canResume(objects)) throw Error('Invalid price or duplicate designation.');

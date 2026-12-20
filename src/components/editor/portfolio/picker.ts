@@ -13,11 +13,19 @@ type Builder = {
   setOAuthToken(token: string): Builder;
   setCallback(cb: (r: Result) => void): Builder;
   addView(view: unknown): Builder;
+  enableFeature(feature: string): Builder;
   build(): { setVisible(visible: boolean): void; dispose(): void };
 };
 type Picker = {
   PickerBuilder: new () => Builder;
-  DocsView: new () => { setMimeTypes(types: string): unknown };
+  DocsView: new () => DocsView;
+  Feature: { MULTISELECT_ENABLED: string };
+};
+type DocsView = {
+  setMimeTypes(types: string): DocsView;
+  setParent?(id: string): DocsView;
+  setEnableDrives?(on: boolean): DocsView;
+  setIncludeFolders?(on: boolean): DocsView;
 };
 type Host = {
   google?: { picker?: Picker };
@@ -47,11 +55,43 @@ async function loadPicker() {
   if (!host.google?.picker) throw Error('Picker unavailable');
   return host.google.picker;
 }
+/**
+ * Picks several image files at once (for example, everything in the inventory image
+ * folder). Picking grants this editor lasting read access to exactly those files.
+ */
+export async function selectImages(key: string, folderId?: string) {
+  if (!key.trim()) throw Error('Configure Google Picker in this session first.');
+  const [token, picker] = await Promise.all([connect(), loadPicker()]);
+  const types = 'image/jpeg,image/png,image/webp,image/gif';
+  const view = new picker.DocsView().setMimeTypes(types);
+  view.setEnableDrives?.(true);
+  view.setIncludeFolders?.(true);
+  if (folderId && /^[-\w]+$/.test(folderId)) view.setParent?.(folderId);
+  return new Promise<{ ids: string[]; token: string } | null>((resolve, reject) => {
+    const dialog = new picker.PickerBuilder()
+      .setAppId(CLIENT.split('-')[0])
+      .setDeveloperKey(key.trim())
+      .setOAuthToken(token)
+      .enableFeature(picker.Feature.MULTISELECT_ENABLED)
+      .addView(view)
+      .setCallback((result) => {
+        if (result.action === 'loaded') return;
+        dialog.dispose();
+        if (result.action === 'cancel') return resolve(null);
+        const ids = (result.docs || []).filter((d) => /^[-\w]+$/.test(d.id) && types.split(',').includes(d.mimeType)).map((d) => d.id);
+        if (result.action !== 'picked' || !ids.length) return reject(Error('Invalid selection'));
+        resolve({ ids, token });
+      })
+      .build();
+    dialog.setVisible(true);
+  });
+}
 export async function selectFile(kind: keyof typeof mime, key: string) {
   if (!key.trim()) throw Error('Configure Google Picker in this session first.');
   const [token, picker] = await Promise.all([connect(), loadPicker()]);
   const view = new picker.DocsView();
   view.setMimeTypes(mime[kind]);
+  view.setEnableDrives?.(true);
   return new Promise<{ id: string; token: string } | null>((resolve, reject) => {
     const dialog = new picker.PickerBuilder()
       .setAppId(CLIENT.split('-')[0])
