@@ -1,10 +1,15 @@
-import { authorize, loadGoogle } from './google';
+import { authorize, loadGoogle, DRIVE_READ } from './google';
 import { checkRevision, parseCalls, parseLog, type Work } from './applications';
 
 // Tokens live only in an individual operation. Never persist signed URLs or API errors.
 export async function connect() {
   await loadGoogle();
   return authorize();
+}
+/** Sign-in for Studio Inventory: also reads the workbook and images by their Drive links, with no Picker. */
+export async function connectRead() {
+  await loadGoogle();
+  return authorize([DRIVE_READ]);
 }
 export function fileId(url: string) {
   const m = url
