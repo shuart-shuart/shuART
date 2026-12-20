@@ -4,7 +4,7 @@ import { PUBLISHED_ARCHIVE } from '../../services/storage';
 import { isPubliclyVisible } from '../../services/visibility';
 import { download, images } from './portfolio/model';
 import { identityIssue, certificateIssues } from './portfolio/inventory';
-import { draftPDF, renderDraft, type Draft } from './portfolio/certificate';
+import { certificateFileName, draftPDF, renderDraft, type Draft } from './portfolio/certificate';
 
 const field = 'block border border-black/20 p-2 text-sm w-full';
 export function StudioCertificates() {
@@ -198,7 +198,7 @@ export function StudioCertificates() {
         className="border border-black/20 px-3 py-2 text-xs disabled:opacity-40"
         disabled={!current || confirmed !== draft}
         onClick={() => {
-          if (current && confirmed === draft) download(current.pdf, 'unsigned-certificate-draft.pdf');
+          if (current && confirmed === draft) download(current.pdf, certificateFileName(current.draft.title));
         }}
       >
         Download A5 PDF (unsigned)

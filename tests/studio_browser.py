@@ -69,7 +69,7 @@ with sync_playwright() as pw:
  with p.expect_download() as result:pdf_button.click()
  pdf=Path(result.value.path()).read_bytes()
  with fitz.open(stream=pdf,filetype='pdf') as doc:
-  assert len(doc)==2 and 'Unsigned' in doc.metadata['title']
+  assert len(doc)==2 and 'to be signed' in doc.metadata['title'] and result.value.suggested_filename=='HONG Shu-ying_Artist Certificate_Print 印刷作品.pdf'
   for page in doc:
    assert abs(page.rect.width*25.4/72-148)<0.001 and abs(page.rect.height*25.4/72-210)<0.001
    assert page.get_images()
