@@ -3,7 +3,7 @@ import { useStudio } from './StudioSession';
 import { PUBLISHED_ARCHIVE } from '../../services/storage';
 import { isPubliclyVisible } from '../../services/visibility';
 import { download, images } from './portfolio/model';
-import { identityIssue } from './portfolio/inventory';
+import { identityIssue, certificateIssues } from './portfolio/inventory';
 import { draftPDF, renderDraft, type Draft } from './portfolio/certificate';
 
 const field = 'block border border-black/20 p-2 text-sm w-full';
@@ -16,6 +16,11 @@ export function StudioCertificates() {
   const [details, setDetails] = useState({ title: '', year: '', medium: '', size: '' });
   const [local, setLocal] = useState(false);
   const verified = objects.filter((o) => o.verified && !identityIssue(o, objects));
+  const hasImage = (catalogueId: string) => {
+    const item = catalogue.find((x) => x.catalogueId === catalogueId);
+    const entry = item && PUBLISHED_ARCHIVE.entries.find((e) => e.id === item.parentId);
+    return !!photos[catalogueId] || !!(entry && item?.imageId && images(entry).some((i) => i.id === item.imageId));
+  };
   const object = verified.find((o) => o.id === objectId);
   const c = catalogue.find((x) => x.catalogueId === object?.catalogueId && x.physical !== false);
   const parent = PUBLISHED_ARCHIVE.entries.find(
@@ -92,12 +97,18 @@ export function StudioCertificates() {
             setReverse(false);
           }}
         >
-          <option value="">Choose an object</option>
-          {verified.map((o) => (
-            <option value={o.id} key={o.id}>
-              {o.catalogueId} · {o.edition} · {o.id}
-            </option>
-          ))}
+          <option value="">{objects.length ? 'Choose an object' : 'No objects yet: add one in Inventory'}</option>
+          {objects.map((o) => {
+            const title = catalogue.find((x) => x.catalogueId === o.catalogueId)?.title || '';
+            const ready = verified.includes(o);
+            const issues = certificateIssues(o, objects, hasImage(o.catalogueId)).filter((i) => i !== 'choose an image');
+            return (
+              <option value={o.id} key={o.id} disabled={!ready}>
+                {o.catalogueId} · {title} · {o.edition || 'no edition'}
+                {ready ? '' : ' — ' + issues.join(', ')}
+              </option>
+            );
+          })}
         </select>
       </label>
       {c && (
@@ -125,8 +136,8 @@ export function StudioCertificates() {
               value={local ? 'local' : 'public'}
               onChange={(e) => setLocal(e.target.value === 'local')}
             >
-              <option value="public">Inventory public image</option>
-              {photos[c.catalogueId] && <option value="local">Private session reference</option>}
+              <option value="public">Website image</option>
+              {photos[c.catalogueId] && <option value="local">Private Drive image</option>}
             </select>
           </label>
           <label>
@@ -153,7 +164,11 @@ export function StudioCertificates() {
       )}
       <p role="status">
         {!draft
-          ? 'Verify an object, select its image in Inventory and fill all specifications.'
+          ? object && c && !url
+            ? local
+              ? 'Load the private image for this work in Inventory, or switch to the public image.'
+              : 'This work has no image yet. Choose an “Image reference” in Inventory, or load its private Drive image and pick “Private session reference”.'
+            : 'Choose a ready object. Greyed-out ones say what is still missing in Inventory.'
           : failed === draft
             ? 'Export blocked. Shorten the text to fit A5 or check image access. Try a local photo in Inventory.'
             : !current

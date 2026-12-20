@@ -9,7 +9,11 @@ export type MemoryLink = {
   memoryId: string;
   workbookId: string;
   savedAt: string;
-  state: 'off' | 'saving' | 'saved' | 'error' | 'expired' | 'blocked';
+  state: 'off' | 'saving' | 'saved' | 'error' | 'expired' | 'blocked' | 'conflict';
+  /** Drive version of the memory file as this page last read or wrote it. */
+  version: string;
+  /** When the file was changed elsewhere, if a save was stopped for that reason. */
+  conflictAt: string;
   /** Saved records whose catalogue IDs are not in the current workbook; written back unchanged. */
   held: { objects: InventoryObject[]; events: Movement[] };
   /** Result of the last open, shown in the panel (survives the tab remounting). */
@@ -18,7 +22,7 @@ export type MemoryLink = {
   progress: string;
   missing: string[];
 };
-const NO_MEMORY: MemoryLink = { token: '', memoryId: '', workbookId: '', savedAt: '', state: 'off', held: { objects: [], events: [] }, note: '', progress: '', missing: [] };
+const NO_MEMORY: MemoryLink = { token: '', memoryId: '', workbookId: '', savedAt: '', state: 'off', version: '', conflictAt: '', held: { objects: [], events: [] }, note: '', progress: '', missing: [] };
 function useData() {
   const [catalogue, setCatalogue] = useState<RegisterCandidate[]>([]);
   const [objects, setObjects] = useState<InventoryObject[]>([]);
@@ -43,9 +47,12 @@ function useData() {
   const [generated, setGenerated] = useState<Record<string, string>>({});
   const [epoch, setEpoch] = useState(0);
   const [memory, setMemory] = useState<MemoryLink>(NO_MEMORY);
+  /** Historical retail notes for Inventory only. */
+  const [historical, setHistorical] = useState<Record<string, string>>({});
   function replace(rows: RegisterCandidate[], hash = '') {
     // A different or cleared catalogue must never overwrite the Drive memory: pause it until reopened.
     setMemory((old) => (rows.length ? { ...old, state: 'off' } : NO_MEMORY));
+    if (!rows.length) setHistorical({});
     release();
     setPhotos({});
     setDigest(hash);
@@ -74,6 +81,8 @@ function useData() {
     replace,
     memory,
     setMemory,
+    historical,
+    setHistorical,
   };
 }
 const Context = React.createContext<(ReturnType<typeof useData> & { go: (t: StudioTab) => void }) | null>(

@@ -1,5 +1,5 @@
 import { connectRead, fileId } from './portfolio/drive';
-import { DriveError, buildMemory, findMemory, imageFileId, readImage, readMemory, readWorkbook, restoreMemory, writeMemory } from './portfolio/memory';
+import { DriveError, MemoryConflict, buildMemory, findMemory, imageFileId, readImage, readMemory, readWorkbook, restoreMemory, writeMemory } from './portfolio/memory';
 import { useStudio, type MemoryLink } from './StudioSession';
 import { table, encodeTable } from './portfolio/workbook';
 import { privateImage, localImage } from './portfolio/drive';
@@ -18,6 +18,9 @@ import {
   eligible,
   identityIssue,
   canResume,
+  suggestPrices,
+  certificateIssues,
+  historicalNotes,
   movementStatus,
   consignmentCSV,
   objectPatchCSV,
@@ -33,7 +36,7 @@ export function StudioInventory() {
     () => PUBLISHED_ARCHIVE.entries.filter((e) => isPubliclyVisible(e) && e.type !== 'note'),
     [],
   );
-  const { photos, attach, catalogue, setCatalogue, objects, setObjects, replace, events, setEvents, digest, memory, setMemory } =
+  const { photos, attach, catalogue, setCatalogue, objects, setObjects, replace, events, setEvents, digest, memory, setMemory, historical, setHistorical } =
     useStudio()!;
   const [workbookLink, setWorkbookLink] = useState('');
   const imageProgress = memory.progress;
@@ -66,12 +69,19 @@ export function StudioInventory() {
 
   /** One click per visit: sign in, open the workbook, restore your saved changes, load private images. */
   async function openFromDrive() {
+    if (
+      (objects.length || events.length) &&
+      memory.state !== 'saved' &&
+      !confirm('Opening from Drive replaces what is on this page with what is saved in Drive. Changes here that are not saved will be lost. Continue?')
+    )
+      return;
     setBusy(true);
     try {
       setStatus('Opening from Google Drive…');
       const token = await connectRead();
       const memoryId = await findMemory(token);
-      const raw = memoryId ? await readMemory(token, memoryId) : '';
+      const read = memoryId ? await readMemory(token, memoryId) : { text: '', version: '' };
+      const raw = read.text;
       const saved = raw ? (JSON.parse(raw) as { workbookId?: string }) : {};
       let typed = '';
       try {
@@ -94,8 +104,10 @@ export function StudioInventory() {
         setStatus('Could not read the workbook. Check the link in the box next to the button and that this Google account can open it.');
         return;
       }
-      const next = parseRegisterCSV(encodeTable(await table(file, 'Catalogue')), archive, true);
+      const sheet = await table(file, 'Catalogue');
+      const next = parseRegisterCSV(encodeTable(sheet), archive, true);
       if (!next.length) throw Error('No artwork records found.');
+      setHistorical(historicalNotes(sheet));
       const hash = await fingerprint(file);
       replace(next, hash);
       let note = next.length + ' catalogue records loaded from Drive.';
@@ -119,7 +131,11 @@ export function StudioInventory() {
       } else {
         note += ' No saved changes yet; they will save to your Drive as you work.';
       }
-      setMemory({ token, memoryId, workbookId, savedAt: raw ? 'restored' : '', state: 'saved', held, note, progress: '', missing: [] });
+      version.current = read.version;
+      fileRef.current = memoryId;
+      // What was just read is already in Drive; a brand-new file is still written once.
+      savedKey.current = raw ? 'pending-open' : '';
+      setMemory({ token, memoryId, workbookId, savedAt: raw ? 'restored' : '', state: 'saved', held, note, progress: '', missing: [], version: read.version, conflictAt: '' });
       setStatus('');
       void loadImages(token, next);
     } catch (e) {
@@ -133,27 +149,82 @@ export function StudioInventory() {
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const first = useRef(true);
   const mappingKey = catalogue.map((c) => c.catalogueId + ':' + c.parentId + ':' + (c.imageId || '')).join('|');
-  async function saveNow(token = memory.token) {
-    if (!memory.workbookId || !catalogue.length) return;
+  // The latest file version and ID live in refs so a save never checks against a stale copy.
+  const version = useRef(memory.version);
+  const fileRef = useRef(memory.memoryId);
+  const inFlight = useRef(false);
+  const again = useRef(false);
+  const latest = useRef({ memory, objects, events, catalogue, digest });
+  // What is already in Drive; only a real difference from it starts a save.
+  const savedKey = useRef('');
+  const contentKey = JSON.stringify([objects, events, mappingKey]);
+  latest.current = { memory, objects, events, catalogue, digest };
+  async function saveNow(token = latest.current.memory.token, force = false) {
+    const { memory: m0, objects: obs, events: evs, catalogue: cat, digest: dig } = latest.current;
+    if (!m0.workbookId || !cat.length) return;
     // An invalid price or duplicate designation could not be reopened, so wait until it is fixed.
-    if (!canResume(objects)) return setMemory((m) => ({ ...m, state: 'blocked' }));
+    if (!canResume(obs)) return setMemory((m) => ({ ...m, state: 'blocked' }));
+    if (inFlight.current) {
+      again.current = true;
+      return;
+    }
+    inFlight.current = true;
     setMemory((m) => ({ ...m, state: 'saving' }));
     try {
-      const id = await writeMemory(token, memory.memoryId, buildMemory(memory.workbookId, digest, objects, events, catalogue, memory.held));
-      setMemory((m) => ({ ...m, token, memoryId: id, savedAt: new Date().toISOString(), state: 'saved' }));
+      const out = await writeMemory(token, fileRef.current, version.current, buildMemory(m0.workbookId, dig, obs, evs, cat, m0.held), force);
+      version.current = out.version;
+      fileRef.current = out.id;
+      savedKey.current = JSON.stringify([obs, evs, cat.map((c) => c.catalogueId + ':' + c.parentId + ':' + (c.imageId || '')).join('|')]);
+      setMemory((m) => ({ ...m, token, memoryId: out.id, version: out.version, savedAt: new Date().toISOString(), state: 'saved', conflictAt: '' }));
     } catch (e) {
-      setMemory((m) => ({ ...m, state: e instanceof DriveError && e.status === 401 ? 'expired' : 'error' }));
+      again.current = false;
+      if (e instanceof MemoryConflict) setMemory((m) => ({ ...m, state: 'conflict', conflictAt: e.modifiedTime }));
+      else setMemory((m) => ({ ...m, state: e instanceof DriveError && e.status === 401 ? 'expired' : 'error' }));
+    } finally {
+      inFlight.current = false;
+      if (again.current) {
+        again.current = false;
+        void saveNow(token);
+      }
     }
   }
+  // Save straight away, instead of waiting, when the tab is hidden or this panel closes.
+  useEffect(() => {
+    const flush = () => {
+      if (saveTimer.current && latest.current.memory.state === 'saving' && !inFlight.current) {
+        clearTimeout(saveTimer.current);
+        saveTimer.current = undefined;
+        void saveNow();
+      }
+    };
+    const hidden = () => document.visibilityState === 'hidden' && flush();
+    document.addEventListener('visibilitychange', hidden);
+    window.addEventListener('pagehide', flush);
+    return () => {
+      document.removeEventListener('visibilitychange', hidden);
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
-    if (memory.state === 'off' || !memory.token) return;
+    if (memory.state === 'off' || memory.state === 'conflict' || !memory.token) return;
+    if (savedKey.current === 'pending-open') {
+      savedKey.current = contentKey;
+      setMemory((m) => (m.state === 'saving' ? { ...m, state: 'saved' } : m));
+      return;
+    }
+    if (contentKey === savedKey.current) {
+      setMemory((m) => (m.state === 'saving' && !inFlight.current ? { ...m, state: 'saved' } : m));
+      return;
+    }
     setMemory((m) => (m.state === 'saved' ? { ...m, state: 'saving' } : m)); // unsaved until written
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => void saveNow(), 2500);
     return () => clearTimeout(saveTimer.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [objects, events, mappingKey]);
+  }, [contentKey]);
   const [eventFor, setEventFor] = useState(''),
     [kind, setKind] = useState<Movement['kind']>('Sale'),
     [eventDate, setEventDate] = useState(''),
@@ -175,7 +246,7 @@ export function StudioInventory() {
   }
   const [query, setQuery] = useState(''),
     [filter, setFilter] = useState('all'),
-    [grid, setGrid] = useState(true),
+    [view, setView] = useState<'sheet' | 'tiles'>('sheet'),
     [recipient, setRecipient] = useState(''),
     [status, setStatus] = useState(''),
     [busy, setBusy] = useState(false);
@@ -204,7 +275,8 @@ export function StudioInventory() {
   async function load(f: File) {
     setBusy(true);
     try {
-      const next = parseRegisterCSV(encodeTable(await table(f, 'Catalogue')), archive, true);
+      const sheet = await table(f, 'Catalogue');
+      const next = parseRegisterCSV(encodeTable(sheet), archive, true);
       if (!next.length) throw Error('No artwork records found.');
       if (
         catalogue.length &&
@@ -214,6 +286,7 @@ export function StudioInventory() {
       )
         return;
       replace(next, await fingerprint(f));
+      setHistorical(historicalNotes(sheet));
       setSelected([]);
       setReference('');
       setAmount('');
@@ -247,6 +320,25 @@ export function StudioInventory() {
   return (
     <fieldset className="space-y-4 min-w-0" disabled={busy}>
       <h2 className="font-editorial text-2xl">Inventory &amp; Sales</h2>
+      {catalogue.length > 0 && (
+        <div
+          role="status"
+          className={
+            'fixed bottom-4 right-4 z-50 max-w-xs border px-3 py-2 text-xs shadow ' +
+            (memory.state === 'saved' ? 'bg-white border-black/20' : 'bg-amber-50 border-amber-600')
+          }
+        >
+          {memory.state === 'saved'
+            ? 'Saved to Drive ✓'
+            : memory.state === 'saving'
+              ? 'Saving… stay on this page until it says Saved.'
+              : memory.state === 'off'
+                ? objects.length || events.length
+                  ? 'Not saved: these changes are only on this page. Use Download private changes before leaving.'
+                  : 'Not connected to Drive: changes will not be remembered.'
+                : 'Not saved: see the message at the top of Inventory before leaving this page.'}
+        </div>
+      )}
       <p className="text-sm text-black/60">
         Private. Opens the master workbook from your Google Drive and remembers your objects, movements and
         image choices in one private file in your Drive (“Studio inventory memory (private).json”). Nothing
@@ -275,12 +367,28 @@ export function StudioInventory() {
                   ? memory.savedAt && memory.savedAt !== 'restored'
                     ? 'Saved to Drive ' + new Date(memory.savedAt).toLocaleTimeString()
                     : 'Up to date with Drive'
+                  : memory.state === 'conflict'
+                    ? 'Not saved: this inventory was changed in another browser or device' +
+                      (memory.conflictAt ? ' at ' + new Date(memory.conflictAt).toLocaleTimeString() : '') +
+                      '. Reload from Drive to get those changes (edits made here since will be lost), or keep this version.'
                   : memory.state === 'blocked'
                     ? 'Not saved: fix the invalid price or duplicate edition shown on an object.'
                     : memory.state === 'expired'
                       ? 'Google access expired. Press Save now.'
                       : 'Last save failed. Press Save now.'}
           </span>
+          {memory.state === 'conflict' && (
+            <button
+              className={button}
+              disabled={busy}
+              onClick={() => {
+                if (confirm('Replace what is saved in Drive with this browser’s version? Changes made in the other browser will be lost.'))
+                  void saveNow(memory.token, true);
+              }}
+            >
+              Keep this version
+            </button>
+          )}
           {(memory.state === 'expired' || memory.state === 'error') && (
             <button
               className={button}
@@ -408,11 +516,131 @@ export function StudioInventory() {
             <option key={s}>{s}</option>
           ))}
         </select>
-        <button className={button} onClick={() => setGrid(!grid)}>
-          {grid ? 'List view' : 'Grid view'}
-        </button>
+        <div className="flex" role="group" aria-label="View">
+          {(['sheet', 'tiles'] as const).map((v) => (
+            <button
+              key={v}
+              className={button + (view === v ? ' bg-black text-white' : '')}
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+            >
+              {v === 'sheet' ? 'Spreadsheet' : 'Tiles'}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className={grid ? 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3' : 'space-y-3'}>
+      {view === 'sheet' && (
+        <div className="overflow-auto max-h-[75vh] border border-black/15">
+          <table className="text-xs border-collapse min-w-[1400px] w-full">
+            <thead className="sticky top-0 z-10 bg-white">
+              <tr className="text-left">
+                {['', 'ID', 'Work', 'Edition', 'Availability', 'Location', 'Condition', 'Retail', 'Notes', 'Verified', 'For certificate'].map((h) => (
+                  <th key={h} className="border-b border-black/20 p-2 font-medium whitespace-nowrap">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {visible.flatMap((c) => {
+                const im = imageFor(c);
+                const thumb = photos[c.catalogueId] || im?.url;
+                const own = objects.filter((o) => o.catalogueId === c.catalogueId);
+                const suggestions = suggestPrices(historical[c.catalogueId]);
+                const head = (span: number) => (
+                  <>
+                    <td rowSpan={span} className="p-1 align-top w-14">
+                      {thumb ? <img src={thumb} alt="" loading="lazy" className="w-12 h-12 object-contain" /> : <div className="w-12 h-12 bg-black/5" />}
+                    </td>
+                    <td rowSpan={span} className="p-2 align-top whitespace-nowrap">{c.catalogueId}</td>
+                    <td rowSpan={span} className="p-2 align-top min-w-[220px] max-w-[320px]">
+                      <span className="font-medium">{c.title}</span>
+                      <span className="block text-black/60">{[c.year, c.size, c.edition].filter(Boolean).join(' · ')}</span>
+                      {c.physical !== false && own.length > 0 && (
+                        <button className="underline mt-1 text-black/60" onClick={() => setObjects((old) => [...old, newObject(c)])}>
+                          + another object
+                        </button>
+                      )}
+                    </td>
+                  </>
+                );
+                if (!own.length && c.physical === false)
+                  return [
+                    <tr key={c.catalogueId} className="border-t border-black/10 align-top">
+                      {head(1)}
+                      <td colSpan={8} className="p-2 text-black/50">{c.recordType} · reference only</td>
+                    </tr>,
+                  ];
+                // A work with no object yet gets an empty row: typing in any cell creates the object.
+                const ghost = { ...newObject(c), id: 'new-' + c.catalogueId };
+                const rowsFor = own.length ? own : [ghost];
+                return rowsFor.map((o, n) => {
+                  const isGhost = o === ghost;
+                  const locked = events.some((m) => m.objectId === o.id);
+                  const issues = certificateIssues(o, objects, !!thumb);
+                  const cell = 'p-1 align-top';
+                  const edit = (p: Partial<InventoryObject>) =>
+                    isGhost ? setObjects((old) => [...old, { ...newObject(c), ...p }]) : change(o.id, p);
+                  const box = 'border border-black/15 bg-white px-2 py-1 w-full min-w-[110px]';
+                  return (
+                    <tr key={n === 0 ? c.catalogueId + '#first' : o.id} className={(n ? '' : 'border-t border-black/10 ') + 'align-top'}>
+                      {n === 0 && head(rowsFor.length)}
+                      <td className={cell}>
+                        <input className={box} aria-label={'Edition ' + c.catalogueId} placeholder="Unique, 1/3, AP 1" disabled={locked} value={o.edition} onChange={(e) => edit({ edition: e.target.value })} />
+                      </td>
+                      <td className={cell}>
+                        <select className={box} aria-label={'Availability ' + c.catalogueId} disabled={locked} value={o.status} onChange={(e) => edit({ status: e.target.value as ObjectStatus })}>
+                          {statuses.map((st) => <option key={st}>{st}</option>)}
+                        </select>
+                      </td>
+                      {(['location', 'condition'] as const).map((k) => (
+                        <td key={k} className={cell}>
+                          <input className={box} aria-label={k + ' ' + c.catalogueId} value={o[k]} onChange={(e) => edit({ [k]: e.target.value })} />
+                        </td>
+                      ))}
+                      <td className={cell} title={historical[c.catalogueId] ? 'Historical: ' + historical[c.catalogueId] : undefined}>
+                        <input className={box} aria-label={'Retail ' + c.catalogueId} placeholder="SGD …" value={o.retail} onChange={(e) => edit({ retail: e.target.value })} />
+                        {suggestions.filter((p) => p !== o.retail).map((p) => (
+                          <button key={p} className="underline mt-1 mr-2 whitespace-nowrap" onClick={() => edit({ retail: p })}>
+                            use {p}
+                          </button>
+                        ))}
+                      </td>
+                      <td className={cell}>
+                        <textarea className={box + ' min-w-[180px]'} rows={1} aria-label={'Notes ' + c.catalogueId} value={o.notes || ''} onChange={(e) => isGhost ? edit({ notes: e.target.value }) : setObjects((old) => old.map((x) => (x.id === o.id ? { ...x, notes: e.target.value } : x)))} />
+                      </td>
+                      <td className={cell + ' text-center'}>
+                        <input
+                          type="checkbox"
+                          aria-label={'Verified ' + c.catalogueId}
+                          disabled={isGhost || !!identityIssue(o, objects)}
+                          checked={!isGhost && o.verified && !identityIssue(o, objects)}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setObjects((old) => old.map((x) => (x.id === o.id ? { ...x, verified: checked } : x)));
+                          }}
+                        />
+                      </td>
+                      <td className={cell + ' min-w-[160px]'}>
+                        {isGhost ? <span className="text-black/40">type in a cell to add this object</span> : issues.length ? <span className="text-black/60">{issues.join(' · ')}</span> : <span>Ready ✓</span>}
+                        {!locked && !isGhost && (
+                          <button
+                            className="block underline text-black/50 mt-1"
+                            onClick={() => {
+                              if (confirm('Remove this object from the inventory?')) setObjects((old) => old.filter((x) => x.id !== o.id));
+                            }}
+                          >
+                            remove
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                });
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className={view === 'tiles' ? 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3' : 'hidden'}>
         {visible.map((c) => {
           const parent = archive.find((e) => e.id === c.parentId),
             im = imageFor(c);
@@ -542,10 +770,24 @@ export function StudioInventory() {
                         <input
                           className={input}
                           value={o[k]}
+                          placeholder={k === 'retail' ? 'SGD …' : undefined}
                           onChange={(e) => change(o.id, { [k]: e.target.value })}
                         />
                       </label>
                     ))}
+                    {historical[c.catalogueId] && (
+                      <p className="text-xs text-black/60">
+                        Historical: {historical[c.catalogueId]}{' '}
+                        {suggestPrices(historical[c.catalogueId]).filter((p) => p !== o.retail).map((p) => (
+                          <button key={p} className="underline mr-2" onClick={() => change(o.id, { retail: p })}>
+                            use {p}
+                          </button>
+                        ))}
+                      </p>
+                    )}
+                    <p className="text-xs text-black/60">
+                      Certificate: {certificateIssues(o, objects, !!(photos[c.catalogueId] || imageFor(c))).join(' · ') || 'ready ✓'}
+                    </p>
                     <label className="text-xs">
                       notes
                       <textarea

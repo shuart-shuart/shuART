@@ -300,3 +300,49 @@ export type ImageMapping = { catalogueId: string; parentId: string; imageId: str
 export function movementStatus(kind: Movement['kind']): ObjectStatus {
   return kind === 'Sale' ? 'sold' : kind === 'Return' ? 'available' : 'consigned';
 }
+
+/**
+ * Prices offered from the workbook's historical retail note, one per amount:
+ * "SGD 380 / 600" → ["SGD 380", "SGD 600"]; "SGD 960; TWD 22,000" → ["SGD 960", "TWD 22000"].
+ * A bare amount takes the currency written before it. The artist chooses which, if any, to use.
+ */
+export function suggestPrices(historical?: string): string[] {
+  const out: string[] = [];
+  let currency = '';
+  for (const m of (historical || '').matchAll(/(?:\b([A-Z]{3})\s*)?(?<![\w.,])([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.([0-9]+))?\b/g)) {
+    if (m[1]) currency = m[1];
+    const amount = m[2].replaceAll(',', '');
+    // Counts such as "sets of 3/5" are not prices.
+    if (!currency || (!m[1] && Number(amount) < 10)) continue;
+    const value = currency + ' ' + amount + (m[3] ? '.' + m[3] : '');
+    if (validMoney(value) && !out.includes(value)) out.push(value);
+  }
+  return out.slice(0, 6);
+}
+
+/** What still stops an object from appearing in Certificates, in plain words. */
+export function certificateIssues(o: InventoryObject, all: InventoryObject[], hasImage: boolean): string[] {
+  const issues: string[] = [];
+  if (!designation(o.edition)) issues.push('needs edition (Unique, 1/3, AP 1)');
+  if (o.status === 'unverified') issues.push('choose availability');
+  if (o.retail && !validMoney(o.retail)) issues.push('price as SGD 2400');
+  const clash = designation(o.edition) && all.some((x) => x !== o && x.catalogueId === o.catalogueId && designation(x.edition) === designation(o.edition));
+  if (clash) issues.push('duplicate edition');
+  if (!issues.length && !o.verified) issues.push('tick verified');
+  if (!hasImage) issues.push('choose an image');
+  return issues;
+}
+
+/**
+ * Historical retail notes by catalogue ID, read separately from the catalogue import so they
+ * stay in Inventory only (never in portfolio, application or certificate data).
+ */
+export function historicalNotes(rows: string[][]): Record<string, string> {
+  const header = (rows[0] || []).map((h) => h.replace(/^\uFEFF/, '').trim().toLowerCase());
+  const id = header.indexOf('catalogue id'),
+    note = header.indexOf('historical retail (source)');
+  if (id < 0 || note < 0) return {};
+  return Object.fromEntries(
+    rows.slice(1).flatMap((r) => (/^HSY-\d{3,}$/.test((r[id] || '').trim()) && (r[note] || '').trim() ? [[r[id].trim(), r[note].trim().slice(0, 300)]] : [])),
+  );
+}
