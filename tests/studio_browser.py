@@ -64,6 +64,7 @@ with sync_playwright() as pw:
  label('About the artwork').fill('Synthetic example 範例')
  label('I have verified').check()
  with p.expect_download() as result:pdf_button.click()
+ assert result.value.suggested_filename=='HONG Shu-ying_Artist Certificate_Print 印刷作品.pdf'
  pdf=Path(result.value.path()).read_bytes()
  with fitz.open(stream=pdf,filetype='pdf') as doc:
   assert len(doc)==2 and 'Unsigned' in doc.metadata['title']

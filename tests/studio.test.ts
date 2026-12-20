@@ -94,7 +94,7 @@ test('tracker columns restore the application and expose only outstanding tasks 
 
 import { designation, validMoney } from '../src/components/editor/portfolio/validation';
 import { identityIssue, canResume } from '../src/components/editor/portfolio/inventory';
-import { lines, A5 } from '../src/components/editor/portfolio/certificate';
+import { lines, A5, certificateName } from '../src/components/editor/portfolio/certificate';
 import { parseSaleCSV } from '../src/components/editor/portfolio/model';
 import { table, encodeTable } from '../src/components/editor/portfolio/workbook';
 import { selectFile } from '../src/components/editor/portfolio/picker';
@@ -167,4 +167,10 @@ test('CSV worksheet round trip, oversized files and Picker without a key', async
   assert.deepEqual(await table(new File([encodeTable(values)], 'synthetic.csv'), 'Catalogue'), values);
   await assert.rejects(table(new File([new Uint8Array(8000001)], 'oversized.xlsx'), 'Catalogue'));
   await assert.rejects(selectFile('inventory', ' '));
+});
+
+test('certificate filenames keep bilingual titles and remove unsafe path characters', () => {
+  assert.equal(certificateName('  Tide: 海 / I?  '), 'HONG Shu-ying_Artist Certificate_Tide 海 I.pdf');
+  assert.equal(certificateName('...'), 'HONG Shu-ying_Artist Certificate_work.pdf');
+  assert(Buffer.byteLength(certificateName('海'.repeat(500))) < 255);
 });
