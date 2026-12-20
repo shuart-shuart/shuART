@@ -1,7 +1,7 @@
 import React, { useState, useContext } from 'react';
 import type { RegisterCandidate } from './portfolio/register';
 import type { InventoryObject, Movement } from './portfolio/inventory';
-export type StudioTab = 'inventory' | 'portfolio' | 'certificates';
+export type StudioTab = 'inventory' | 'portfolio' | 'certificates' | 'applications';
 export type Brief = { id: string; title: string; ids: string[] };
 function useData() {
   const [pickerKey, setPickerKey] = useState('');
@@ -67,6 +67,14 @@ export function useStudio() {
 }
 export function StudioSession({ children, go }: { children: React.ReactNode; go: (t: StudioTab) => void }) {
   const data = useData();
+  // Studio data lives only in this tab: ask before the page is closed or reloaded with objects or movements in it.
+  const unsaved = data.objects.length > 0 || data.events.length > 0;
+  React.useEffect(() => {
+    if (!unsaved) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsaved]);
   return (
     <Context.Provider value={{ ...data, go }}>
       <React.Fragment key={data.epoch}>{children}</React.Fragment>

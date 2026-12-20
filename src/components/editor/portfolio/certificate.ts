@@ -15,20 +15,29 @@ export type Draft = {
   care: string;
   reverse: boolean;
 };
+/** Breaks text into lines that fit, at word boundaries (Chinese breaks between characters).
+ *  Only a single word wider than the line is split between characters. */
 export function lines(text: string, fits: (line: string) => boolean) {
   const result: string[] = [];
-  const splitter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+  const words = new Intl.Segmenter(undefined, { granularity: 'word' });
+  const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
   for (const paragraph of text.split(/\r\n?|\n/)) {
     let line = '';
-    for (const { segment } of splitter.segment(paragraph)) {
-      if (!fits(line + segment)) {
-        if (!line || !fits(segment)) throw Error('Character too wide.');
-        result.push(line);
-        line = '';
+    const push = () => { result.push(line.trimEnd()); line = ''; };
+    for (const { segment } of words.segment(paragraph)) {
+      if (fits(line + segment)) { line += segment; continue; }
+      if (line.trim()) push();
+      if (!segment.trim()) continue; // no space at the start of a line
+      if (fits(segment)) { line = segment; continue; }
+      for (const { segment: g } of graphemes.segment(segment)) {
+        if (!fits(line + g)) {
+          if (!line || !fits(g)) throw Error('Character too wide.');
+          push();
+        }
+        line += g;
       }
-      line += segment;
     }
-    result.push(line);
+    result.push(line.trimEnd());
   }
   return result;
 }
@@ -54,7 +63,7 @@ export async function renderDraft(d: Draft) {
     ctx.fillStyle = '#222';
     let y = margin;
     function text(value: string, size = 10, limit = height - margin) {
-      ctx.font = size + 'px Arial, "Noto Sans CJK SC", sans-serif';
+      ctx.font = size + 'px Arial, "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif';
       for (const line of lines(value, (v) => ctx.measureText(v).width <= inner - 2)) {
         y += size * 1.45;
         if (y > limit) throw Error('Page overflow');
@@ -66,9 +75,9 @@ export async function renderDraft(d: Draft) {
       ctx.fillRect(margin, y, inner, 0.45);
       y += 7;
     }
-    text('HONG SHU-YING    /    UNSIGNED DRAFT    未簽署草稿', 9);
+    text('HONG SHU-YING    /    UNSIGNED DRAFT    未签署草稿', 9);
     rule();
-    text(side ? 'Artwork notes  /  作品說明' : 'Certificate of Authenticity  /  作品證明', 16);
+    text(side ? 'Artwork notes  /  作品说明' : 'Certificate of Authenticity  /  作品证明', 16);
     y += 9;
     if (!side) {
       const box = 52 * mm;
@@ -79,28 +88,27 @@ export async function renderDraft(d: Draft) {
       y += box + 10;
     }
     text(d.title, 13);
-    text(d.id + '   /   ' + d.objectId, 8);
     y += 8;
     if (side) {
       text(d.description);
       y += 10;
-      text('Installation and care  /  展示與保養', 11);
+      text('Installation and care  /  展示与保养', 11);
       text(d.care);
     } else {
       text(d.year + '   ·   ' + d.medium);
       text(d.size);
       text('Edition  /  版次     ' + d.edition);
       y += 9;
-      text('Valid only when signed by the artist.  藝術家簽署後方為有效。', 9);
+      text('Valid only when signed by the artist.  艺术家签署后方为有效。', 9);
       if (y > height - margin - 91) throw Error('Front overflow');
       y = height - margin - 63;
       rule();
-      text('Artist’s signature  /  藝術家簽名                              Date  /  日期', 9);
+      text('Artist’s signature  /  艺术家签名                              Date  /  日期', 9);
     }
     if (y > height - margin - 30) throw Error('Footer overflow');
     y = height - margin - 24;
     text('© HONG SHU-YING   ·   All copyright and reproduction rights reserved.', 8);
-    text('版權及複製權均歸藝術家所有。     hongshuying.art', 8);
+    text('版权及复制权均归艺术家所有。     hongshuying.art', 8);
     return sheet.toDataURL('image/jpeg', 0.96);
   });
 }

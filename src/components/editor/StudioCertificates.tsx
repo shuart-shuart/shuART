@@ -108,7 +108,7 @@ export function StudioCertificates() {
           <div className="grid sm:grid-cols-2 gap-2">
             {(['title', 'year', 'medium', 'size'] as const).map((key, i) => (
               <label key={key}>
-                {['Artwork title / 作品名稱', 'Year', 'Medium', 'Dimensions / duration'][i]}
+                {['Artwork title / 作品名称', 'Year', 'Medium', 'Dimensions / duration'][i]}
                 <input
                   className={field}
                   value={details[key]}

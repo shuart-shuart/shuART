@@ -280,9 +280,18 @@ export function readChanges(raw: string, digest: string, catalogue: RegisterCand
     const last = events.filter((m) => m.objectId === object.id).at(-1);
     if (last && object.status !== movementStatus(last.kind)) throw Error('Event and status disagree.');
   }
-  return { objects, events };
+  // Archive entry and image choices made by hand (files saved before this was added have none).
+  const mappings: ImageMapping[] = Array.isArray(parsed.mappings)
+    ? parsed.mappings.slice(0, 5000).flatMap((m: ImageMapping) =>
+        m && catalogue.some((c) => c.catalogueId === m.catalogueId) && typeof m.parentId === 'string' && typeof m.imageId === 'string'
+          ? [{ catalogueId: m.catalogueId, parentId: text(m.parentId), imageId: text(m.imageId) }]
+          : [],
+      )
+    : [];
+  return { objects, events, mappings };
 }
 
+export type ImageMapping = { catalogueId: string; parentId: string; imageId: string };
 export function movementStatus(kind: Movement['kind']): ObjectStatus {
   return kind === 'Sale' ? 'sold' : kind === 'Return' ? 'available' : 'consigned';
 }

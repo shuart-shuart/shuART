@@ -83,7 +83,9 @@ export function parseRegisterCSV(
       const match = /^([1-9]\d{0,2}(?:,\d{3})+|[1-9]\d*)\s+\p{L}[^;]*$/u.exec(part);
       return match && validMoney(currency + ' ' + match[1].replaceAll(',', ''));
     });
-    const price = retail && !schedule ? currency + ' ' + retail : '';
+    // Excel often exports amounts with thousands separators ("1,200").
+    const amount = /^[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?$/.test(retail) ? retail.replaceAll(',', '') : retail;
+    const price = amount && !schedule ? currency + ' ' + amount : '';
     if ((price && !validMoney(price)) || (currency && !validMoney(currency + ' 1')))
       throw Error('Invalid currency or retail amount at row ' + (index + 2));
     if (

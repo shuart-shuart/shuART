@@ -160,6 +160,7 @@ export function StudioInventory() {
         Catalogue Excel or CSV{' '}
         <input
           type="file"
+          className="block max-w-full text-sm"
           accept=".xlsx,.csv,text/csv"
           disabled={busy}
           onChange={(e) => {
@@ -229,15 +230,16 @@ export function StudioInventory() {
         <summary>Resume private object changes</summary>
         <p>
           These files contain private prices and references. Keep them private. Resume against the same
-          unchanged source file. Objects need verification again. Manual image choices use the separate image
-          amendments export.
+          unchanged source file. Objects need verification again. Archive entry and image choices are restored
+          too.
         </p>
         <button
           className={button}
           disabled={!digest || !objects.length || !canResume(objects)}
           onClick={() =>
             download(
-              new Blob([JSON.stringify({ version: 1, source: digest, objects, events })], {
+              new Blob([JSON.stringify({ version: 1, source: digest, objects, events,
+                mappings: catalogue.map((c) => ({ catalogueId: c.catalogueId, parentId: c.parentId, imageId: c.imageId || '' })) })], {
                 type: 'application/json',
               }),
               'private-studio-changes.json',
@@ -253,6 +255,7 @@ export function StudioInventory() {
           Resume changes
           <input
             type="file"
+            className="block max-w-full text-sm"
             accept=".json"
             disabled={!digest || objects.length > 0 || busy}
             onChange={async (e) => {
@@ -265,6 +268,15 @@ export function StudioInventory() {
                 const restored = readChanges(await f.text(), digest, catalogue);
                 setObjects(restored.objects);
                 setEvents(restored.events);
+                // Restore archive entry and image choices that still exist on the public site.
+                const chosen = new Map(restored.mappings.map((m) => [m.catalogueId, m]));
+                setCatalogue((old) => old.map((c) => {
+                  const m = chosen.get(c.catalogueId);
+                  const parent = m && archive.find((e) => e.id === m.parentId);
+                  if (!m || (m.parentId && !parent)) return c;
+                  const imageId = parent && images(parent).some((i) => i.id === m.imageId) ? m.imageId : undefined;
+                  return { ...c, parentId: m.parentId, imageId };
+                }));
                 setStatus('Restored. Reverify each object.');
               } catch {
                 setStatus('Cannot resume. Check the file and original master revision.');
@@ -329,6 +341,7 @@ export function StudioInventory() {
                   aria-label={'Private image ' + c.catalogueId}
                   disabled={busy}
                   type="file"
+                  className="block max-w-full text-sm"
                   accept="image/jpeg,image/webp,image/png"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
