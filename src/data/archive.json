@@ -8,7 +8,7 @@
       "type": "note",
       "date": "2026",
       "datePlaceholder": false,
-      "shortDescription": "What I knew of Thailand’s festivals came from pictures. In Chiang Mai, I started collecting them.",
+      "shortDescription": "Collecting pictures of Thailand’s festivals, and revisiting the impressions I’ve long had of them.",
       "medium": "Research notes, postcards, stamps and found images",
       "credits": [
         {
@@ -24,22 +24,22 @@
         {
           "id": "text-f460580c",
           "type": "text",
-          "content": "I came into this residency with different ideas, but after a while I realised the most honest place to begin was with the images and impressions I have always known, the ones that still tint my encounters with Thailand: postcards, vlogs, promotional visuals, images designed to travel easily.\n\nI keep returning to one question: what do we not see beyond the image?"
+          "content": "I came into this residency with quite different ideas of what I wanted to look at. After a while, I found myself returning to the images and impressions that have long tinted my encounters with Thailand – postcards, vlogs, promotional visuals and other images that travel quite easily.\n\nHow much of what I know of a place comes from having looked at pictures of it?\n\nIn Chiang Mai, I started collecting some of these pictures."
         },
         {
           "id": "text-39bbd059",
           "type": "text",
-          "content": "[bold]1. a mistranslation[/bold]\n\nI first learnt about Songkran from my primary school Chinese textbook, as 泼水节 (pō shuǐ jié), “water-splashing festival”. Already a mistranslation, and a loss of meaning in itself."
+          "content": "[bold]1. a mistranslation?[/bold]\n\nI first learnt about Songkran from my primary school Chinese textbook, as 泼水节 (pō shuǐ jié), literally “water-splashing festival”.\n\nQuite a bit is already lost in this translation. And for many years, that was my impression of the festival."
         },
         {
           "id": "text-b8e5108d",
           "type": "text",
-          "content": "[bold]2. Tangled in real life![/bold]\n\nAs a teenager, I noticed that the lanterns in [title]Tangled[/title] (2010) looked oddly like Yi Peng. Online, videos call Yi Peng “[title]Tangled[/title] in real life!”, rather than calling [title]Tangled[/title] Yi Peng animated, or “inspired”, as some like to say. It made me a little sad.\n\nSome see it as a coincidence, or say that imagery can take on new meanings and memories. But the impressions images make, and the continuity they carry, matter… right?"
+          "content": "[bold]2. Tangled in real life![/bold]\n\nAs a teenager, I remember thinking that the lanterns in [title]Tangled[/title] (2010) looked oddly like Yi Peng.\n\nOnline, I’ve come across videos calling Yi Peng “[title]Tangled[/title] in real life!”, rather than the other way round. It made me a little sad.\n\nSome might see it as a coincidence, or say that imageries can take on new meanings and become part of new memories.\n\nBut the impressions images make, and the continuity they carry, matter… right?"
         },
         {
           "id": "text-957481e7",
           "type": "text",
-          "content": "[bold]3. warm, glowy, nostalgic[/bold]\n\nThe colour palette of Loy Krathong and Yi Peng in my mind: warm, glowy, nostalgic. The postcards agree. They also blur the two festivals together, again and again."
+          "content": "[bold]3. warm, glowy, nostalgic[/bold]\n\nThe colour palette of Loy Krathong and Yi Peng in my mind: warm, glowy, nostalgic.\n\nThe postcards seem to agree.\n\nLooking through these postcards, I’ve also been noticing how the imageries of the two festivals blur into one another."
         },
         {
           "id": "block-68e76e49",
@@ -69,11 +69,25 @@
               "credit": ""
             },
             {
+              "id": "d537ac52-2282-4183-9bd7-516caaaa72f6",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/df523f99dff716329c94b4d976ad87d4602d0d0699e2c2523e3ef71d52bf3c0b.jpg",
+              "caption": "Postcard, Baibua, year unknown",
+              "alt": "Painted postcard: floating lantern-krathongs on a canal at night, titled LOYKRATONG FESTIVAL, THAILAND CHIANGMAI",
+              "credit": ""
+            },
+            {
               "id": "c74058f3-30fb-4694-abd2-4628b2d6e8fb",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/e9f0b4af02ee7f7b4efef073161d53e11291c8a1a2424dca5010b640183152a0.jpg",
               "caption": "Postcard, Bank Boom Card, year unknown",
               "alt": "Postcard: a grid of sky-lantern photographs around a circle showing a krathong, captioned Yi Peng – Loy Krathong Chiangmai, Thailand",
               "credit": "Bundit"
+            },
+            {
+              "id": "65e87c29-b636-4bfe-963a-ecaa26f36cd5",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/2aaed23f0bfb9f52ac98890fa4ca09220ad26bdd6043e6d641d590b9d82c51a5.jpg",
+              "caption": "Postcard, publisher and year unknown",
+              "alt": "Postcard: a crowd at night releasing hundreds of glowing sky lanterns",
+              "credit": ""
             },
             {
               "id": "50606b9e-a3ed-4a94-b22f-013ddc763d10",
@@ -83,19 +97,25 @@
               "credit": ""
             },
             {
-              "id": "d537ac52-2282-4183-9bd7-516caaaa72f6",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/df523f99dff716329c94b4d976ad87d4602d0d0699e2c2523e3ef71d52bf3c0b.jpg",
-              "caption": "Postcard, Baibua, year unknown",
-              "alt": "Painted postcard: floating lantern-krathongs on a canal at night, titled LOYKRATONG FESTIVAL, THAILAND CHIANGMAI",
-              "credit": ""
-            },
-            {
-              "id": "f327ae52-503b-4de7-98fd-906a07a240a9",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/a9d286ce187d939a4f6b3b970ca6dae3de7932a9bc271882b15f0809f8a5a74f.jpg",
+              "id": "a8efcb19-687d-4fbf-8669-b6760780aad2",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/4a0f245ee47e7bca209f391a2f3fee61ac55e3339e860c057c1e67c29e0bcbbf.jpg",
               "caption": "Postcard, publisher and year unknown",
-              "alt": "Postcard: women in Thai dress kneeling over a large flower krathong",
+              "alt": "Painted postcard: a river of floating krathongs below gilded temple spires",
               "credit": ""
-            },
+            }
+          ],
+          "layout": "grid"
+        },
+        {
+          "id": "text-128b0672",
+          "type": "text",
+          "content": "[bold]4. a Loy Krathong Water Festival, 1973[/bold]\n\nSomeone’s snapshots from Chiang Mai, taken in late 1973 and shared online, are captioned “Loy Krathong Water Festival”.\n\nAmongst them: a float, a trishaw dressed up for the parade and the price list of the hotel they stayed at, promising “120 AIR CONDITIONED ROOMS”.\n\nSomeone else shares old black-and-white photographs every Loy Krathong, of themselves as a first-year student playing Phra Indra on Chiang Mai University’s krathong float, some fifty-six years ago.\n\nTourist pictures and personal pictures sit alongside one another online, gathered under the same few words."
+        },
+        {
+          "id": "block-parade-postcards",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
             {
               "id": "fc5703f3-e000-47f6-a723-6cbb7a17d744",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/383d7dd1f1799ad176e07581828a1bdf1b5df9cc4070b7d7aaf844aa9f83f6ec.jpg",
@@ -116,47 +136,14 @@
               "caption": "Postcard, publisher and year unknown",
               "alt": "Postcard: an illuminated float shaped like a royal barge, at night",
               "credit": ""
-            },
-            {
-              "id": "65e87c29-b636-4bfe-963a-ecaa26f36cd5",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/2aaed23f0bfb9f52ac98890fa4ca09220ad26bdd6043e6d641d590b9d82c51a5.jpg",
-              "caption": "Postcard, publisher and year unknown",
-              "alt": "Postcard: a crowd at night releasing hundreds of glowing sky lanterns",
-              "credit": ""
-            },
-            {
-              "id": "5a853273-862f-4b83-b242-8aafca1c4d25",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/081c7a52a4cbe4b264f3bfa2e99770f7389f16a34e945eb23e8b8218e148cecf.jpg",
-              "caption": "Postcard, publisher and year unknown",
-              "alt": "Postcard: monks in orange robes beneath trees strung with lanterns",
-              "credit": ""
-            },
-            {
-              "id": "199b7f8d-4c6e-4870-9359-cb5b91e5faa7",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/53c174524baf4c75690eed873d1d94bd9115f0d6837c72b4091f583994730356.jpg",
-              "caption": "Postcard, publisher and year unknown",
-              "alt": "Postcard, postmarked and stamped: lanterns rising over a temple at dusk",
-              "credit": ""
-            },
-            {
-              "id": "a8efcb19-687d-4fbf-8669-b6760780aad2",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/4a0f245ee47e7bca209f391a2f3fee61ac55e3339e860c057c1e67c29e0bcbbf.jpg",
-              "caption": "Postcard, publisher and year unknown",
-              "alt": "Painted postcard: a river of floating krathongs below gilded temple spires",
-              "credit": ""
             }
           ],
           "layout": "grid"
         },
         {
-          "id": "text-128b0672",
-          "type": "text",
-          "content": "[bold]4. a Loy Krathong Water Festival, 1973[/bold]\n\nThe blur is older than the postcards. Someone’s snapshots from Chiang Mai, taken in late 1973 and shared online, are captioned “Loy Krathong Water Festival”. Between them: a float, a trishaw dressed up for the parade, and the price list of the hotel they stayed at, promising “120 AIR CONDITIONED ROOMS”. Someone else posts black-and-white photos every Loy Krathong, of themselves as a first-year student, playing Phra Indra on Chiang Mai University’s krathong float, fifty-six years ago.\n\nTourist pictures and family pictures sit next to each other online, tagged the same way."
-        },
-        {
           "id": "text-8f7dff39",
           "type": "text",
-          "content": "[bold]5. 50 satang[/bold]\n\nOn stamps, Loy Krathong is a pair of women kneeling at the water’s edge, a krathong between them. One first-day cover is postmarked 18 September 1987, for Visit Thailand Year; its 7-baht stamp, “Loi Krathong, Sukhothai”, places the festival at its legendary birthplace. Before the postcards, the state was already printing the picture, small enough to stick on a letter and send abroad."
+          "content": "[bold]5. 50 satang[/bold]\n\nOn a 50-satang stamp, Loy Krathong takes the form of two women kneeling at the water’s edge, a krathong between them.\n\nA first-day cover postmarked 18 September 1987, for Visit Thailand Year, carries a 7-baht stamp titled “Loi Krathong, Sukhothai”, situating the festival in its purported birthplace.\n\nI find it interesting to look at these pictures alongside the postcards – another set of imageries printed to circulate, small enough to stick onto a letter and send elsewhere."
         },
         {
           "id": "block-3c82bb44",
@@ -171,10 +158,10 @@
               "credit": ""
             },
             {
-              "id": "49a2e2ff-2947-495d-9ab7-2b0f3c496f95",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/5bb5dc6b72c2058f956c1badd2ec76efcba713144387eb4a988935fc1712f01d.jpg",
-              "caption": "“Loi Krathong, Sukhothai”, Visit Thailand Year stamp, Thailand Post, 1987",
-              "alt": "Stamp: two women in court dress lowering lotus krathongs into the water before a temple, 7 baht",
+              "id": "f327ae52-503b-4de7-98fd-906a07a240a9",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/a9d286ce187d939a4f6b3b970ca6dae3de7932a9bc271882b15f0809f8a5a74f.jpg",
+              "caption": "Postcard, publisher and year unknown",
+              "alt": "Postcard: women in Thai dress kneeling over a large flower krathong",
               "credit": ""
             },
             {
@@ -185,10 +172,24 @@
               "credit": ""
             },
             {
+              "id": "49a2e2ff-2947-495d-9ab7-2b0f3c496f95",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/5bb5dc6b72c2058f956c1badd2ec76efcba713144387eb4a988935fc1712f01d.jpg",
+              "caption": "“Loi Krathong, Sukhothai”, Visit Thailand Year stamp, Thailand Post, 1987",
+              "alt": "Stamp: two women in court dress lowering lotus krathongs into the water before a temple, 7 baht",
+              "credit": ""
+            },
+            {
               "id": "0f361179-0b3c-48b2-acf6-ea3011a2a319",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/28c13a0419e6bb8b7e661b7c4ba6afdf9203521b934ceb024f10dd10fb409aad.jpg",
               "caption": "Visit Thailand Year first-day cover, Thailand Post, postmarked 18 September 1987",
               "alt": "First-day cover marked Visit Thailand Year 1987, with a krathong illustration and two stamps",
+              "credit": ""
+            },
+            {
+              "id": "199b7f8d-4c6e-4870-9359-cb5b91e5faa7",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/53c174524baf4c75690eed873d1d94bd9115f0d6837c72b4091f583994730356.jpg",
+              "caption": "Postcard, publisher and year unknown",
+              "alt": "Postcard, postmarked and stamped: lanterns rising over a temple at dusk",
               "credit": ""
             }
           ],
@@ -197,7 +198,7 @@
         {
           "id": "text-3386d60b",
           "type": "text",
-          "content": "[bold]6. HAVE A NICE DAY[/bold]\n\nThe postcards come with their own captions: “HAPPIEST & HAVE A NICE DAY” IN OLD TOWN CHIANGMAI. “Wonderful experience over hear in Thailand.” And from the 1980s: “The people throw water to each other in funny held as giving one’s blessing on Songkran Day.”"
+          "content": "[bold]6. HAVE A NICE DAY[/bold]\n\nThe postcards come with their own little descriptions:\n\n“HAPPIEST & HAVE A NICE DAY” IN OLD TOWN CHIANGMAI.\n\n“Wonderful experience over hear in Thailand.”\n\nAnd on a postcard from the 1980s:\n\n“The people throw water to each other in funny held as giving one’s blessing on Songkran Day.”\n\nI’m quite fond of looking at the words that accompany these pictures too."
         },
         {
           "id": "block-4b9e9dc2",
@@ -238,7 +239,7 @@
         {
           "id": "text-eca4ae13",
           "type": "text",
-          "content": "[bold]7. 13 April[/bold]\n\nThe Songkran I won’t see. I left Chiang Mai before April, so how would the locals see it?\n\nEvery year on 13 April, [italic]Daily News[/italic] runs a Songkran cartoon. Laid side by side, the same festival keeps returning with whatever the country is going through that year: masks and a “New Normal” in 2021; a ballot box in the middle of the water fight in 2023, an election year; a casino and an “entertainment complex” behind the splashing in 2025."
+          "content": "[bold]7. 13 April[/bold]\n\nThe Songkran I won’t be around for.\n\nHaving left Chiang Mai before April, I wondered what else I could look at to get to know the festival beyond the images I was already familiar with.\n\nI came across a series of Songkran cartoons published by the Thai newspaper [italic]Daily News[/italic] on 13 April over the years.\n\nLaid side by side, the festival keeps returning, alongside whatever the country was going through at the time: masks and a “New Normal” in 2021; a ballot box in the middle of the water fight in 2023; a casino and an “entertainment complex” behind the splashing in 2025.\n\nThe same occasion, pictured quite differently each year."
         },
         {
           "id": "block-e3eee316",
@@ -307,22 +308,42 @@
         {
           "id": "text-ec16bc0d",
           "type": "text",
-          "content": "[bold]8. merit making / merry making[/bold]\n\nHow are festivals where merit-making is often quiet and central turned into something spectacular and fun, into merry-making? By who? For who?\n\nAfter UNESCO inscribed Songkran as intangible cultural heritage in December 2023, the government renamed it the Maha Songkran World Water Festival. Its soft power committee promised water splashed [“not only for three days but the whole month”](https://www.bangkokpost.com/thailand/general/2696776), to make it one of the world’s top ten festivals. Loy Krathong has its own made-up beginning: Nang Noppamas, the court lady said to have floated the first krathong in Sukhothai, comes from a text written centuries later, and some historians call the festival as we picture it an “invented tradition” of the post-war years."
+          "content": "[bold]8. merit making / merry making[/bold]\n\nI’ve been thinking about merit-making and merry-making, and the different extents to which we see these aspects of the festivals in the images that circulate.\n\nWhat makes its way into a picture? By whom? For whom?"
+        },
+        {
+          "id": "block-merit-making-postcard",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "5a853273-862f-4b83-b242-8aafca1c4d25",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/081c7a52a4cbe4b264f3bfa2e99770f7389f16a34e945eb23e8b8218e148cecf.jpg",
+              "caption": "Postcard, publisher and year unknown",
+              "alt": "Postcard: monks in orange robes beneath trees strung with lanterns",
+              "credit": ""
+            }
+          ],
+          "layout": "stacked"
+        },
+        {
+          "id": "text-merit-making-continuation",
+          "type": "text",
+          "content": "Following the inscription of Songkran as intangible cultural heritage by UNESCO in December 2023, there were plans to promote the Maha Songkran World Water Festival, with water splashing [“not only for three days but the whole month”](https://www.bangkokpost.com/thailand/general/2696776), and ambitions for it to become one of the world’s top ten festivals.\n\nThe story of Nang Noppamas, the court lady said to have floated the first krathong in Sukhothai, also comes from a text written much later than the period it describes.\n\nThere are quite a few histories to contend with – the histories of these festivals and the histories of how they have come to be pictured."
         },
         {
           "id": "text-1ae2624a",
           "type": "text",
-          "content": "[bold]9. only in Singapore[/bold]\n\nI’m looking from Singapore, and Singapore has borrowed these festivals too. In 1983, the Thai-Sing Carnival in Jurong was built around Loy Krathong; a photograph in the National Archives of Singapore shows its press conference, with krathongs laid out on a restaurant tablecloth. In 2014, “Celebrate Songkran” was announced for 12–13 April. A Thai Ministry of Culture official threatened to sue, a dry spell set in, and the event went waterless, recast as [a water conservation exhibition with PUB](https://www.bangkokpost.com/world/401685/only-in-singapore-no-songkran). A water festival without water."
+          "content": "[bold]9. only in Singapore[/bold]\n\nI’m looking at all of these from the position of someone who grew up in Singapore. I got curious about how these festivals have travelled here too.\n\nIn 1983, the Thai-Sing Carnival in Jurong was built around Loy Krathong. A photograph in the National Archives of Singapore shows its press conference, with krathongs laid out on a restaurant tablecloth.\n\nIn 2014, “Celebrate Songkran” was announced for 12–13 April. A Thai Ministry of Culture official threatened legal action, a dry spell set in, and the event eventually became [a water conservation exhibition with PUB](https://www.bangkokpost.com/world/401685/only-in-singapore-no-songkran).\n\nA water festival without water."
         },
         {
           "id": "text-48483674",
           "type": "text",
-          "content": "[bold]10. after the picture[/bold]\n\nPost-Songkran: flowers in the water, and netting to catch them. After Loy Krathong, the moat is a carpet of krathongs, and workers in reflective vests scoop them into baskets. Spent lantern shells pile up in fields and drift onto roadsides, and at the airport, flights stop: for the 2026 festival, [airlines cancelled 108 flights](https://www.khaosodenglish.com/news/2026/11/03/200000-lanterns-chiang-mai-cancels-108-flights-for-yi-peng-lantern-festival/) for over 200,000 expected lanterns.\n\nEveryone is so generous sharing water during Songkran; everyone says sorry for polluting the water during Loy Krathong. Like all human activities, customs and traditions generate waste, but not all activities happen at this scale. What comes after the pictures?"
+          "content": "[bold]10. after the picture[/bold]\n\nPost-Songkran: flowers in the water and netting to catch them.\n\nAfter Loy Krathong, the moat is a carpet of krathongs, and workers in reflective vests scoop them into baskets.\n\nSpent lantern shells pile up in fields and drift onto roadsides. At the airport, [flights are cancelled](https://www.khaosodenglish.com/news/2026/11/03/200000-lanterns-chiang-mai-cancels-108-flights-for-yi-peng-lantern-festival/).\n\nI’ve been thinking about the generosity of sharing water during Songkran, and the gesture of asking for forgiveness from the water during Loy Krathong.\n\nLike all human activities, customs and traditions generate waste, but not all activities happen at this scale.\n\nWhat comes after the pictures?"
         },
         {
           "id": "text-3b8b377d",
           "type": "text",
-          "content": "Tourism images flatten. Complex histories and practices are compressed into forms that are easy to recognise, repeat and circulate, and that are tied to how a country chooses to present itself. I’m not trying to resolve this, only to stay with the repetitions and see where they start to differ.\n\nAlongside the pictures, I walked the city looking at how water moves through it on ordinary days: [[blue-is-for-water|blue is for water]]."
+          "content": "//\n\nI keep returning to these pictures – the things they have in common, the things that differ and the things that don’t quite make their way into them.\n\nSomewhere along the way, I also started walking around Chiang Mai looking at how water moves through the city on ordinary days: [[blue-is-for-water|blue is for water]]."
         }
       ],
       "annotations": [],
