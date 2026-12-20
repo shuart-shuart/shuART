@@ -26,3 +26,15 @@ test('saved studio changes restore archive entry and image choices', () => {
   // Files saved before mappings existed still load.
   assert.deepEqual(readChanges(JSON.stringify({ version: 1, source: 'abc', objects: [], events: [] }), 'abc', catalogue).mappings, []);
 });
+
+import { certificateFileName } from '../src/components/editor/portfolio/certificate';
+test('certificate files are named HONG Shu-ying_Artist Certificate_<work>', () => {
+  assert.equal(certificateFileName('frolic'), 'HONG Shu-ying_Artist Certificate_frolic.pdf');
+  assert.equal(certificateFileName('Print 印刷作品'), 'HONG Shu-ying_Artist Certificate_Print 印刷作品.pdf');
+  assert.equal(certificateFileName('a/b: “c” & d?'), 'HONG Shu-ying_Artist Certificate_a b c d.pdf');
+  assert.equal(certificateFileName('  '), 'HONG Shu-ying_Artist Certificate.pdf');
+});
+test('Chinese closing punctuation never starts a line', () => {
+  const out = lines('避免阳光直射，请戴棉手套拿取。', (s) => s.length <= 6);
+  assert(out.every((l) => !/^[，。]/.test(l)), JSON.stringify(out));
+});
