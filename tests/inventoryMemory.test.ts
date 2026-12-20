@@ -83,3 +83,22 @@ test('historical notes are read by catalogue ID, separately from the import', ()
   assert.deepEqual(historicalNotes(rows), { 'HSY-001': 'SGD 1,200' });
   assert.deepEqual(historicalNotes([['Catalogue ID']]), {});
 });
+import { writeMemory, MemoryConflict } from '../src/components/editor/portfolio/memory';
+test('a save stops instead of overwriting a file changed elsewhere, unless forced', async () => {
+  const calls: string[] = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    calls.push((init?.method || 'GET') + ' ' + url);
+    if (url.includes('fields=version,modifiedTime')) return new Response(JSON.stringify({ version: '7', modifiedTime: '2026-12-21T02:00:00Z' }));
+    return new Response(JSON.stringify({ id: 'MEM', version: '8' }));
+  }) as typeof fetch;
+  try {
+    const memory = buildMemory('workbook-id-123', 'v1', [], [], [c]);
+    await assert.rejects(writeMemory('T', 'MEM', '6', memory), MemoryConflict);
+    assert(!calls.some((x) => x.startsWith('PATCH')));
+    assert.deepEqual(await writeMemory('T', 'MEM', '7', memory), { id: 'MEM', version: '8' });
+    assert.deepEqual(await writeMemory('T', 'MEM', '1', memory, true), { id: 'MEM', version: '8' });
+  } finally {
+    globalThis.fetch = original;
+  }
+});

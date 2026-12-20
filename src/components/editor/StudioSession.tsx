@@ -9,7 +9,11 @@ export type MemoryLink = {
   memoryId: string;
   workbookId: string;
   savedAt: string;
-  state: 'off' | 'saving' | 'saved' | 'error' | 'expired' | 'blocked';
+  state: 'off' | 'saving' | 'saved' | 'error' | 'expired' | 'blocked' | 'conflict';
+  /** Drive version of the memory file as this page last read or wrote it. */
+  version: string;
+  /** When the file was changed elsewhere, if a save was stopped for that reason. */
+  conflictAt: string;
   /** Saved records whose catalogue IDs are not in the current workbook; written back unchanged. */
   held: { objects: InventoryObject[]; events: Movement[] };
   /** Result of the last open, shown in the panel (survives the tab remounting). */
@@ -18,7 +22,7 @@ export type MemoryLink = {
   progress: string;
   missing: string[];
 };
-const NO_MEMORY: MemoryLink = { token: '', memoryId: '', workbookId: '', savedAt: '', state: 'off', held: { objects: [], events: [] }, note: '', progress: '', missing: [] };
+const NO_MEMORY: MemoryLink = { token: '', memoryId: '', workbookId: '', savedAt: '', state: 'off', version: '', conflictAt: '', held: { objects: [], events: [] }, note: '', progress: '', missing: [] };
 function useData() {
   const [catalogue, setCatalogue] = useState<RegisterCandidate[]>([]);
   const [objects, setObjects] = useState<InventoryObject[]>([]);

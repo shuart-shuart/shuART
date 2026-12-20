@@ -95,34 +95,67 @@ export async function findMemory(token: string): Promise<string> {
   const files = ((await r.json()).files || []) as { id: string }[];
   return files[0]?.id || '';
 }
-export async function readMemory(token: string, id: string): Promise<string> {
+/** Raised when the memory file was saved somewhere else (another browser or device) since this page read it. */
+export class MemoryConflict extends Error {
+  constructor(public modifiedTime: string) {
+    super('changed elsewhere');
+  }
+}
+async function meta(token: string, id: string) {
+  const r = await call(`${FILES}/${encodeURIComponent(id)}?fields=version,modifiedTime`, token);
+  return (await r.json()) as { version: string; modifiedTime: string };
+}
+export async function readMemory(token: string, id: string): Promise<{ text: string; version: string }> {
+  const { version } = await meta(token, id);
   const r = await call(`${FILES}/${encodeURIComponent(id)}?alt=media`, token);
   if (Number(r.headers.get('content-length')) > 8_000_000) throw Error('Memory file too large.');
-  return r.text();
+  return { text: await r.text(), version };
 }
-/** Creates the memory file the first time, then updates it in place. Returns its ID. */
-export async function writeMemory(token: string, id: string, memory: Memory): Promise<string> {
+/**
+ * Saves the memory file and returns its ID and new version. Unless `force` is set, it first
+ * checks that nobody saved since `expected` (the version this page last read or wrote) and
+ * throws MemoryConflict instead of overwriting.
+ */
+export async function writeMemory(
+  token: string,
+  id: string,
+  expected: string,
+  memory: Memory,
+  force = false,
+): Promise<{ id: string; version: string }> {
   const body = JSON.stringify(memory);
+  if (!id) {
+    // Another browser may have created the file since this page looked.
+    const existing = await findMemory(token);
+    if (existing && !force) throw new MemoryConflict((await meta(token, existing)).modifiedTime);
+    id = existing;
+  }
   if (id) {
-    await call(`${UPLOAD}/${encodeURIComponent(id)}?uploadType=media&fields=id`, token, {
+    if (!force) {
+      const now = await meta(token, id);
+      if (now.version !== expected) throw new MemoryConflict(now.modifiedTime);
+    }
+    const r = await call(`${UPLOAD}/${encodeURIComponent(id)}?uploadType=media&fields=id,version`, token, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body,
     });
-    return id;
+    const out = await r.json();
+    return { id: out.id, version: String(out.version) };
   }
   const boundary = 'studio' + crypto.randomUUID();
-  const meta = JSON.stringify({
+  const info = JSON.stringify({
     name: MEMORY_NAME,
     mimeType: 'application/json',
     description: 'Private. Saved by the website editor’s Studio Inventory. Contains prices and sale records; do not share.',
   });
-  const r = await call(`${UPLOAD}?uploadType=multipart&fields=id`, token, {
+  const r = await call(`${UPLOAD}?uploadType=multipart&fields=id,version`, token, {
     method: 'POST',
     headers: { 'Content-Type': 'multipart/related; boundary=' + boundary },
-    body: `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${boundary}--`,
+    body: `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${info}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${boundary}--`,
   });
-  return (await r.json()).id as string;
+  const out = await r.json();
+  return { id: out.id, version: String(out.version) };
 }
 
 /** Downloads the master workbook by Drive ID (works in shared drives). */

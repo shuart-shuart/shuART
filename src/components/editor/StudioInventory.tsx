@@ -1,5 +1,5 @@
 import { connectRead, fileId } from './portfolio/drive';
-import { DriveError, buildMemory, findMemory, imageFileId, readImage, readMemory, readWorkbook, restoreMemory, writeMemory } from './portfolio/memory';
+import { DriveError, MemoryConflict, buildMemory, findMemory, imageFileId, readImage, readMemory, readWorkbook, restoreMemory, writeMemory } from './portfolio/memory';
 import { useStudio, type MemoryLink } from './StudioSession';
 import { table, encodeTable } from './portfolio/workbook';
 import { privateImage, localImage } from './portfolio/drive';
@@ -69,12 +69,19 @@ export function StudioInventory() {
 
   /** One click per visit: sign in, open the workbook, restore your saved changes, load private images. */
   async function openFromDrive() {
+    if (
+      (objects.length || events.length) &&
+      memory.state !== 'saved' &&
+      !confirm('Opening from Drive replaces what is on this page with what is saved in Drive. Changes here that are not saved will be lost. Continue?')
+    )
+      return;
     setBusy(true);
     try {
       setStatus('Opening from Google Drive…');
       const token = await connectRead();
       const memoryId = await findMemory(token);
-      const raw = memoryId ? await readMemory(token, memoryId) : '';
+      const read = memoryId ? await readMemory(token, memoryId) : { text: '', version: '' };
+      const raw = read.text;
       const saved = raw ? (JSON.parse(raw) as { workbookId?: string }) : {};
       let typed = '';
       try {
@@ -124,7 +131,11 @@ export function StudioInventory() {
       } else {
         note += ' No saved changes yet; they will save to your Drive as you work.';
       }
-      setMemory({ token, memoryId, workbookId, savedAt: raw ? 'restored' : '', state: 'saved', held, note, progress: '', missing: [] });
+      version.current = read.version;
+      fileRef.current = memoryId;
+      // What was just read is already in Drive; a brand-new file is still written once.
+      savedKey.current = raw ? 'pending-open' : '';
+      setMemory({ token, memoryId, workbookId, savedAt: raw ? 'restored' : '', state: 'saved', held, note, progress: '', missing: [], version: read.version, conflictAt: '' });
       setStatus('');
       void loadImages(token, next);
     } catch (e) {
@@ -138,27 +149,82 @@ export function StudioInventory() {
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const first = useRef(true);
   const mappingKey = catalogue.map((c) => c.catalogueId + ':' + c.parentId + ':' + (c.imageId || '')).join('|');
-  async function saveNow(token = memory.token) {
-    if (!memory.workbookId || !catalogue.length) return;
+  // The latest file version and ID live in refs so a save never checks against a stale copy.
+  const version = useRef(memory.version);
+  const fileRef = useRef(memory.memoryId);
+  const inFlight = useRef(false);
+  const again = useRef(false);
+  const latest = useRef({ memory, objects, events, catalogue, digest });
+  // What is already in Drive; only a real difference from it starts a save.
+  const savedKey = useRef('');
+  const contentKey = JSON.stringify([objects, events, mappingKey]);
+  latest.current = { memory, objects, events, catalogue, digest };
+  async function saveNow(token = latest.current.memory.token, force = false) {
+    const { memory: m0, objects: obs, events: evs, catalogue: cat, digest: dig } = latest.current;
+    if (!m0.workbookId || !cat.length) return;
     // An invalid price or duplicate designation could not be reopened, so wait until it is fixed.
-    if (!canResume(objects)) return setMemory((m) => ({ ...m, state: 'blocked' }));
+    if (!canResume(obs)) return setMemory((m) => ({ ...m, state: 'blocked' }));
+    if (inFlight.current) {
+      again.current = true;
+      return;
+    }
+    inFlight.current = true;
     setMemory((m) => ({ ...m, state: 'saving' }));
     try {
-      const id = await writeMemory(token, memory.memoryId, buildMemory(memory.workbookId, digest, objects, events, catalogue, memory.held));
-      setMemory((m) => ({ ...m, token, memoryId: id, savedAt: new Date().toISOString(), state: 'saved' }));
+      const out = await writeMemory(token, fileRef.current, version.current, buildMemory(m0.workbookId, dig, obs, evs, cat, m0.held), force);
+      version.current = out.version;
+      fileRef.current = out.id;
+      savedKey.current = JSON.stringify([obs, evs, cat.map((c) => c.catalogueId + ':' + c.parentId + ':' + (c.imageId || '')).join('|')]);
+      setMemory((m) => ({ ...m, token, memoryId: out.id, version: out.version, savedAt: new Date().toISOString(), state: 'saved', conflictAt: '' }));
     } catch (e) {
-      setMemory((m) => ({ ...m, state: e instanceof DriveError && e.status === 401 ? 'expired' : 'error' }));
+      again.current = false;
+      if (e instanceof MemoryConflict) setMemory((m) => ({ ...m, state: 'conflict', conflictAt: e.modifiedTime }));
+      else setMemory((m) => ({ ...m, state: e instanceof DriveError && e.status === 401 ? 'expired' : 'error' }));
+    } finally {
+      inFlight.current = false;
+      if (again.current) {
+        again.current = false;
+        void saveNow(token);
+      }
     }
   }
+  // Save straight away, instead of waiting, when the tab is hidden or this panel closes.
+  useEffect(() => {
+    const flush = () => {
+      if (saveTimer.current && latest.current.memory.state === 'saving' && !inFlight.current) {
+        clearTimeout(saveTimer.current);
+        saveTimer.current = undefined;
+        void saveNow();
+      }
+    };
+    const hidden = () => document.visibilityState === 'hidden' && flush();
+    document.addEventListener('visibilitychange', hidden);
+    window.addEventListener('pagehide', flush);
+    return () => {
+      document.removeEventListener('visibilitychange', hidden);
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
-    if (memory.state === 'off' || !memory.token) return;
+    if (memory.state === 'off' || memory.state === 'conflict' || !memory.token) return;
+    if (savedKey.current === 'pending-open') {
+      savedKey.current = contentKey;
+      setMemory((m) => (m.state === 'saving' ? { ...m, state: 'saved' } : m));
+      return;
+    }
+    if (contentKey === savedKey.current) {
+      setMemory((m) => (m.state === 'saving' && !inFlight.current ? { ...m, state: 'saved' } : m));
+      return;
+    }
     setMemory((m) => (m.state === 'saved' ? { ...m, state: 'saving' } : m)); // unsaved until written
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => void saveNow(), 2500);
     return () => clearTimeout(saveTimer.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [objects, events, mappingKey]);
+  }, [contentKey]);
   const [eventFor, setEventFor] = useState(''),
     [kind, setKind] = useState<Movement['kind']>('Sale'),
     [eventDate, setEventDate] = useState(''),
@@ -254,6 +320,25 @@ export function StudioInventory() {
   return (
     <fieldset className="space-y-4 min-w-0" disabled={busy}>
       <h2 className="font-editorial text-2xl">Inventory &amp; Sales</h2>
+      {catalogue.length > 0 && (
+        <div
+          role="status"
+          className={
+            'fixed bottom-4 right-4 z-50 max-w-xs border px-3 py-2 text-xs shadow ' +
+            (memory.state === 'saved' ? 'bg-white border-black/20' : 'bg-amber-50 border-amber-600')
+          }
+        >
+          {memory.state === 'saved'
+            ? 'Saved to Drive ✓'
+            : memory.state === 'saving'
+              ? 'Saving… stay on this page until it says Saved.'
+              : memory.state === 'off'
+                ? objects.length || events.length
+                  ? 'Not saved: these changes are only on this page. Use Download private changes before leaving.'
+                  : 'Not connected to Drive: changes will not be remembered.'
+                : 'Not saved: see the message at the top of Inventory before leaving this page.'}
+        </div>
+      )}
       <p className="text-sm text-black/60">
         Private. Opens the master workbook from your Google Drive and remembers your objects, movements and
         image choices in one private file in your Drive (“Studio inventory memory (private).json”). Nothing
@@ -282,12 +367,28 @@ export function StudioInventory() {
                   ? memory.savedAt && memory.savedAt !== 'restored'
                     ? 'Saved to Drive ' + new Date(memory.savedAt).toLocaleTimeString()
                     : 'Up to date with Drive'
+                  : memory.state === 'conflict'
+                    ? 'Not saved: this inventory was changed in another browser or device' +
+                      (memory.conflictAt ? ' at ' + new Date(memory.conflictAt).toLocaleTimeString() : '') +
+                      '. Reload from Drive to get those changes (edits made here since will be lost), or keep this version.'
                   : memory.state === 'blocked'
                     ? 'Not saved: fix the invalid price or duplicate edition shown on an object.'
                     : memory.state === 'expired'
                       ? 'Google access expired. Press Save now.'
                       : 'Last save failed. Press Save now.'}
           </span>
+          {memory.state === 'conflict' && (
+            <button
+              className={button}
+              disabled={busy}
+              onClick={() => {
+                if (confirm('Replace what is saved in Drive with this browser’s version? Changes made in the other browser will be lost.'))
+                  void saveNow(memory.token, true);
+              }}
+            >
+              Keep this version
+            </button>
+          )}
           {(memory.state === 'expired' || memory.state === 'error') && (
             <button
               className={button}
