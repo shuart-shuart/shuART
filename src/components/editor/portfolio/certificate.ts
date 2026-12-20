@@ -111,12 +111,12 @@ export async function renderDraft(d: Draft) {
       ctx.fillRect(x, at, w, 0.5);
       ctx.fillStyle = INK;
     }
-    const label = (en: string, zh: string, x = margin, w = inner) => text(en.toUpperCase() + '  ' + zh, { size: 6.2, track: 0.9, color: MUTED, weight: 500, x, w, lead: 1.4 });
+    const label = (en: string, zh: string, x = margin, w = inner) => text(en + '  ' + zh, { size: 7, color: MUTED, x, w, lead: 1.4 });
 
     // Header: name left, site right, hairline below.
-    set({ size: 6.8, track: 1.6, weight: 500 });
+    set({ size: 7, track: 1.2, weight: 500 });
     ctx.fillText('HONG SHU-YING', margin, y + 6);
-    set({ size: 6.8, track: 0.4, color: MUTED });
+    set({ size: 7, color: MUTED });
     ctx.textAlign = 'right';
     ctx.fillText('hongshuying.art', width - margin, y + 6);
     ctx.textAlign = 'left';
@@ -125,9 +125,8 @@ export async function renderDraft(d: Draft) {
     rule();
     y += 14;
 
-    text(side ? 'Artwork notes' : 'Certificate of Authenticity', { font: SERIF, size: 18, lead: 1.15 });
-    text(side ? '作品说明' : '作品证明', { font: SERIF, size: 10.5, color: MUTED, lead: 1.6 });
-    y += 12;
+    text(side ? 'Artwork notes   作品说明' : 'Certificate of Authenticity   作品证明', { font: SERIF, size: 11, lead: 1.3 });
+    y += 14;
 
     if (!side) {
       const box = 58 * mm;
@@ -138,17 +137,17 @@ export async function renderDraft(d: Draft) {
       y += box + 14;
     }
 
-    text(d.title, { font: SERIF, size: 14, italic: true, lead: 1.25 });
-    y += side ? 12 : 8;
+    text(d.title, { font: SERIF, size: 10.5, italic: true, lead: 1.35 });
+    y += side ? 12 : 9;
 
     if (side) {
       label('About the work', '关于作品');
       y += 2;
-      text(d.description, { font: SERIF, size: 9.2, lead: 1.55, limit: bottom - 30 });
+      text(d.description, { font: SERIF, size: 8.6, lead: 1.55, limit: bottom - 30 });
       y += 14;
       label('Installation and care', '展示与保养');
       y += 2;
-      text(d.care, { font: SERIF, size: 9.2, lead: 1.55, limit: bottom - 30 });
+      text(d.care, { font: SERIF, size: 8.6, lead: 1.55, limit: bottom - 30 });
     } else {
       // Specification rows: bilingual label column, value column, hairline between rows.
       const col = 31 * mm;
@@ -158,42 +157,38 @@ export async function renderDraft(d: Draft) {
         ['Dimensions', '尺寸', d.size],
         ['Edition', '版次', d.edition],
       ].filter((r) => r[2].trim());
-      rule();
       rows.forEach(([en, zh, value]) => {
-        const top = y + 3;
+        const top = y + 1.5;
         y = top;
-        text(value, { size: 8.6, x: margin + col, w: inner - col, lead: 1.55 });
+        text(value, { size: 8.2, x: margin + col, w: inner - col, lead: 1.55 });
         const end = y;
-        y = top + 1.2;
+        y = top + 0.8;
         label(en, zh, margin, col - 4);
-        y = Math.max(end, y) + 3;
-        rule();
+        y = Math.max(end, y) + 1.5;
       });
       y += 8;
       text('This certifies that the work described above is an original work by Hong Shu-ying. Valid only when signed by the artist.', {
         font: SERIF,
-        size: 7.8,
+        size: 7.6,
         lead: 1.5,
         color: MUTED,
       });
-      text('兹证明上述作品为艺术家原创作品。艺术家签署后方为有效。', { font: SERIF, size: 7.6, lead: 1.6, color: MUTED });
+      text('兹证明上述作品为艺术家原创作品。艺术家签署后方为有效。', { font: SERIF, size: 7.4, lead: 1.6, color: MUTED });
       // Signature and date lines sit above the footer.
       const line = bottom - 40;
       if (y > line - 26) throw Error('Front overflow');
       const sigW = inner * 0.62,
         gap = 10 * mm;
-      rule(line, margin, sigW, INK);
-      rule(line, margin + sigW + gap, inner - sigW - gap, INK);
+      rule(line, margin, sigW, MUTED);
+      rule(line, margin + sigW + gap, inner - sigW - gap, MUTED);
       y = line + 2;
       label('Artist’s signature', '艺术家签名', margin, sigW);
       y = line + 2;
       label('Date', '日期', margin + sigW + gap, inner - sigW - gap);
     }
     if (y > bottom - 20) throw Error('Footer overflow');
-    y = bottom - 16;
-    rule();
-    y += 2;
-    text('© Hong Shu-ying. All copyright and reproduction rights reserved.  版权及复制权均归艺术家所有。', { size: 6, color: MUTED, lead: 1.5, track: 0.1 });
+    y = bottom - 12;
+    text('© Hong Shu-ying. All copyright and reproduction rights reserved.  版权及复制权均归艺术家所有。', { size: 6.4, color: MUTED, lead: 1.5 });
     return sheet.toDataURL('image/jpeg', 0.96);
   });
 }
