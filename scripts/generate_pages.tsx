@@ -8,6 +8,7 @@ import {join} from 'node:path';
 import archive from '../src/data/archive.json';
 import {IndexView} from '../src/components/IndexView';
 import {AboutView} from '../src/components/AboutView';
+import {CatalogueView} from '../src/components/CatalogueView';
 import {EntryDetail} from '../src/components/EntryDetail';
 import {TagView} from '../src/components/TagView';
 import {Header} from '../src/components/Header';
@@ -24,7 +25,7 @@ const tags=allTags.filter(tag=>entries.some(entry=>entry.tagIds?.includes(tag.id
 const template=readFileSync('dist/index.html','utf8');
 const noop=()=>{};
 const escape=(value:string)=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const pages:[string,React.ReactNode][]=[['',<IndexView entries={entries} tags={tags} indexContent={settings.index} onSelectEntry={noop} state={{displayMode:'directory',selectedTypes:[],searchQuery:'',sort:{key:'year',direction:'descending'}}}/>],['about',<AboutView tags={tags} siteSettings={settings} allEntries={entries} onNavigateView={noop}/>]];
+const pages:[string,React.ReactNode][]=[['',<IndexView entries={entries} tags={tags} indexContent={settings.index} onSelectEntry={noop} state={{displayMode:'directory',selectedTypes:[],searchQuery:'',sort:{key:'year',direction:'descending'}}}/>],['about',<AboutView tags={tags} siteSettings={settings} allEntries={entries} onNavigateView={noop}/>],['catalogue',<CatalogueView entries={entries} onSelectEntry={noop}/>]];
 for(const entry of entries)pages.push(['entry/'+entry.slug,<EntryDetail glossary={settings.glossary} entry={entry} allEntries={entries} tags={tags} onSelectEntry={noop} onFilterBySubject={noop} onNavigateBack={noop} onRandomWander={noop} showWander={!!settings.showWander} isEditorLoggedIn={false} onEditEntry={noop}/>]);
 for(const tag of tags)pages.push(['tag/'+tag.id,<TagView tag={tag} tags={tags} linkedNote={entries.find(e=>e.id===tag.linkedNoteId)||null} associatedEntries={entries.filter(e=>e.tagIds?.includes(tag.id))} allEntries={entries} onSelectEntry={noop} onSelectTag={noop} onNavigateBack={noop}/>]);
 const report:{page:string;view:string;matches:GlossaryMatch[]}[]=[];
@@ -35,7 +36,7 @@ for(const [route,originalComponent] of pages){
  let html=template.replace(/<title>[\s\S]*?<\/title>/,'').replace(/<meta\b[^>]*(?:name="(?:description|twitter:[^"]*)"|property="og:[^"]*")[^>]*>/g,'');
  const meta=(key:string,value:string,property=false)=>`<meta ${property?'property':'name'}="${key}" content="${escape(value)}">`;
  const head=`<title>${escape(data.title)}</title><link rel="canonical" href="${escape(data.url)}">`+meta('description',data.description)+meta('robots','index, follow, max-image-preview:large')+Object.entries({'og:title':data.title,'og:description':data.description,'og:url':data.url,'og:type':data.ogType,'og:site_name':data.siteName,...(data.image?{'og:image':data.image,'og:image:alt':data.imageAlt}:{})}).map(([k,v])=>meta(k,v,true)).join('')+meta('twitter:card',data.image?'summary_large_image':'summary')+meta('twitter:title',data.title)+meta('twitter:description',data.description)+(data.image?meta('twitter:image',data.image)+meta('twitter:image:alt',data.imageAlt):'')+`<script id="page-schema" type="application/ld+json">${JSON.stringify(data.schema).replace(/</g,'\\u003c')}</script>`;
- const content=renderToString(<div data-public-site="true" style={fontVariables(settings.fonts)} className="font-combo-c"><Header currentView={route==='about'?'about':route===''?'index':'entry'} onNavigateView={noop} onRandomWander={noop} showWander={!!settings.showWander} navOrder={settings.navOrder} about={settings.about}/><main>{component}</main><Footer siteSettings={settings} onNavigateView={noop}/></div>);
+ const content=renderToString(<div data-public-site="true" style={fontVariables(settings.fonts)} className="font-combo-c"><Header currentView={route==='about'?'about':route==='catalogue'?'catalogue':route===''?'index':'entry'} onNavigateView={noop} onRandomWander={noop} showWander={!!settings.showWander} navOrder={settings.navOrder} about={settings.about}/><main>{component}</main><Footer siteSettings={settings} onNavigateView={noop}/></div>);
  html=html.replace('</head>',head+'<noscript><style>.index-masonry {grid-auto-rows:auto;row-gap:24px}.index-masonry-item {grid-row-end:auto}</style></noscript></head>').replace('<div id="root"></div>',`<div id="root">${content}</div>`);
  if(route==='about'||route.startsWith('entry/'))report.push({page:route,view:route==='about'?'About — short biography':'Entry',matches});
  const dir=join('dist',route);mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'index.html'),html);

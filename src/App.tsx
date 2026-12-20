@@ -31,6 +31,7 @@ import { IndexView, type IndexViewState } from './components/IndexView';
 import { TagView } from './components/TagView';
 import { AboutView } from './components/AboutView';
 import { EntryDetail } from './components/EntryDetail';
+const CatalogueView = lazy(() => import('./components/CatalogueView').then(module => ({ default: module.CatalogueView })));
 const EditorView = lazy(() => import('./components/EditorView').then(module => ({ default: module.EditorView })));
 const EditorAuthModal = lazy(() => import('./components/EditorAuthModal').then(module => ({ default: module.EditorAuthModal })));
 const EntryEditorModal = lazy(() => import('./components/EntryEditorModal').then(module => ({ default: module.EntryEditorModal })));
@@ -43,7 +44,7 @@ export default function App() {
     for (const family of new Set(Object.values(resolveFonts(siteSettings.fonts)))) loadGoogleFont(family).catch(() => {});
   }, [siteSettings.fonts]);
   const [isLoading, setIsLoading] = useState(false);
-  const [currentView, setCurrentView] = useState<ViewMode>(()=>{const route=currentRoute();return route.startsWith('entry/')?'entry':route.startsWith('tag/')?'tag':route==='about'?'about':'index';});
+  const [currentView, setCurrentView] = useState<ViewMode>(()=>{const route=currentRoute();return route.startsWith('entry/')?'entry':route.startsWith('tag/')?'tag':route==='about'?'about':route==='catalogue'?'catalogue':'index';});
   const [indexState, setIndexState] = useState<IndexViewState>();
   const indexScroll = useRef(0);
   const indexScrollPaused = useRef(false);
@@ -195,6 +196,10 @@ export default function App() {
         handleSelectEntry('ss-between-books-and-libraries');
       } else if (hash === 'about') {
         setCurrentView('about');
+        setSelectedEntrySlug(null);
+        setSelectedTagId(null);
+      } else if (hash === 'catalogue') {
+        setCurrentView('catalogue');
         setSelectedEntrySlug(null);
         setSelectedTagId(null);
       } else if (hash === 'wander') {
@@ -480,6 +485,10 @@ export default function App() {
               allEntries={visibleEntries}
               onNavigateView={navigateToView}
             />
+          )}
+
+          {currentView === 'catalogue' && (
+            <CatalogueView entries={visibleEntries} onSelectEntry={handleSelectEntry} />
           )}
 
           {currentView === 'tag' && currentActiveTag && (

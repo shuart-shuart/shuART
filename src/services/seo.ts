@@ -33,11 +33,11 @@ export function pageMetadata(route:string,entries:Entry[],tags:Tag[],settings:Si
  const published=entries.filter(e=>isPubliclyVisible(e));
  const entry=route.startsWith('entry/')?published.find(e=>e.slug===route.slice(6)||e.id===route.slice(6)):undefined;
  const tag=route.startsWith('tag/')?tags.find(t=>t.id===route.slice(4)):undefined;
- const title=entry?[entry.titleZh&&!entry.title.startsWith(entry.titleZh)?entry.titleZh:'',plain(entry.title)].filter(Boolean).join(' ')+` — ${ARTIST}`:route==='about'?`About — ${ARTIST}`:tag?`${plain(tag.label)} — ${ARTIST}`:`${ARTIST} — Artist & evolving index`;
- const description=entry?excerpt(entry.shortDescription)||`${plain(entry.title)}${entry.date?' ('+entry.date+')':''}, a ${entry.type} by ${ARTIST}.`:route==='about'?excerpt(settings.about?.shortBiography||settings.about?.biography||'')||SITE_DESCRIPTION:tag?`Explore ${plain(tag.label)} through works, publications and notes by ${ARTIST}.`:SITE_DESCRIPTION;
+ const title=entry?[entry.titleZh&&!entry.title.startsWith(entry.titleZh)?entry.titleZh:'',plain(entry.title)].filter(Boolean).join(' ')+` — ${ARTIST}`:route==='about'?`About — ${ARTIST}`:route==='catalogue'?`Catalogue of works — ${ARTIST}`:tag?`${plain(tag.label)} — ${ARTIST}`:`${ARTIST} — Artist & evolving index`;
+ const description=entry?excerpt(entry.shortDescription)||`${plain(entry.title)}${entry.date?' ('+entry.date+')':''}, a ${entry.type} by ${ARTIST}.`:route==='about'?excerpt(settings.about?.shortBiography||settings.about?.biography||'')||SITE_DESCRIPTION:route==='catalogue'?`Artworks and publications by ${ARTIST}, with year, medium, dimensions and edition.`:tag?`Explore ${plain(tag.label)} through works, publications and notes by ${ARTIST}.`:SITE_DESCRIPTION;
  const image=entry?getEntryBlocks(entry).flatMap(b=>b.type==='image_gallery'?b.images:[]).find(i=>imageUrl(i.url)):settings.about?.introImage;
- const url=SITE_ORIGIN+routePath(entry?'entry/'+entry.slug:route==='about'?'about':tag?'tag/'+tag.id:'');
- const noindex=!!route&&route!=='index'&&route!=='about'&&!entry&&!tag;
+ const url=SITE_ORIGIN+routePath(entry?'entry/'+entry.slug:route==='about'||route==='catalogue'?route:tag?'tag/'+tag.id:'');
+ const noindex=!!route&&route!=='index'&&route!=='about'&&route!=='catalogue'&&!entry&&!tag;
  const personName=profile.name||'Hong Shu-ying',personZh=profile.name?profile.nameZh:'方舒颖';
  const sameAs=[...new Set([...(settings.footer?.links||[]).map(l=>l.url).filter(u=>/^https:\/\//.test(u||'')),...EXTERNAL_PROFILES])];
  const bio=plain(settings.about?.biography||settings.about?.shortBiography||'');

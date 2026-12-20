@@ -280,5 +280,5 @@ export interface BacklinkInfo {
   contextExcerpt?: string;
 }
 
-export type ViewMode = 'index' | 'about' | 'entry' | 'tag' | 'editor' | 'wander';
+export type ViewMode = 'index' | 'about' | 'catalogue' | 'entry' | 'tag' | 'editor' | 'wander';
 

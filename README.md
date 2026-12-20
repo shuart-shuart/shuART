@@ -147,3 +147,18 @@ flagged in the editor for reattachment; its annotation remains readable below
 the Note in the meantime. Annotation links use `?annotation=ID` and retain the
 entry's normal URL. Notes without annotations and other entry types keep their
 existing layouts.
+
+### Public catalogue
+
+`/catalogue/` lists artworks and publications from the private inventory
+workbook, showing only title, series, year, medium, dimensions and edition size.
+To refresh it, download the workbook (or its Catalogue sheet as CSV) to a folder
+outside this repository, then run:
+
+    npx tsx scripts/build_catalogue.ts "/path/to/Artwork Inventory and Sales Register — HSY.xlsx"
+
+and commit `src/data/catalogue.json`. Never commit the workbook itself. Prices,
+availability, locations, condition, buyers, certificates, catalogue and object IDs,
+Drive links and review notes are never copied; bracketed edition notes and
+"guide" figures are dropped. Only works with a published entry are listed;
+`tests/catalogue.test.ts` fails if anything else gets in.

@@ -6928,6 +6928,11 @@
           "id": "instagram",
           "label": "@shu0shushu",
           "url": "https://www.instagram.com/shu0shushu"
+        },
+        {
+          "id": "catalogue",
+          "label": "Catalogue of works",
+          "url": "/catalogue/"
         }
       ]
     },
