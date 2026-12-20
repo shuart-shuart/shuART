@@ -79,19 +79,6 @@ test('a user supplied Drive URL cannot redirect authorisation', () => {
   assert.equal(fileId('https://docs.google.com/spreadsheets/d/demo/edit'), 'demo');
 });
 
-import { headers, logRow, callKey } from '../src/components/editor/portfolio/drive';
-test('tracker columns restore the application and expose only outstanding tasks in the summary', () => {
-  const call = ['Test', 'CV\nStatement', 'Autumn', 'Online', 'Draft', '0', 'December'];
-  const work = startWork(call);
-  work.tasks[0].done = true;
-  work.ids = ['HSY-999'];
-  const row = logRow(callKey(call), 'rev1', work, call);
-  assert.equal(row.length, headers.length);
-  assert.equal(row[6], 'Statement');
-  assert.equal(row[7], 'HSY-999');
-  assert.deepEqual(parseLog([headers, row], callKey(call))?.work, work);
-});
-
 import { designation, validMoney } from '../src/components/editor/portfolio/validation';
 import { identityIssue, canResume } from '../src/components/editor/portfolio/inventory';
 import { lines, A5 } from '../src/components/editor/portfolio/certificate';

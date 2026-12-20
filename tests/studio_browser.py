@@ -8,25 +8,28 @@ with sync_playwright() as pw:
  p=ctx.new_page()
  p.set_default_timeout(7000)
  errors=[];payload=[];writes=[]
- tracker_rows=[['Call key','Revision','Application JSON','Call','Deadline','Status','Outstanding tasks','Selected artwork IDs','Document links','Application ID','Saved (UTC)']]
+ drive={'body':'','version':1,'creates':0};sheet_writes=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  def handle(route):
   req=route.request
-  def reply(**kw):route.fulfill(headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'},**kw)
+  def reply(**kw):route.fulfill(headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,PATCH,OPTIONS'},**kw)
   if req.method=='OPTIONS':return reply(body='')
   if 'example.org' in req.url:return reply(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" width="210" height="120"><circle fill="teal" cx="100" cy="60" r="55"/></svg>')
-  if '/drive/v3/files/mock?' in req.url:
-   assert req.method=='GET'
+  if 'googleapis.com/drive/v3/files?q=' in req.url:
+   return reply(json={'files':[{'id':'appsmem12345'}] if drive['creates'] else []})
+  if '/upload/drive/v3/files' in req.url:
+   if req.method=='POST':
+    drive['creates']+=1;drive['body']=req.post_data.split('\r\n\r\n')[-1].split('\r\n--')[0]
+   else:drive['body']=req.post_data
+   drive['version']+=1
+   return reply(json={'id':'appsmem12345','version':str(drive['version'])})
+  if '/drive/v3/files/appsmem12345' in req.url:
+   if 'alt=media' in req.url:return reply(body=drive['body'],content_type='application/json')
+   return reply(json={'version':str(drive['version']),'modifiedTime':'2026-12-21T00:00:00Z'})
+  if '/drive/v3/files/trackerid12345?alt=media' in req.url:
    return reply(body=book.getvalue(),content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
   if 'sheets.googleapis.com' in req.url:
-   if req.method=='POST':
-    writes.append(req.post_data_json)
-    values=writes[-1]['requests'][-1]['appendCells']['rows'][-1]['values']
-    tracker_rows.append([v['userEnteredValue']['stringValue'] for v in values])
-    return reply(json={})
-   if 'Studio%20Applications' in req.url:return reply(json={'values':tracker_rows})
-   if '/values/' in req.url:return reply(json={'values':[['Call','Application info needed','Show when/how','HOW','Idea','Cost','Deadline'],['Sample call','CV\nStatement','Summer','Online','Original notes','Free','Tomorrow']]})
-   return reply(json={'sheets':[{'properties':{'sheetId':77,'title':'Studio Applications'}}]})
+   sheet_writes.append(req.url);return reply(status=500,body='')
   if 'slides.googleapis.com' in req.url:
    if req.url.endswith('batchUpdate'):
     payload.append(req.post_data)
@@ -40,7 +43,7 @@ with sync_playwright() as pw:
  csv='Catalogue ID,Record type,Artwork / title,Year (source),Medium,Dimensions / duration,Edition (source),Confirmed retail,Currency,Website reference\nHSY-001,Artwork,Print,2024,Ink,20 cm,3 AP,9876,SGD,https://hongshuying.art/entry/sample/'
  label('Catalogue Excel').set_input_files({'name':'catalogue.csv','mimeType':'text/csv','buffer':csv.encode()})
  expect(p.get_by_text('1 catalogue records ·',exact=False)).to_contain_text('0 session objects')
- click('List view');label('Search inventory').fill('001');click('Add physical object')
+ click('Tiles');label('Search inventory').fill('001');click('Add physical object')
  label('Actual edition').fill('1/3');label('Availability').select_option('available')
  label('I have verified').check();label('Include in consignment').check();label('Consignee').fill('Example')
  with p.expect_download() as d:click('Export selected consignment list')
@@ -91,50 +94,49 @@ with sync_playwright() as pw:
  assert '9876' not in str(ctx.storage_state()) and '123' not in p.url
  click('Application')
  print('Sales passed')
- click('inventory')
- p.get_by_text('Read master from Google Drive').click()
- label('Optional Google Picker').fill('mock-browser-key')
- p.evaluate('''() => {
- window.google.picker={
- DocsView:class{setMimeTypes(mime){this.mime=mime}},
- PickerBuilder:class{
- setAppId(){return this} setDeveloperKey(){return this} setOAuthToken(){return this}
- addView(view){this.view=view;return this} setCallback(cb){this.cb=cb;return this}
- build(){return this} dispose(){} setVisible(){this.cb({action:'picked',docs:[{id:'mock',mimeType:this.view.mime}]})}
- }};
- }''')
- # Minimal synthetic OOXML with inline strings read through the mocked Drive picker.
+ # Applications: Open Calls are read from the tracker; applications save only to a private Drive file.
  book=io.BytesIO()
+ legacy=['Call key','Revision','Application JSON','Call','Deadline','Status','Outstanding tasks','Selected artwork IDs','Document links','Application ID','Saved (UTC)']
+ old_work={'id':'legacy-1','status':'Preparing','proposal':'Legacy draft','ids':[],'links':'','tasks':[{'text':'CV','done':False},{'text':'Statement','done':False}]}
+ sheets={'Open Calls':[['Call','Application info needed','Show when/how','HOW','Idea','Cost','Deadline'],['Sample call','CV\nStatement','Summer','Online','Original notes','Free','Tomorrow']],
+  'Studio Applications':[legacy,[json.dumps(['Sample call','Tomorrow'],separators=(',',':')),'r1',json.dumps(old_work)]+['']*8]}
+ from xml.sax.saxutils import escape
  with zipfile.ZipFile(book,'w') as z:
-  z.writestr('xl/workbook.xml','<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheet name="Catalogue" r:id="rId1"/></workbook>')
-  z.writestr('xl/_rels/workbook.xml.rels','<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>')
-  rows=''.join('<row>'+''.join(f'<c r="{chr(65+i)}{n}" t="inlineStr"><is><t>{v}</t></is></c>' for i,v in enumerate(row.split(',')))+'</row>' for n,row in enumerate(csv.splitlines(),1))
-  z.writestr('xl/worksheets/sheet1.xml','<worksheet>'+rows+'</worksheet>')
+  z.writestr('xl/workbook.xml','<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+''.join(f'<sheet name="{n}" r:id="rId{i}"/>' for i,n in enumerate(sheets,1))+'</sheets></workbook>')
+  z.writestr('xl/_rels/workbook.xml.rels','<Relationships>'+''.join(f'<Relationship Id="rId{i}" Target="worksheets/sheet{i}.xml"/>' for i in range(1,len(sheets)+1))+'</Relationships>')
+  for i,rows in enumerate(sheets.values(),1):
+   z.writestr(f'xl/worksheets/sheet{i}.xml','<worksheet><sheetData>'+''.join('<row>'+''.join(f'<c r="{chr(65+j)}{n}" t="inlineStr"><is><t>{escape(v)}</t></is></c>' for j,v in enumerate(row) if v)+'</row>' for n,row in enumerate(rows,1))+'</sheetData></worksheet>')
  p.on('dialog',lambda d:d.accept())
- click('Choose Excel from Drive')
- expect(p.get_by_text('1 catalogue records ·',exact=False)).to_contain_text('0 session objects')
- expect(label('Consignee')).to_have_value('')
  click('applications')
- click('Choose tracker from Drive');label('Open call',exact=True).select_option(index=1)
- expect(label('Proposal')).to_have_value('Original notes')
+ label('Tracker link (first time only)').fill('https://docs.google.com/spreadsheets/d/trackerid12345/edit')
+ click('Open applications from Drive')
+ expect(p.get_by_text('1 open calls loaded',exact=False)).to_contain_text('1 brought in')
+ label('Open call',exact=True).select_option(index=1)
+ expect(label('Proposal')).to_have_value('Legacy draft')
+ expect(p.get_by_text('Applications saved to Drive',exact=False)).to_be_visible()
+ assert drive['body'] and json.loads(drive['body'])['works'][json.dumps(['Sample call','Tomorrow'],separators=(',',':'))]['proposal']=='Legacy draft'
  label('Done 1').check();label('HSY-001 · Print').check();click('Open shortlist in Portfolio Maker')
  click('Use application shortlist');click('Generate Google Slides')
  expect(p.get_by_text('Edit in Google Slides')).to_be_visible()
  assert 'Print' in payload[-1] and '9876' not in payload[-1]
  click('applications');click('Attach latest generated Slides')
- click('Save version to tracker')
- expect(p.get_by_text('Saved a version',exact=False)).to_be_visible()
- assert 'testdeck' in json.dumps(writes) and '9876' not in json.dumps(writes)
- assert tracker_rows[1][3:8]==['Sample call','Tomorrow','Considering','Statement','HSY-001']
- click('Connect tracker');label('Open call',exact=True).select_option(index=1)
+ expect(p.get_by_text('Applications saved to Drive',exact=False)).to_be_visible(timeout=10000)
+ saved=json.loads(drive['body'])
+ w=saved['works'][json.dumps(['Sample call','Tomorrow'],separators=(',',':'))]
+ assert w['ids']==['HSY-001'] and w['tasks'][0]['done'] and 'testdeck' in w['links'] and saved['trackerId']=='trackerid12345'
+ assert '9876' not in drive['body'] and not sheet_writes and drive['creates']==1
+ # Another browser saves in between: this page must stop instead of overwriting.
+ drive['version']+=1
+ label('Proposal').fill('Edited here')
+ expect(p.get_by_text('changed in another browser',exact=False)).to_be_visible(timeout=10000)
+ assert 'Edited here' not in drive['body']
+ click('Reload from Drive');label('Open call',exact=True).select_option(index=1)
+ expect(label('Proposal')).to_have_value('Legacy draft')
  expect(label('Supporting materials')).to_have_value('https://docs.google.com/presentation/d/testdeck/edit')
- tracker_rows[-1][1]='external-revision'
- click('Save version to tracker')
- expect(p.get_by_text('Save not confirmed',exact=False)).to_be_visible()
- assert len(writes)==1
  click('inventory');click('Clear studio session')
  expect(p.get_by_text('1 catalogue records ·',exact=False)).to_have_count(0)
- assert 'mock-browser-key' not in str(ctx.storage_state())
+ click('applications');expect(label('Proposal')).to_have_count(0)
+ assert 'Legacy draft' not in str(ctx.storage_state())
  assert not errors,errors
  print('Application and shared data passed')
  b.close()
