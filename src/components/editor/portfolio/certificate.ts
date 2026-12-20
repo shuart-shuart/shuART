@@ -111,7 +111,7 @@ export async function renderDraft(d: Draft) {
       ctx.fillRect(x, at, w, 0.5);
       ctx.fillStyle = INK;
     }
-    const label = (en: string, zh: string, x = margin, w = inner) => text(en + '  ' + zh, { size: 7, color: MUTED, x, w, lead: 1.4 });
+    const label = (en: string, zh: string, x = margin, w = inner) => text(zh ? en + '  ' + zh : en, { size: 7, color: MUTED, x, w, lead: 1.4 });
 
     // Header: name left, site right, hairline below.
     set({ size: 7, track: 1.2, weight: 500 });
@@ -125,7 +125,7 @@ export async function renderDraft(d: Draft) {
     rule();
     y += 14;
 
-    text(side ? 'Artwork notes   作品说明' : 'Certificate of Authenticity   作品证明', { font: SERIF, size: 11, lead: 1.3 });
+    text(side ? 'Artwork notes' : 'Certificate of Authenticity   作品证明', { font: SERIF, size: 11, lead: 1.3 });
     y += 14;
 
     if (!side) {
@@ -141,11 +141,11 @@ export async function renderDraft(d: Draft) {
     y += side ? 12 : 9;
 
     if (side) {
-      label('About the work', '关于作品');
+      label('About the work', '');
       y += 2;
       text(d.description, { font: SERIF, size: 8.6, lead: 1.55, limit: bottom - 30 });
       y += 14;
-      label('Installation and care', '展示与保养');
+      label('Installation and care', '');
       y += 2;
       text(d.care, { font: SERIF, size: 8.6, lead: 1.55, limit: bottom - 30 });
     } else {
@@ -166,17 +166,9 @@ export async function renderDraft(d: Draft) {
         label(en, zh, margin, col - 4);
         y = Math.max(end, y) + 1.5;
       });
-      y += 8;
-      text('This certifies that the work described above is an original work by Hong Shu-ying. Valid only when signed by the artist.', {
-        font: SERIF,
-        size: 7.6,
-        lead: 1.5,
-        color: MUTED,
-      });
-      text('兹证明上述作品为艺术家原创作品。艺术家签署后方为有效。', { font: SERIF, size: 7.4, lead: 1.6, color: MUTED });
-      // Signature and date lines sit above the footer.
-      const line = bottom - 40;
-      if (y > line - 26) throw Error('Front overflow');
+      // Leave room to sign above the lines; the statement sits quietly below them.
+      const line = bottom - 66;
+      if (y > line - 40) throw Error('Front overflow');
       const sigW = inner * 0.62,
         gap = 10 * mm;
       rule(line, margin, sigW, MUTED);
@@ -185,10 +177,14 @@ export async function renderDraft(d: Draft) {
       label('Artist’s signature', '艺术家签名', margin, sigW);
       y = line + 2;
       label('Date', '日期', margin + sigW + gap, inner - sigW - gap);
+      y = line + 16;
+      const quiet = { font: SERIF, size: 6.4, lead: 1.5, color: '#9a978f' };
+      text('This certifies that the work described above is an original work by Hong Shu-ying. Valid only when signed by the artist.', quiet);
+      text('兹证明上述作品为艺术家原创作品。艺术家签署后方为有效。', quiet);
     }
-    if (y > bottom - 20) throw Error('Footer overflow');
+    if (y > bottom - 11) throw Error('Footer overflow');
     y = bottom - 12;
-    text('© Hong Shu-ying. All copyright and reproduction rights reserved.  版权及复制权均归艺术家所有。', { size: 6.4, color: MUTED, lead: 1.5 });
+    text('© Hong Shu-ying. All copyright and reproduction rights reserved.' + (side ? '' : '  版权及复制权均归艺术家所有。'), { size: 6.4, color: MUTED, lead: 1.5 });
     return sheet.toDataURL('image/jpeg', 0.96);
   });
 }
