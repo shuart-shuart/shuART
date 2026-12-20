@@ -181,7 +181,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
             Site
           </button>
           <button type="button" onClick={() => setActiveTab('portfolio')} aria-current={activeTab === 'portfolio' ? 'page' : undefined} className={`py-3 relative transition-colors ${activeTab === 'portfolio' ? 'text-black font-medium border-b-2 border-black -mb-px' : 'text-black/50 hover:text-black'}`}>Portfolio</button>
-          {(['inventory','certificates'] as const).map(tab=><button key={tab} type="button" onClick={()=>setActiveTab(tab)} aria-current={activeTab===tab?'page':undefined} className={`py-3 capitalize ${activeTab===tab?'border-b-2 border-black text-black':'text-black/50'}`}>{tab}</button>)}
+          {([['inventory','Inventory'],['certificates','Certificates']] as const).map(([tab,label])=><button key={tab} type="button" onClick={()=>setActiveTab(tab)} aria-current={activeTab===tab?'page':undefined} className={`py-3 relative transition-colors ${activeTab===tab?'text-black font-medium border-b-2 border-black -mb-px':'text-black/50 hover:text-black'}`}>{label}</button>)}
         </nav>
 
         {/* Backend & Persistence Status Badge */}

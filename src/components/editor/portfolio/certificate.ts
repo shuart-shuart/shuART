@@ -15,20 +15,29 @@ export type Draft = {
   care: string;
   reverse: boolean;
 };
+/** Breaks text into lines that fit, at word boundaries (Chinese breaks between characters).
+ *  Only a single word wider than the line is split between characters. */
 export function lines(text: string, fits: (line: string) => boolean) {
   const result: string[] = [];
-  const splitter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+  const words = new Intl.Segmenter(undefined, { granularity: 'word' });
+  const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
   for (const paragraph of text.split(/\r\n?|\n/)) {
     let line = '';
-    for (const { segment } of splitter.segment(paragraph)) {
-      if (!fits(line + segment)) {
-        if (!line || !fits(segment)) throw Error('Character too wide.');
-        result.push(line);
-        line = '';
+    const push = () => { result.push(line.trimEnd()); line = ''; };
+    for (const { segment } of words.segment(paragraph)) {
+      if (fits(line + segment)) { line += segment; continue; }
+      if (line.trim()) push();
+      if (!segment.trim()) continue; // no space at the start of a line
+      if (fits(segment)) { line = segment; continue; }
+      for (const { segment: g } of graphemes.segment(segment)) {
+        if (!fits(line + g)) {
+          if (!line || !fits(g)) throw Error('Character too wide.');
+          push();
+        }
+        line += g;
       }
-      line += segment;
     }
-    result.push(line);
+    result.push(line.trimEnd());
   }
   return result;
 }

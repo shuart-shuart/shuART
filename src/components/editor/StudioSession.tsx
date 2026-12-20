@@ -67,6 +67,14 @@ export function useStudio() {
 }
 export function StudioSession({ children, go }: { children: React.ReactNode; go: (t: StudioTab) => void }) {
   const data = useData();
+  // Studio data lives only in this tab: ask before the page is closed or reloaded with objects or movements in it.
+  const unsaved = data.objects.length > 0 || data.events.length > 0;
+  React.useEffect(() => {
+    if (!unsaved) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsaved]);
   return (
     <Context.Provider value={{ ...data, go }}>
       <React.Fragment key={data.epoch}>{children}</React.Fragment>
