@@ -1,7 +1,7 @@
 import React, { useState, useContext } from 'react';
 import type { RegisterCandidate } from './portfolio/register';
 import type { InventoryObject, Movement } from './portfolio/inventory';
-export type StudioTab = 'inventory' | 'portfolio' | 'certificates';
+export type StudioTab = 'inventory' | 'portfolio' | 'certificates' | 'applications';
 export type Brief = { id: string; title: string; ids: string[] };
 function useData() {
   const [pickerKey, setPickerKey] = useState('');
