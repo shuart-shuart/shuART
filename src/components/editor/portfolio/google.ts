@@ -1,6 +1,8 @@
 const scope = 'https://www.googleapis.com/auth/drive.file';
 /** Read-only access to the owner's Drive, asked for only by Studio Inventory. */
 export const DRIVE_READ = 'https://www.googleapis.com/auth/drive.readonly';
+/** Read and write the owner's spreadsheets, asked for only by Studio Applications. */
+export const SHEETS = 'https://www.googleapis.com/auth/spreadsheets';
 // Only fixed messages and numeric HTTP status can cross into the UI.
 // Never interpolate API error bodies, request URLs, user data or thrown messages.
 const messages = {

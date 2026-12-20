@@ -1,4 +1,4 @@
-import { authorize, loadGoogle, DRIVE_READ } from './google';
+import { authorize, loadGoogle, DRIVE_READ, SHEETS } from './google';
 import { checkRevision, parseCalls, parseLog, type Work } from './applications';
 
 // Tokens live only in an individual operation. Never persist signed URLs or API errors.
@@ -6,10 +6,15 @@ export async function connect() {
   await loadGoogle();
   return authorize();
 }
-/** Sign-in for Studio Inventory: also reads the workbook and images by their Drive links, with no Picker. */
+/** Sign-in for Studio Inventory: also reads the workbook and images by their Drive links. */
 export async function connectRead() {
   await loadGoogle();
   return authorize([DRIVE_READ]);
+}
+/** Sign-in for Studio Applications: reads and appends to the tracker spreadsheet by its link. */
+export async function connectSheets() {
+  await loadGoogle();
+  return authorize([SHEETS]);
 }
 export function fileId(url: string) {
   const m = url
@@ -22,8 +27,8 @@ export function fileId(url: string) {
 }
 export async function readFile(url: string, grant?: string) {
   const id = fileId(url),
-    token = grant ?? (await connect());
-  const r = await fetch('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media', {
+    token = grant ?? (await connectRead());
+  const r = await fetch('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media&supportsAllDrives=true', {
     headers: { Authorization: 'Bearer ' + token },
   });
   if (!r.ok) throw Error('Unavailable');
@@ -83,7 +88,7 @@ export async function tracker(id: string, token: string) {
 }
 export const callKey = (row: string[]) => JSON.stringify([row[0], row[6]]);
 export async function saveWork(id: string, call: string[], expected: string, work: Work) {
-  const token = await connect();
+  const token = await connectSheets();
   const { calls, rows, logId } = await tracker(id, token);
   const key = callKey(call),
     matches = calls.filter((c) => callKey(c) === key);
@@ -129,8 +134,8 @@ export async function saveWork(id: string, call: string[], expected: string, wor
 
 // Object URLs stay outside public archive data, configuration JSON and Slides.
 export async function privateImage(url: string, grant?: string) {
-  const token = grant ?? (await connect());
-  const response = await fetch('https://www.googleapis.com/drive/v3/files/' + fileId(url) + '?alt=media', {
+  const token = grant ?? (await connectRead());
+  const response = await fetch('https://www.googleapis.com/drive/v3/files/' + fileId(url) + '?alt=media&supportsAllDrives=true', {
     headers: { Authorization: 'Bearer ' + token },
   });
   if (!response.ok || Number(response.headers.get('content-length')) > 25000000) throw Error('Unavailable');

@@ -97,7 +97,6 @@ import { identityIssue, canResume } from '../src/components/editor/portfolio/inv
 import { lines, A5 } from '../src/components/editor/portfolio/certificate';
 import { parseSaleCSV } from '../src/components/editor/portfolio/model';
 import { table, encodeTable } from '../src/components/editor/portfolio/workbook';
-import { selectFile } from '../src/components/editor/portfolio/picker';
 
 test('monetary format, currency precision and manual sale imports', () => {
   for (const amount of ['SGD 0', 'ZZZ 1', 'SGD -1', '100', 'SGD 1e3', 'JPY 10.01', 'SGD 3.001']) {
@@ -159,12 +158,11 @@ test('A5 geometry and line wrapping preserve graphemes, blank lines and mixed sc
   );
   assert.throws(() => lines('字', () => false));
 });
-test('CSV worksheet round trip, oversized files and Picker without a key', async () => {
+test('CSV worksheet round trip and oversized files', async () => {
   const values = [
     ['a', 'b'],
     ['測試', 'A, "B"'],
   ];
   assert.deepEqual(await table(new File([encodeTable(values)], 'synthetic.csv'), 'Catalogue'), values);
   await assert.rejects(table(new File([new Uint8Array(8000001)], 'oversized.xlsx'), 'Catalogue'));
-  await assert.rejects(selectFile('inventory', ' '));
 });

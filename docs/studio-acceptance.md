@@ -4,7 +4,7 @@
 
 The editor checks repository push permission. Its client code is public. Never embed records, credentials or private images in source, Vite variables, public assets or tests. The archive publication check and referenced-media copy remain in place. Pages upload and deployment require main and exclude pull requests. The build workflow does not run browser acceptance.
 
-Open Inventory first. Use one unchanged Catalogue workbook or UTF-8 CSV. The editor reads the file locally or imports the selected Excel file through drive.file. Pasting a link does not grant access. Picker needs a restricted browser key for the OAuth project and allowed origin. Keep all secrets out of links and exports. Google scripts run in the editor context once loaded. Use a trusted browser profile.
+Open Inventory first. Use one unchanged Catalogue workbook or UTF-8 CSV. The editor reads the file locally, or opens it from its Drive link with read-only Drive access (Inventory) or spreadsheet access (Applications). There is no Google Picker and no browser key. Keep all secrets out of links and exports. Google scripts run in the editor context once loaded. Use a trusted browser profile.
 
 - Only Artwork rows support physical objects. A catalogue specification never creates stock. Enter Unique, 1/3, AP 1, PP 1 or HC 1 for a specific object. Use a positive amount such as SGD 100. Check that the number matches the real production record. Free-form source edition limits are not parsed.
 - Select and visually verify the public reference in Inventory. Only published references go to Slides. The optional private photo is a temporary browser URL used locally for certificates. Never upload private media to the website for use in Slides.
@@ -28,7 +28,7 @@ Use a separate allowlist of explicitly selected descriptive fields and approved 
 
 - [ ] Run npm ci, npm run lint, npm test and npm run build. Check archive and media diffs against current main before integration.
 - [ ] With Vite on port 3000, Python Playwright, Chromium and PyMuPDF, run tests/editor_browser.py, tests/portfolio_browser.py and tests/studio_browser.py separately. Optional QA_PDF saves the synthetic A5 sample outside Git. OAuth, GitHub, Drive, Sheets and Slides are intercepted. The Portfolio PDF response is simulated.
-- [ ] In the intended browser, use only synthetic records. Test grant, cancel, blocked popup, revocation, Picker and read-only Excel access. Check no permission or source changes.
+- [ ] In the intended browser, use only synthetic records. Test grant, cancel, blocked popup, revocation and read-only Excel access. Check no permission or source changes.
 - [ ] Compare genuine editable Application and Sales Slides and Drive PDFs with preview. Check public image retrieval, unavailable images, mixed scripts, page count, revisions, stale PDF blocking and retry. Inspect storage, URLs and outgoing requests.
 - [ ] Verify physical print size, duplex alignment, signature clearance and draft markings. Reopen the consignment CSV in the intended spreadsheet software. Confirm designation and currency conventions.
 - [ ] Check current main gallery layouts and editor navigation before any release. Keep the PR in draft pending acceptance.
