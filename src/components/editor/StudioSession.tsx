@@ -3,6 +3,22 @@ import type { RegisterCandidate } from './portfolio/register';
 import type { InventoryObject, Movement } from './portfolio/inventory';
 export type StudioTab = 'inventory' | 'portfolio' | 'certificates' | 'applications';
 export type Brief = { id: string; title: string; ids: string[] };
+/** Drive memory link for this tab. The token stays in memory only and is never stored. */
+export type MemoryLink = {
+  token: string;
+  memoryId: string;
+  workbookId: string;
+  savedAt: string;
+  state: 'off' | 'saving' | 'saved' | 'error' | 'expired' | 'blocked';
+  /** Saved records whose catalogue IDs are not in the current workbook; written back unchanged. */
+  held: { objects: InventoryObject[]; events: Movement[] };
+  /** Result of the last open, shown in the panel (survives the tab remounting). */
+  note: string;
+  /** Image loading progress, and catalogue IDs whose Drive image the editor may not open yet. */
+  progress: string;
+  missing: string[];
+};
+const NO_MEMORY: MemoryLink = { token: '', memoryId: '', workbookId: '', savedAt: '', state: 'off', held: { objects: [], events: [] }, note: '', progress: '', missing: [] };
 function useData() {
   const [pickerKey, setPickerKey] = useState('');
   const [catalogue, setCatalogue] = useState<RegisterCandidate[]>([]);
@@ -27,7 +43,10 @@ function useData() {
   const [brief, setBrief] = useState<Brief>();
   const [generated, setGenerated] = useState<Record<string, string>>({});
   const [epoch, setEpoch] = useState(0);
+  const [memory, setMemory] = useState<MemoryLink>(NO_MEMORY);
   function replace(rows: RegisterCandidate[], hash = '') {
+    // A different or cleared catalogue must never overwrite the Drive memory: pause it until reopened.
+    setMemory((old) => (rows.length ? { ...old, state: 'off' } : NO_MEMORY));
     release();
     setPhotos({});
     setDigest(hash);
@@ -57,6 +76,8 @@ function useData() {
     setGenerated,
     epoch,
     replace,
+    memory,
+    setMemory,
   };
 }
 const Context = React.createContext<(ReturnType<typeof useData> & { go: (t: StudioTab) => void }) | null>(
@@ -68,7 +89,7 @@ export function useStudio() {
 export function StudioSession({ children, go }: { children: React.ReactNode; go: (t: StudioTab) => void }) {
   const data = useData();
   // Studio data lives only in this tab: ask before the page is closed or reloaded with objects or movements in it.
-  const unsaved = data.objects.length > 0 || data.events.length > 0;
+  const unsaved = (data.objects.length > 0 || data.events.length > 0) && data.memory.state !== 'saved';
   React.useEffect(() => {
     if (!unsaved) return;
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };

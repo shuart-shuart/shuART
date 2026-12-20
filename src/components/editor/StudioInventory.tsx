@@ -1,8 +1,10 @@
-import { selectFile } from './portfolio/picker';
-import { useStudio } from './StudioSession';
+import { selectFile, selectImages } from './portfolio/picker';
+import { connect } from './portfolio/drive';
+import { DriveError, buildMemory, findMemory, imageFileId, readImage, readMemory, readWorkbook, restoreMemory, writeMemory } from './portfolio/memory';
+import { useStudio, type MemoryLink } from './StudioSession';
 import { table, encodeTable } from './portfolio/workbook';
 import { privateImage, localImage, readFile } from './portfolio/drive';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { PUBLISHED_ARCHIVE } from '../../services/storage';
 import { isPubliclyVisible } from '../../services/visibility';
 import { images, download } from './portfolio/model';
@@ -44,7 +46,10 @@ export function StudioInventory() {
           return;
         attach(c.catalogueId, await privateImage(url, result.token));
         setStatus('Private image loaded for this session.');
-      } else await load(await readFile(url, result.token));
+      } else {
+        setMemory((m) => ({ ...m, workbookId: result.id }));
+        await load(await readFile(url, result.token));
+      }
     } catch {
       setStatus('Selection failed. Check Picker setup or use a local file.');
     } finally {
@@ -55,8 +60,131 @@ export function StudioInventory() {
     () => PUBLISHED_ARCHIVE.entries.filter((e) => isPubliclyVisible(e) && e.type !== 'note'),
     [],
   );
-  const { photos, attach, catalogue, setCatalogue, objects, setObjects, replace, events, setEvents, digest } =
+  const { photos, attach, catalogue, setCatalogue, objects, setObjects, replace, events, setEvents, digest, memory, setMemory } =
     useStudio()!;
+  const missingImages = catalogue.filter((c) => memory.missing.includes(c.catalogueId));
+  const imageProgress = memory.progress;
+
+  async function loadImages(token: string, rows: RegisterCandidate[]) {
+    const queue = rows.filter((c) => imageFileId(c.imageLink));
+    const missing: RegisterCandidate[] = [];
+    let done = 0;
+    const worker = async () => {
+      for (let c = queue.shift(); c; c = queue.shift()) {
+        try {
+          attach(c.catalogueId, await localImage(await readImage(token, imageFileId(c.imageLink))));
+        } catch {
+          missing.push(c);
+        }
+        done++;
+        const progress = 'Loading private images ' + done + ' of ' + (done + queue.length) + '…';
+        setMemory((m) => ({ ...m, progress }));
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    setMemory((m) => ({
+      ...m,
+      missing: missing.map((c) => c.catalogueId),
+      progress: missing.length ? missing.length + ' images could not be opened yet.' : 'All private images loaded.',
+    }));
+  }
+
+  /** One click per visit: sign in, open the workbook, restore your saved changes, load private images. */
+  async function openFromDrive() {
+    setBusy(true);
+    try {
+      setStatus('Opening from Google Drive…');
+      const token = await connect();
+      const memoryId = await findMemory(token);
+      const raw = memoryId ? await readMemory(token, memoryId) : '';
+      const saved = raw ? (JSON.parse(raw) as { workbookId?: string }) : {};
+      const workbookId = memory.workbookId || saved.workbookId || '';
+      if (!workbookId) {
+        setMemory((m) => ({ ...m, token, memoryId }));
+        setStatus('First time on this account: choose the master workbook once with “Choose Excel from Drive” below, then press Open again.');
+        return;
+      }
+      let file: File;
+      try {
+        file = await readWorkbook(token, workbookId);
+      } catch {
+        setMemory((m) => ({ ...m, token, memoryId, workbookId: '' }));
+        setStatus('The editor can no longer read the workbook. Choose it again with “Choose Excel from Drive” below, then press Open.');
+        return;
+      }
+      const next = parseRegisterCSV(encodeTable(await table(file, 'Catalogue')), archive, true);
+      if (!next.length) throw Error('No artwork records found.');
+      const hash = await fingerprint(file);
+      replace(next, hash);
+      let note = next.length + ' catalogue records loaded from Drive.';
+      let held: MemoryLink['held'] = { objects: [], events: [] };
+      if (raw) {
+        const restored = restoreMemory(raw, hash, next);
+        held = restored.held;
+        setObjects(restored.objects);
+        setEvents(restored.events);
+        const chosen = new Map(restored.mappings.map((m) => [m.catalogueId, m]));
+        setCatalogue(next.map((c) => {
+          const m = chosen.get(c.catalogueId);
+          const parent = m && archive.find((e) => e.id === m.parentId);
+          if (!m || (m.parentId && !parent)) return c;
+          const imageId = parent && images(parent).some((i) => i.id === m.imageId) ? m.imageId : undefined;
+          return { ...c, parentId: m.parentId, imageId };
+        }));
+        note += ' Your saved changes are back (' + restored.objects.length + ' objects, ' + restored.events.length + ' movements).';
+        if (!restored.unchanged && restored.objects.length) note += ' The workbook has changed since, so check and re-verify objects.';
+        if (restored.held.objects.length) note += ' ' + restored.held.objects.length + ' saved objects belong to records no longer in the workbook; they are kept in the memory file but not shown.';
+      } else {
+        note += ' No saved changes yet; they will save to your Drive as you work.';
+      }
+      setMemory({ token, memoryId, workbookId, savedAt: raw ? 'restored' : '', state: 'saved', held, note, progress: '', missing: [] });
+      setStatus('');
+      void loadImages(token, next);
+    } catch (e) {
+      setStatus(e instanceof DriveError && e.status === 401 ? 'Google access expired. Press Open again.' : 'Could not open from Drive. Check the account and try again, or load the workbook by hand below.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function grantImages() {
+    setBusy(true);
+    try {
+      const picked = await selectImages(pickerKey);
+      if (!picked) return;
+      await loadImages(picked.token, missingImages);
+    } catch {
+      setStatus('Image selection failed. Check the Picker key.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Autosave to the Drive memory file a few seconds after each change.
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const first = useRef(true);
+  const mappingKey = catalogue.map((c) => c.catalogueId + ':' + c.parentId + ':' + (c.imageId || '')).join('|');
+  async function saveNow(token = memory.token) {
+    if (!memory.workbookId || !catalogue.length) return;
+    // An invalid price or duplicate designation could not be reopened, so wait until it is fixed.
+    if (!canResume(objects)) return setMemory((m) => ({ ...m, state: 'blocked' }));
+    setMemory((m) => ({ ...m, state: 'saving' }));
+    try {
+      const id = await writeMemory(token, memory.memoryId, buildMemory(memory.workbookId, digest, objects, events, catalogue, memory.held));
+      setMemory((m) => ({ ...m, token, memoryId: id, savedAt: new Date().toISOString(), state: 'saved' }));
+    } catch (e) {
+      setMemory((m) => ({ ...m, state: e instanceof DriveError && e.status === 401 ? 'expired' : 'error' }));
+    }
+  }
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (memory.state === 'off' || !memory.token) return;
+    setMemory((m) => (m.state === 'saved' ? { ...m, state: 'saving' } : m)); // unsaved until written
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => void saveNow(), 2500);
+    return () => clearTimeout(saveTimer.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [objects, events, mappingKey]);
   const [eventFor, setEventFor] = useState(''),
     [kind, setKind] = useState<Movement['kind']>('Sale'),
     [eventDate, setEventDate] = useState(''),
@@ -152,10 +280,61 @@ export function StudioInventory() {
     <fieldset className="space-y-4 min-w-0" disabled={busy}>
       <h2 className="font-editorial text-2xl">Inventory &amp; Sales</h2>
       <p className="text-sm text-black/60">
-        Session only. Load the Excel master or Catalogue CSV once for all studio tabs. No automatic creation
-        of physical stock, no Drive write-back, no GitHub publishing. Export changes before closing the
-        editor.
+        Private. Opens the master workbook from your Google Drive and remembers your objects, movements and
+        image choices in one private file in your Drive (“Studio inventory memory (private).json”). Nothing
+        here is written to the workbook or published to GitHub.
       </p>
+      <section className="border border-black/15 p-3 space-y-2" aria-label="Drive memory">
+        <div className="flex flex-wrap items-center gap-3">
+          <button className={button + ' bg-black text-white hover:bg-black/80'} disabled={busy} onClick={() => void openFromDrive()}>
+            {memory.state === 'off' ? 'Open inventory from Drive' : 'Reload from Drive'}
+          </button>
+          <span className="text-xs" role="status">
+            {memory.state === 'off'
+              ? 'Not connected. Changes are not remembered until you open from Drive.'
+              : memory.state === 'saving'
+                ? 'Saving to Drive…'
+                : memory.state === 'saved'
+                  ? memory.savedAt && memory.savedAt !== 'restored'
+                    ? 'Saved to Drive ' + new Date(memory.savedAt).toLocaleTimeString()
+                    : 'Up to date with Drive'
+                  : memory.state === 'blocked'
+                    ? 'Not saved: fix the invalid price or duplicate edition shown on an object.'
+                    : memory.state === 'expired'
+                      ? 'Google access expired. Press Save now.'
+                      : 'Last save failed. Press Save now.'}
+          </span>
+          {(memory.state === 'expired' || memory.state === 'error') && (
+            <button
+              className={button}
+              disabled={busy}
+              onClick={async () => {
+                try {
+                  await saveNow(await connect());
+                } catch {
+                  setStatus('Sign-in failed. Try Save now again.');
+                }
+              }}
+            >
+              Save now
+            </button>
+          )}
+        </div>
+        {memory.note && <p className="text-xs">{memory.note}</p>}
+        {imageProgress && <p className="text-xs">{imageProgress}</p>}
+        {missingImages.length > 0 && (
+          <div className="text-xs space-y-1">
+            <p>
+              The editor can only open Drive images you have chosen for it. Do this once: press the button,
+              open the inventory image folder, select all images (Ctrl/Cmd + A) and press Select. Needs the
+              Picker key under “Read master from Google Drive”.
+            </p>
+            <button className={button} disabled={busy || !pickerKey} onClick={() => void grantImages()}>
+              Give access to {missingImages.length} images
+            </button>
+          </div>
+        )}
+      </section>
       <label>
         Catalogue Excel or CSV{' '}
         <input
@@ -453,6 +632,17 @@ export function StudioInventory() {
                         />
                       </label>
                     ))}
+                    <label className="text-xs">
+                      notes
+                      <textarea
+                        className={input}
+                        rows={2}
+                        value={o.notes || ''}
+                        onChange={(e) =>
+                          setObjects((old) => old.map((x) => (x.id === o.id ? { ...x, notes: e.target.value } : x)))
+                        }
+                      />
+                    </label>
                     <label className="block text-xs">
                       <input
                         type="checkbox"
