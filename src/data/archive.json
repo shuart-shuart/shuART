@@ -6419,6 +6419,341 @@
       "isDevelopingWork": true,
       "createdAt": "2026-12-16T08:14:54.881Z",
       "updatedAt": "2026-12-20T12:17:25.159Z"
+    },
+    {
+      "id": "wrong-characters-and-handwriting",
+      "slug": "wrong-characters-and-handwriting",
+      "title": "再阅(错)别字: returning to the notes",
+      "type": "note",
+      "date": "2024",
+      "datePlaceholder": false,
+      "shortDescription": "Three Instagram captions from my dblspce residency, revisited through annotations written in December 2026.",
+      "credits": [
+        {
+          "id": "wrong-characters-film-source",
+          "role": "custom",
+          "customRole": "Referenced film",
+          "name": "三十六個字 (36 Characters), 1984 — Shanghai Animation Film Studio",
+          "link": ""
+        }
+      ],
+      "presentationHistory": [],
+      "blocks": [
+        {
+          "id": "wrong-characters-returning",
+          "type": "text",
+          "content": "I’m returning to these three Instagram posts about my residency at dblspce. The captions and slides stay in their original order; the dated annotations are a new layer, written as I revisit the residency."
+        },
+        {
+          "id": "wrong-characters-source-1",
+          "type": "text",
+          "content": "[Instagram post 1 · 31 Dec 2024](https://www.instagram.com/p/DEPHQlLydBT/)"
+        },
+        {
+          "id": "wrong-characters-caption-1",
+          "type": "text",
+          "content": "[再阅(错)别字 dblspce residency]\n\nSince my solo at Taichung, I’ve began experimenting with using videos as an introductory blurb to a series of works or a showcase. This time, I annotated an animation I watched as a child. The whole open studio was filled with annotations–both as a way to manage the conversations I will be having and as an ode to the handwritten and these additional layers of meaning making I’m looking at as part of my ongoing research.\n\nThe intention for looking at 错别字 (“mis-written” characters) was to take a step back/away from handwritten scores and annotations to something bigger but still adjacent. I was interested in the characters (or combinations of them) that arise from writing something like Chinese, a language which script was like little pictures, each squarish character a tiny comic in itself. \n\nHere are some thoughts I had while considering these 错别字 (“mis-written” characters) or just the gesture of writing words. They spread across the early and later days of the residency.\n\nOriginal video: 三十六個字 (1984), 上海美术电影制片厂 36 Characters (1984), Shanghai Animation Film Studio"
+        },
+        {
+          "id": "wrong-characters-gallery-1",
+          "type": "image_gallery",
+          "title": "Instagram carousel 1 · 31 Dec 2024",
+          "layout": "carousel",
+          "autoPlay": false,
+          "images": [
+            {
+              "id": "wrong-characters-DEPHQlLydBT-01",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/2b2e14fd9ff394ce58d3e738f539e94a9fef9fb93e951afffad03ea3defd3472.jpg",
+              "caption": "",
+              "alt": "Annotated frames from 三十六個字, with a note recalling watching the animation as a child",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPHQlLydBT-02",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/f6440683947ff59d3900281e4689f2fe2dd6672993817e8015d54643a0a18c5c.jpg",
+              "caption": "",
+              "alt": "Animated tree characters beside notes about learning to read and write",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPHQlLydBT-03",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/f6edbc0448325425894cb492c2db205b7a335d1ffabd9294aa303c353315357f.jpg",
+              "caption": "",
+              "alt": "Animated river and boat scenes beside notes about character stories and stroke order",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPHQlLydBT-04",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/f31842d9e86f5e0cc3769ffcfc9e519c56f029b9b16fb46c80708c75f8be0448.jpg",
+              "caption": "",
+              "alt": "An annotated musical score beside an animation still of a turtle",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPHQlLydBT-05",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/71ae27d35835db12274cb97899f3653ca944cf782c51d5402659269065e00962.jpg",
+              "caption": "",
+              "alt": "Visitors seated in the dblspce studio with an animation playing on a monitor",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPHQlLydBT-06",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/31eb90102cdb775157fd485b5b11ecf6886686c05084f703871e29c0db3ffc63.jpg",
+              "caption": "",
+              "alt": "Handwritten notes about 错别字 beside examples of copied Chinese handwriting",
+              "credit": ""
+            }
+          ]
+        },
+        {
+          "id": "wrong-characters-source-2",
+          "type": "text",
+          "content": "[Instagram post 2 · 31 Dec 2024](https://www.instagram.com/p/DEPIHg8yUHY/)"
+        },
+        {
+          "id": "wrong-characters-caption-2",
+          "type": "text",
+          "content": "[再阅(错)别字 dblspce residency]\n\nA huge part of my research looks at user-generated content, which I consider as a way to survey trends and amatuer aesthetics and attention. There have been a lot of handwriting videos, with specific troupes. \n\nQuite endearingly, more than one person asked if my handwriting improved after looking at all these characters and videos about writing."
+        },
+        {
+          "id": "wrong-characters-gallery-2",
+          "type": "image_gallery",
+          "title": "Instagram carousel 2 · 31 Dec 2024",
+          "layout": "carousel",
+          "autoPlay": false,
+          "images": [
+            {
+              "id": "wrong-characters-DEPIHg8yUHY-01",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/bf80a1bc7719b61d1b4041bd5fa4290f617f29b55fd0d5d7bf0076a86a15542e.jpg",
+              "caption": "",
+              "alt": "Screenshots of handwriting tutorials beside a handwritten list of recurring video tropes",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPIHg8yUHY-02",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/9514f1cc9d4cb46851aa0b856fe9f629ab331e1cf9f7bdbf1b437526d89a8427.jpg",
+              "caption": "",
+              "alt": "Chinese writing grids and a pixelated 乐 beside notes about writing tools and learning",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPIHg8yUHY-03",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/631cc18712ba0a3c5a4cc1c0ef5cbefa39fdff8e46389304dfd6e74afe41ef31.jpg",
+              "caption": "",
+              "alt": "A red nine-square character grid on yellow paper",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPIHg8yUHY-04",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/40340cd0e36eddba83a2b61655db4dc8e9be1d0455d91e791dd5f8b3f898a323.jpg",
+              "caption": "",
+              "alt": "Notes comparing handwriting, typing, writing tools and reasons for writing by hand",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPIHg8yUHY-05",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/e8a12a80ea1e0d6fde906e4883a80f527ec46a6c59c4696662269aaae7a307cf.jpg",
+              "caption": "",
+              "alt": "A close-up of a photocopied score beside a note about sharing scores through cloud drives",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPIHg8yUHY-06",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/195444054534da9225b85208bb76b98f3981151481d888445ec8e464a40f2b5f.jpg",
+              "caption": "",
+              "alt": "Handwritten postcards beside studies of 名 and notes about standardisation and self-expression",
+              "credit": ""
+            }
+          ]
+        },
+        {
+          "id": "wrong-characters-source-3",
+          "type": "text",
+          "content": "[Instagram post 3 · 31 Dec 2024](https://www.instagram.com/p/DEPKDhJSzqu/)"
+        },
+        {
+          "id": "wrong-characters-caption-3",
+          "type": "text",
+          "content": "[再阅(错)别字 dblspce residency]\n\nEver since I attempted to get to know the many hands who helped copy the scores I grew up with, handwriting and writing the arabic numerals were very interesting to me.\n\nDuring the residency, I got a chance to deep dive and continue tracing where this curiosity might have first started.\n\n//\n\nThe handwritten captures emotions and stories, both in how and what is written."
+        },
+        {
+          "id": "wrong-characters-gallery-3",
+          "type": "image_gallery",
+          "title": "Instagram carousel 3 · 31 Dec 2024",
+          "layout": "carousel",
+          "autoPlay": false,
+          "images": [
+            {
+              "id": "wrong-characters-DEPKDhJSzqu-01",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/b43677be5d456fa40674c7403f9683142d144e10f6ea5d82577a989f47e4f5b2.jpg",
+              "caption": "",
+              "alt": "Rows of handwritten zeroes beside a note about signatures and recognising a writer",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPKDhJSzqu-02",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/a52ec8a20fef94017e34f6c0c33fcdb7c340ddbfdf4b9275ff443a5256130270.jpg",
+              "caption": "",
+              "alt": "Rows of handwritten ones beside a note about identifying the hands that copied musical scores",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPKDhJSzqu-03",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/df04c64f20dcd585f5d1032f7e46bd111d4f35b548a6fdee80fbe5ef4ed16e4a.jpg",
+              "caption": "Still from the video in the original Instagram carousel",
+              "alt": "A still of a man holding a brush from a video in the Instagram carousel",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPKDhJSzqu-04",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/fdccc271158e7662000f9c5905a555828f3fe71266293218da08fd5099d5213d.jpg",
+              "caption": "",
+              "alt": "Dense repetitions of 正 beside a note about using the character to count practice",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPKDhJSzqu-05",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/30eba3da2a0e04c1be3747b0b4a67febf448af186c58f2590152c95b8301c3a0.jpg",
+              "caption": "",
+              "alt": "Uneven tallies of 正 beside a note about hurried writing and proportion",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPKDhJSzqu-06",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/823b80906f1dd0603599e929d242bde0d625cc6768cfe689d47e5f4022a08c47.jpg",
+              "caption": "",
+              "alt": "Rows of 正 written at increasing metronome speeds",
+              "credit": ""
+            },
+            {
+              "id": "wrong-characters-DEPKDhJSzqu-07",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/63efddf85527212449e1729ded1a443ad4909250b2fc7e1f777b271fb11ae81d.jpg",
+              "caption": "",
+              "alt": "An accordion-fold sheet and collected expressive directions copied from musical scores",
+              "credit": ""
+            }
+          ]
+        }
+      ],
+      "annotations": [
+        {
+          "id": "wrong-characters-reflection-1",
+          "date": "2026-12-20",
+          "placement": "margin",
+          "text": "I’m interested in this phrasing now. The annotations were doing some of the work of hosting: offering starting points and giving visitors something to follow. Looking back at the studio photograph, I wonder what the notes made easier to talk about, and what they might have steered the conversation past.",
+          "images": [],
+          "anchor": {
+            "blockId": "wrong-characters-caption-1",
+            "exact": "manage the conversations",
+            "prefix": "io was filled with annotations–both as a way to ",
+            "suffix": " I will be having and as an ode to the handwritt",
+            "start": 284
+          }
+        },
+        {
+          "id": "wrong-characters-reflection-2",
+          "date": "2026-12-20",
+          "placement": "margin",
+          "text": "Looking back, I’m not sure this was a step away from the scores. The notes keep bringing me back to how people learn to read a mark, and how a variation becomes familiar. The change seems to have been in what I allowed myself to look at.",
+          "images": [],
+          "anchor": {
+            "blockId": "wrong-characters-caption-1",
+            "exact": "something bigger but still adjacent",
+            "prefix": "away from handwritten scores and annotations to ",
+            "suffix": ". I was interested in the characters (or combina",
+            "start": 584
+          }
+        },
+        {
+          "id": "wrong-characters-reflection-3",
+          "date": "2026-12-20",
+          "placement": "margin",
+          "text": "The slides list ways that handwriting is presented: neatness, advice for children, ASMR, speed, personality, a promise of improvement. I’d like to look again at what each kind of video asks its viewer to do—copy a movement, judge a result, listen, or simply keep watching.",
+          "images": [],
+          "anchor": {
+            "blockId": "wrong-characters-caption-2",
+            "exact": "specific troupes",
+            "prefix": "ere have been a lot of handwriting videos, with ",
+            "suffix": ". Quite endearingly, more than one person asked ",
+            "start": 219
+          }
+        },
+        {
+          "id": "wrong-characters-reflection-4",
+          "date": "2026-12-20",
+          "placement": "margin",
+          "text": "I keep returning to this question. Spending time with handwriting was easily read as practising it. The sheets of 正 make that assumption harder to untangle: I was writing, repeating and keeping time, even while thinking I was looking at writing. What would “improvement” mean for this research?",
+          "images": [],
+          "anchor": {
+            "blockId": "wrong-characters-caption-2",
+            "exact": "if my handwriting improved",
+            "prefix": ". Quite endearingly, more than one person asked ",
+            "suffix": " after looking at all these characters and video",
+            "start": 283
+          }
+        },
+        {
+          "id": "wrong-characters-reflection-5",
+          "date": "2026-12-20",
+          "placement": "margin",
+          "text": "The sheets of 0s and 1s reduce the handwriting to very small marks, but the differences remain. I wanted to recognise the hands behind the scores. Now I also want to ask which differences repeat, and which might depend on the pen, the surface, the speed, or the particular moment of writing.",
+          "images": [],
+          "anchor": {
+            "blockId": "wrong-characters-caption-3",
+            "exact": "the many hands who helped copy the scores I grew up with",
+            "prefix": "esidency] Ever since I attempted to get to know ",
+            "suffix": ", handwriting and writing the arabic numerals we",
+            "start": 66
+          }
+        },
+        {
+          "id": "wrong-characters-reflection-6",
+          "date": "2026-12-20",
+          "placement": "margin",
+          "text": "I’d like to be more precise about “captures”. A mark can prompt a story, but it doesn’t give me direct access to the person who made it. Looking at these pages again, I want to leave room for what I can recognise, what I’m imagining, and what I cannot know.",
+          "images": [],
+          "anchor": {
+            "blockId": "wrong-characters-caption-3",
+            "exact": "captures emotions and stories",
+            "prefix": "ty might have first started. // The handwritten ",
+            "suffix": ", both in how and what is written.",
+            "start": 334
+          }
+        },
+        {
+          "id": "wrong-characters-returning-addition",
+          "date": "2026-12-20",
+          "placement": "addition",
+          "text": "Returning to these notes, I notice how often “practice” means two things: practising an instrument or a character, and the way I work as an artist. The tally sheets make the two difficult to separate. I want to keep looking at what repetition makes visible—especially the places where an exercise meant to produce the same mark begins to produce differences.\n\nFor a next pass, I’d like to follow one small mark across these materials: a numeral, a stroke, or 正. What stays recognisable as it moves between a score, a writing exercise and a count?",
+          "images": []
+        }
+      ],
+      "tagIds": [
+        "tag-working-notes",
+        "tag-learning",
+        "tag-copy",
+        "tag-score",
+        "tag-time"
+      ],
+      "subjects": [
+        "working notes",
+        "learning? pedagogy?",
+        "copying and copies",
+        "scores and notation",
+        "time and the durational"
+      ],
+      "associatedProjectIds": [
+        "dblspce"
+      ],
+      "relatedEntryIds": [
+        "dblspce",
+        "biji",
+        "keeping-count"
+      ],
+      "status": "draft",
+      "isDevelopingWork": true,
+      "createdAt": "2026-12-20T12:24:41.443Z",
+      "updatedAt": "2026-12-20T12:24:41.443Z"
     }
   ],
   "tags": [
