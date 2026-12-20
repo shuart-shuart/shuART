@@ -1,9 +1,8 @@
-import { selectFile, selectImages } from './portfolio/picker';
-import { connect } from './portfolio/drive';
+import { connectRead, fileId } from './portfolio/drive';
 import { DriveError, buildMemory, findMemory, imageFileId, readImage, readMemory, readWorkbook, restoreMemory, writeMemory } from './portfolio/memory';
 import { useStudio, type MemoryLink } from './StudioSession';
 import { table, encodeTable } from './portfolio/workbook';
-import { privateImage, localImage, readFile } from './portfolio/drive';
+import { privateImage, localImage } from './portfolio/drive';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { PUBLISHED_ARCHIVE } from '../../services/storage';
 import { isPubliclyVisible } from '../../services/visibility';
@@ -30,39 +29,13 @@ const input = 'border border-black/20 bg-white p-2 text-sm w-full';
 const button = 'border border-black/20 px-3 py-2 text-xs hover:border-black disabled:opacity-40';
 const statuses: ObjectStatus[] = ['unverified', 'available', 'reserved', 'consigned', 'sold', 'nfs'];
 export function StudioInventory() {
-  const { pickerKey, setPickerKey } = useStudio()!;
-  async function choose(c?: RegisterCandidate) {
-    setBusy(true);
-    try {
-      const result = await selectFile(c ? 'photo' : 'inventory', pickerKey);
-      if (!result) return;
-      const url = 'https://drive.google.com/file/d/' + result.id + '/view';
-      if (c) {
-        if (
-          c.imageLink &&
-          c.imageLink !== url &&
-          !confirm('Different Drive file. Use it only as a temporary certificate reference?')
-        )
-          return;
-        attach(c.catalogueId, await privateImage(url, result.token));
-        setStatus('Private image loaded for this session.');
-      } else {
-        setMemory((m) => ({ ...m, workbookId: result.id }));
-        await load(await readFile(url, result.token));
-      }
-    } catch {
-      setStatus('Selection failed. Check Picker setup or use a local file.');
-    } finally {
-      setBusy(false);
-    }
-  }
   const archive = useMemo(
     () => PUBLISHED_ARCHIVE.entries.filter((e) => isPubliclyVisible(e) && e.type !== 'note'),
     [],
   );
   const { photos, attach, catalogue, setCatalogue, objects, setObjects, replace, events, setEvents, digest, memory, setMemory } =
     useStudio()!;
-  const missingImages = catalogue.filter((c) => memory.missing.includes(c.catalogueId));
+  const [workbookLink, setWorkbookLink] = useState('');
   const imageProgress = memory.progress;
 
   async function loadImages(token: string, rows: RegisterCandidate[]) {
@@ -85,7 +58,9 @@ export function StudioInventory() {
     setMemory((m) => ({
       ...m,
       missing: missing.map((c) => c.catalogueId),
-      progress: missing.length ? missing.length + ' images could not be opened yet.' : 'All private images loaded.',
+      progress: missing.length
+        ? missing.length + ' images could not be opened (' + missing.map((c) => c.catalogueId).join(', ') + '). Check their links in the workbook.'
+        : 'All private images loaded.',
     }));
   }
 
@@ -94,14 +69,21 @@ export function StudioInventory() {
     setBusy(true);
     try {
       setStatus('Opening from Google Drive…');
-      const token = await connect();
+      const token = await connectRead();
       const memoryId = await findMemory(token);
       const raw = memoryId ? await readMemory(token, memoryId) : '';
       const saved = raw ? (JSON.parse(raw) as { workbookId?: string }) : {};
-      const workbookId = memory.workbookId || saved.workbookId || '';
+      let typed = '';
+      try {
+        typed = workbookLink.trim() ? fileId(workbookLink) : '';
+      } catch {
+        setStatus('That workbook link is not a Google Drive or Sheets file link.');
+        return;
+      }
+      const workbookId = typed || memory.workbookId || saved.workbookId || '';
       if (!workbookId) {
         setMemory((m) => ({ ...m, token, memoryId }));
-        setStatus('First time on this account: choose the master workbook once with “Choose Excel from Drive” below, then press Open again.');
+        setStatus('First time: paste the workbook’s Drive link in the box next to the button, then press Open again.');
         return;
       }
       let file: File;
@@ -109,7 +91,7 @@ export function StudioInventory() {
         file = await readWorkbook(token, workbookId);
       } catch {
         setMemory((m) => ({ ...m, token, memoryId, workbookId: '' }));
-        setStatus('The editor can no longer read the workbook. Choose it again with “Choose Excel from Drive” below, then press Open.');
+        setStatus('Could not read the workbook. Check the link in the box next to the button and that this Google account can open it.');
         return;
       }
       const next = parseRegisterCSV(encodeTable(await table(file, 'Catalogue')), archive, true);
@@ -142,19 +124,6 @@ export function StudioInventory() {
       void loadImages(token, next);
     } catch (e) {
       setStatus(e instanceof DriveError && e.status === 401 ? 'Google access expired. Press Open again.' : 'Could not open from Drive. Check the account and try again, or load the workbook by hand below.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function grantImages() {
-    setBusy(true);
-    try {
-      const picked = await selectImages(pickerKey);
-      if (!picked) return;
-      await loadImages(picked.token, missingImages);
-    } catch {
-      setStatus('Image selection failed. Check the Picker key.');
     } finally {
       setBusy(false);
     }
@@ -204,7 +173,6 @@ export function StudioInventory() {
       setStatus((e as Error).message);
     }
   }
-  const [drive, setDrive] = useState('');
   const [query, setQuery] = useState(''),
     [filter, setFilter] = useState('all'),
     [grid, setGrid] = useState(true),
@@ -289,6 +257,15 @@ export function StudioInventory() {
           <button className={button + ' bg-black text-white hover:bg-black/80'} disabled={busy} onClick={() => void openFromDrive()}>
             {memory.state === 'off' ? 'Open inventory from Drive' : 'Reload from Drive'}
           </button>
+          {!memory.workbookId && (
+            <input
+              className={input + ' max-w-md'}
+              aria-label="Workbook Drive link (first time only)"
+              placeholder="Workbook Drive link (first time only)"
+              value={workbookLink}
+              onChange={(e) => setWorkbookLink(e.target.value)}
+            />
+          )}
           <span className="text-xs" role="status">
             {memory.state === 'off'
               ? 'Not connected. Changes are not remembered until you open from Drive.'
@@ -310,7 +287,7 @@ export function StudioInventory() {
               disabled={busy}
               onClick={async () => {
                 try {
-                  await saveNow(await connect());
+                  await saveNow(await connectRead());
                 } catch {
                   setStatus('Sign-in failed. Try Save now again.');
                 }
@@ -322,18 +299,6 @@ export function StudioInventory() {
         </div>
         {memory.note && <p className="text-xs">{memory.note}</p>}
         {imageProgress && <p className="text-xs">{imageProgress}</p>}
-        {missingImages.length > 0 && (
-          <div className="text-xs space-y-1">
-            <p>
-              The editor can only open Drive images you have chosen for it. Do this once: press the button,
-              open the inventory image folder, select all images (Ctrl/Cmd + A) and press Select. Needs the
-              Picker key under “Read master from Google Drive”.
-            </p>
-            <button className={button} disabled={busy || !pickerKey} onClick={() => void grantImages()}>
-              Give access to {missingImages.length} images
-            </button>
-          </div>
-        )}
       </section>
       <label>
         Catalogue Excel or CSV{' '}
@@ -349,52 +314,6 @@ export function StudioInventory() {
           }}
         />
       </label>
-      <details>
-        <summary>Read master from Google Drive</summary>
-        <label>
-          Optional Google Picker browser key for this session
-          <input
-            className={input}
-            type="password"
-            autoComplete="off"
-            value={pickerKey}
-            onChange={(e) => setPickerKey(e.target.value)}
-          />
-        </label>
-        <p>
-          Use only a restricted browser key for the studio Google project. Clear studio session to forget it.
-          Never enter a client secret.
-        </p>
-        <button className={button} disabled={!pickerKey || busy} onClick={() => choose()}>
-          Choose Excel from Drive
-        </button>
-        <p>
-          Requires existing app access to this Excel file. If unavailable, choose the downloaded workbook
-          above. No changes are written to Drive.
-        </p>
-        <input
-          className={input}
-          aria-label="Excel Drive link"
-          value={drive}
-          onChange={(e) => setDrive(e.target.value)}
-        />
-        <button
-          className={button}
-          disabled={busy || !drive}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              await load(await readFile(drive));
-            } catch {
-              setStatus('Cannot read file. Check app access or choose the local workbook.');
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          Load Excel
-        </button>
-      </details>
       <button
         className={button}
         disabled={busy}
@@ -506,11 +425,6 @@ export function StudioInventory() {
               )}
               <details>
                 <summary>Private reference for certificate</summary>
-                {pickerKey && (
-                  <button className={button} onClick={() => choose(c)}>
-                    Choose image from Drive
-                  </button>
-                )}
                 {c.imageLink && (
                   <button className={button} disabled={busy} onClick={() => photo(c)}>
                     Load from Drive

@@ -1,8 +1,7 @@
-import { selectFile } from './portfolio/picker';
 import React, { useState } from 'react';
 import { useStudio } from './StudioSession';
 import { columns, parseCalls, parseLog, startWork, type Work } from './portfolio/applications';
-import { callKey, connect, fileId, saveWork, tracker } from './portfolio/drive';
+import { callKey, connectSheets, fileId, saveWork, tracker } from './portfolio/drive';
 import { table } from './portfolio/workbook';
 const field = 'block border border-black/25 p-2 w-full text-sm';
 const button = 'border border-black px-3 py-2 text-sm disabled:opacity-40';
@@ -20,17 +19,14 @@ export function StudioApplications() {
     work = drafts[index];
   const update = (patch: Partial<Work>) =>
     setDrafts((old) => ({ ...old, [index]: { ...old[index], ...patch } }));
-  async function load(file?: File, pick = false) {
+  async function load(file?: File) {
     if (Object.keys(drafts).length && !confirm('Replace the loaded calls and discard unsaved edits?')) return;
     setBusy(true);
     try {
-      const chosen = pick ? await selectFile('tracker', studio.pickerKey) : null;
-      if (pick && !chosen) return;
-      const id = file ? '' : (chosen?.id ?? fileId(url));
+      const id = file ? '' : fileId(url);
       const next = file
         ? { calls: parseCalls(await table(file, 'Open Calls')), rows: [] }
-        : await tracker(id, chosen?.token ?? (await connect()));
-      if (chosen) setUrl('https://docs.google.com/spreadsheets/d/' + chosen.id + '/edit');
+        : await tracker(id, await connectSheets());
       studio.setBrief(undefined);
       setCalls(next.calls);
       setRows(next.rows);
@@ -70,7 +66,7 @@ export function StudioApplications() {
     <fieldset disabled={busy} className="space-y-4 max-w-3xl">
       <h2 className="font-editorial text-2xl">Applications</h2>
       <p>
-        Connect a spreadsheet already accessible to this app, or load Open Calls locally for a session.
+        Paste the tracker spreadsheet’s link and connect, or load Open Calls locally for a session.
         Original notes stay unchanged.
       </p>
       <label>
@@ -80,11 +76,6 @@ export function StudioApplications() {
       <button className={button} disabled={!url} onClick={() => load()}>
         Connect tracker
       </button>
-      {studio.pickerKey && (
-        <button className={button} onClick={() => load(undefined, true)}>
-          Choose tracker from Drive
-        </button>
-      )}
       <input
         type="file"
         aria-label="Open Calls file"

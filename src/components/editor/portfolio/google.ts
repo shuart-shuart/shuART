@@ -1,4 +1,8 @@
 const scope = 'https://www.googleapis.com/auth/drive.file';
+/** Read-only access to the owner's Drive, asked for only by Studio Inventory. */
+export const DRIVE_READ = 'https://www.googleapis.com/auth/drive.readonly';
+/** Read and write the owner's spreadsheets, asked for only by Studio Applications. */
+export const SHEETS = 'https://www.googleapis.com/auth/spreadsheets';
 // Only fixed messages and numeric HTTP status can cross into the UI.
 // Never interpolate API error bodies, request URLs, user data or thrown messages.
 const messages = {
@@ -71,17 +75,18 @@ export function loadGoogle() {
     });
   return googleLoad;
 }
-export function authorize(): Promise<string> {
+export function authorize(extra: string[] = []): Promise<string> {
+  const scopes = [scope, ...extra];
   return new Promise((resolve, reject) => {
     const g = oauth();
     if (!g) return reject(new Diagnostic('LOAD'));
     const timer = setTimeout(() => reject(new Diagnostic('TIMEOUT')), 120000);
     g.initTokenClient({
       client_id: CLIENT,
-      scope,
+      scope: scopes.join(' '),
       callback: (r) => {
         clearTimeout(timer);
-        if (r.scope !== undefined && !r.scope.split(/\s+/).includes(scope))
+        if (r.scope !== undefined && !scopes.every((s) => r.scope!.split(/\s+/).includes(s)))
           return reject(new Diagnostic('ACCESS'));
         return r.access_token
           ? resolve(r.access_token)

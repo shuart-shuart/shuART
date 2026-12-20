@@ -20,7 +20,6 @@ export type MemoryLink = {
 };
 const NO_MEMORY: MemoryLink = { token: '', memoryId: '', workbookId: '', savedAt: '', state: 'off', held: { objects: [], events: [] }, note: '', progress: '', missing: [] };
 function useData() {
-  const [pickerKey, setPickerKey] = useState('');
   const [catalogue, setCatalogue] = useState<RegisterCandidate[]>([]);
   const [objects, setObjects] = useState<InventoryObject[]>([]);
   const [photos, setPhotos] = useState<Record<string, string>>({});
@@ -55,12 +54,9 @@ function useData() {
     setObjects([]);
     setBrief(undefined);
     setGenerated({});
-    if (!rows.length) setPickerKey('');
     if (catalogue.length || !rows.length) setEpoch((n) => n + 1);
   }
   return {
-    pickerKey,
-    setPickerKey,
     photos,
     attach,
     events,
