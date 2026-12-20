@@ -58,3 +58,28 @@ test('image links resolve to Drive IDs only for plain Drive file links', () => {
   assert.equal(imageFileId('https://example.com/file/d/abc/view'), '');
   assert.match(MEMORY_NAME, /private/);
 });
+
+import { suggestPrices, certificateIssues } from '../src/components/editor/portfolio/inventory';
+test('historical retail notes offer each priced amount', () => {
+  assert.deepEqual(suggestPrices('SGD 380 / 600'), ['SGD 380', 'SGD 600']);
+  assert.deepEqual(suggestPrices('SGD 960; TWD 22,000'), ['SGD 960', 'TWD 22000']);
+  assert.deepEqual(suggestPrices('TWD 8,000 mounted'), ['TWD 8000']);
+  assert.deepEqual(suggestPrices('SGD 5,000 full / 1,000 video or lightbox set'), ['SGD 5000', 'SGD 1000']);
+  assert.deepEqual(suggestPrices('TWD 1,500 small / 1,800 large; 4,200/6,500 sets of 3/5'), ['TWD 1500', 'TWD 1800', 'TWD 4200', 'TWD 6500']);
+  assert.deepEqual(suggestPrices('price on request'), []);
+  assert.deepEqual(suggestPrices(undefined), []);
+});
+test('certificate readiness lists what is missing in order', () => {
+  const blank = newObject(c);
+  assert.deepEqual(certificateIssues(blank, [blank], false), ['needs edition (Unique, 1/3, AP 1)', 'choose availability', 'choose an image']);
+  const nearly = { ...blank, edition: '1/3', status: 'available' as const };
+  assert.deepEqual(certificateIssues(nearly, [nearly], true), ['tick verified']);
+  const ready = { ...nearly, verified: true };
+  assert.deepEqual(certificateIssues(ready, [ready], true), []);
+});
+import { historicalNotes } from '../src/components/editor/portfolio/inventory';
+test('historical notes are read by catalogue ID, separately from the import', () => {
+  const rows = [['Catalogue ID', 'Artwork / title', 'Historical retail (source)'], ['HSY-001', 'A', 'SGD 1,200'], ['HSY-002', 'B', ''], ['bad', 'C', 'SGD 5']];
+  assert.deepEqual(historicalNotes(rows), { 'HSY-001': 'SGD 1,200' });
+  assert.deepEqual(historicalNotes([['Catalogue ID']]), {});
+});

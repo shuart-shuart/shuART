@@ -18,6 +18,9 @@ import {
   eligible,
   identityIssue,
   canResume,
+  suggestPrices,
+  certificateIssues,
+  historicalNotes,
   movementStatus,
   consignmentCSV,
   objectPatchCSV,
@@ -33,7 +36,7 @@ export function StudioInventory() {
     () => PUBLISHED_ARCHIVE.entries.filter((e) => isPubliclyVisible(e) && e.type !== 'note'),
     [],
   );
-  const { photos, attach, catalogue, setCatalogue, objects, setObjects, replace, events, setEvents, digest, memory, setMemory } =
+  const { photos, attach, catalogue, setCatalogue, objects, setObjects, replace, events, setEvents, digest, memory, setMemory, historical, setHistorical } =
     useStudio()!;
   const [workbookLink, setWorkbookLink] = useState('');
   const imageProgress = memory.progress;
@@ -94,8 +97,10 @@ export function StudioInventory() {
         setStatus('Could not read the workbook. Check the link in the box next to the button and that this Google account can open it.');
         return;
       }
-      const next = parseRegisterCSV(encodeTable(await table(file, 'Catalogue')), archive, true);
+      const sheet = await table(file, 'Catalogue');
+      const next = parseRegisterCSV(encodeTable(sheet), archive, true);
       if (!next.length) throw Error('No artwork records found.');
+      setHistorical(historicalNotes(sheet));
       const hash = await fingerprint(file);
       replace(next, hash);
       let note = next.length + ' catalogue records loaded from Drive.';
@@ -175,7 +180,7 @@ export function StudioInventory() {
   }
   const [query, setQuery] = useState(''),
     [filter, setFilter] = useState('all'),
-    [grid, setGrid] = useState(true),
+    [view, setView] = useState<'sheet' | 'tiles'>('sheet'),
     [recipient, setRecipient] = useState(''),
     [status, setStatus] = useState(''),
     [busy, setBusy] = useState(false);
@@ -204,7 +209,8 @@ export function StudioInventory() {
   async function load(f: File) {
     setBusy(true);
     try {
-      const next = parseRegisterCSV(encodeTable(await table(f, 'Catalogue')), archive, true);
+      const sheet = await table(f, 'Catalogue');
+      const next = parseRegisterCSV(encodeTable(sheet), archive, true);
       if (!next.length) throw Error('No artwork records found.');
       if (
         catalogue.length &&
@@ -214,6 +220,7 @@ export function StudioInventory() {
       )
         return;
       replace(next, await fingerprint(f));
+      setHistorical(historicalNotes(sheet));
       setSelected([]);
       setReference('');
       setAmount('');
@@ -408,11 +415,131 @@ export function StudioInventory() {
             <option key={s}>{s}</option>
           ))}
         </select>
-        <button className={button} onClick={() => setGrid(!grid)}>
-          {grid ? 'List view' : 'Grid view'}
-        </button>
+        <div className="flex" role="group" aria-label="View">
+          {(['sheet', 'tiles'] as const).map((v) => (
+            <button
+              key={v}
+              className={button + (view === v ? ' bg-black text-white' : '')}
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+            >
+              {v === 'sheet' ? 'Spreadsheet' : 'Tiles'}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className={grid ? 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3' : 'space-y-3'}>
+      {view === 'sheet' && (
+        <div className="overflow-auto max-h-[75vh] border border-black/15">
+          <table className="text-xs border-collapse min-w-[1400px] w-full">
+            <thead className="sticky top-0 z-10 bg-white">
+              <tr className="text-left">
+                {['', 'ID', 'Work', 'Edition', 'Availability', 'Location', 'Condition', 'Retail', 'Notes', 'Verified', 'For certificate'].map((h) => (
+                  <th key={h} className="border-b border-black/20 p-2 font-medium whitespace-nowrap">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {visible.flatMap((c) => {
+                const im = imageFor(c);
+                const thumb = photos[c.catalogueId] || im?.url;
+                const own = objects.filter((o) => o.catalogueId === c.catalogueId);
+                const suggestions = suggestPrices(historical[c.catalogueId]);
+                const head = (span: number) => (
+                  <>
+                    <td rowSpan={span} className="p-1 align-top w-14">
+                      {thumb ? <img src={thumb} alt="" loading="lazy" className="w-12 h-12 object-contain" /> : <div className="w-12 h-12 bg-black/5" />}
+                    </td>
+                    <td rowSpan={span} className="p-2 align-top whitespace-nowrap">{c.catalogueId}</td>
+                    <td rowSpan={span} className="p-2 align-top min-w-[220px] max-w-[320px]">
+                      <span className="font-medium">{c.title}</span>
+                      <span className="block text-black/60">{[c.year, c.size, c.edition].filter(Boolean).join(' · ')}</span>
+                      {c.physical !== false && own.length > 0 && (
+                        <button className="underline mt-1 text-black/60" onClick={() => setObjects((old) => [...old, newObject(c)])}>
+                          + another object
+                        </button>
+                      )}
+                    </td>
+                  </>
+                );
+                if (!own.length && c.physical === false)
+                  return [
+                    <tr key={c.catalogueId} className="border-t border-black/10 align-top">
+                      {head(1)}
+                      <td colSpan={8} className="p-2 text-black/50">{c.recordType} · reference only</td>
+                    </tr>,
+                  ];
+                // A work with no object yet gets an empty row: typing in any cell creates the object.
+                const ghost = { ...newObject(c), id: 'new-' + c.catalogueId };
+                const rowsFor = own.length ? own : [ghost];
+                return rowsFor.map((o, n) => {
+                  const isGhost = o === ghost;
+                  const locked = events.some((m) => m.objectId === o.id);
+                  const issues = certificateIssues(o, objects, !!thumb);
+                  const cell = 'p-1 align-top';
+                  const edit = (p: Partial<InventoryObject>) =>
+                    isGhost ? setObjects((old) => [...old, { ...newObject(c), ...p }]) : change(o.id, p);
+                  const box = 'border border-black/15 bg-white px-2 py-1 w-full min-w-[110px]';
+                  return (
+                    <tr key={n === 0 ? c.catalogueId + '#first' : o.id} className={(n ? '' : 'border-t border-black/10 ') + 'align-top'}>
+                      {n === 0 && head(rowsFor.length)}
+                      <td className={cell}>
+                        <input className={box} aria-label={'Edition ' + c.catalogueId} placeholder="Unique, 1/3, AP 1" disabled={locked} value={o.edition} onChange={(e) => edit({ edition: e.target.value })} />
+                      </td>
+                      <td className={cell}>
+                        <select className={box} aria-label={'Availability ' + c.catalogueId} disabled={locked} value={o.status} onChange={(e) => edit({ status: e.target.value as ObjectStatus })}>
+                          {statuses.map((st) => <option key={st}>{st}</option>)}
+                        </select>
+                      </td>
+                      {(['location', 'condition'] as const).map((k) => (
+                        <td key={k} className={cell}>
+                          <input className={box} aria-label={k + ' ' + c.catalogueId} value={o[k]} onChange={(e) => edit({ [k]: e.target.value })} />
+                        </td>
+                      ))}
+                      <td className={cell} title={historical[c.catalogueId] ? 'Historical: ' + historical[c.catalogueId] : undefined}>
+                        <input className={box} aria-label={'Retail ' + c.catalogueId} placeholder="SGD …" value={o.retail} onChange={(e) => edit({ retail: e.target.value })} />
+                        {suggestions.filter((p) => p !== o.retail).map((p) => (
+                          <button key={p} className="underline mt-1 mr-2 whitespace-nowrap" onClick={() => edit({ retail: p })}>
+                            use {p}
+                          </button>
+                        ))}
+                      </td>
+                      <td className={cell}>
+                        <textarea className={box + ' min-w-[180px]'} rows={1} aria-label={'Notes ' + c.catalogueId} value={o.notes || ''} onChange={(e) => isGhost ? edit({ notes: e.target.value }) : setObjects((old) => old.map((x) => (x.id === o.id ? { ...x, notes: e.target.value } : x)))} />
+                      </td>
+                      <td className={cell + ' text-center'}>
+                        <input
+                          type="checkbox"
+                          aria-label={'Verified ' + c.catalogueId}
+                          disabled={isGhost || !!identityIssue(o, objects)}
+                          checked={!isGhost && o.verified && !identityIssue(o, objects)}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setObjects((old) => old.map((x) => (x.id === o.id ? { ...x, verified: checked } : x)));
+                          }}
+                        />
+                      </td>
+                      <td className={cell + ' min-w-[160px]'}>
+                        {isGhost ? <span className="text-black/40">type in a cell to add this object</span> : issues.length ? <span className="text-black/60">{issues.join(' · ')}</span> : <span>Ready ✓</span>}
+                        {!locked && !isGhost && (
+                          <button
+                            className="block underline text-black/50 mt-1"
+                            onClick={() => {
+                              if (confirm('Remove this object from the inventory?')) setObjects((old) => old.filter((x) => x.id !== o.id));
+                            }}
+                          >
+                            remove
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                });
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className={view === 'tiles' ? 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3' : 'hidden'}>
         {visible.map((c) => {
           const parent = archive.find((e) => e.id === c.parentId),
             im = imageFor(c);
@@ -542,10 +669,24 @@ export function StudioInventory() {
                         <input
                           className={input}
                           value={o[k]}
+                          placeholder={k === 'retail' ? 'SGD …' : undefined}
                           onChange={(e) => change(o.id, { [k]: e.target.value })}
                         />
                       </label>
                     ))}
+                    {historical[c.catalogueId] && (
+                      <p className="text-xs text-black/60">
+                        Historical: {historical[c.catalogueId]}{' '}
+                        {suggestPrices(historical[c.catalogueId]).filter((p) => p !== o.retail).map((p) => (
+                          <button key={p} className="underline mr-2" onClick={() => change(o.id, { retail: p })}>
+                            use {p}
+                          </button>
+                        ))}
+                      </p>
+                    )}
+                    <p className="text-xs text-black/60">
+                      Certificate: {certificateIssues(o, objects, !!(photos[c.catalogueId] || imageFor(c))).join(' · ') || 'ready ✓'}
+                    </p>
                     <label className="text-xs">
                       notes
                       <textarea

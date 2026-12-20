@@ -43,9 +43,12 @@ function useData() {
   const [generated, setGenerated] = useState<Record<string, string>>({});
   const [epoch, setEpoch] = useState(0);
   const [memory, setMemory] = useState<MemoryLink>(NO_MEMORY);
+  /** Historical retail notes for Inventory only. */
+  const [historical, setHistorical] = useState<Record<string, string>>({});
   function replace(rows: RegisterCandidate[], hash = '') {
     // A different or cleared catalogue must never overwrite the Drive memory: pause it until reopened.
     setMemory((old) => (rows.length ? { ...old, state: 'off' } : NO_MEMORY));
+    if (!rows.length) setHistorical({});
     release();
     setPhotos({});
     setDigest(hash);
@@ -74,6 +77,8 @@ function useData() {
     replace,
     memory,
     setMemory,
+    historical,
+    setHistorical,
   };
 }
 const Context = React.createContext<(ReturnType<typeof useData> & { go: (t: StudioTab) => void }) | null>(
