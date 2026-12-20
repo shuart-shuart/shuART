@@ -89,8 +89,8 @@ export function restoreMemory(raw: string, digest: string, catalogue: RegisterCa
   };
 }
 
-export async function findMemory(token: string): Promise<string> {
-  const q = encodeURIComponent(`name = '${MEMORY_NAME.replace(/'/g, "\\'")}' and trashed = false`);
+export async function findMemory(token: string, name = MEMORY_NAME): Promise<string> {
+  const q = encodeURIComponent(`name = '${name.replace(/'/g, "\\'")}' and trashed = false`);
   const r = await call(`${FILES}?q=${q}&spaces=drive&orderBy=modifiedTime desc&pageSize=5&fields=files(id)`, token);
   const files = ((await r.json()).files || []) as { id: string }[];
   return files[0]?.id || '';
@@ -120,13 +120,17 @@ export async function writeMemory(
   token: string,
   id: string,
   expected: string,
-  memory: Memory,
+  memory: object,
   force = false,
+  file: { name: string; description: string } = {
+    name: MEMORY_NAME,
+    description: 'Private. Saved by the website editor’s Studio Inventory. Contains prices and sale records; do not share.',
+  },
 ): Promise<{ id: string; version: string }> {
   const body = JSON.stringify(memory);
   if (!id) {
     // Another browser may have created the file since this page looked.
-    const existing = await findMemory(token);
+    const existing = await findMemory(token, file.name);
     if (existing && !force) throw new MemoryConflict((await meta(token, existing)).modifiedTime);
     id = existing;
   }
@@ -144,11 +148,7 @@ export async function writeMemory(
     return { id: out.id, version: String(out.version) };
   }
   const boundary = 'studio' + crypto.randomUUID();
-  const info = JSON.stringify({
-    name: MEMORY_NAME,
-    mimeType: 'application/json',
-    description: 'Private. Saved by the website editor’s Studio Inventory. Contains prices and sale records; do not share.',
-  });
+  const info = JSON.stringify({ name: file.name, mimeType: 'application/json', description: file.description });
   const r = await call(`${UPLOAD}?uploadType=multipart&fields=id,version`, token, {
     method: 'POST',
     headers: { 'Content-Type': 'multipart/related; boundary=' + boundary },
@@ -158,10 +158,18 @@ export async function writeMemory(
   return { id: out.id, version: String(out.version) };
 }
 
-/** Downloads the master workbook by Drive ID (works in shared drives). */
+/** Downloads the master workbook by Drive ID (works in shared drives). A Google Sheet is exported as Excel. */
 export async function readWorkbook(token: string, id: string): Promise<File> {
   if (!/^[-\w]{10,200}$/.test(id)) throw Error('Invalid workbook ID.');
-  const r = await call(`${FILES}/${id}?alt=media&supportsAllDrives=true`, token);
+  let r: Response;
+  try {
+    r = await call(`${FILES}/${id}?alt=media&supportsAllDrives=true`, token);
+  } catch (e) {
+    // Drive refuses a direct download of a native Google Sheet (403), so export it instead.
+    if (!(e instanceof DriveError) || e.status !== 403) throw e;
+    const xlsx = encodeURIComponent('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    r = await call(`${FILES}/${id}/export?mimeType=${xlsx}`, token);
+  }
   if (Number(r.headers.get('content-length')) > 8_000_000) throw Error('Workbook too large.');
   return new File([await r.blob()], 'Catalogue.xlsx');
 }

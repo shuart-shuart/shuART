@@ -1,6 +1,7 @@
 import React, { useState, useContext } from 'react';
 import type { RegisterCandidate } from './portfolio/register';
 import type { InventoryObject, Movement } from './portfolio/inventory';
+import type { Work } from './portfolio/applications';
 export type StudioTab = 'inventory' | 'portfolio' | 'certificates' | 'applications';
 export type Brief = { id: string; title: string; ids: string[] };
 /** Drive memory link for this tab. The token stays in memory only and is never stored. */
@@ -22,6 +23,20 @@ export type MemoryLink = {
   progress: string;
   missing: string[];
 };
+/** Drive memory link for Applications, kept the same way as Inventory's. */
+export type AppsLink = {
+  token: string;
+  memoryId: string;
+  trackerId: string;
+  savedAt: string;
+  state: MemoryLink['state'];
+  version: string;
+  conflictAt: string;
+  /** Unreadable saved entries, written back unchanged. */
+  held: Record<string, unknown>;
+  note: string;
+};
+export const NO_APPS: AppsLink = { token: '', memoryId: '', trackerId: '', savedAt: '', state: 'off', version: '', conflictAt: '', held: {}, note: '' };
 const NO_MEMORY: MemoryLink = { token: '', memoryId: '', workbookId: '', savedAt: '', state: 'off', version: '', conflictAt: '', held: { objects: [], events: [] }, note: '', progress: '', missing: [] };
 function useData() {
   const [catalogue, setCatalogue] = useState<RegisterCandidate[]>([]);
@@ -49,10 +64,20 @@ function useData() {
   const [memory, setMemory] = useState<MemoryLink>(NO_MEMORY);
   /** Historical retail notes for Inventory only. */
   const [historical, setHistorical] = useState<Record<string, string>>({});
+  // Applications live here, not in the tab, so loading a new catalogue never discards them.
+  const [calls, setCalls] = useState<string[][]>([]);
+  const [works, setWorks] = useState<Record<string, Work>>({});
+  const [apps, setApps] = useState<AppsLink>(NO_APPS);
   function replace(rows: RegisterCandidate[], hash = '') {
     // A different or cleared catalogue must never overwrite the Drive memory: pause it until reopened.
     setMemory((old) => (rows.length ? { ...old, state: 'off' } : NO_MEMORY));
-    if (!rows.length) setHistorical({});
+    if (!rows.length) {
+      // Clearing the studio session clears private applications from the page too (Drive keeps its copy).
+      setHistorical({});
+      setCalls([]);
+      setWorks({});
+      setApps(NO_APPS);
+    }
     release();
     setPhotos({});
     setDigest(hash);
@@ -83,6 +108,12 @@ function useData() {
     setMemory,
     historical,
     setHistorical,
+    calls,
+    setCalls,
+    works,
+    setWorks,
+    apps,
+    setApps,
   };
 }
 const Context = React.createContext<(ReturnType<typeof useData> & { go: (t: StudioTab) => void }) | null>(
@@ -93,8 +124,10 @@ export function useStudio() {
 }
 export function StudioSession({ children, go }: { children: React.ReactNode; go: (t: StudioTab) => void }) {
   const data = useData();
-  // Studio data lives only in this tab: ask before the page is closed or reloaded with objects or movements in it.
-  const unsaved = (data.objects.length > 0 || data.events.length > 0) && data.memory.state !== 'saved';
+  // Studio data lives only in this tab: ask before the page is closed or reloaded with unsaved objects, movements or applications.
+  const unsaved =
+    ((data.objects.length > 0 || data.events.length > 0) && data.memory.state !== 'saved') ||
+    (Object.keys(data.works).length > 0 && data.apps.state !== 'saved');
   React.useEffect(() => {
     if (!unsaved) return;
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
