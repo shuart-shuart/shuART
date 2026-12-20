@@ -926,7 +926,22 @@
         {
           "id": "text-1791744827829-1",
           "type": "text",
-          "content": "During a month at dblspce in November 2024, I took a break from looking at jianpu annotations and spent time with 错别字 (cuòbiézì), characters that are written incorrectly or used in unexpected contexts. I was curious about how a usage that starts as a mistake can become familiar within a group. I used Post-its and a mini library to give open-studio visitors ways into the research, and tried annotating video to translate and narrate what was happening. I also got into the habit of listening to the mall after hours, an observation I later carried into [[title]on telling time in the mall[/title]](/entry/on-telling-time-in-the-mall/).\n\n[more info to come]"
+          "content": "During a month at dblspce in November 2024, I took a break from looking at jianpu annotations and spent time with 错别字 (cuòbiézì), characters that are written incorrectly or used in unexpected contexts. I was curious about how a usage that starts as a mistake can become familiar within a group. I used Post-its and a mini library to give open-studio visitors ways into the research, and tried annotating video to translate and narrate what was happening. I also got into the habit of listening to the mall after hours, an observation I later carried into [[title]on telling time in the mall[/title]](/entry/on-telling-time-in-the-mall/)."
+        },
+        {
+          "id": "block-mxw6c6p6-3dvb",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "efe985bf-22b2-43b4-914b-ea7d391eb372",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/bd4cc7ac9940ddac2778ed1c18043dfdc347be063acdeaaad86b7bc3e62758dd.jpg",
+              "caption": "   Read more at [my note](#entry/wrong-characters-and-handwriting).",
+              "alt": "",
+              "credit": ""
+            }
+          ],
+          "layout": "stacked"
         }
       ],
       "tagIds": [
@@ -943,12 +958,14 @@
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
-        "biji"
+        "biji",
+        "wrong-characters-and-handwriting",
+        "some-annotated-notes"
       ],
       "status": "published",
-      "isDevelopingWork": true,
+      "isDevelopingWork": false,
       "createdAt": "2026-10-11T18:55:29.276Z",
-      "updatedAt": "2026-12-16T07:16:32.400Z"
+      "updatedAt": "2026-12-20T18:24:04.603Z"
     },
     {
       "id": "klj",
