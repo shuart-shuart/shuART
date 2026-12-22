@@ -179,8 +179,9 @@ export async function renderDraft(d: Draft) {
         y += 3;
         text(d.edition.trim(), VALUE);
       }
-      // Leave room to sign above the lines; the statement sits quietly below them.
-      const line = bottom - 46;
+      // Three separate footer groups: signing fields, certification, then copyright.
+      // Reserve the lower 27 mm for clear gaps between those groups.
+      const line = bottom - 27 * mm;
       if (y > line - 38) throw Error('Front overflow');
       const total = inner * 0.84,
         gap = 9 * mm,
@@ -193,7 +194,7 @@ export async function renderDraft(d: Draft) {
       text('Artist’s signature', { ...LABEL, w: sigW }, left + sigW / 2);
       y = line + 1;
       text('Date', { ...LABEL, w: dateW }, left + sigW + gap + dateW / 2);
-      y = line + 13;
+      y = line + 9 * mm;
       const quiet: Style = { size: 6.4, lead: 1.4, color: MUTED, w: inner };
       text('I certify that the artwork described above is an original work by me.\nValid when signed.', quiet);
     }
