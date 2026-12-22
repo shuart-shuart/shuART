@@ -16,6 +16,8 @@ export type Draft = {
   reverse: boolean;
 };
 const CLOSING = /^[，。、；：！？）」』》〉%,.;:!?)\]]+$/;
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+const CJK_RUN = /([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+)/u;
 /** Breaks text into lines that fit, at word boundaries (Chinese breaks between characters).
  *  Only a single word wider than the line is split between characters. */
 export function lines(text: string, fits: (line: string) => boolean) {
@@ -97,15 +99,31 @@ export async function renderDraft(d: Draft) {
       (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = track + 'px';
     }
     const baseline = (size: number, lead: number) => y - size * (lead - 1) * 0.5 - size * 0.22;
+    // Keep CJK title characters upright while italicising the Latin title.
+    function runs(value: string, style: Style) {
+      return style.italic
+        ? value.split(CJK_RUN).filter(Boolean).map((value) => ({ value, italic: !CJK.test(value) }))
+        : [{ value, italic: false }];
+    }
+    function measure(value: string, style: Style) {
+      return runs(value, style).reduce((sum, run) => {
+        set({ ...style, italic: run.italic });
+        return sum + ctx.measureText(run.value).width;
+      }, 0);
+    }
     /** Draws wrapped, centred text with its first baseline one line below y, and moves y down. */
     function text(value: string, style: Style = {}, cx = centre) {
       const { size = 9, lead = 1.5, w = inner, limit = bottom } = style;
-      set(style);
-      ctx.textAlign = 'center';
-      for (const line of lines(value, (v) => ctx.measureText(v).width <= w)) {
+      ctx.textAlign = 'left';
+      for (const line of lines(value, (v) => measure(v, style) <= w)) {
         y += size * lead;
         if (y > limit) throw Error('Page overflow');
-        ctx.fillText(line, cx, baseline(size, lead));
+        let x = cx - measure(line, style) / 2;
+        for (const run of runs(line, style)) {
+          set({ ...style, italic: run.italic });
+          ctx.fillText(run.value, x, baseline(size, lead));
+          x += ctx.measureText(run.value).width;
+        }
       }
       ctx.textAlign = 'left';
       set({});
@@ -116,52 +134,26 @@ export async function renderDraft(d: Draft) {
       ctx.fillStyle = INK;
     }
     const LABEL: Style = { size: 6.8, color: MUTED, lead: 1.4 };
-    const VALUE: Style = { size: 8.2, lead: 1.75 };
-    /** A centred "label  value" line; a value too long for one line wraps, centred, below its label. */
-    function pair(en: string, zh: string, value: string) {
-      const name = en + ' ' + zh + '   ';
-      set(LABEL);
-      const lw = ctx.measureText(name).width;
-      set(VALUE);
-      const vw = ctx.measureText(value).width;
-      if (lw + vw <= inner && !/\n/.test(value)) {
-        y += VALUE.size! * VALUE.lead!;
-        if (y > bottom) throw Error('Page overflow');
-        const left = centre - (lw + vw) / 2,
-          at = baseline(VALUE.size!, VALUE.lead!);
-        set(LABEL);
-        ctx.fillText(name, left, at);
-        set(VALUE);
-        ctx.fillText(value, left + lw, at);
-        set({});
-      } else {
-        y += 3;
-        text(en + ' ' + zh, LABEL);
-        text(value, { ...VALUE, lead: 1.5, w: inner - 40 });
-      }
-    }
+    const VALUE: Style = { size: 8.2, lead: 1.5, w: inner - 24 };
 
-    // Header: name and site, centred, with a short rule below.
-    text('HONG SHU-YING', { size: 7, track: 1.4, weight: 500, lead: 1.2 });
-    text('hongshuying.art', { size: 6.4, color: MUTED, lead: 1.6 });
-    y += 7;
-    rule(y, centre - 9, 18, MUTED);
-    y += 12;
+    // A centred, uncluttered header shared by the front and optional reverse.
+    text('HONG SHU-YING', { size: 12.5, track: 0.8, weight: 500, lead: 1.2 });
+    y += 6;
 
-    text(side ? 'Artwork notes' : 'Certificate of Authenticity   作品证明', { font: SERIF, size: 11, lead: 1.3 });
-    y += 13;
+    text(side ? 'Artwork notes' : 'Certificate of Authenticity', { font: SERIF, size: 9.5, lead: 1.3 });
+    y += 18;
 
     if (!side) {
       const box = 60 * mm;
       const factor = Math.min((inner - 16) / image.naturalWidth, box / image.naturalHeight);
       const w = image.naturalWidth * factor,
         h = image.naturalHeight * factor;
-      ctx.drawImage(image, centre - w / 2, y + (box - h) / 2, w, h);
-      y += box + 13;
+      ctx.drawImage(image, centre - w / 2, y, w, h);
+      y += h + 12;
     }
 
     text(d.title, { font: SERIF, size: 10.5, italic: true, lead: 1.35, w: inner - 20 });
-    y += side ? 14 : 6;
+    y += side ? 14 : 2;
 
     if (side) {
       const PROSE: Style = { font: SERIF, size: 8.6, lead: 1.6, limit: bottom - 30, w: inner - 20 };
@@ -173,15 +165,22 @@ export async function renderDraft(d: Draft) {
       y += 1;
       text(d.care, PROSE);
     } else {
-      for (const [en, zh, value] of [
-        ['Year', '年份', d.year],
-        ['Medium', '材料', d.medium],
-        ['Dimensions', '尺寸', d.size],
-        ['Edition', '版次', d.edition],
-      ])
-        if (value.trim()) pair(en, zh, value.trim());
+      if (d.year.trim()) text(d.year.trim(), { ...VALUE, size: 8, color: MUTED });
+      if (d.medium.trim()) {
+        y += 7;
+        text(d.medium.trim(), VALUE);
+      }
+      if (d.size.trim()) {
+        y += 7;
+        // Semicolon-separated components get their own lines; explicit breaks survive.
+        text(d.size.trim().replace(/;[ \t]*/g, '\n'), VALUE);
+      }
+      if (d.edition.trim()) {
+        y += 3;
+        text(d.edition.trim(), VALUE);
+      }
       // Leave room to sign above the lines; the statement sits quietly below them.
-      const line = bottom - 66;
+      const line = bottom - 46;
       if (y > line - 38) throw Error('Front overflow');
       const total = inner * 0.84,
         gap = 9 * mm,
@@ -191,17 +190,16 @@ export async function renderDraft(d: Draft) {
       rule(line, left, sigW, MUTED);
       rule(line, left + sigW + gap, dateW, MUTED);
       y = line + 1;
-      text('Artist’s signature 艺术家签名', { ...LABEL, w: sigW }, left + sigW / 2);
+      text('Artist’s signature', { ...LABEL, w: sigW }, left + sigW / 2);
       y = line + 1;
-      text('Date 日期', { ...LABEL, w: dateW }, left + sigW + gap + dateW / 2);
-      y = line + 16;
-      const quiet: Style = { font: SERIF, size: 6.4, lead: 1.5, color: '#9a978f', w: inner - 30 };
-      text('This certifies that the work described above is an original work by Hong Shu-ying.\nValid only when signed by the artist.', quiet);
-      text('兹证明上述作品为艺术家原创作品。艺术家签署后方为有效。', quiet);
+      text('Date', { ...LABEL, w: dateW }, left + sigW + gap + dateW / 2);
+      y = line + 13;
+      const quiet: Style = { size: 6.4, lead: 1.4, color: MUTED, w: inner };
+      text('I certify that the artwork described above is an original work by me.\nValid when signed.', quiet);
     }
     if (y > bottom - 11) throw Error('Footer overflow');
     y = bottom - 12;
-    text('© Hong Shu-ying. All copyright and reproduction rights reserved.' + (side ? '' : '  版权及复制权均归艺术家所有。'), { size: 6.4, color: MUTED, lead: 1.5 });
+    text('© Hong Shu-ying. All rights reserved.', { size: 6.4, color: MUTED, lead: 1.5 });
     return sheet.toDataURL('image/jpeg', 0.96);
   });
 }
@@ -217,3 +215,4 @@ export async function draftPDF(sheets: string[]) {
   }
   return new Blob([new Uint8Array(await doc.save())], { type: 'application/pdf' });
 }
+
