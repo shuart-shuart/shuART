@@ -38,7 +38,8 @@ test('missing directory metadata produces empty cells and no placeholder separat
 });
 test('footer uses contact links and content-publish dates, without duplicating artist identity or navigation',()=>{
  const markup=render(React.createElement(Footer,{siteSettings:{...settings,footer:{artistName:name,description:'A tagline',links:[{id:'email',label:'Email',url:'mailto:artist@example.org'},{id:'social',label:'@artist',url:'https://instagram.com/artist'}]}},onNavigateView(){}}));
- assert.ok(markup.includes('Images and text by the artist unless credited'));
+ assert.ok(markup.replace(/<[^>]*>/g, '').includes('Images and text by the artist unless credited'));
+ assert.ok(markup.includes('href="/about/#credits">credited</a>'));
  assert.ok(markup.includes('href="mailto:artist@example.org"'));
  assert.ok(markup.includes('Index last updated'));
  assert.ok(!markup.includes(name));
