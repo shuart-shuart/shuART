@@ -50,7 +50,7 @@ console.log(`Generated ${pages.length} published pages and sitemap; drafts exclu
 
 // Styled like the site (self-hosted fonts, quiet header) and usable offline from any path depth.
 writeFileSync('dist/404.html',`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found — ${escape(siteArtistName(settings))}</title><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/fonts/fonts.css"><style>
-body{margin:0;background:#fcfcfa;color:rgb(0 0 0/.9);font:16px/1.6 'DM Sans',system-ui,sans-serif}
+body{margin:0;background:#fcfcfa;color:rgb(0 0 0/.9);font:16px/1.6 'Chakra Petch',system-ui,sans-serif}
 .wrap{max-width:1216px;margin:0 auto;padding:0 32px}
 header{display:flex;justify-content:space-between;align-items:center;padding:28px 0 18px;border-bottom:1px solid rgb(0 0 0/.12)}
 .logo{font:400 24px/1.2 'Source Serif 4',Georgia,serif;color:inherit;text-decoration:none}
