@@ -7614,12 +7614,12 @@
     {
       "id": "cop-lai-yu-tong-things-for-future-reference",
       "slug": "cop-lai-yu-tong-things-for-future-reference",
-      "title": "Things I Bought, Things I Threw Away, Things I Ate, Things I Saw, Things I Made, and Other Things (For Future Reference) – by Lai Yu Tong",
+      "title": "Collected on Paper: 'Things I Bought, Things I Threw Away, Things I Ate, Things I Saw, Things I Made, and Other Things (For Future Reference)' by Lai Yu Tong",
       "type": "note",
       "date": "2019",
       "datePlaceholder": false,
-      "shortDescription": "A year of iPhone photographs offloaded into a 900-page book.",
       "medium": "Email conversation",
+      "shortDescription": "Part of [[collected-on-paper|collected on paper]], Occasion #1: Time Capsules (Objectifs, 2024).",
       "credits": [
         {
           "id": "credit-51ff46e9",
@@ -7641,7 +7641,7 @@
         {
           "id": "text-065b8b09",
           "type": "text",
-          "content": "Part of [[collected-on-paper|collected on paper]], Occasion #1: Time Capsules (Objectifs, 2024).\n\n[bold]Things I Bought, Things I Threw Away, Things I Ate, Things I Saw, Things I Made, and Other Things (For Future Reference)[/bold], Lai Yu Tong, 2019\n900pp, 235mm x 156mm x 56mm\nEdition of 10\nOTA bind with white hotstamp on SS Coaster Board cover; indigo print on B Design\nDesigner: Currency Design\nPublished on the occasion of Browsing Copy"
+          "content": "[bold]Things I Bought, Things I Threw Away, Things I Ate, Things I Saw, Things I Made, and Other Things (For Future Reference)[/bold], Lai Yu Tong, 2019\n900pp, 235mm x 156mm x 56mm\nEdition of 10\nOTA bind with white hotstamp on SS Coaster Board cover; indigo print on B Design\nDesigner: Currency Design\nPublished on the occasion of Browsing Copy"
         },
         {
           "id": "block-a7bf1b61",
@@ -7733,7 +7733,8 @@
               "credit": ""
             }
           ],
-          "layout": "grid"
+          "layout": "carousel",
+          "autoPlay": true
         },
         {
           "id": "html-3e06052c",
@@ -7755,20 +7756,20 @@
         "collected-on-paper"
       ],
       "status": "published",
-      "unlisted": true,
       "isDevelopingWork": false,
+      "unlisted": true,
       "createdAt": "2026-12-25T07:40:10.530Z",
-      "updatedAt": "2026-12-25T07:40:10.530Z"
+      "updatedAt": "2026-12-25T08:38:52.510Z"
     },
     {
       "id": "cop-aparna-nori-24-slides",
       "slug": "cop-aparna-nori-24-slides",
-      "title": "24 Slides – by Aparna Nori",
+      "title": "Collected on Paper: '24 Slides' by Aparna Nori",
       "type": "note",
       "date": "2022",
       "datePlaceholder": false,
-      "shortDescription": "Childhood memories of growing up in Iraq, drawn from a family archive and a tourism booklet of 24 slides.",
       "medium": "Email conversation",
+      "shortDescription": "Part of [[collected-on-paper|collected on paper]], Occasion #1: Time Capsules (Objectifs, 2024).",
       "credits": [
         {
           "id": "credit-d18ee0f0",
@@ -7790,7 +7791,7 @@
         {
           "id": "text-95fe0a0e",
           "type": "text",
-          "content": "Part of [[collected-on-paper|collected on paper]], Occasion #1: Time Capsules (Objectifs, 2024).\n\n[bold]24 Slides[/bold], Aparna Nori, 2022\n18 pages, 12.5 x 20 cm\nPaperback, spiral bound, digital colour print\nEdition of 150\nPublished by Edition JOJO"
+          "content": "[bold]24 Slides[/bold], Aparna Nori, 2022\n18 pages, 12.5 x 20 cm\nPaperback, spiral bound, digital colour print\nEdition of 150\nPublished by Edition JOJO"
         },
         {
           "id": "block-b35bb37b",
@@ -7847,7 +7848,8 @@
               "credit": ""
             }
           ],
-          "layout": "grid"
+          "layout": "carousel",
+          "autoPlay": true
         },
         {
           "id": "html-eb601d7d",
@@ -7869,20 +7871,20 @@
         "collected-on-paper"
       ],
       "status": "published",
-      "unlisted": true,
       "isDevelopingWork": false,
+      "unlisted": true,
       "createdAt": "2026-12-25T07:40:10.530Z",
-      "updatedAt": "2026-12-25T07:40:10.530Z"
+      "updatedAt": "2026-12-25T08:38:20.635Z"
     },
     {
       "id": "cop-lou-atelier-hoko-spider-man",
       "slug": "cop-lou-atelier-hoko-spider-man",
-      "title": "Spider & Man – by Lou / Atelier HOKO",
+      "title": "Collected on Paper: 'Spider & Man' by Lou / Atelier HOKO",
       "type": "note",
       "date": "2023",
       "datePlaceholder": false,
-      "shortDescription": "A three-to-five-year-old's Spider-Man drawings, edited from over 800 scans and named after a counterfeit watch strap.",
       "medium": "Email conversation",
+      "shortDescription": "Part of [[collected-on-paper|collected on paper]], Occasion #1: Time Capsules (Objectifs, 2024).",
       "credits": [
         {
           "id": "credit-4cd2306a",
@@ -7904,7 +7906,7 @@
         {
           "id": "text-2213ee26",
           "type": "text",
-          "content": "Part of [[collected-on-paper|collected on paper]], Occasion #1: Time Capsules (Objectifs, 2024).\n\n[bold]Spider & Man[/bold], Lou / Atelier HOKO, 2023\n28 pages, 148mm x 210mm\nFull-colour digital print\nEdition of 100\nPublished by Atelier HOKO as part of hoKODOMO"
+          "content": "[bold]Spider & Man[/bold], Lou / Atelier HOKO, 2023\n28 pages, 148mm x 210mm\nFull-colour digital print\nEdition of 100\nPublished by Atelier HOKO as part of hoKODOMO"
         },
         {
           "id": "block-6f967bde",
@@ -7954,7 +7956,8 @@
               "credit": ""
             }
           ],
-          "layout": "grid"
+          "layout": "carousel",
+          "autoPlay": true
         },
         {
           "id": "html-5ced432e",
@@ -7976,10 +7979,10 @@
         "collected-on-paper"
       ],
       "status": "published",
-      "unlisted": true,
       "isDevelopingWork": false,
+      "unlisted": true,
       "createdAt": "2026-12-25T07:40:10.530Z",
-      "updatedAt": "2026-12-25T07:40:10.530Z"
+      "updatedAt": "2026-12-25T08:38:00.531Z"
     }
   ],
   "tags": [
