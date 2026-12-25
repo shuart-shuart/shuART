@@ -9,7 +9,7 @@ export const DEFAULT_GLOSSARY:GlossaryRecord[]=[
  {id:'book-club',destination:'entry/part-time-book-club',aliases:['Part Time Book Club']},
  {id:'on-paper',destination:'entry/onpaper',aliases:['|      | on paper']},
  {id:'working-notes',destination:'tag/tag-working-notes',aliases:['working notes']},
- {id:'archives',destination:'tag/tag-archives',aliases:['working documents','archives']},
+ {id:'archives',destination:'tag/tag-libraries',aliases:['working documents','archives']},
  {id:'art-books',destination:'tag/tag-books',aliases:['art books']},
  {id:'libraries',destination:'tag/tag-libraries',aliases:['libraries']},
 ];

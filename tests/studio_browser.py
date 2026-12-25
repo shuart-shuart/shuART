@@ -1,9 +1,10 @@
 from pathlib import Path
 """Synthetic integration tests against the local Vite fixture. No real accounts."""
-import os,re,json,fitz,io,zipfile
+import os,re,json,io,zipfile
+import pymupdf as fitz
 from playwright.sync_api import sync_playwright,expect
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/chromium'))
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROME') or None)
  ctx=b.new_context()
  p=ctx.new_page()
  p.set_default_timeout(7000)

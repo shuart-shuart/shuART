@@ -1696,7 +1696,7 @@
       "title": "|      | on paper",
       "type": "project",
       "date": "2025–",
-      "datePlaceholder": true,
+      "datePlaceholder": false,
       "medium": "residency on paper",
       "dimensions": "4 × A4 sheets",
       "shortDescription": "An experimental residency using four sheets of A4 paper as each artist’s material and studio.",
@@ -8227,7 +8227,7 @@
       },
       {
         "id": "archives",
-        "destination": "tag/tag-archives",
+        "destination": "tag/tag-libraries",
         "aliases": [
           "working documents",
           "archives"

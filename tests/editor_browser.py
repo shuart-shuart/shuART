@@ -1,5 +1,6 @@
 """Run against local Vite with Python Playwright and Chromium. All HTTPS is intercepted."""
 import base64
+import os
 import json
 import re
 from pathlib import Path
@@ -38,7 +39,7 @@ def mock(route):
 
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path='/usr/bin/chromium')
+    browser = p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
     page = browser.new_page(viewport={'width': 1400, 'height': 1050})
     page.set_default_timeout(20000)
     page.route(re.compile('^https:'), mock)
