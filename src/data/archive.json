@@ -5285,10 +5285,11 @@
               "credit": ""
             }
           ],
-          "layout": "grid",
+          "layout": "grid-3",
           "title": "Annotations collected during SAMres Open Studios and spring reprise I (Sep/Oct 2026)",
           "autoPlay": true,
-          "intervalSeconds": 2
+          "intervalSeconds": 2,
+          "showOutline": true
         },
         {
           "id": "block-mx22gx03-hmkz",
@@ -5358,7 +5359,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-11-29T11:41:35.930254Z",
-      "updatedAt": "2026-12-16T07:16:32.401Z"
+      "updatedAt": "2026-12-25T05:52:09.119Z"
     },
     {
       "id": "spring-reprise",
