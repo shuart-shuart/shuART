@@ -1,4 +1,4 @@
-import { isPubliclyVisible } from './services/visibility';
+import { isPubliclyVisible, isListed } from './services/visibility';
 import {pageMetadata,updatePageMetadata} from './services/seo';
 import {currentRoute, navigateRoute, routePath, installRouteScrollMemory, restoreRouteScroll} from './services/routes';
 import { fontVariables, loadGoogleFont, resolveFonts } from './services/siteFonts';
@@ -110,8 +110,14 @@ export default function App() {
 
   // Entries visitors can currently see (strictly used for public Wander selection)
   const publishedEntries = useMemo(() => {
-    return entries.filter((e) => isPubliclyVisible(e));
+    return entries.filter((e) => isPubliclyVisible(e) && isListed(e));
   }, [entries]);
+
+  // Entries shown in the index and subject pages; unlisted ones stay reachable by link.
+  // The editor still sees unlisted entries in the index, marked as such.
+  const listedEntries = useMemo(() => {
+    return isEditorLoggedIn ? visibleEntries : visibleEntries.filter(isListed);
+  }, [visibleEntries, isEditorLoggedIn]);
 
   const handleSelectEntry = useCallback((slugOrId: string) => {
     rememberIndex();
@@ -413,11 +419,11 @@ export default function App() {
   // Associated published entries for the active tag (excludes drafts for public visitors)
   const tagAssociatedEntries = useMemo(() => {
     if (!currentActiveTag) return [];
-    return visibleEntries.filter((e) => {
+    return listedEntries.filter((e) => {
       const hasTagId = e.tagIds?.includes(currentActiveTag.id);
       return hasTagId;
     });
-  }, [currentActiveTag, visibleEntries]);
+  }, [currentActiveTag, listedEntries]);
 
   useEffect(()=>installRouteScrollMemory(),[]);
   useLayoutEffect(()=>{
@@ -463,7 +469,7 @@ export default function App() {
               state={indexState}
               onStateChange={setIndexState}
               indexContent={siteSettings.index}
-              entries={visibleEntries}
+              entries={listedEntries}
               tags={tags}
               onSelectEntry={handleSelectEntry}
               selectedSubject={selectedSubject}

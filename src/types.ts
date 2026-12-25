@@ -195,6 +195,7 @@ export interface Entry {
   createdAt: string; // ISO timestamp
   updatedAt: string; // ISO timestamp
   isDevelopingWork?: boolean; // When true, clearly marked as developing study / working fragment
+  unlisted?: boolean; // Published but left out of the index, subject pages, search and shuffle; reachable by link and connections
   notesForArtist?: string; // Browser draft and backup only; excluded from GitHub publishes
   // Helper for SS category if present
   ssCategory?: 'overview' | 'book' | 'library' | 'person' | 'conversation' | 'programme';

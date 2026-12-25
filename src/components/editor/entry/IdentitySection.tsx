@@ -6,7 +6,7 @@ import type { EntryEditorModel } from './useEntryEditor';
 
 /** Section 1: titles, URL slug, type, associated projects, date/medium/dimensions and short description. */
 export function IdentitySection({ m }: { m: EntryEditorModel }) {
-  const { title, titleZh, setTitleZh, titleZhLang, setTitleZhLang, slug, setSlug, setHasManuallyEditedSlug, type, setType, status, date, setDate, medium, setMedium, dimensions, setDimensions, shortDescription, setShortDescription, annotations, setEditorTab, annotationPending, associatedProjectIds, isDevelopingWork, setIsDevelopingWork, setValidationError, handleTitleChange, toggleAssociatedProjectId, availableProjects } = m;
+  const { title, titleZh, setTitleZh, titleZhLang, setTitleZhLang, slug, setSlug, setHasManuallyEditedSlug, type, setType, status, date, setDate, medium, setMedium, dimensions, setDimensions, shortDescription, setShortDescription, annotations, setEditorTab, annotationPending, associatedProjectIds, isDevelopingWork, setIsDevelopingWork, unlisted, setUnlisted, setValidationError, handleTitleChange, toggleAssociatedProjectId, availableProjects } = m;
   return (
     <>
       {/* Section 1: Identity & Metadata */}
@@ -123,6 +123,11 @@ export function IdentitySection({ m }: { m: EntryEditorModel }) {
         <label className="flex items-start gap-2.5 text-xs text-black/80">
           <input type="checkbox" checked={isDevelopingWork} onChange={(e) => setIsDevelopingWork(e.target.checked)} className="mt-0.5 rounded-none border-black/30" />
           <span><strong className="font-medium">Developing idea or study</strong> <span className="text-black/55">· marked separately from finished works in the index</span></span>
+        </label>
+
+        <label className="flex items-start gap-2.5 text-xs text-black/80">
+          <input type="checkbox" checked={unlisted} onChange={(e) => setUnlisted(e.target.checked)} className="mt-0.5 rounded-none border-black/30" />
+          <span><strong className="font-medium">Unlisted</strong> <span className="text-black/55">· left out of the index, subject pages, search and shuffle; still opens from its link and from pages that connect to it</span></span>
         </label>
       </div>
 

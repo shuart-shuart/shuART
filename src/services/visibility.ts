@@ -11,6 +11,11 @@ export function isPubliclyVisible(entry: Pick<Entry, 'status' | 'publishAt'>, no
   return Number.isFinite(at) && at <= now;
 }
 
+/** Whether a visible entry appears in the index, subject pages, search and shuffle. Unlisted entries stay reachable by link. */
+export function isListed(entry: Pick<Entry, 'unlisted'>): boolean {
+  return entry.unlisted !== true;
+}
+
 /** Published with a publish time still in the future. */
 export function isScheduled(entry: Pick<Entry, 'status' | 'publishAt'>, now = Date.now()): boolean {
   return entry.status === 'published' && !isPubliclyVisible(entry, now);
