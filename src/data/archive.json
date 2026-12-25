@@ -574,7 +574,7 @@
           "id": "credit-mvcmq07j-z2ye",
           "role": "designer",
           "name": "gideon-jamie",
-          "link": ""
+          "link": "https://gideon-jamie.com/"
         },
         {
           "id": "credit-mvcmq0ji-0feq",
@@ -582,6 +582,34 @@
           "name": "Made Agency (Mark Lim)",
           "link": "",
           "customRole": "Build"
+        },
+        {
+          "id": "credit-2b423fb82132",
+          "role": "custom",
+          "name": "Edwin Chen",
+          "link": "",
+          "customRole": "Assistance"
+        },
+        {
+          "id": "credit-f344ac2eda1e",
+          "role": "custom",
+          "name": "Marvin Tang",
+          "link": "",
+          "customRole": "Artwork Documentation"
+        },
+        {
+          "id": "credit-1cee6dc12a58",
+          "role": "custom",
+          "name": "National Parks",
+          "link": "",
+          "customRole": "Venue Partner"
+        },
+        {
+          "id": "credit-6acdf57a2cca",
+          "role": "custom",
+          "name": "Alley Teo, Ang Hwee Qin, Chew Lixian, Iman Ismail, Mark Lim, Matthew Lim, Mike Chang, Rei Lim, Robert Zhao, Ryan Lim, Timothy Chng and the SAW team",
+          "link": "",
+          "customRole": "Special Thanks"
         }
       ],
       "presentationHistory": [
