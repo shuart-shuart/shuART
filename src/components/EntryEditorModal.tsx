@@ -13,6 +13,7 @@ import { EntryPreview } from './editor/entry/EntryPreview';
 import type { GlossaryRecord } from '../types';
 import { NoteAnnotationsEditor } from './editor/NoteAnnotationsEditor';
 import { supportsAnnotations } from '../services/annotations';
+import { onPaperText } from '../services/onPaperTitle';
 
 export interface EntryEditorModalProps {
   isOpen: boolean;
@@ -51,7 +52,7 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
               {isNew ? `Create New Archive Entry · ID: ${slug || "set a slug below"}` : `Editing Archive Entry · ID: ${slug}`}
             </div>
             <h2 id="entry-editor-title" className="font-editorial text-2xl sm:text-3xl text-black">
-              {title || 'Untitled Entry'}
+              {onPaperText(title || 'Untitled Entry')}
             </h2>
           </div>
           <button

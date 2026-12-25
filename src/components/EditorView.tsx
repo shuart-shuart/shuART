@@ -8,6 +8,7 @@ import { formatPublishAt } from '../services/visibility';
 import { EditorTagsSection } from './editor/EditorTagsSection';
 import { EditorSettingsSection } from './editor/EditorSettingsSection';
 import { EDITOR_SORTS, sortEditorEntries, type EditorSort } from '../services/editorSorting';
+import { onPaperText } from '../services/onPaperTitle';
 const PortfolioBuilderPilot = React.lazy(() => import('./editor/PortfolioBuilderPilot').then(m => ({default:m.PortfolioBuilderPilot})));
 
 const StudioInventory = React.lazy(() => import('./editor/StudioInventory').then(m => ({default:m.StudioInventory})));
@@ -300,7 +301,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             onClick={() => onSelectEntry(entry.slug)}
                             className="text-left font-editorial text-sm sm:text-base text-black hover:underline block leading-snug"
                           >
-                            {entry.title}
+                            {onPaperText(entry.title)}
                           </button>
                           {entry.titleZh && entry.titleZh !== entry.title && (
                             <div className="text-xs font-editorial text-black/50">

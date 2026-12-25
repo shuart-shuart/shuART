@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* The six spaces in the on paper project name are part of its title. */
+.on-paper-mark { white-space: pre; }
+
 /* Published Note annotations: same layout in the app and generated pages. */
 .annotated-note-entry { --annotation-colour: #735745; }
 .public-annotations-toggle { font: inherit; text-decoration: underline dotted; text-underline-offset: 4px; }

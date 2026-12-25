@@ -2,6 +2,7 @@ import {routePath} from './routes';
 import { entryMatches } from './entryIdentity';
 import React from 'react';
 import { Entry } from '../types';
+import { onPaperText } from './onPaperTitle';
 
 /**
  * Text formatting specification:
@@ -65,7 +66,7 @@ export function renderFormattedText(
   while ((match = combinedRegex.exec(text)) !== null) {
     const matchIndex = match.index;
     if (matchIndex > lastIndex) {
-      elements.push(text.substring(lastIndex, matchIndex));
+      elements.push(onPaperText(text.substring(lastIndex, matchIndex)));
     }
 
     // Case 1: [title]...[/title]
@@ -167,7 +168,7 @@ export function renderFormattedText(
       );
 
       if (options.disableLinks) {
-        elements.push(wikiLabel || found?.title || targetIdentifier);
+        elements.push(onPaperText(wikiLabel || found?.title || targetIdentifier));
       } else if (found && onSelectEntry) {
         elements.push(
           <button
@@ -180,7 +181,7 @@ export function renderFormattedText(
             className={linkClassName}
             title={`Go to entry: ${found.title}`}
           >
-            {wikiLabel || found.title}
+            {onPaperText(wikiLabel || found.title)}
           </button>
         );
       } else if (found) {
@@ -191,7 +192,7 @@ export function renderFormattedText(
             className={linkClassName}
             title={`Go to entry: ${found.title}`}
           >
-            {wikiLabel || found.title}
+            {onPaperText(wikiLabel || found.title)}
           </a>
         );
       } else {
@@ -218,7 +219,7 @@ export function renderFormattedText(
   }
 
   if (lastIndex < text.length) {
-    elements.push(text.substring(lastIndex));
+    elements.push(onPaperText(text.substring(lastIndex)));
   }
 
   return <>{elements}</>;
