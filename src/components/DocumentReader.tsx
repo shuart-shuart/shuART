@@ -1,5 +1,5 @@
 import { DocumentDownload } from './DocumentDownload';
-import { renderFormattedText, formattedTextToPlainText } from '../services/formatting';
+import { renderFormattedText, formattedTextToSpokenText } from '../services/formatting';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
 import { publicAssetUrl } from '../services/publicAssetUrl';
@@ -309,7 +309,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ block }) => {
           ? 'fixed inset-0 z-50 p-3 sm:p-5 w-screen h-screen'
           : 'my-6 w-full h-[calc(100dvh-5.5rem)] sm:h-[calc(100dvh-6.5rem)] min-h-[460px] max-h-[920px]'
       }`}
-      aria-label={`Document reader for ${formattedTextToPlainText(block.title)}`}
+      aria-label={`Document reader for ${formattedTextToSpokenText(block.title)}`}
     >
       {/* 1. Header Toolbar */}
       <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
@@ -555,7 +555,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ block }) => {
                     {effectivePages[leftPageIndex].url ? (
                       <img
                         src={siteMediaUrl(effectivePages[leftPageIndex].url)}
-                        alt={formattedTextToPlainText(effectivePages[leftPageIndex].caption) || `Page ${leftPageIndex + 1} of ${formattedTextToPlainText(block.title)}`}
+                        alt={formattedTextToSpokenText(effectivePages[leftPageIndex].caption) || `Page ${leftPageIndex + 1} of ${formattedTextToSpokenText(block.title)}`}
                         className="max-h-full max-w-full w-auto h-auto object-contain shadow-xs border border-black/10 bg-white"
                         loading="lazy"
                       />
@@ -588,7 +588,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ block }) => {
                     {effectivePages[rightPageIndex].url ? (
                       <img
                         src={siteMediaUrl(effectivePages[rightPageIndex].url)}
-                        alt={formattedTextToPlainText(effectivePages[rightPageIndex].caption) || `Page ${rightPageIndex + 1} of ${formattedTextToPlainText(block.title)}`}
+                        alt={formattedTextToSpokenText(effectivePages[rightPageIndex].caption) || `Page ${rightPageIndex + 1} of ${formattedTextToSpokenText(block.title)}`}
                         className="max-h-full max-w-full w-auto h-auto object-contain shadow-xs border border-black/10 bg-white"
                         loading="lazy"
                       />

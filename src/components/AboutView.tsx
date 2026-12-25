@@ -98,7 +98,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
         </section>)}
         <section id="credits" className="site-colophon" aria-labelledby="credits-heading">
           <h2 id="credits-heading" className="about-label">Credits</h2>
-          <p>Typography: <a href="https://fonts.google.com/specimen/Chakra+Petch" target="_blank" rel="noopener noreferrer">Chakra Petch</a> by Cadson Demak, <a href="https://fonts.google.com/specimen/Source+Serif+4" target="_blank" rel="noopener noreferrer">Source Serif 4</a> by Adobe, and <a href="https://github.com/notofonts/noto-cjk" target="_blank" rel="noopener noreferrer">Noto Sans / Serif CJK</a> by Google and Adobe. Fonts used under the <a href="https://openfontlicense.org/open-font-license-official-text/" target="_blank" rel="noopener noreferrer">SIL Open Font License</a>.</p>
+          <p>Typography: <a href="https://fonts.google.com/specimen/Chakra+Petch" target="_blank" rel="noopener noreferrer">Chakra Petch</a> by Cadson Demak, <a href="https://fonts.google.com/specimen/Source+Serif+4" target="_blank" rel="noopener noreferrer">Source Serif 4</a> by Adobe, <a href="https://github.com/atelier-anchor/smiley-sans" target="_blank" rel="noopener noreferrer">Smiley Sans <span lang="zh-Hans">得意黑</span></a> by atelierAnchor, and <a href="https://fonts.google.com/noto/specimen/Noto+Sans+SC" target="_blank" rel="noopener noreferrer">Noto Sans SC</a> by Google and Adobe. Fonts used under the <a href="https://openfontlicense.org/open-font-license-official-text/" target="_blank" rel="noopener noreferrer">SIL Open Font License</a>.</p>
         </section>
       </div>
     </article>

@@ -1,5 +1,5 @@
 import { videoAspectRatio, videoFrameStyle } from '../services/videoAspectRatio';
-import { renderFormattedText, formattedTextToPlainText } from '../services/formatting';
+import { renderFormattedText, formattedTextToSpokenText } from '../services/formatting';
 import React from 'react';
 import { VideoBlock } from '../types';
 import { YouTubePlayer } from './YouTubePlayer';
@@ -23,10 +23,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ block }) => {
       )}
 
       {/* Match the source proportions without cropping. */}
-      {youtubeId ? <YouTubePlayer key={youtubeId} videoId={youtubeId} aspectRatio={ratio} title={formattedTextToPlainText(block.title) || 'Video'} /> : <div style={videoFrameStyle(ratio)} className="relative mx-auto bg-white overflow-hidden">
+      {youtubeId ? <YouTubePlayer key={youtubeId} videoId={youtubeId} aspectRatio={ratio} title={formattedTextToSpokenText(block.title) || 'Video'} /> : <div style={videoFrameStyle(ratio)} className="relative mx-auto bg-white overflow-hidden">
         <iframe
           src={block.embedUrl}
-          title={formattedTextToPlainText(block.title) || 'Video player'}
+          title={formattedTextToSpokenText(block.title) || 'Video player'}
           className="absolute inset-0 w-full h-full border-0"
           allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen

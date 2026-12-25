@@ -1,4 +1,4 @@
-import { renderFormattedText, formattedTextToPlainText } from '../services/formatting';
+import { renderFormattedText, formattedTextToSpokenText } from '../services/formatting';
 import React, { useEffect, useRef } from 'react';
 import { ArtworkImage } from './ArtworkImage';
 import { EntryImage } from '../types';
@@ -71,7 +71,7 @@ export const ImageLightbox: React.FC<LightboxProps> = ({ image, onClose }) => {
       <div className="flex-1 flex items-center justify-center p-4">
         <ArtworkImage original
           src={image.url}
-          alt={formattedTextToPlainText(image.alt || image.caption) || 'Archive document'}
+          alt={formattedTextToSpokenText(image.alt || image.caption) || 'Archive document'}
           className="max-h-[82vh] max-w-full object-contain cursor-default"
           onClick={(e) => e.stopPropagation()}
         />

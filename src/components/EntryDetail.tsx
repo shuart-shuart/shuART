@@ -12,7 +12,7 @@ import { WebsiteEmbed } from './WebsiteEmbed';
 import { GallerySlideshow } from './GallerySlideshow';
 import { entryTags as canonicalEntryTags } from '../services/canonicalTags';
 import { EntryTitle } from './EntryTitle';
-import { renderFormattedText, formattedTextToPlainText } from '../services/formatting';
+import { renderFormattedText, formattedTextToSpokenText } from '../services/formatting';
 import React, { useState, useMemo, useEffect } from 'react';
 import { NoteTextBlock, NoteAdditions, NoteBodyLayout, noteAnnotationModel, annotationDate, focusPublicAnnotation } from './NoteAnnotations';
 import { Entry, BacklinkInfo, EntryImage, Tag } from '../types';
@@ -264,7 +264,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
                       >
                         <ArtworkImage
                           src={img.url}
-                          alt={formattedTextToPlainText(img.alt || img.caption || entry.title)}
+                          alt={formattedTextToSpokenText(img.alt || img.caption || entry.title)}
                           className={`mx-auto w-auto max-w-full h-auto object-contain max-h-[70vh] hover:opacity-95${block.showOutline ? ' border border-black/20' : ''}`}
                           loading="lazy"
                         />
@@ -356,7 +356,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
               const description = item.shortDescription || '';
               const thumbnail = resolveConnectionThumbnail(getEntryBlocks(item), item.connectionThumbnail);
               return <li key={item.id} className="connection-card px-3 py-3 hover:bg-black/5 focus-within:bg-black/5 transition-colors">
-                <a className="connection-image-link" aria-label={`Open ${formattedTextToPlainText(item.title)}`} href={routePath(`#entry/${item.slug}`)} onClick={event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onSelectEntry(item.slug);}}><span className="connection-thumb"><ConnectionThumbnail {...thumbnail} fallback={<span className="font-editorial text-sm">{formattedTextToPlainText(item.titleZh || item.title)}</span>}/></span></a>
+                <a className="connection-image-link" aria-label={`Open ${formattedTextToSpokenText(item.title)}`} href={routePath(`#entry/${item.slug}`)} onClick={event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onSelectEntry(item.slug);}}><span className="connection-thumb"><ConnectionThumbnail {...thumbnail} fallback={<span className="font-editorial text-sm">{formattedTextToSpokenText(item.titleZh || item.title)}</span>}/></span></a>
                 <div className="connection-copy"><span className="block reference-label font-mono-quiet text-black/60">
                   {item.type}
                 </span>

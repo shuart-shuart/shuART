@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { WebsiteBlock } from '../types';
-import { renderFormattedText, formattedTextToPlainText } from '../services/formatting';
+import { renderFormattedText, formattedTextToSpokenText } from '../services/formatting';
 import { websiteEmbedUrl } from '../services/websiteEmbed';
 
 export function WebsiteEmbed({ block }: { block: WebsiteBlock }) {
   const [loadedUrl, setLoadedUrl] = useState('');
   const url = websiteEmbedUrl(block.url, import.meta.env?.BASE_URL || '/');
   if (!url) return null;
-  const title = formattedTextToPlainText(block.title) || 'Project website';
+  const title = formattedTextToSpokenText(block.title) || 'Project website';
   const loaded = block.clickToLoad === false || loadedUrl === url;
   return <figure className="space-y-3">
     {block.title && <h4 className="font-editorial text-lg sm:text-xl">{renderFormattedText(block.title)}</h4>}

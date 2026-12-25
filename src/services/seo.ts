@@ -1,6 +1,6 @@
 import {isPubliclyVisible} from './visibility';
 import type {Entry,SiteSettings,Tag} from '../types';
-import {formattedTextToPlainText} from './formatting';
+import {formattedTextToSpokenText} from './formatting';
 import {getEntryBlocks} from './blockUtils';
 import {routePath} from './routes';
 import {siteMediaUrl,mediaFileName} from './imageVariants';
@@ -10,7 +10,7 @@ import {DEFAULT_ARTIST,profileOf,siteArtistName} from './aboutProfile';
 export const ARTIST=DEFAULT_ARTIST;
 export const siteDescription=(artist:string)=>`An evolving index of works, publications and working notes by ${artist}, working across moving images, prints and printed matter.`;
 export const SITE_DESCRIPTION=siteDescription(ARTIST);
-export function plain(text:string=''):string{return formattedTextToPlainText(text).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();}
+export function plain(text:string=''):string{return formattedTextToSpokenText(text).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();}
 function excerpt(text:string):string {const value=plain(text);if(value.length<=180)return value;return value.slice(0,177).replace(/\s+\S*$/,'')+'…';}
 function imageUrl(raw?:string):string|undefined {
  const file=raw?mediaFileName(raw):null;

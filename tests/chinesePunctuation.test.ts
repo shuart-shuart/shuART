@@ -14,3 +14,13 @@ test('English quotation marks and dashes are left alone', () => {
   assert.equal(html('the “white” of a blank — after'), 'the “white” of a blank — after');
   assert.equal(html('尘惦 · chen dian'), '<span lang="zh-Hans">尘惦</span> · chen dian');
 });
+
+import { onPaperText } from '../src/services/onPaperTitle';
+import { formattedTextToSpokenText, formattedTextToPlainText } from '../src/services/formatting';
+test('on paper is read as "on paper": the bars are hidden from screen readers', () => {
+  const out = renderToStaticMarkup(React.createElement(React.Fragment, null, onPaperText('|      | on paper')));
+  assert.equal(out, '<span class="on-paper-mark" aria-hidden="true">|      |</span> on paper');
+  assert.equal(formattedTextToSpokenText('|      | on paper — documentation image 1'), 'on paper — documentation image 1');
+  // Sorting and editing still see the stored title.
+  assert.equal(formattedTextToPlainText('|      | on paper'), '|      | on paper');
+});
