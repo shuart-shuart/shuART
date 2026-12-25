@@ -7,7 +7,7 @@ export function sanitizeContentHtml(content: string): string {
   return sanitizeHtml(content, {
     allowedTags: ['nav','div','section','p','br','hr','h2','h3','h4','h5','h6','strong','b','em','i','u','s','del','ins','span','small','sup','sub','blockquote','ul','ol','li','dl','dt','dd','a','img','figure','figcaption','table','thead','tbody','tfoot','tr','th','td','caption','pre','code','details','summary'],
     allowedAttributes: {'*':['style'],span:['class'], a:['href','title','target','rel'], img:['src','alt','width','height','loading'], th:['colspan','rowspan','scope'], td:['colspan','rowspan'], ol:['start'], details:['open']},
-    allowedClasses:{span:['title-style']},
+    allowedClasses:{span:['title-style','on-paper-mark']},
     allowedSchemes: ['http','https','mailto','tel'],
     allowProtocolRelative: false,
     allowedStyles: {'*': {

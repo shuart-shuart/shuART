@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Entry } from '../types';
+import { onPaperText } from '../services/onPaperTitle';
 
 export function splitEntryTitle(entry: Pick<Entry, 'title' | 'titleZh' | 'titleZhLang'>) {
   let chinese = entry.titleZh?.trim() || '';
@@ -27,6 +28,6 @@ export function EntryTitle({ entry, primaryClassName, chineseClassName, inline =
   return <>
     {chinese && <span lang={entry.titleZhLang || (/[觸窯臨]/u.test(chinese)?'zh-Hant':'zh-Hans')} className={`${inline ? 'inline' : 'block'} break-words ${english ? chineseClassName : primaryClassName}`}>{chinese}</span>}
     {inline && chinese && english && ' '}
-    {english && <span className={`${inline ? 'inline' : 'block'} break-words ${primaryClassName}`}>{english}</span>}
+    {english && <span className={`${inline ? 'inline' : 'block'} break-words ${primaryClassName}`}>{onPaperText(english)}</span>}
   </>;
 }

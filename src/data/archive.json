@@ -1600,7 +1600,7 @@
         "parallel-on-paper"
       ],
       "slug": "onpaper",
-      "title": "|​​      | on paper",
+      "title": "|      | on paper",
       "type": "project",
       "date": "2025–",
       "datePlaceholder": true,
@@ -1676,7 +1676,7 @@
         {
           "id": "block-pop-1",
           "type": "text",
-          "content": "[title]|​​      | on paper[/title] is an experimental “residency” that begins with a letter and four sheets of A4 paper. Instead of a studio with four walls, the project provides four sheets of A4 paper as the artists’ material and/or “studio space.” These simple materials serve as the site for artistic exploration and creation—the papers can function both as workspace and medium.\n\nOnce the four sheets of A4 paper have reached the artists, they are free to work with them in any way imaginable. They could draw or paint, poke or fold, sculpt or scan, cut or tear, and make with/on the paper in any way they wish.\n\nThe final showcase acted as a “library” and “archive”. Each piece of paper exhibited offers a glimpse into an artist’s world and unique point-of-view, and offers some insight into their artistic practice and journey. These works were accompanied by letters written by the co-initiators and the artists.\n\n[onpaper.online](onpaper.online)"
+          "content": "[title]|      | on paper[/title] is an experimental “residency” that begins with a letter and four sheets of A4 paper. Instead of a studio with four walls, the project provides four sheets of A4 paper as the artists’ material and/or “studio space.” These simple materials serve as the site for artistic exploration and creation—the papers can function both as workspace and medium.\n\nOnce the four sheets of A4 paper have reached the artists, they are free to work with them in any way imaginable. They could draw or paint, poke or fold, sculpt or scan, cut or tear, and make with/on the paper in any way they wish.\n\nThe final showcase acted as a “library” and “archive”. Each piece of paper exhibited offers a glimpse into an artist’s world and unique point-of-view, and offers some insight into their artistic practice and journey. These works were accompanied by letters written by the co-initiators and the artists.\n\n[onpaper.online](onpaper.online)"
         },
         {
           "id": "block-mv4268jj-cg9e",
@@ -1810,7 +1810,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-02-01T16:00:00Z",
-      "updatedAt": "2026-12-16T06:38:03.964Z"
+      "updatedAt": "2026-12-25T05:19:58.219Z"
     },
     {
       "id": "asm",
@@ -7230,6 +7230,149 @@
       "isDevelopingWork": true,
       "createdAt": "2026-12-20T20:28:19.929Z",
       "updatedAt": "2026-12-25T04:52:21.207Z"
+    },
+    {
+      "id": "yunzhongyun",
+      "slug": "yunzhongyun",
+      "title": "they drew the network as a cloud",
+      "titleZh": "云中云",
+      "titleZhLang": "zh-Hans",
+      "type": "work",
+      "date": "2025",
+      "datePlaceholder": false,
+      "medium": "Archival inkjet print",
+      "dimensions": "4 × 5 cm per image; dimensions variable",
+      "shortDescription": "云中云 they drew the network as a cloud gathers sky fragments captured by Google Street View’s roving cameras—skies recorded incidentally while mapping the streets. These loose plates invite readers to sit a little longer with images that remain unseen till users of the online map wander off-track and decide to “look up”.",
+      "credits": [],
+      "presentationHistory": [
+        {
+          "id": "yunzhongyun-art-outreach-2025",
+          "action": "shown",
+          "title": "I decided to take the longest way to cross the street",
+          "venue": "Art Outreach",
+          "location": "Singapore",
+          "date": "2025"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "yunzhongyun-arrangements",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "yunzhongyun-arrangement-1",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/56a2c9f95db0df68b36ca970247a982b8d816956c3d0a6f74bcf4efadeb59a53.jpg",
+              "caption": "",
+              "alt": "Arrangement 1 of small rephotographed sky fragments on a white field",
+              "credit": ""
+            },
+            {
+              "id": "yunzhongyun-arrangement-2",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/deae546fb4e0274af2f14617803c9f66e13059d4314a4c72bd4585d3b3b49741.jpg",
+              "caption": "",
+              "alt": "Arrangement 2 of small rephotographed sky fragments on a white field",
+              "credit": ""
+            },
+            {
+              "id": "yunzhongyun-arrangement-3",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/5a6e8c99d21be0324b2adb2189ea731e7adb71892c039dfbc70ba7123d3f6fbd.jpg",
+              "caption": "",
+              "alt": "Arrangement 3 of small rephotographed sky fragments on a white field",
+              "credit": ""
+            },
+            {
+              "id": "yunzhongyun-arrangement-4",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/e8569c9895b7c3d8ad31c437c35c493ba60ebf7961c0c2a2e2ce1d2f537a3cc0.jpg",
+              "caption": "",
+              "alt": "Arrangement 4 of small rephotographed sky fragments on a white field",
+              "credit": ""
+            },
+            {
+              "id": "yunzhongyun-arrangement-5",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/69ce1490de4e77040639330a658c1728a468cd898443b1d52096bdfd77d0609b.jpg",
+              "caption": "",
+              "alt": "Arrangement 5 of small rephotographed sky fragments on a white field",
+              "credit": ""
+            }
+          ],
+          "layout": "carousel",
+          "autoPlay": false
+        },
+        {
+          "id": "yunzhongyun-text",
+          "type": "text",
+          "content": "The rephotographing of these stitched and rendered skies highlights the glitches in automated photography. Yet, these poor images are quietly enduring, outlasting the fleeting skies and weather they were made under. They are a contemporary abstraction of clouds through a machine’s lens.\n\nThe Chinese title “云中云” (yún zhōng yún) literally means “clouds within clouds.” It is a pun on clouds stored in “the cloud,” and extends the logic of recursion found in phrases such as 人上人 (“people above people”) to mean the most clouds of all clouds."
+        },
+        {
+          "id": "yunzhongyun-edition",
+          "type": "text",
+          "content": "Edition of 1 + AP"
+        },
+        {
+          "id": "yunzhongyun-details",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "yunzhongyun-detail-1",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/f6257ab066f2d912692b069572b59a7bce935215237f7b10320c1c6bc89ad454.webp",
+              "caption": "",
+              "alt": "Rephotographed sky fragment showing layered clouds and stitched photographic seams",
+              "credit": ""
+            },
+            {
+              "id": "yunzhongyun-detail-2",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/1102f817ca81059d5d0cdaf464f05c1dcb57ef18c6bf4e99b6284919c1a94ad7.webp",
+              "caption": "",
+              "alt": "Rephotographed sky fragment with a bright circular glow surrounded by clouds",
+              "credit": ""
+            }
+          ],
+          "layout": "grid"
+        },
+        {
+          "id": "yunzhongyun-installation",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "yunzhongyun-installation-1",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/0828ac6f60b8e0c2b6ab46b3d4418974d69c83cb5a345cb93b9a1b910c7c96aa.jpg",
+              "caption": "Installation view at [title]I decided to take the longest way to cross the street[/title] (2025), Art Outreach, Singapore",
+              "alt": "Installation view of 云中云 they drew the network as a cloud at I decided to take the longest way to cross the street (2025), Art Outreach, Singapore",
+              "credit": ""
+            }
+          ],
+          "layout": "stacked"
+        }
+      ],
+      "tagIds": [
+        "tag-time",
+        "tag-copy",
+        "tag-archives"
+      ],
+      "subjects": [
+        "time and the durational",
+        "copying and copies",
+        "archives and records"
+      ],
+      "associatedProjectIds": [],
+      "relatedEntryIds": [
+        "national-flower"
+      ],
+      "connectionThumbnail": {
+        "imageId": "yunzhongyun-detail-1",
+        "crop": {
+          "zoom": 1,
+          "x": 50,
+          "y": 50
+        }
+      },
+      "status": "published",
+      "isDevelopingWork": false,
+      "createdAt": "2026-12-25T05:15:20.666Z",
+      "updatedAt": "2026-12-25T05:15:20.666Z"
     }
   ],
   "tags": [
@@ -7415,7 +7558,7 @@
         "visible": true
       }
     ],
-    "updatedAt": "2026-11-29T20:03:50.943Z",
+    "updatedAt": "2026-12-25T05:19:58.219Z",
     "updatedBy": "work@anotherunit.xyz",
     "index": {
       "title": "An evolving index",
@@ -7464,8 +7607,7 @@
         "id": "on-paper",
         "destination": "entry/onpaper",
         "aliases": [
-          "| | on paper",
-          "|| on paper"
+          "|      | on paper"
         ]
       },
       {
