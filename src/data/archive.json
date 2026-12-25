@@ -7477,12 +7477,12 @@
     {
       "id": "cop-george-wong-wallet",
       "slug": "cop-george-wong-wallet",
-      "title": "Wallet – by George Wong",
+      "title": "Collected on Paper: 'Wallet' by George Wong",
       "type": "note",
       "date": "2018",
       "datePlaceholder": false,
-      "shortDescription": "Each contributor's most valuable digital image, printed small and bound in faux leather.",
       "medium": "Email conversation",
+      "shortDescription": "Part of [[collected-on-paper|collected on paper]], Occasion #1: Time Capsules (Objectifs, 2024).",
       "credits": [
         {
           "id": "credit-7792f667",
@@ -7504,20 +7504,28 @@
         {
           "id": "text-dd694248",
           "type": "text",
-          "content": "Part of [[collected-on-paper|collected on paper]], Occasion #1: Time Capsules (Objectifs, 2024).\n\n[bold]Wallet[/bold], George Wong, 2018\n226 pages, 90mm x 60mm x 65mm\nDigital print on glossy paper, faux leather cover\nDummy book\nDesigner: Pamela Dimitrov\nSelf-published"
+          "content": "[bold]Wallet[/bold], George Wong, 2018\n226 pages, 90mm x 60mm x 65mm\nDigital print on glossy paper, faux leather cover\nDummy book\nDesigner: Pamela Dimitrov\nSelf-published"
+        },
+        {
+          "id": "block-my2qjvf7-1x91",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "c8991195-9022-4cc2-a95e-3e81907dcbaf",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/f77c966e6cffa53c088213e2e796ac8dd0d2ce905d93c3e702ca127d35da80cd.jpg",
+              "caption": "[title]Wallet[/title] by George Wong Yung Choon ",
+              "alt": "",
+              "credit": "Courtesy of artist."
+            }
+          ],
+          "layout": "stacked"
         },
         {
           "id": "block-640da418",
           "type": "image_gallery",
           "title": "",
           "images": [
-            {
-              "id": "df3173a7-5166-4573-a673-4faaf9714213",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/365ee95af6157984c4d716c0f54a88854cae7c808d5d7731ba0b7200bf74b67e.jpg",
-              "caption": "Documentation by George Wong",
-              "alt": "Wallet by George Wong: book documentation",
-              "credit": ""
-            },
             {
               "id": "c09935e7-254e-4cb7-9426-6712c1b2eebe",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/cfd16f3d08ab55d770ba11eb657f3f80b1fad3bac0f3ac7d72c18f47fec0c889.jpg",
@@ -7575,7 +7583,8 @@
               "credit": ""
             }
           ],
-          "layout": "grid"
+          "layout": "carousel",
+          "autoPlay": true
         },
         {
           "id": "html-f91448cf",
@@ -7597,10 +7606,10 @@
         "collected-on-paper"
       ],
       "status": "published",
-      "unlisted": true,
       "isDevelopingWork": false,
+      "unlisted": true,
       "createdAt": "2026-12-25T07:40:10.530Z",
-      "updatedAt": "2026-12-25T07:40:10.530Z"
+      "updatedAt": "2026-12-25T08:36:19.690Z"
     },
     {
       "id": "cop-lai-yu-tong-things-for-future-reference",
