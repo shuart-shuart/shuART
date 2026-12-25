@@ -20,14 +20,16 @@ test('three-column galleries retain their layout through source editing and rend
   assert.ok(output.includes('grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'));
   assert.equal((output.match(/aria-label="Enlarge image /g)||[]).length,3);
 });
-test('colophon credits are linked from the footer and available as an About page anchor', () => {
+test('font credits are linked from the footer and available as an About page anchor', () => {
   const settings={showWander:true,typography:'c'} as SiteSettings;
   const footer=renderToStaticMarkup(React.createElement(Footer,{siteSettings:settings,onNavigateView(){}}));
-  assert.ok(footer.includes('href="/about/#colophon"'));
+  assert.ok(footer.includes('href="/about/#credits">credited</a>'));
+  assert.ok(!footer.includes('>Colophon</a>'));
+  assert.ok(!footer.includes('>Credits</a>'));
   const about=renderToStaticMarkup(React.createElement(AboutView,{siteSettings:settings,onNavigateView(){}}));
-  for(const text of ['id="colophon"','Chakra Petch','Cadson Demak','Source Serif 4','Noto Sans / Serif CJK','SIL Open Font License'])assert.ok(about.includes(text),text);
+  for(const text of ['id="credits"','Chakra Petch','Cadson Demak','Source Serif 4','Noto Sans / Serif CJK','SIL Open Font License'])assert.ok(about.includes(text),text);
   const previous=Object.getOwnPropertyDescriptor(globalThis,'window');
-  Object.defineProperty(globalThis,'window',{configurable:true,value:{location:{pathname:'/about/',hash:'#colophon'}}});
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{location:{pathname:'/about/',hash:'#credits'}}});
   try{assert.equal(currentRoute(),'about');}finally{if(previous)Object.defineProperty(globalThis,'window',previous);else delete (globalThis as any).window;}
 });
 test('desktop deep links open expandable work/project annotations without a margin rail', () => {

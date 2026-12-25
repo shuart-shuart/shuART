@@ -7,7 +7,7 @@ export function routePath(route: string): string {
 }
 export function currentRoute():string {
  const hash=window.location.hash.replace(/^#\/?/,'');
- if(hash==='colophon'&&window.location.pathname.replace(/^\/+|\/+$/g,'')==='about')return 'about';
+ if(hash==='credits'&&window.location.pathname.replace(/^\/+|\/+$/g,'')==='about')return 'about';
  if(hash)return hash;
  try{return decodeURIComponent(window.location.pathname.replace(/^\/+|\/+$/g,''));}catch{return '';}
 }

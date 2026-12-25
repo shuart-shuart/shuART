@@ -34,12 +34,11 @@ export const Footer: React.FC<FooterProps> = ({ siteSettings }) => {
   return <footer className="site-footer">
     <div className="site-container site-footer-grid">
       <div className="site-footer-notice">
-        <p className="site-copyright">© {new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Asia/Singapore'}).format(new Date())} · Images and text by the artist unless credited</p>
+        <p className="site-copyright">© {new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Asia/Singapore'}).format(new Date())} · Images and text by the artist unless <a href={`${routePath('about')}#credits`}>credited</a></p>
         {date&&<p className="site-updated">Index last updated <time dateTime={contentPublished.publishedAt}>{date}</time></p>}
       </div>
       <a className="site-back-top" href="#site-top" onClick={event=>{event.preventDefault();animation.current?.();animation.current=scrollToPageTop();}}>Back to top ↑</a>
       <div className="site-footer-contacts">
-        <a href={`${routePath('about')}#colophon`}>Colophon</a>
         {links.map(link=>link.href!.startsWith('mailto:')
           ?<a key={link.id} href={link.href}>{link.href!.slice(7).split('?')[0]}</a>
           :<a key={link.id} href={link.href} {...(/^https?:/i.test(link.href!)?{target:'_blank',rel:'noopener noreferrer'}:{})}>{link.label||link.href}</a>)}
