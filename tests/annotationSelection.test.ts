@@ -35,7 +35,7 @@ test('document selection tracking covers touch adjustment and pointer release ou
   window.happyDOM.abort();
 });
 
-test('the full Note editor captures a late selection, keeps it when toolbar focus collapses the highlight, and saves the annotation', async () => {
+for (const type of ['note', 'work', 'project'] as const) test(`the ${type} editor preserves selection through footer actions and saves its annotation`, async () => {
   const window = new Window({ url: 'https://hongshuying.art/#editor' });
   const keys = ['window', 'document', 'HTMLElement', 'HTMLInputElement', 'HTMLTextAreaElement', 'Element', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent', 'MutationObserver', 'navigator', 'localStorage', 'requestAnimationFrame', 'IS_REACT_ACT_ENVIRONMENT'];
   const previous = new Map(keys.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
@@ -44,7 +44,7 @@ test('the full Note editor captures a late selection, keeps it when toolbar focu
   const React = await import('react');
   const { createRoot } = await import('react-dom/client');
   const { EntryEditorModal } = await import('../src/components/EntryEditorModal');
-  const entry: Entry = { id: 'test-note', slug: 'test-note', title: 'Test Note', type: 'note', status: 'published', shortDescription: '', fullText: '', blocks: [{ id: 'body', type: 'html', content: '<p>First <em>marks and dust</em>.</p>' }], tagIds: [], subjects: [], relatedEntryIds: [], createdAt: '', updatedAt: '' };
+  const entry: Entry = { id: `test-${type}`, slug: `test-${type}`, title: 'Test entry', type, status: 'published', shortDescription: '', fullText: '', blocks: [{ id: 'body', type: 'html', content: '<p>First <em>marks and dust</em>.</p>' }], tagIds: [], subjects: [], relatedEntryIds: [], createdAt: '', updatedAt: '' };
   let saved: Entry | undefined;
   const root = createRoot(window.document.body.appendChild(window.document.createElement('div')) as unknown as HTMLElement);
   const click = async (selector: string) => {
@@ -64,17 +64,19 @@ test('the full Note editor captures a late selection, keeps it when toolbar focu
     assert.equal(window.document.querySelector('.note-annotation-selection')?.textContent, 'Selected: “marks and dust”');
     // Clicking the toolbar must not discard an already captured passage.
     await React.act(async () => { selection.removeAllRanges(); window.document.dispatchEvent(new window.Event('selectionchange')); });
-    await click('.note-annotation-toolbar button');
+    await click('.entry-annotation-footer button');
     assert.equal(window.document.querySelector('.note-annotation-composer blockquote')?.textContent, 'marks and dust');
+    assert.equal((window.document.querySelector('button[form="entry-editor-form"]') as any).disabled, true);
     const textarea = window.document.querySelector('.note-annotation-composer textarea')!;
     await React.act(async () => {
       Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')!.set!.call(textarea, 'A later thought');
       textarea.dispatchEvent(new window.Event('input', { bubbles: true }));
     });
-    const buttons = [...window.document.querySelectorAll('.note-annotation-composer button')];
+    const buttons = [...window.document.querySelectorAll('.entry-annotation-footer button')];
     const add = buttons.find(button => button.textContent === 'Add annotation')!;
     assert.ok(add);
     await React.act(async () => { add.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true })); });
+    assert.equal((window.document.querySelector('button[form="entry-editor-form"]') as any).disabled, false);
     await React.act(async () => { window.document.querySelector('#entry-editor-form')!.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); });
     assert.equal(saved?.annotations?.[0].text, 'A later thought');
     assert.equal(saved?.annotations?.[0].anchor?.exact, 'marks and dust');
@@ -84,3 +86,4 @@ test('the full Note editor captures a late selection, keeps it when toolbar focu
     for (const key of keys) { const descriptor = previous.get(key); if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete (globalThis as any)[key]; }
   }
 });
+

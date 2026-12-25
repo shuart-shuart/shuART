@@ -56,7 +56,7 @@ export interface ImageGalleryBlock {
   type: 'image_gallery';
   title?: string;
   images: EntryImage[];
-  layout?: 'stacked' | 'grid' | 'carousel';
+  layout?: 'stacked' | 'grid' | 'grid-3' | 'carousel';
   autoPlay?: boolean;
   intervalSeconds?: number;
   showOutline?: boolean;
@@ -281,4 +281,5 @@ export interface BacklinkInfo {
 }
 
 export type ViewMode = 'index' | 'about' | 'entry' | 'tag' | 'editor' | 'wander';
+
 

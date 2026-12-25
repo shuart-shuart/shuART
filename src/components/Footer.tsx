@@ -4,6 +4,7 @@ import { DEFAULT_FOOTER } from '../data/siteContent';
 import contentPublished from '../data/contentPublished.json';
 import {scrollToPageTop} from '../services/scrollToPageTop';
 import { publicAssetUrl } from '../services/publicAssetUrl';
+import { routePath } from '../services/routes';
 
 interface FooterProps {
   siteSettings: SiteSettings;
@@ -38,6 +39,7 @@ export const Footer: React.FC<FooterProps> = ({ siteSettings }) => {
       </div>
       <a className="site-back-top" href="#site-top" onClick={event=>{event.preventDefault();animation.current?.();animation.current=scrollToPageTop();}}>Back to top ↑</a>
       <div className="site-footer-contacts">
+        <a href={`${routePath('about')}#colophon`}>Colophon</a>
         {links.map(link=>link.href!.startsWith('mailto:')
           ?<a key={link.id} href={link.href}>{link.href!.slice(7).split('?')[0]}</a>
           :<a key={link.id} href={link.href} {...(/^https?:/i.test(link.href!)?{target:'_blank',rel:'noopener noreferrer'}:{})}>{link.label||link.href}</a>)}
@@ -45,3 +47,4 @@ export const Footer: React.FC<FooterProps> = ({ siteSettings }) => {
     </div>
   </footer>;
 };
+

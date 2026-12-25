@@ -12,6 +12,7 @@ import { useEntryEditor } from './editor/entry/useEntryEditor';
 import { EntryPreview } from './editor/entry/EntryPreview';
 import type { GlossaryRecord } from '../types';
 import { NoteAnnotationsEditor } from './editor/NoteAnnotationsEditor';
+import { supportsAnnotations } from '../services/annotations';
 
 export interface EntryEditorModalProps {
   isOpen: boolean;
@@ -31,9 +32,11 @@ export interface EntryEditorModalProps {
 export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
   const m = useEntryEditor(props);
   const [previewEntry, setPreviewEntry] = useState<Entry | null>(null);
+  const [annotationFooter, setAnnotationFooter] = useState<HTMLDivElement | null>(null);
   const { credits, presentationHistory, selectedTagIds, relatedEntryIds, notesForArtist, submitForm, onPublishRequest, isNew, targetId, title, slug, type, status, medium, shortDescription, blocks, annotations, setAnnotations, editorTab, setEditorTab, setAnnotationPending, isSaving, saveSuccessMsg, validationError, setValidationError, exportUnsavedEntry, handleFormSubmit, requestClose, dialogRef, isOpen, allEntries } = m;
   if (!isOpen) return null;
   const scheduled = status === 'published' && m.scheduleEnabled;
+  const canAnnotate = supportsAnnotations(type);
   const savedNotice = scheduled
     ? 'Saved locally. Select Published and publish to GitHub when ready to release.'
     : 'Saved to your browser draft. Publish to GitHub to update the live site.';
@@ -87,11 +90,11 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
             </div>
           )}
 
-          {type === 'note' && <div role="tablist" aria-label="Note editor tabs" className="note-editor-tabs">
-            <button type="button" id="note-content-tab" role="tab" aria-selected={editorTab === 'content'} aria-controls="note-content-panel" onClick={() => setEditorTab('content')}>Content</button>
+          {canAnnotate && <div role="tablist" aria-label="Entry editor tabs" className="note-editor-tabs">
+            <button type="button" id="note-content-tab" role="tab" disabled={m.annotationPending} aria-selected={editorTab === 'content'} aria-controls="note-content-panel" onClick={() => setEditorTab('content')}>Content</button>
             <button type="button" id="note-annotations-tab" role="tab" aria-selected={editorTab === 'annotations'} aria-controls="note-annotations-panel" onClick={() => setEditorTab('annotations')}>Annotations ({annotations.length})</button>
           </div>}
-          <div id="note-content-panel" role={type === 'note' ? 'tabpanel' : undefined} aria-labelledby={type === 'note' ? 'note-content-tab' : undefined} hidden={type === 'note' && editorTab !== 'content'} className="space-y-8">
+          <div id="note-content-panel" role={canAnnotate ? 'tabpanel' : undefined} aria-labelledby={canAnnotate ? 'note-content-tab' : undefined} hidden={canAnnotate && editorTab !== 'content'} className="space-y-8">
           <SectionJumpLinks />
           <EditorSection id="entry-section-details" title="Details" summary={type}>
             <IdentitySection m={m} />
@@ -111,12 +114,13 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
           </EditorSection>
 
           </div>
-          {type === 'note' && <div id="note-annotations-panel" role="tabpanel" aria-labelledby="note-annotations-tab" hidden={editorTab !== 'annotations'}>
-            <NoteAnnotationsEditor key={targetId} title={title} entryId={targetId} blocks={shortDescription.trim() ? [{ id: 'entry-short-description', type: 'text', content: shortDescription }, ...blocks] : blocks} entries={allEntries} annotations={annotations} onChange={setAnnotations} onPendingChange={setAnnotationPending} />
+          {canAnnotate && <div id="note-annotations-panel" role="tabpanel" aria-labelledby="note-annotations-tab" hidden={editorTab !== 'annotations'}>
+            <NoteAnnotationsEditor key={targetId} title={title} entryId={targetId} blocks={shortDescription.trim() ? [{ id: 'entry-short-description', type: 'text', content: shortDescription }, ...blocks] : blocks} entries={allEntries} annotations={annotations} onChange={setAnnotations} onPendingChange={setAnnotationPending} footerTarget={annotationFooter} active={editorTab === 'annotations'} inline={type !== 'note'} />
           </div>}
         </form>
           {/* Keep save feedback visible while editing a long post. */}
           <div className="shrink-0 p-5 sm:p-6 border-t border-black/10 space-y-3">
+            <div ref={setAnnotationFooter} hidden={!canAnnotate || editorTab !== 'annotations'} className="entry-annotation-footer" />
             {validationError && <div className="space-y-2">
               <p role="alert" className="text-xs text-red-700">{validationError}</p>
               <button type="button" onClick={exportUnsavedEntry} className="text-xs underline decoration-dotted">Export backup including unsaved entry</button>
@@ -134,14 +138,14 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
                 type="submit"
                 form="entry-editor-form"
                 title="Save to your browser draft (Ctrl/Cmd+S)"
-                disabled={isSaving || !!saveSuccessMsg}
+                disabled={isSaving || m.annotationPending || !!saveSuccessMsg}
                 className={`px-4 sm:px-5 py-2 text-xs font-mono-quiet font-medium transition-colors ${
                   saveSuccessMsg ? 'bg-emerald-700 text-white cursor-default' : isSaving ? 'bg-black/60 text-white cursor-wait' : onPublishRequest ? 'border border-black text-black hover:bg-black/5' : 'bg-black text-white hover:bg-black/85'
                 }`}
               >
                 {isSaving ? 'Saving…' : saveSuccessMsg ? 'Saved ✓' : isNew ? 'Create & Save' : 'Save'}
               </button>
-              {onPublishRequest && !scheduled && !saveSuccessMsg && <button type="button" disabled={isSaving} onClick={() => submitForm(true)}
+              {onPublishRequest && !scheduled && !saveSuccessMsg && <button type="button" disabled={isSaving || m.annotationPending} onClick={() => submitForm(true)}
                 title="Save, then publish all pending changes to GitHub"
                 className="px-4 sm:px-5 py-2 text-xs font-mono-quiet font-medium bg-black text-white hover:bg-black/85 disabled:opacity-50">
                 Save & publish
@@ -154,3 +158,4 @@ export const EntryEditorModal: React.FC<EntryEditorModalProps> = (props) => {
     </div>
   );
 };
+

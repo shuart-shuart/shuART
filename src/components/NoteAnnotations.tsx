@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { ContentBlock, Entry, EntryImage, NoteAnnotation } from '../types';
-import { annotationBlockText, annotationIsAttached, annotationPreviewHtml, resolveAnnotationAnchor, formatAnnotationDate } from '../services/annotations';
+import { annotationBlockText, annotationIsAttached, annotationPreviewHtml, resolveAnnotationAnchor, formatAnnotationDate, supportsAnnotations } from '../services/annotations';
 import { placeMarginNotes } from '../services/annotationLayout';
 import { annotatedNoteRows, type NumberedAnnotation } from '../services/annotationRendering';
 import { getEntryBlocks } from '../services/blockUtils';
@@ -16,7 +16,7 @@ export const annotationDate = formatAnnotationDate;
 
 export function noteAnnotationModel(entry: Entry, entries: Entry[]) {
   const blocks: ContentBlock[] = [...(entry.shortDescription ? [{ id: 'entry-short-description', type: 'text' as const, content: entry.shortDescription }] : []), ...getEntryBlocks(entry)];
-  const annotations = entry.type === 'note' ? entry.annotations || [] : [];
+  const annotations = supportsAnnotations(entry.type) ? entry.annotations || [] : [];
   const attached = annotations.filter(note => note.placement === 'margin' && annotationIsAttached(note, blocks, entries));
   attached.sort((a, b) => {
     if (a.placement !== 'margin' || b.placement !== 'margin') return 0;
@@ -102,7 +102,7 @@ export function NoteBodyLayout({ children, margins, entry, renderText, onOpen }:
     measure();
     return () => { disposed = true; observer?.disconnect(); main.removeEventListener('load', schedule, true); window.removeEventListener('resize', schedule); if (frame) cancelAnimationFrame(frame); };
   }, [margins]);
-  if (!margins.length) return <>{children}</>;
+  if (!margins.length || entry.type !== 'note') return <>{children}</>;
   return <div ref={root} className="public-note-layout" style={{ '--note-rail-height': `${layout?.height || 0}px` } as React.CSSProperties}>
     <div ref={flow} className="public-note-flow">{children}</div>
     <aside ref={rail} className="public-note-rail" aria-label="Margin annotations">
@@ -123,11 +123,14 @@ export function NoteAdditions({ notes, entry, renderText, onOpen }: { notes: Not
 
 export function focusPublicAnnotation(id: string, smooth: boolean) {
   const mobile = window.matchMedia('(max-width: 859px)').matches;
-  const target = mobile ? document.getElementById(annotationId(id, true)) || document.getElementById(annotationId(id)) : document.getElementById(annotationId(id));
+  const inline = document.getElementById(annotationId(id, true));
+  const margin = document.getElementById(annotationId(id));
+  const target = mobile ? inline || margin : margin || inline;
   if (!target) return;
   const details = target.closest('details');
   if (details) details.open = true;
   target.focus({ preventScroll: true });
   target.scrollIntoView({ block: 'nearest', behavior: smooth && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' });
 }
+
 

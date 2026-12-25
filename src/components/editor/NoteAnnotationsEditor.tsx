@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { AnnotationAnchor, ContentBlock, Entry, EntryImage, NoteAnnotation } from '../../types';
 import { annotationIsAttached, annotationPreviewHtml, annotationValidationError, localCalendarDate, formatAnnotationDate } from '../../services/annotations';
 import { readAnnotationSelection, watchAnnotationSelection } from '../../services/annotationSelection';
@@ -14,9 +15,12 @@ interface Props {
   annotations: NoteAnnotation[];
   onChange: (annotations: NoteAnnotation[]) => void;
   onPendingChange: (pending: boolean) => void;
+  footerTarget?: HTMLElement | null;
+  active?: boolean;
+  inline?: boolean;
 }
 
-export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotations, onChange, onPendingChange }: Props) {
+export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotations, onChange, onPendingChange, footerTarget, active = true, inline = false }: Props) {
   const id = useId();
   const preview = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLDivElement>(null);
@@ -37,7 +41,7 @@ export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotat
       if (!anchor) return null;
       selectedRef.current = anchor;
       setSelected(anchor); setError('');
-      setMessage('Passage selected. Add a margin annotation or attach an existing annotation to it.');
+      setMessage('Passage selected. Add an annotation or attach an existing annotation to it.');
       return anchor;
     } catch (err) {
       selectedRef.current = null; setSelected(null); setError((err as Error).message);
@@ -57,7 +61,7 @@ export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotat
   function open(placement: 'margin' | 'addition', existing?: NoteAnnotation) {
     if (draft) { setError('Add or cancel the open annotation before starting another.'); return; }
     const anchor = placement === 'margin' && !existing ? captureSelection() || selectedRef.current : null;
-    if (placement === 'margin' && !existing && !anchor) { setMessage('Highlight a passage in the completed text below, then click Add margin annotation.'); preview.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    if (placement === 'margin' && !existing && !anchor) { setMessage('Highlight a passage in the completed text, then use the annotation button beside Save.'); preview.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     setError(''); setMessage('');
     const base = { id: crypto.randomUUID(), date: localCalendarDate(), text: '', images: [] };
     setDraft(existing ? { ...existing, images: existing.images.map(image => ({ ...image })) } : placement === 'margin' ? { ...base, placement, anchor: anchor! } : { ...base, placement });
@@ -88,12 +92,12 @@ export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotat
     const saved = { ...draft, text: draft.text.trim() };
     onChange(annotations.some(note => note.id === saved.id) ? annotations.map(note => note.id === saved.id ? saved : note) : [...annotations, saved]);
     setDraft(null); onPendingChange(false); selectedRef.current = null; setSelected(null); setError('');
-    setMessage(saved.placement === 'addition' ? 'Addition added beneath the Note. Save the entry to keep it in your browser draft.' : 'Annotation added. Save the entry to keep it in your browser draft.');
+    setMessage(saved.placement === 'addition' ? 'Addition added beneath the entry. Save the entry to keep it in your browser draft.' : 'Annotation added. Save the entry to keep it in your browser draft.');
     requestAnimationFrame(() => document.getElementById(`${id}-${saved.id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   }
 
   const renderNote = (note: NoteAnnotation) => <article key={note.id} id={`${id}-${note.id}`} className="note-annotation-card">
-    <p className="note-annotation-date">{note.placement === 'margin' ? 'Margin' : 'Addition'} · <time dateTime={note.date}>{formatAnnotationDate(note.date)}</time></p>
+    <p className="note-annotation-date">{note.placement === 'margin' ? inline ? 'Annotation' : 'Margin' : 'Addition'} · <time dateTime={note.date}>{formatAnnotationDate(note.date)}</time></p>
     {note.placement === 'margin' && <blockquote>{note.anchor.exact}</blockquote>}
     {!annotationIsAttached(note, blocks, entries) && <p role="status" className="text-amber-800">Passage changed or removed. Highlight its new location, then choose Reattach; or move this annotation to Additions.</p>}
     {note.text && <div className="note-annotation-text whitespace-pre-wrap">{renderFormattedText(note.text, { allEntries: entries })}</div>}
@@ -108,16 +112,17 @@ export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotat
     </div>
   </article>;
 
-  return <div className="note-annotations-editor">
-    <div className="note-annotation-toolbar">
-      <p>Highlight a passage in the completed text to add a margin annotation. Additions appear below the original Note.</p>
-      <div><button type="button" disabled={!!draft} onPointerDown={preserveSelection} onClick={() => open('margin')}>Add margin annotation</button><button type="button" disabled={!!draft} onClick={() => open('addition')}>Add addition</button></div>
-    </div>
-    {selected && <p className="note-annotation-selection">Selected: “{selected.exact}”</p>}
+  const controls = active && <div className="annotation-footer-controls">
+    {selected && !draft && <p className="note-annotation-selection" title={selected.exact}>Selected: “{selected.exact}”</p>}
     {message && <p role="status">{message}</p>}
     {error && <p role="alert" className="text-red-800">{error}</p>}
-    {draft && <div ref={composer} className="note-annotation-composer" aria-label="Annotation composer">
-      <h3>{annotations.some(note => note.id === draft.id) ? 'Edit' : 'New'} {draft.placement === 'margin' ? 'margin annotation' : 'addition'}</h3>
+    {draft ? <>
+      <p className="text-black/60">Add or cancel this annotation before saving the entry.</p>
+      <div className="note-annotation-actions"><button type="button" disabled={uploading} onClick={() => { setDraft(null); onPendingChange(false); setError(''); }}>Cancel annotation</button><button type="button" disabled={uploading} onClick={saveAnnotation}>{annotations.some(note => note.id === draft.id) ? 'Update annotation' : draft.placement === 'addition' ? 'Add addition' : 'Add annotation'}</button></div>
+    </> : <div className="note-annotation-actions"><button type="button" disabled={!selected} onPointerDown={preserveSelection} onClick={() => open('margin')}>{inline ? 'Add annotation' : 'Add margin annotation'}</button><button type="button" onClick={() => open('addition')}>Add addition</button></div>}
+  </div>;
+  const composerPanel = draft && <div ref={composer} className="note-annotation-composer" aria-label="Annotation composer">
+      <h3>{annotations.some(note => note.id === draft.id) ? 'Edit' : 'New'} {draft.placement === 'margin' ? inline ? 'annotation' : 'margin annotation' : 'addition'}</h3>
       {draft.placement === 'margin' && <blockquote>{draft.anchor.exact}</blockquote>}
       <label htmlFor={`${id}-date`}>Date</label><input id={`${id}-date`} type="date" value={draft.date} onChange={event => setDraft({ ...draft, date: event.target.value })} />
       <FormattedField label="Annotation text (optional)" value={draft.text} onChange={text => setDraft({ ...draft, text })} multiline basicFormatting allEntries={entries} />
@@ -128,21 +133,28 @@ export function NoteAnnotationsEditor({ title, entryId, blocks, entries, annotat
         <label>Image description<input value={image.alt || ''} onChange={event => setDraft({ ...draft, images: draft.images.map(item => item.id === image.id ? { ...item, alt: event.target.value } : item) })} /></label>
         <button type="button" disabled={uploading} onClick={() => setDraft({ ...draft, images: draft.images.filter(item => item.id !== image.id) })}>Remove image</button>
       </figure>)}
-      <div className="note-annotation-actions"><button type="button" disabled={uploading} onClick={() => { setDraft(null); onPendingChange(false); setError(''); }}>Cancel annotation</button><button type="button" disabled={uploading} onClick={saveAnnotation}>{annotations.some(note => note.id === draft.id) ? 'Update annotation' : draft.placement === 'addition' ? 'Add addition' : 'Add annotation'}</button></div>
-    </div>}
+    </div>;
+
+  return <div className={`note-annotations-editor${inline ? ' inline-annotations-editor' : ''}`}>
+    <div className="note-annotation-toolbar">
+      <p>Highlight a passage in the completed text, then use the annotation buttons beside Save. {inline ? 'Annotations expand beneath the passage on all screen sizes.' : 'Margin annotations appear alongside the text on desktop.'} Additions appear below the entry.</p>
+    </div>
     <div className="note-annotation-columns">
-      <div><h3 className="font-editorial text-2xl">{title || 'Untitled Note'}</h3>
-        <div ref={preview} tabIndex={0} aria-label="Completed Note text — highlight a passage to annotate" onMouseUp={captureSelection} onTouchEnd={captureSelection} onKeyUp={captureSelection} onClick={event => { if ((event.target as Element).closest('a')) event.preventDefault(); }}>
+      <div><h3 className="font-editorial text-2xl">{title || 'Untitled entry'}</h3>
+        <div ref={preview} tabIndex={0} aria-label="Completed entry text — highlight a passage to annotate" onMouseUp={captureSelection} onTouchEnd={captureSelection} onKeyUp={captureSelection} onClick={event => { if ((event.target as Element).closest('a')) event.preventDefault(); }}>
           {blocks.map(block => block.type === 'text' || block.type === 'html'
             ? <div key={block.id} data-annotation-block={block.id} className="html-content note-annotation-preview" dangerouslySetInnerHTML={{ __html: annotationPreviewHtml(block, entries) }} />
             : block.type === 'image_gallery' ? <div key={block.id}>{block.images.map(image => <figure key={image.id}><img src={image.url} alt={image.alt || image.caption || ''} />{image.caption && <figcaption>{image.caption}</figcaption>}</figure>)}</div>
             : <p key={block.id} className="text-black/60">[{block.type.replaceAll('_', ' ')} block]</p>)}
         </div>
         {!blocks.some(block => block.type === 'text' || block.type === 'html') && <p>Add a text or HTML block in Content before attaching a margin annotation.</p>}
-        <section aria-label="Additions beneath the Note"><h3 className="font-editorial text-xl mt-8">Additions</h3>{sorted.filter(note => note.placement === 'addition').map(renderNote)}</section>
+        <section aria-label="Additions beneath the entry"><h3 className="font-editorial text-xl mt-8">Additions</h3>{sorted.filter(note => note.placement === 'addition').map(renderNote)}</section>
       </div>
-      <aside aria-label="Margin annotations"><h3 className="font-editorial text-xl">Margin annotations</h3>{sorted.filter(note => note.placement === 'margin').map(renderNote)}{!annotations.some(note => note.placement === 'margin') && <p>No margin annotations yet.</p>}</aside>
+      <aside aria-label={inline ? 'Passage annotations' : 'Margin annotations'}><h3 className="font-editorial text-xl">{inline ? 'Passage annotations' : 'Margin annotations'}</h3>{sorted.filter(note => note.placement === 'margin').map(renderNote)}{!annotations.some(note => note.placement === 'margin') && <p>No annotations yet.</p>}</aside>
     </div>
+    {composerPanel}
+    {footerTarget ? createPortal(controls, footerTarget) : controls}
   </div>;
 }
+
 

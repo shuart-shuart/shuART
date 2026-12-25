@@ -53,7 +53,19 @@ test('missing or ambiguous passages retain their annotations as dated additions'
   assert.ok(output.includes('marks and dust'));
 });
 
-test('notes without annotations and non-Note entries retain their existing public layout', () => {
+test('entries without annotations and unsupported publication entries retain their existing public layout', () => {
   assert.ok(!render({ ...entry, annotations: [] }).includes('annotated-note-entry'));
-  assert.ok(!render({ ...entry, type: 'work' }).includes('public-note-additions'));
+  assert.ok(!render({ ...entry, type: 'work', annotations: [] }).includes('annotated-note-entry'));
+  assert.ok(!render({ ...entry, type: 'publication' }).includes('public-note-additions'));
 });
+
+for (const type of ['work', 'project'] as const) test(`${type} annotations render once as expandable inline notes with additions`, () => {
+  const output = render({ ...entry, type });
+  assert.ok(output.includes('inline-annotation-entry'));
+  assert.ok(output.includes('data-mobile-note="my-margin"'));
+  assert.ok(output.includes('A dated addition'));
+  assert.ok(!output.includes('has-note-margins'));
+  assert.ok(!output.includes('public-note-rail'));
+  assert.equal((output.match(/A later thought/g) || []).length, 1);
+});
+

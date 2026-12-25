@@ -7,6 +7,7 @@ import { heldForRelease } from '../services/publicationSelection';
 import { formatPublishAt } from '../services/visibility';
 import { EditorTagsSection } from './editor/EditorTagsSection';
 import { EditorSettingsSection } from './editor/EditorSettingsSection';
+import { EDITOR_SORTS, sortEditorEntries, type EditorSort } from '../services/editorSorting';
 const PortfolioBuilderPilot = React.lazy(() => import('./editor/PortfolioBuilderPilot').then(m => ({default:m.PortfolioBuilderPilot})));
 
 const StudioInventory = React.lazy(() => import('./editor/StudioInventory').then(m => ({default:m.StudioInventory})));
@@ -63,6 +64,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
   const [filterStatus, setFilterStatus] = useState<'all' | EntryStatus>('all');
   const [filterType, setFilterType] = useState<'all' | EntryType>('all');
   const [search, setSearch] = useState('');
+  const [entrySort, setEntrySort] = useState<EditorSort>('current');
   const [entryToDelete, setEntryToDelete] = useState<Entry | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -86,7 +88,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
     }
   };
 
-  const filteredEntries = entries.filter((e) => {
+  const filteredEntries = sortEditorEntries(entries.filter((e) => {
     if (filterStatus !== 'all' && e.status !== filterStatus) return false;
     if (filterType !== 'all' && e.type !== filterType) return false;
     if (search.trim()) {
@@ -100,7 +102,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
       if (!match) return false;
     }
     return true;
-  });
+  }), entrySort);
 
 
   const draftCount = entries.filter((e) => e.status === 'draft').length;
@@ -250,6 +252,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 </select>
               </div>
 
+              <label className="flex items-center gap-1.5">
+                <span className="text-black/60">Sort:</span>
+                <select aria-label="Sort entries" value={entrySort} onChange={e => setEntrySort(e.target.value as EditorSort)} className="bg-white border border-black/20 px-2 py-1 text-xs text-black focus:outline-none">
+                  {EDITOR_SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </label>
               {/* Status filter */}
               <div className="flex items-center gap-1.5">
                 <span className="text-black/40">Status:</span>
@@ -564,3 +572,4 @@ export const EditorView: React.FC<EditorViewProps> = ({
     </div>
   );
 };
+

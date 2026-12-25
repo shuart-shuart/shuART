@@ -7,6 +7,7 @@ export function routePath(route: string): string {
 }
 export function currentRoute():string {
  const hash=window.location.hash.replace(/^#\/?/,'');
+ if(hash==='colophon'&&window.location.pathname.replace(/^\/+|\/+$/g,'')==='about')return 'about';
  if(hash)return hash;
  try{return decodeURIComponent(window.location.pathname.replace(/^\/+|\/+$/g,''));}catch{return '';}
 }
@@ -38,3 +39,4 @@ export function restoreRouteScroll():void {
  const position=window.history.state?.archiveScroll;
  if(Array.isArray(position)&&position.length===2&&position.every(Number.isFinite))window.scrollTo({left:position[0],top:position[1],behavior:'instant'});
 }
+
