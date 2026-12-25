@@ -14,7 +14,7 @@ test('font settings use the approved defaults, validate family names and use onl
   assert.throws(()=>googleFontUrl('Bad&family=Other'));
   assert.equal(resolveFonts({body:'Inter',chinese:'Bad;'}).chinese,'Noto Sans SC');
   const vars=fontVariables({body:'Inter',chinese:'Noto Serif SC'}) as Record<string,string>;
-  assert.match(vars['--font-sans'],/^"Inter", "DM Sans", "Noto Serif SC"/);
+  assert.match(vars['--font-sans'],/^"Inter", "Chakra Petch", "Noto Serif SC"/);
   assert.ok(!('fontSize' in vars));
 });
 test('typography settings offer curated and custom choices for all four roles with a scoped preview', () => {

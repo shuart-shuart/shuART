@@ -102,12 +102,12 @@
 
     --font-display-serif: "Source Serif 4", "Noto Serif SC", "Noto Serif TC", serif;
     --font-serif: "Source Serif 4", "Noto Serif SC", "Noto Serif TC", serif;
-    --font-sans: "DM Sans", "Noto Sans SC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono: "DM Sans", "Noto Sans SC", "Noto Sans TC", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-sans: "Chakra Petch", "Noto Sans SC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "Chakra Petch", "Noto Sans SC", "Noto Sans TC", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
     /* Typography combination fonts (A and C) */
     --font-combo-a: "Source Serif 4", "Noto Serif SC", "Noto Serif TC", serif;
-    --font-combo-c: "DM Sans", "Noto Sans SC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-combo-c: "Chakra Petch", "Noto Sans SC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   body {
@@ -706,7 +706,7 @@
 
 /* Shared chrome and script-aware font stacks. */
 .site-container { width:100%; max-width:1280px; margin-inline:auto; padding-inline:20px; }
-[lang="zh-Hant"] { font-family:var(--font-sans-hant,"DM Sans","Noto Sans TC",sans-serif); }
+[lang="zh-Hant"] { font-family:var(--font-sans-hant,"Chakra Petch","Noto Sans TC",sans-serif); }
 .font-editorial[lang="zh-Hant"],.font-editorial [lang="zh-Hant"] { font-family:var(--font-serif-hant,"Source Serif 4","Noto Serif TC",serif); }
 .font-editorial { font-weight:400; }
 .site-header { position:relative; z-index:30; background:var(--page-background); }

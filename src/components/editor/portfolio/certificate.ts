@@ -48,7 +48,7 @@ export function lines(text: string, fits: (line: string) => boolean) {
 }
 
 const SERIF = '"Source Serif 4", "Noto Serif SC", "Noto Serif CJK SC", "Songti SC", STSong, SimSun, serif';
-const SANS = '"DM Sans", "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+const SANS = '"Chakra Petch", "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif';
 const INK = '#1d1d1b',
   MUTED = '#77756f',
   RULE = '#bdbab2';
@@ -73,7 +73,7 @@ export async function renderDraft(d: Draft) {
   image.src = d.url;
   await Promise.all([
     image.decode(),
-    ...['400 10px "Source Serif 4"', 'italic 400 10px "Source Serif 4"', '400 10px "DM Sans"', '500 10px "DM Sans"'].map((f) =>
+    ...['400 10px "Source Serif 4"', 'italic 400 10px "Source Serif 4"', '400 10px "Chakra Petch"', '500 10px "Chakra Petch"'].map((f) =>
       document.fonts.load(f).catch(() => []),
     ),
   ]);
