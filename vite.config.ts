@@ -1,4 +1,5 @@
 import { copyPublicAssets } from './scripts/publicAssets.ts';
+import { inlineFonts } from './scripts/inlineFonts.ts';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
@@ -19,6 +20,9 @@ export default defineConfig(() => {
         },
         writeBundle(options) {
           copyPublicAssets(options.dir || 'dist');
+        },
+        transformIndexHtml(html) {
+          return inlineFonts(html);
         },
       },
     ],

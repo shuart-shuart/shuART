@@ -33,9 +33,11 @@ SOURCES = {
     'Smiley Sans': (ROOT / 'node_modules/@fontsource/smiley-sans/files/smiley-sans-chinese-simplified-400-italic.woff2', [400]),
 }
 DEFAULTS = {'chinese': 'Noto Sans SC', 'chineseTitle': 'Smiley Sans'}
-# The OFL bars trimmed copies from using a Reserved Font Name, so these are served under
-# another name (kept in step with SELF_HOSTED_ALIAS in src/services/siteFonts.ts).
-ALIAS = {'Smiley Sans': 'HSY Display CJK'}
+# Trimmed copies are served under their own names (kept in step with SELF_HOSTED_ALIAS in
+# src/services/siteFonts.ts): the OFL bars a modified Smiley Sans from using its Reserved
+# Font Name, and distinct names let the editor's full Google copies take over cleanly for
+# any character the trimmed files lack, without long unicode-range lists.
+ALIAS = {'Smiley Sans': 'HSY Display CJK', 'Noto Sans SC': 'HSY Text CJK', 'Noto Serif SC': 'HSY Serif CJK'}
 LICENSES = {
     'Noto Sans SC': GOOGLE + 'notosanssc/OFL.txt',
     'Noto Serif SC': GOOGLE + 'notoserifsc/OFL.txt',
@@ -73,20 +75,6 @@ def source_font(family):
     return path, weights
 
 
-def ranges(codepoints):
-    out, run = [], []
-    for cp in sorted(codepoints):
-        if run and cp == run[-1] + 1:
-            run.append(cp)
-            continue
-        if run:
-            out.append(run)
-        run = [cp]
-    if run:
-        out.append(run)
-    return ','.join(f'U+{r[0]:X}' if len(r) == 1 else f'U+{r[0]:X}-{r[-1]:X}' for r in out)
-
-
 def build(family, chars):
     path, weights = source_font(family)
     faces = []
@@ -116,7 +104,7 @@ def build(family, chars):
         font.save(OUT / name)
         faces.append(
             f'@font-face{{font-family:"{served}";font-style:normal;font-weight:{weight};font-display:swap;'
-            f'src:url(/fonts/cjk/{name}) format("woff2");unicode-range:{ranges(keep)}}}'
+            f'src:url(/fonts/cjk/{name}) format("woff2")}}'
         )
         print(f'{served} {weight}: {len(keep)} characters, {(OUT / name).stat().st_size // 1024} KB')
     write_license(family, slug)
@@ -135,7 +123,7 @@ def write_license(family, slug):
         text = cached.read_text(encoding='utf8')
     note = f'Subset of {family} containing only the characters used on hongshuying.art'
     if family in ALIAS:
-        note += f', renamed "{ALIAS[family]}" as the licence requires for modified versions'
+        note += f', served as "{ALIAS[family]}"'
     (OUT / f'{slug}-OFL.txt').write_text(note + '.\n\n' + text, encoding='utf8')
 
 
