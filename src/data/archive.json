@@ -5732,7 +5732,7 @@
       "date": "2026",
       "datePlaceholder": false,
       "medium": "photos and reflections",
-      "shortDescription": "In Chiang Mai, where pipes for clean water are blue, I followed the blue networks they form across the city.",
+      "shortDescription": "While in residence at Chiang Mai, where pipes for clean water are blue, I followed the blue networks they form across the city.",
       "credits": [
         {
           "id": "credit-patra",
@@ -5767,7 +5767,7 @@
         {
           "id": "text-7364a4c1",
           "type": "text",
-          "content": "In March 2026, I spent a month in Chiang Mai on Patra Residency, a new programme initiated by [Jarupatcha Achavasmit](https://warinlab.com/artists/jarupatcha-achavasmit/) to support women arts practitioners."
+          "content": ""
         },
         {
           "id": "block-ce3ac530",
@@ -5887,36 +5887,36 @@
               "id": "9c63e9f6-a34b-497b-9468-8cae73eff91b",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/ec16062eaa3a8d99dfa49ee74eecdf7094b359d9b4da196668195e77437bf6af.jpg",
               "caption": "",
-              "alt": "blue is for water — illustration from a book on rituals (slide 12)",
-              "credit": "From a book on rituals (credit to confirm)"
+              "alt": "",
+              "credit": "Taken from a book on festive and religious rituals found at Nong Ho Flea Market."
             },
             {
               "id": "86ff558a-2d45-498a-a2a7-be929c9d8312",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/0da5283828f2ff6f457919994c05db0929477d98084d9b1acf7fc56d7616a634.jpg",
               "caption": "",
               "alt": "blue is for water — illustration from a book on rituals (slide 13)",
-              "credit": "From a book on rituals (credit to confirm)"
+              "credit": "Taken from found postcard by UNESCO (right)."
             },
             {
               "id": "5e2e1340-898b-409a-93b7-5438ee9d5217",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/2a5441d82121d1377fc1bda6d2e5317d02f05dfed36d83254da34818b63d5791.jpg",
               "caption": "",
               "alt": "blue is for water — illustration from a book on rituals (slide 14)",
-              "credit": "From a book on rituals (credit to confirm)"
+              "credit": ""
             },
             {
               "id": "56695d22-45ca-4126-8c5d-b7fb41e69218",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/963f55518a7442f6c26d4e8ffae73683d2765ac0e327d3466c6d2d3711e82384.jpg",
               "caption": "",
               "alt": "blue is for water — illustration from a book on rituals (slide 15)",
-              "credit": "From a book on rituals (credit to confirm)"
+              "credit": ""
             },
             {
               "id": "ffa1a3af-cd40-48e9-b53d-00af6d004975",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/6f30b778ff38bab1c5421a640ea0d36b14bd2d82a150f9a3bfedfc25e18e9359.jpg",
               "caption": "",
               "alt": "blue is for water — illustration from a book on rituals (slide 16)",
-              "credit": "From a book on rituals (credit to confirm)"
+              "credit": "Taken from a book on festive and religious rituals found at Nong Ho Flea Market (left). Taken from found postcard by UNESCO (centre, right)."
             }
           ],
           "layout": "stacked"
@@ -5931,7 +5931,7 @@
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/f04ce1e096a94e055497ed0de42b175e54583fb495713c564e99b5e96f8089eb.jpg",
               "caption": "",
               "alt": "blue is for water — illustration from a book on rituals (slide 17)",
-              "credit": "From a book on rituals (credit to confirm)"
+              "credit": "Taken from found postcard by UNESCO."
             },
             {
               "id": "ecde4aff-4aee-4246-8ccc-b4c3e20b864d",
@@ -6040,7 +6040,7 @@
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/4bc777d4dcac11e5286c292caa66864f5f9f7014c4205325a4c52c1616317851.jpg",
               "caption": "",
               "alt": "Found postcard",
-              "credit": "Phronthip Phatana, att.1980s"
+              "credit": "Taken from found postcard; Phronthip Phatana, att.1980s. "
             },
             {
               "id": "0d511b4b-9e12-421d-ac89-2d157f25dfb2",
@@ -6434,7 +6434,7 @@
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-12-16T08:14:54.881Z",
-      "updatedAt": "2026-12-20T12:17:25.159Z"
+      "updatedAt": "2026-12-25T04:17:27.319Z"
     },
     {
       "id": "wrong-characters-and-handwriting",
