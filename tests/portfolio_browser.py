@@ -1,9 +1,10 @@
 """Run with Vite on 127.0.0.1:3000, Python Playwright and Chromium."""
+import os
 import re
 from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path='/usr/bin/chromium')
+    browser = p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
     page = browser.new_page()
     page.set_default_timeout(4000)
     page.on('pageerror', lambda error: print(str(error)[:160]))
