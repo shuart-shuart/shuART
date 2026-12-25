@@ -46,7 +46,7 @@ export function TagList({ m }: { m: TagsSectionModel }) {
                 }`}
               >
                 <div className="flex justify-between items-baseline gap-2">
-                  <span className="font-editorial text-base capitalize font-medium">
+                  <span className="font-editorial text-base font-medium">
                     {tag.label}
                   </span>
                   <span

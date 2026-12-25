@@ -18,7 +18,7 @@ export function TagDetails({ m }: { m: TagsSectionModel }) {
                 <div className="text-[10px] font-mono-quiet text-black/40 uppercase tracking-wider">
                   Subject details · ID: {activeTag.id}
                 </div>
-                <h3 className="font-editorial text-3xl text-black capitalize">
+                <h3 className="font-editorial text-3xl text-black">
                   {activeTag.label}
                 </h3>
               </div>

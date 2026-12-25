@@ -53,7 +53,7 @@ export const TagView: React.FC<TagViewProps> = ({
           <div className="text-xs font-mono-quiet uppercase tracking-wider text-black/60">
             Subject
           </div>
-          <h1 className="font-editorial text-3xl sm:text-5xl text-black font-normal tracking-tight capitalize">
+          <h1 className="font-editorial text-3xl sm:text-5xl text-black font-normal tracking-tight">
             {tag.label}
           </h1>
         </div>
