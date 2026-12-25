@@ -39,12 +39,14 @@ export default function App() {
   const [entries, setEntries] = useState<Entry[]>(PUBLISHED_ARCHIVE.entries);
   const [tags, setTags] = useState<Tag[]>(PUBLISHED_ARCHIVE.tags);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
-  useEffect(() => {
-    for (const family of new Set(Object.values(resolveFonts(siteSettings.fonts)))) loadGoogleFont(family).catch(() => {});
-  }, [siteSettings.fonts]);
   const [isLoading, setIsLoading] = useState(false);
   const [currentView, setCurrentView] = useState<ViewMode>(()=>{const route=currentRoute();return route.startsWith('entry/')?'entry':route.startsWith('tag/')?'tag':route==='about'?'about':'index';});
   const [indexState, setIndexState] = useState<IndexViewState>();
+  // The public site uses the trimmed, self-hosted Chinese fonts; the editor loads them in full so any new text previews.
+  const fullFonts = currentView === 'editor';
+  useEffect(() => {
+    for (const family of new Set(Object.values(resolveFonts(siteSettings.fonts)))) loadGoogleFont(family, fullFonts).catch(() => {});
+  }, [siteSettings.fonts, fullFonts]);
   const indexScroll = useRef(0);
   const indexScrollPaused = useRef(false);
   const currentViewRef = useRef(currentView);

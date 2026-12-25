@@ -1,4 +1,5 @@
 import { PDFDocument } from 'pdf-lib';
+import { loadGoogleFont } from '../../../services/siteFonts';
 
 const mm = 72 / 25.4;
 export const A5 = [148 * mm, 210 * mm] as const;
@@ -77,6 +78,9 @@ export async function renderDraft(d: Draft) {
       document.fonts.load(f).catch(() => []),
     ),
   ]);
+  // Chinese headings use Noto Serif SC and labels Noto Sans SC; load both in full (the site only self-hosts what it uses).
+  await Promise.all(['Noto Serif SC', 'Noto Sans SC'].map((family) => loadGoogleFont(family).catch(() => undefined)));
+  await Promise.all(['400 10px "Noto Serif SC"', '400 10px "Noto Sans SC"'].map((f) => document.fonts.load(f, '作品证明').catch(() => [])));
   await document.fonts.ready;
   return Array.from({ length: d.reverse ? 2 : 1 }, (_, side) => {
     const sheet = document.createElement('canvas');

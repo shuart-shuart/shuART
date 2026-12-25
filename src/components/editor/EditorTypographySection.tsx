@@ -2,7 +2,7 @@ import React, { useEffect, useId, useState } from 'react';
 import type { FontRole, FontSettings } from '../../types';
 import { cleanFontFamily, DEFAULT_FONTS, FONT_CHOICES, fontVariables, loadGoogleFont } from '../../services/siteFonts';
 
-const labels: Record<FontRole,string> = {body:'Body font', title:'Title font', label:'Label font', chinese:'Chinese font'};
+const labels: Record<FontRole,string> = {body:'Body font', title:'Title font', label:'Label font', chinese:'Chinese font', chineseTitle:'Chinese title font'};
 function FontPicker({role,value,onChange}: {role:FontRole;value:string;onChange:(value:string)=>void}) {
   const id=useId();
   const options=FONT_CHOICES[role];
@@ -17,7 +17,7 @@ function FontPicker({role,value,onChange}: {role:FontRole;value:string;onChange:
       try {
         await loadGoogleFont(value);
         if(document.fonts) {
-          const faces=await document.fonts.load(`400 16px ${JSON.stringify(cleanFontFamily(value))}`,role==='chinese'?'方舒颖 作品':'Artwork');
+          const faces=await document.fonts.load(`400 16px ${JSON.stringify(cleanFontFamily(value))}`,role==='chinese'||role==='chineseTitle'?'方舒颖 作品':'Artwork');
           if(!faces.length) throw new Error('Font unavailable. Check the family name.');
         }
         if(!cancelled)setStatus('Preview ready');

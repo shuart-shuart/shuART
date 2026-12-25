@@ -248,7 +248,7 @@ export interface IndexContent {
   description: string;
 }
 
-export type FontRole = 'body' | 'title' | 'label' | 'chinese';
+export type FontRole = 'body' | 'title' | 'label' | 'chinese' | 'chineseTitle';
 export type FontSettings = Record<FontRole, string>;
 
 export interface GlossaryRecord {
