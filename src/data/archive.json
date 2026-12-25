@@ -249,14 +249,10 @@
         }
       ],
       "tagIds": [
-        "tag-copy",
-        "tag-working-notes",
-        "tag-libraries"
+        "tag-working-notes"
       ],
       "subjects": [
-        "copying and copies",
-        "working notes",
-        "libraries, shared learnings and archives"
+        "working notes"
       ],
       "associatedProjectIds": [
         "after-notation",
@@ -756,7 +752,9 @@
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
-        "ss-between-books-and-libraries"
+        "ss-between-books-and-libraries",
+        "part-time-book-club",
+        "b-side-books"
       ],
       "status": "published",
       "isDevelopingWork": false,
@@ -931,10 +929,10 @@
         "tag-libraries"
       ],
       "subjects": [
-        "scores and notation",
-        "archives and records",
+        "scores and notations",
         "learning? pedagogy?",
-        "copying and copies"
+        "copying and copies",
+        "libraries, shared learnings and archives"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
@@ -1345,7 +1343,6 @@
       "associatedProjectIds": [],
       "relatedEntryIds": [
         "biji",
-        "scores",
         "sight-reading",
         "on-notes",
         "in-two-strokes"
@@ -1549,7 +1546,6 @@
         "bichu"
       ],
       "relatedEntryIds": [
-        "scores",
         "after-notation"
       ],
       "connectionThumbnail": {
@@ -1636,7 +1632,12 @@
       "associatedProjectIds": [
         "ss-between-books-and-libraries"
       ],
-      "relatedEntryIds": [],
+      "relatedEntryIds": [
+        "collected-on-paper",
+        "b-side-books",
+        "ss-between-books-and-libraries",
+        "onpaper"
+      ],
       "connectionThumbnail": {
         "imageId": "78a5b134-21c5-4113-b5bc-a6fff684ff38",
         "crop": {
@@ -1847,13 +1848,15 @@
         "tag-spaceswo",
         "tag-learning",
         "tag-working-notes",
-        "tag-libraries"
+        "tag-libraries",
+        "tag-books"
       ],
       "subjects": [
         "spaces without space",
         "learning? pedagogy?",
         "working notes",
-        "libraries, shared learnings and archives"
+        "libraries, shared learnings and archives",
+        "books and bookish things"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
@@ -2008,12 +2011,10 @@
         }
       ],
       "tagIds": [
-        "tag-time",
-        "tag-libraries"
+        "tag-time"
       ],
       "subjects": [
-        "time and the durational",
-        "archives and records"
+        "time and the durational"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
@@ -2502,11 +2503,9 @@
         }
       ],
       "tagIds": [
-        "tag-libraries",
         "tag-copy"
       ],
       "subjects": [
-        "libraries, shared learnings and archives",
         "copying and copies"
       ],
       "associatedProjectIds": [],
@@ -2594,13 +2593,11 @@
       ],
       "tagIds": [
         "tag-time",
-        "tag-copy",
-        "tag-libraries"
+        "tag-copy"
       ],
       "subjects": [
         "time and the durational",
-        "copying and copies",
-        "archives and records"
+        "copying and copies"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
@@ -2674,7 +2671,10 @@
         "time and the durational"
       ],
       "associatedProjectIds": [],
-      "relatedEntryIds": [],
+      "relatedEntryIds": [
+        "on-notes",
+        "creak-of-dawn"
+      ],
       "connectionThumbnail": {
         "imageId": "de0564c2-9795-485b-a6a8-89a0b5cd4cf8",
         "crop": {
@@ -2789,12 +2789,10 @@
         }
       ],
       "tagIds": [
-        "tag-copy",
-        "tag-libraries"
+        "tag-copy"
       ],
       "subjects": [
-        "copying and copies",
-        "libraries, shared learnings and archives"
+        "copying and copies"
       ],
       "associatedProjectIds": [
         "yinying"
@@ -2971,12 +2969,10 @@
         }
       ],
       "tagIds": [
-        "tag-copy",
-        "tag-libraries"
+        "tag-copy"
       ],
       "subjects": [
-        "copying and copies",
-        "archives and records"
+        "copying and copies"
       ],
       "associatedProjectIds": [
         "yinying"
@@ -3153,19 +3149,21 @@
       "tagIds": [
         "tag-score",
         "tag-jianpu",
-        "tag-learning"
+        "tag-learning",
+        "tag-copy"
       ],
       "subjects": [
         "scores and notations",
         "jianpu",
-        "learning? pedagogy?"
+        "learning? pedagogy?",
+        "copying and copies"
       ],
       "associatedProjectIds": [
         "bichu"
       ],
       "relatedEntryIds": [
         "bichu",
-        "scores"
+        "chen-dian-found-on-paper"
       ],
       "connectionThumbnail": {
         "imageId": "0758baa7-71e8-4804-89d4-0d870127cfbe",
@@ -3244,7 +3242,9 @@
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
-        "on-telling-time-in-the-mall"
+        "on-telling-time-in-the-mall",
+        "moqi",
+        "hu"
       ],
       "connectionThumbnail": {
         "imageId": "400e533b-cb71-4e9f-bb83-c2926459ebdc",
@@ -3666,9 +3666,8 @@
         "tag-spaceswo"
       ],
       "subjects": [
-        "libraries",
+        "libraries, shared learnings and archives",
         "books and bookish things",
-        "archives and records",
         "learning? pedagogy?",
         "working notes",
         "spaces without space"
@@ -3865,14 +3864,12 @@
         "tag-score",
         "tag-time",
         "tag-copy",
-        "tag-learning",
-        "tag-libraries"
+        "tag-learning"
       ],
       "subjects": [
-        "scores and notation",
+        "scores and notations",
         "time and the durational",
         "copying and copies",
-        "archives and records",
         "learning? pedagogy?"
       ],
       "associatedProjectIds": [],
@@ -4192,18 +4189,17 @@
       ],
       "tagIds": [
         "tag-time",
-        "tag-learning",
-        "tag-copy"
+        "tag-learning"
       ],
       "subjects": [
         "time and the durational",
-        "learning? pedagogy?",
-        "copying and copies"
+        "learning? pedagogy?"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
         "dblspce",
-        "in-two-strokes"
+        "in-two-strokes",
+        "on-notes"
       ],
       "connectionThumbnail": {
         "imageId": "0460ac92-4f42-414d-be8d-a9eb8422d554",
@@ -4308,12 +4304,10 @@
       ],
       "tagIds": [
         "tag-time",
-        "tag-books",
-        "tag-libraries"
+        "tag-books"
       ],
       "subjects": [
         "time and the durational",
-        "archives and records",
         "books and bookish things"
       ],
       "associatedProjectIds": [],
@@ -4423,13 +4417,11 @@
       ],
       "tagIds": [
         "tag-spaceswo",
-        "tag-books",
-        "tag-copy"
+        "tag-books"
       ],
       "subjects": [
         "spaces without space",
-        "books and bookish things",
-        "copying and copies"
+        "books and bookish things"
       ],
       "associatedProjectIds": [
         "b-side-books"
@@ -4792,14 +4784,10 @@
         }
       ],
       "tagIds": [
-        "tag-books",
-        "tag-copy",
-        "tag-libraries"
+        "tag-books"
       ],
       "subjects": [
-        "books and bookish things",
-        "copying and copies",
-        "libraries, shared learnings and archives"
+        "books and bookish things"
       ],
       "associatedProjectIds": [
         "b-side-books"
@@ -4927,12 +4915,10 @@
       ],
       "tagIds": [
         "tag-books",
-        "tag-libraries",
         "tag-time"
       ],
       "subjects": [
         "books and bookish things",
-        "libraries, shared learnings and archives",
         "time and the durational"
       ],
       "associatedProjectIds": [
@@ -5124,16 +5110,12 @@
       "tagIds": [
         "tag-books",
         "tag-learning",
-        "tag-spaceswo",
-        "tag-libraries",
-        "tag-copy"
+        "tag-spaceswo"
       ],
       "subjects": [
         "books and bookish things",
         "learning? pedagogy?",
-        "spaces without space",
-        "libraries, shared learnings and archives",
-        "copying and copies"
+        "spaces without space"
       ],
       "associatedProjectIds": [
         "b-side-books"
@@ -5243,13 +5225,11 @@
       ],
       "tagIds": [
         "tag-spaceswo",
-        "tag-books",
-        "tag-copy"
+        "tag-books"
       ],
       "subjects": [
         "spaces without space",
-        "books and bookish things",
-        "copying and copies"
+        "books and bookish things"
       ],
       "associatedProjectIds": [
         "b-side-books"
@@ -5433,7 +5413,10 @@
         "after-notation"
       ],
       "relatedEntryIds": [
-        "after-notation"
+        "after-notation",
+        "wrong-characters-and-handwriting",
+        "dblspce",
+        "biji"
       ],
       "connectionThumbnail": {
         "imageId": "2b928ef7-429c-464a-93d7-42c89cdbfb60",
@@ -5537,14 +5520,12 @@
       "tagIds": [
         "tag-score",
         "tag-copy",
-        "tag-books",
-        "tag-libraries"
+        "tag-books"
       ],
       "subjects": [
-        "scores and notation",
+        "scores and notations",
         "copying and copies",
-        "books and bookish things",
-        "archives and records"
+        "books and bookish things"
       ],
       "associatedProjectIds": [
         "after-notation"
@@ -5686,13 +5667,11 @@
       ],
       "tagIds": [
         "tag-score",
-        "tag-copy",
-        "tag-libraries"
+        "tag-copy"
       ],
       "subjects": [
-        "scores and notation",
-        "copying and copies",
-        "archives and records"
+        "scores and notations",
+        "copying and copies"
       ],
       "associatedProjectIds": [
         "after-notation"
@@ -5783,14 +5762,12 @@
       "tagIds": [
         "tag-score",
         "tag-copy",
-        "tag-books",
-        "tag-libraries"
+        "tag-books"
       ],
       "subjects": [
-        "scores and notation",
+        "scores and notations",
         "copying and copies",
-        "books and bookish things",
-        "archives and records"
+        "books and bookish things"
       ],
       "associatedProjectIds": [
         "after-notation"
@@ -6501,7 +6478,6 @@
         "beyond-the-image",
         "shifting-springs",
         "national-flower",
-        "bichu",
         "thinking-abt-img",
         "asm",
         "things-we-held-and-grazed"
@@ -6866,14 +6842,12 @@
       "tagIds": [
         "tag-working-notes",
         "tag-learning",
-        "tag-copy",
         "tag-score"
       ],
       "subjects": [
         "working notes",
         "learning? pedagogy?",
-        "copying and copies",
-        "scores and notation"
+        "scores and notations"
       ],
       "associatedProjectIds": [
         "dblspce"
@@ -7498,7 +7472,7 @@
     {
       "id": "tag-working-notes",
       "label": "working notes",
-      "description": "Field notes, ongoing reflections, and working fragments.",
+      "description": "Field notes, ongoing reflections, and working fragments",
       "createdAt": "2026-02-01T00:00:00Z",
       "updatedAt": "2026-12-25T05:54:06.038Z"
     },
