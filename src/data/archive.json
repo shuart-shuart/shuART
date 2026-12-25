@@ -7296,7 +7296,7 @@
               "credit": ""
             }
           ],
-          "layout": "carousel",
+          "layout": "stacked",
           "autoPlay": false
         },
         {
@@ -7305,31 +7305,27 @@
           "content": "The rephotographing of these stitched and rendered skies highlights the glitches in automated photography. Yet, these poor images are quietly enduring, outlasting the fleeting skies and weather they were made under. They are a contemporary abstraction of clouds through a machine’s lens.\n\nThe Chinese title “云中云” (yún zhōng yún) literally means “clouds within clouds.” It is a pun on clouds stored in “the cloud,” and extends the logic of recursion found in phrases such as 人上人 (“people above people”) to mean the most clouds of all clouds."
         },
         {
-          "id": "yunzhongyun-edition",
-          "type": "text",
-          "content": "Edition of 1 + AP"
-        },
-        {
           "id": "yunzhongyun-details",
           "type": "image_gallery",
           "title": "",
           "images": [
-            {
-              "id": "yunzhongyun-detail-1",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/f6257ab066f2d912692b069572b59a7bce935215237f7b10320c1c6bc89ad454.webp",
-              "caption": "",
-              "alt": "Rephotographed sky fragment showing layered clouds and stitched photographic seams",
-              "credit": ""
-            },
             {
               "id": "yunzhongyun-detail-2",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/1102f817ca81059d5d0cdaf464f05c1dcb57ef18c6bf4e99b6284919c1a94ad7.webp",
               "caption": "",
               "alt": "Rephotographed sky fragment with a bright circular glow surrounded by clouds",
               "credit": ""
+            },
+            {
+              "id": "8d6265c3-9876-4272-a246-2be1e1f44c92",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/501282b9e347b9c337807122a8c258ad83d605040dc307339dc2653fbfd12a91.jpg",
+              "caption": "Hong Shu ying they drew the network 1",
+              "alt": "",
+              "credit": ""
             }
           ],
-          "layout": "grid"
+          "layout": "carousel",
+          "autoPlay": true
         },
         {
           "id": "yunzhongyun-installation",
@@ -7359,10 +7355,16 @@
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
-        "national-flower"
+        "national-flower",
+        "thinking-abt-img",
+        "kuala",
+        "who-is-abing",
+        "phases",
+        "shifting-springs",
+        "flower-vases-paintings"
       ],
       "connectionThumbnail": {
-        "imageId": "yunzhongyun-detail-1",
+        "imageId": "8d6265c3-9876-4272-a246-2be1e1f44c92",
         "crop": {
           "zoom": 1,
           "x": 50,
@@ -7372,7 +7374,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-12-25T05:15:20.666Z",
-      "updatedAt": "2026-12-25T05:15:20.666Z"
+      "updatedAt": "2026-12-25T05:48:36.900Z"
     }
   ],
   "tags": [
