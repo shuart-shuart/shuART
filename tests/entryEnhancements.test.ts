@@ -27,7 +27,7 @@ test('font credits are linked from the footer and available as an About page anc
   assert.ok(!footer.includes('>Colophon</a>'));
   assert.ok(!footer.includes('>Credits</a>'));
   const about=renderToStaticMarkup(React.createElement(AboutView,{siteSettings:settings,onNavigateView(){}}));
-  for(const text of ['id="credits"','Chakra Petch','Cadson Demak','Source Serif 4','Smiley Sans','atelierAnchor','Noto Sans SC','SIL Open Font License'])assert.ok(about.includes(text),text);
+  for(const text of ['id="credits"','Chakra Petch','Cadson Demak','Source Serif 4','Smiley Sans','atelierAnchor','atelier-anchor.com/typefaces/smiley-sans','BV1sP411g7PZ','Noto Sans SC','SIL Open Font License'])assert.ok(about.includes(text),text);
   const previous=Object.getOwnPropertyDescriptor(globalThis,'window');
   Object.defineProperty(globalThis,'window',{configurable:true,value:{location:{pathname:'/about/',hash:'#credits'}}});
   try{assert.equal(currentRoute(),'about');}finally{if(previous)Object.defineProperty(globalThis,'window',previous);else delete (globalThis as any).window;}
