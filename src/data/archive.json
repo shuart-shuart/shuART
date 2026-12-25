@@ -7104,7 +7104,17 @@
         {
           "id": "text-3386d60b",
           "type": "text",
-          "content": "[bold]6. HAVE A NICE DAY[/bold]\n\nThe postcards come with their own little descriptions:\n\n[blockquote]HAPPIEST & HAVE A NICE DAY[/blockquote] \n\n[blockquote]Wonderful experience over hear in Thailand.[/blockquote]\n\n[blockquote]The people throw water to each other in funny held as giving one’s blessing on Songkran Day.[/blockquote]\n\nI always have mixed feelings when looking at these \"Engrish\" captions on tourist-facing merch and collaterals."
+          "content": "[bold]6. HAVE A NICE DAY[/bold]\n\nThe postcards come with their own little descriptions:"
+        },
+        {
+          "id": "block-my2nlys0-wt79",
+          "type": "html",
+          "content": "<blockquote>HAPPIEST & HAVE A NICE DAY</blockquote>\n\n<blockquote>Wonderful experience over hear in Thailand.</blockquote>\n\n<blockquote>The people throw water to each other in funny held as giving one’s blessing on Songkran Day.</blockquote>"
+        },
+        {
+          "id": "block-my2nmu8b-9ikc",
+          "type": "text",
+          "content": "I always have mixed feelings when looking at these \"Engrish\" captions on tourist-facing merch and collaterals."
         },
         {
           "id": "block-4b9e9dc2",
@@ -7309,7 +7319,7 @@
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-12-20T20:28:19.929Z",
-      "updatedAt": "2026-12-25T05:57:38.807Z"
+      "updatedAt": "2026-12-25T07:14:29.303Z"
     },
     {
       "id": "yunzhongyun",
