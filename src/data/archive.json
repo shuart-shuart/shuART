@@ -249,10 +249,14 @@
         }
       ],
       "tagIds": [
-        "tag-copy"
+        "tag-copy",
+        "tag-working-notes",
+        "tag-libraries"
       ],
       "subjects": [
-        "copying and copies"
+        "copying and copies",
+        "working notes",
+        "libraries, shared learnings and archives"
       ],
       "associatedProjectIds": [
         "after-notation",
@@ -273,7 +277,7 @@
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-12-14T22:30:59.028Z",
-      "updatedAt": "2026-12-25T05:50:58.061Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "after-notation",
@@ -389,13 +393,15 @@
         "tag-score",
         "tag-learning",
         "tag-jianpu",
-        "tag-libraries"
+        "tag-libraries",
+        "tag-copy"
       ],
       "subjects": [
-        "scores and notation",
+        "scores and notations",
         "learning? pedagogy?",
         "jianpu",
-        "archives and records"
+        "libraries, shared learnings and archives",
+        "copying and copies"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
@@ -405,7 +411,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-11-28T04:41:44.440Z",
-      "updatedAt": "2026-12-25T05:58:14.630Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "process-roving-ideas",
@@ -501,11 +507,13 @@
       ],
       "tagIds": [
         "tag-spaceswo",
-        "tag-time"
+        "tag-time",
+        "tag-score"
       ],
       "subjects": [
         "spaces without space",
-        "time and the durational"
+        "time and the durational",
+        "scores and notations"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [],
@@ -520,7 +528,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-17T20:10:37.853Z",
-      "updatedAt": "2026-12-16T05:00:00.000Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "dingdongbeep",
@@ -693,11 +701,13 @@
       ],
       "tagIds": [
         "tag-spaceswo",
-        "tag-books"
+        "tag-books",
+        "tag-libraries"
       ],
       "subjects": [
         "spaces without space",
-        "books and bookish things"
+        "books and bookish things",
+        "libraries, shared learnings and archives"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
@@ -706,7 +716,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-17T14:50:20.882Z",
-      "updatedAt": "2026-12-16T06:38:03.963Z",
+      "updatedAt": "2026-12-25T06:21:16.282Z",
       "date": "2024",
       "medium": "Email interviews and book showcase",
       "dimensions": "Objectifs, Singapore · Occasion #1: Time Capsules, 14 Sep–21 Dec 2024"
@@ -730,14 +740,14 @@
         }
       ],
       "tagIds": [
-        "tag-spaceswo",
         "tag-books",
-        "tag-libraries"
+        "tag-libraries",
+        "tag-copy"
       ],
       "subjects": [
-        "spaces without space",
         "books and bookish things",
-        "archives and records"
+        "libraries, shared learnings and archives",
+        "copying and copies"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
@@ -746,7 +756,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-16T18:28:16.494Z",
-      "updatedAt": "2026-12-25T05:58:14.631Z",
+      "updatedAt": "2026-12-25T06:21:16.282Z",
       "aliases": [
         "entry-mvbat44j-bdau"
       ]
@@ -1118,11 +1128,13 @@
       ],
       "tagIds": [
         "tag-learning",
-        "tag-libraries"
+        "tag-libraries",
+        "tag-score"
       ],
       "subjects": [
-        "archives and records",
-        "learning? pedagogy?"
+        "learning? pedagogy?",
+        "libraries, shared learnings and archives",
+        "scores and notations"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
@@ -1140,7 +1152,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-11T18:44:12.571Z",
-      "updatedAt": "2026-12-25T05:58:14.631Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "bichu",
@@ -1274,15 +1286,16 @@
         "tag-copy",
         "tag-libraries",
         "tag-jianpu",
-        "tag-time"
+        "tag-time",
+        "tag-learning"
       ],
       "subjects": [
-        "scores and notation",
+        "scores and notations",
         "copying and copies",
-        "libraries",
-        "archives and records",
+        "libraries, shared learnings and archives",
         "jianpu",
-        "time and the durational"
+        "time and the durational",
+        "learning? pedagogy?"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
@@ -1303,7 +1316,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-11T18:35:13.102Z",
-      "updatedAt": "2026-12-25T05:58:14.631Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "biji",
@@ -1475,15 +1488,16 @@
         "tag-libraries",
         "tag-score",
         "tag-learning",
-        "tag-jianpu"
+        "tag-jianpu",
+        "tag-copy"
       ],
       "subjects": [
         "books and bookish things",
-        "libraries",
-        "scores and notation",
+        "libraries, shared learnings and archives",
+        "scores and notations",
         "learning? pedagogy?",
-        "archives and records",
-        "jianpu"
+        "jianpu",
+        "copying and copies"
       ],
       "associatedProjectIds": [
         "klj",
@@ -1503,7 +1517,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-01-10T10:00:00Z",
-      "updatedAt": "2026-12-25T05:58:14.631Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "part-time-book-club",
@@ -1564,12 +1578,14 @@
       "tagIds": [
         "tag-books",
         "tag-libraries",
-        "tag-spaceswo"
+        "tag-spaceswo",
+        "tag-learning"
       ],
       "subjects": [
         "books and bookish things",
-        "libraries",
-        "spaces without space"
+        "libraries, shared learnings and archives",
+        "spaces without space",
+        "learning? pedagogy?"
       ],
       "associatedProjectIds": [
         "ss-between-books-and-libraries"
@@ -1586,7 +1602,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-01-25T14:00:00Z",
-      "updatedAt": "2026-12-16T06:38:03.964Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "onpaper",
@@ -1784,12 +1800,14 @@
       "tagIds": [
         "tag-spaceswo",
         "tag-learning",
-        "tag-working-notes"
+        "tag-working-notes",
+        "tag-libraries"
       ],
       "subjects": [
         "spaces without space",
         "learning? pedagogy?",
-        "working notes"
+        "working notes",
+        "libraries, shared learnings and archives"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [],
@@ -1804,7 +1822,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-02-01T16:00:00Z",
-      "updatedAt": "2026-12-25T05:19:58.219Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "asm",
@@ -2129,11 +2147,11 @@
       ],
       "tagIds": [
         "tag-time",
-        "tag-libraries"
+        "tag-copy"
       ],
       "subjects": [
         "time and the durational",
-        "archives and records"
+        "copying and copies"
       ],
       "associatedProjectIds": [
         "linmo-lapping-emulations"
@@ -2152,7 +2170,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-12-25T05:58:14.631Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "linmo-lapping-emulations",
@@ -2435,10 +2453,12 @@
         }
       ],
       "tagIds": [
-        "tag-libraries"
+        "tag-libraries",
+        "tag-copy"
       ],
       "subjects": [
-        "archives and records"
+        "libraries, shared learnings and archives",
+        "copying and copies"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
@@ -2456,7 +2476,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-12-25T05:58:14.631Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "kuala",
@@ -2597,10 +2617,12 @@
         }
       ],
       "tagIds": [
-        "tag-learning"
+        "tag-learning",
+        "tag-time"
       ],
       "subjects": [
-        "learning? pedagogy?"
+        "learning? pedagogy?",
+        "time and the durational"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [],
@@ -2615,7 +2637,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-12-16T06:38:03.965Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "who-is-abing",
@@ -2718,10 +2740,12 @@
         }
       ],
       "tagIds": [
-        "tag-copy"
+        "tag-copy",
+        "tag-libraries"
       ],
       "subjects": [
-        "copying and copies"
+        "copying and copies",
+        "libraries, shared learnings and archives"
       ],
       "associatedProjectIds": [
         "yinying"
@@ -2738,7 +2762,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-12-16T06:38:03.965Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "phases",
@@ -3079,11 +3103,13 @@
       ],
       "tagIds": [
         "tag-score",
-        "tag-jianpu"
+        "tag-jianpu",
+        "tag-learning"
       ],
       "subjects": [
-        "scores and notation",
-        "jianpu"
+        "scores and notations",
+        "jianpu",
+        "learning? pedagogy?"
       ],
       "associatedProjectIds": [
         "bichu"
@@ -3103,7 +3129,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-12-16T06:38:03.965Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "creak-of-dawn",
@@ -3267,12 +3293,14 @@
       "tagIds": [
         "tag-score",
         "tag-jianpu",
-        "tag-working-notes"
+        "tag-working-notes",
+        "tag-learning"
       ],
       "subjects": [
-        "scores and notation",
+        "scores and notations",
         "jianpu",
-        "working notes"
+        "working notes",
+        "learning? pedagogy?"
       ],
       "associatedProjectIds": [
         "bichu"
@@ -3289,7 +3317,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-12-16T06:38:03.966Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "on-telling-time-in-the-mall",
@@ -3512,11 +3540,15 @@
       ],
       "tagIds": [
         "tag-books",
-        "tag-working-notes"
+        "tag-working-notes",
+        "tag-copy",
+        "tag-learning"
       ],
       "subjects": [
         "books and bookish things",
-        "working notes"
+        "working notes",
+        "copying and copies",
+        "learning? pedagogy?"
       ],
       "associatedProjectIds": [
         "yinying"
@@ -3537,7 +3569,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-12-16T06:38:03.966Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "ss-between-books-and-libraries",
@@ -4042,11 +4074,13 @@
       ],
       "tagIds": [
         "tag-jianpu",
-        "tag-score"
+        "tag-score",
+        "tag-learning"
       ],
       "subjects": [
         "jianpu",
-        "scores and notation"
+        "scores and notations",
+        "learning? pedagogy?"
       ],
       "associatedProjectIds": [
         "bichu"
@@ -4061,7 +4095,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-12-16T06:38:03.967Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "keeping-count",
@@ -4334,11 +4368,13 @@
       ],
       "tagIds": [
         "tag-spaceswo",
-        "tag-books"
+        "tag-books",
+        "tag-copy"
       ],
       "subjects": [
         "spaces without space",
-        "books and bookish things"
+        "books and bookish things",
+        "copying and copies"
       ],
       "associatedProjectIds": [
         "b-side-books"
@@ -4361,7 +4397,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-12-25T05:56:51.303Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "chen-dian-after-scans",
@@ -4552,14 +4588,16 @@
         "tag-spaceswo",
         "tag-copy",
         "tag-score",
-        "tag-time"
+        "tag-time",
+        "tag-jianpu"
       ],
       "subjects": [
         "books and bookish things",
         "spaces without space",
         "copying and copies",
-        "scores and notation",
-        "time and the durational"
+        "scores and notations",
+        "time and the durational",
+        "jianpu"
       ],
       "associatedProjectIds": [
         "bichu"
@@ -4580,7 +4618,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-12-16T06:38:03.967Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "ive-never-met-yoko-ono",
@@ -4698,10 +4736,14 @@
         }
       ],
       "tagIds": [
-        "tag-books"
+        "tag-books",
+        "tag-copy",
+        "tag-libraries"
       ],
       "subjects": [
-        "books and bookish things"
+        "books and bookish things",
+        "copying and copies",
+        "libraries, shared learnings and archives"
       ],
       "associatedProjectIds": [
         "b-side-books"
@@ -4712,7 +4754,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-12-25T05:56:53.115Z",
+      "updatedAt": "2026-12-25T06:21:16.282Z",
       "aliases": [
         "entry-ive-never-met-yoko-ono"
       ]
@@ -4829,11 +4871,13 @@
       ],
       "tagIds": [
         "tag-books",
-        "tag-libraries"
+        "tag-libraries",
+        "tag-time"
       ],
       "subjects": [
         "books and bookish things",
-        "archives and records"
+        "libraries, shared learnings and archives",
+        "time and the durational"
       ],
       "associatedProjectIds": [
         "b-side-books"
@@ -4853,7 +4897,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-12-25T05:58:14.631Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "flower-vases-paintings",
@@ -5025,13 +5069,15 @@
         "tag-books",
         "tag-learning",
         "tag-spaceswo",
-        "tag-libraries"
+        "tag-libraries",
+        "tag-copy"
       ],
       "subjects": [
         "books and bookish things",
         "learning? pedagogy?",
         "spaces without space",
-        "archives and records"
+        "libraries, shared learnings and archives",
+        "copying and copies"
       ],
       "associatedProjectIds": [
         "b-side-books"
@@ -5050,7 +5096,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-12-25T05:58:14.631Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "national-flower-ed2",
@@ -5141,11 +5187,13 @@
       ],
       "tagIds": [
         "tag-spaceswo",
-        "tag-books"
+        "tag-books",
+        "tag-copy"
       ],
       "subjects": [
         "spaces without space",
-        "books and bookish things"
+        "books and bookish things",
+        "copying and copies"
       ],
       "associatedProjectIds": [
         "b-side-books"
@@ -5167,7 +5215,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-17T14:43:47.685566Z",
-      "updatedAt": "2026-12-25T05:56:54.107Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "some-annotated-notes",
@@ -5315,13 +5363,15 @@
         "tag-score",
         "tag-learning",
         "tag-copy",
-        "tag-libraries"
+        "tag-libraries",
+        "tag-working-notes"
       ],
       "subjects": [
-        "scores and notation",
+        "scores and notations",
         "learning? pedagogy?",
-        "archives and records",
-        "copying and copies"
+        "copying and copies",
+        "libraries, shared learnings and archives",
+        "working notes"
       ],
       "associatedProjectIds": [
         "after-notation"
@@ -5340,7 +5390,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-11-29T11:41:35.930254Z",
-      "updatedAt": "2026-12-25T05:58:14.631Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "spring-reprise",
@@ -6384,12 +6434,10 @@
         }
       ],
       "tagIds": [
-        "tag-working-notes",
-        "tag-spaceswo"
+        "tag-working-notes"
       ],
       "subjects": [
-        "working notes",
-        "spaces without space"
+        "working notes"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
@@ -6412,7 +6460,7 @@
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-12-16T08:14:54.881Z",
-      "updatedAt": "2026-12-25T05:57:35.403Z"
+      "updatedAt": "2026-12-25T06:21:16.282Z"
     },
     {
       "id": "wrong-characters-and-handwriting",
@@ -7530,7 +7578,7 @@
         "visible": true
       }
     ],
-    "updatedAt": "2026-12-25T05:19:58.219Z",
+    "updatedAt": "2026-12-25T06:21:16.282Z",
     "updatedBy": "work@anotherunit.xyz",
     "index": {
       "title": "An evolving index",
