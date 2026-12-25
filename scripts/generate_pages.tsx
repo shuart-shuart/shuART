@@ -1,4 +1,4 @@
-import {isPubliclyVisible} from '../src/services/visibility';
+import {isPubliclyVisible,isListed} from '../src/services/visibility';
 import {DEFAULT_GLOSSARY} from '../src/data/glossary';
 import {canonicalDestination,validateGlossary,type GlossaryMatch} from '../src/services/glossary';
 import React from 'react';
@@ -20,13 +20,14 @@ import type {Entry,Tag,SiteSettings} from '../src/types';
 const {entries:all,tags:allTags,settings}=archive as unknown as {entries:Entry[],tags:Tag[],settings:SiteSettings};
 // Scheduled entries get their pages on the first build after their publish time.
 const entries=all.filter(e=>isPubliclyVisible(e));
-const tags=allTags.filter(tag=>entries.some(entry=>entry.tagIds?.includes(tag.id)));
+const listed=entries.filter(isListed);
+const tags=allTags.filter(tag=>listed.some(entry=>entry.tagIds?.includes(tag.id)));
 const template=readFileSync('dist/index.html','utf8');
 const noop=()=>{};
 const escape=(value:string)=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const pages:[string,React.ReactNode][]=[['',<IndexView entries={entries} tags={tags} indexContent={settings.index} onSelectEntry={noop} state={{displayMode:'directory',selectedTypes:[],searchQuery:'',sort:{key:'year',direction:'descending'}}}/>],['about',<AboutView tags={tags} siteSettings={settings} allEntries={entries} onNavigateView={noop}/>]];
+const pages:[string,React.ReactNode][]=[['',<IndexView entries={listed} tags={tags} indexContent={settings.index} onSelectEntry={noop} state={{displayMode:'directory',selectedTypes:[],searchQuery:'',sort:{key:'year',direction:'descending'}}}/>],['about',<AboutView tags={tags} siteSettings={settings} allEntries={entries} onNavigateView={noop}/>]];
 for(const entry of entries)pages.push(['entry/'+entry.slug,<EntryDetail glossary={settings.glossary} entry={entry} allEntries={entries} tags={tags} onSelectEntry={noop} onFilterBySubject={noop} onNavigateBack={noop} onRandomWander={noop} showWander={!!settings.showWander} isEditorLoggedIn={false} onEditEntry={noop}/>]);
-for(const tag of tags)pages.push(['tag/'+tag.id,<TagView tag={tag} tags={tags} linkedNote={entries.find(e=>e.id===tag.linkedNoteId)||null} associatedEntries={entries.filter(e=>e.tagIds?.includes(tag.id))} allEntries={entries} onSelectEntry={noop} onSelectTag={noop} onNavigateBack={noop}/>]);
+for(const tag of tags)pages.push(['tag/'+tag.id,<TagView tag={tag} tags={tags} linkedNote={entries.find(e=>e.id===tag.linkedNoteId)||null} associatedEntries={listed.filter(e=>e.tagIds?.includes(tag.id))} allEntries={entries} onSelectEntry={noop} onSelectTag={noop} onNavigateBack={noop}/>]);
 const report:{page:string;view:string;matches:GlossaryMatch[]}[]=[];
 for(const [route,originalComponent] of pages){
  const matches:GlossaryMatch[]=[];
@@ -43,7 +44,7 @@ for(const [route,originalComponent] of pages){
 // lastmod: an entry's own last update; the Index, About and subject pages take their newest entry's.
 const day=(value?:string)=>value&&/^\d{4}-\d{2}-\d{2}/.test(value)?value.slice(0,10):'';
 const newest=(list:Entry[])=>list.map(e=>day(e.updatedAt)).filter(Boolean).sort().pop()||'';
-const lastmod=(route:string)=>route.startsWith('entry/')?day(entries.find(e=>'entry/'+e.slug===route)?.updatedAt):route.startsWith('tag/')?newest(entries.filter(e=>e.tagIds?.includes(route.slice(4)))):newest(entries);
+const lastmod=(route:string)=>route.startsWith('entry/')?day(entries.find(e=>'entry/'+e.slug===route)?.updatedAt):route.startsWith('tag/')?newest(listed.filter(e=>e.tagIds?.includes(route.slice(4)))):newest(listed);
 writeFileSync('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(([route])=>{const mod=lastmod(route);return `<url><loc>${escape(SITE_ORIGIN+routePath(route))}</loc>${mod?`<lastmod>${mod}</lastmod>`:''}</url>`;}).join('')}</urlset>`);
 writeFileSync('dist/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`);
 console.log(`Generated ${pages.length} published pages and sitemap; drafts excluded.`);

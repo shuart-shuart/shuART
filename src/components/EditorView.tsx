@@ -320,6 +320,11 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             [study]
                           </div>
                         )}
+                        {entry.unlisted && (
+                          <div className="text-[10px] text-black/55 italic">
+                            [unlisted]
+                          </div>
+                        )}
                       </td>
 
                       {/* Status */}

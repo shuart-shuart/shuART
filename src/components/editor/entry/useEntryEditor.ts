@@ -111,6 +111,7 @@ export function useEntryEditor(props: EntryEditorModalProps) {
   // Explicit relationships pointing to entry IDs
   const [relatedEntryIds, setRelatedEntryIds] = useState<string[]>(entryToEdit?.relatedEntryIds || []);
   const [isDevelopingWork, setIsDevelopingWork] = useState(entryToEdit?.isDevelopingWork || false);
+  const [unlisted, setUnlisted] = useState(entryToEdit?.unlisted || false);
   const [notesForArtist, setNotesForArtist] = useState(entryToEdit?.notesForArtist || '');
 
   // UI state
@@ -180,6 +181,7 @@ export function useEntryEditor(props: EntryEditorModalProps) {
 
       setRelatedEntryIds(entryToEdit.relatedEntryIds || []);
       setIsDevelopingWork(entryToEdit.isDevelopingWork || false);
+      setUnlisted(entryToEdit.unlisted || false);
       setNotesForArtist(entryToEdit.notesForArtist || '');
       setValidationError('');
       setSaveSuccessMsg(null);
@@ -535,6 +537,7 @@ export function useEntryEditor(props: EntryEditorModalProps) {
       status,
       ...(status === 'published' && scheduleEnabled && fromDateTimeLocal(publishAtInput) ? { publishAt: fromDateTimeLocal(publishAtInput) } : {}),
       isDevelopingWork,
+      ...(unlisted ? { unlisted: true } : {}),
       notesForArtist: notesForArtist.trim() || undefined,
       createdAt: entryToEdit?.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -666,6 +669,6 @@ export function useEntryEditor(props: EntryEditorModalProps) {
     return () => document.removeEventListener('keydown', onKey);
   });
 
-  return { contentView, openPlainText, backToVisual, sourceText, changeSource, sourceProblem, sourceMissing, cursorForBlock, rememberCursor, cursorDescription, insertStatus, insertImages, insertPdf, submitForm, onPublishRequest, isNew, newEntryId, targetId, title, setTitle, titleZh, setTitleZh, titleZhLang, setTitleZhLang, slug, setSlug, hasManuallyEditedSlug, setHasManuallyEditedSlug, type, setType, status, setStatus, scheduleEnabled, setScheduleEnabled, publishAtInput, setPublishAtInput, date, setDate, datePlaceholder, setDatePlaceholder, medium, setMedium, dimensions, setDimensions, shortDescription, setShortDescription, credits, setCredits, presentationHistory, setPresentationHistory, isConfirmingDelete, setIsConfirmingDelete, isDeletingModal, setIsDeletingModal, modalDeleteError, setModalDeleteError, blocks, setBlocks, connectionThumbnail, setConnectionThumbnail, annotations, setAnnotations, editorTab, setEditorTab, annotationPending, setAnnotationPending, canonicalTags, setCanonicalTags, selectedTagIds, setSelectedTagIds, tagSearchQuery, setTagSearchQuery, newTagInput, setNewTagInput, associatedProjectIds, setAssociatedProjectIds, relatedEntryIds, setRelatedEntryIds, isDevelopingWork, setIsDevelopingWork, notesForArtist, setNotesForArtist, isSaving, setIsSaving, saveSuccessMsg, setSaveSuccessMsg, validationError, setValidationError, filterPickerQuery, setFilterPickerQuery, handleAddCredit, handleUpdateCredit, handleRemoveCredit, handleMoveCredit, handleAddPresentation, handleUpdatePresentation, handleRemovePresentation, handleMovePresentation, handleModalDelete, incomingLinks, handleTitleChange, handleAddBlock, handleUpdateBlock, handleMoveBlock, handleRemoveBlock, toggleSSCollection, toggleTagId, handleAddNewTag, toggleAssociatedProjectId, availableProjects, toggleRelatedEntry, availableEntriesForPicker, filteredCanonicalTags, buildCurrentEntry, exportUnsavedEntry, handleFormSubmit, confirmDiscard, requestClose, dialogRef, isOpen, entryToEdit, allEntries, propTags, onClose, onOpenEntry, onSave, onDelete };
+  return { contentView, openPlainText, backToVisual, sourceText, changeSource, sourceProblem, sourceMissing, cursorForBlock, rememberCursor, cursorDescription, insertStatus, insertImages, insertPdf, submitForm, onPublishRequest, isNew, newEntryId, targetId, title, setTitle, titleZh, setTitleZh, titleZhLang, setTitleZhLang, slug, setSlug, hasManuallyEditedSlug, setHasManuallyEditedSlug, type, setType, status, setStatus, scheduleEnabled, setScheduleEnabled, publishAtInput, setPublishAtInput, date, setDate, datePlaceholder, setDatePlaceholder, medium, setMedium, dimensions, setDimensions, shortDescription, setShortDescription, credits, setCredits, presentationHistory, setPresentationHistory, isConfirmingDelete, setIsConfirmingDelete, isDeletingModal, setIsDeletingModal, modalDeleteError, setModalDeleteError, blocks, setBlocks, connectionThumbnail, setConnectionThumbnail, annotations, setAnnotations, editorTab, setEditorTab, annotationPending, setAnnotationPending, canonicalTags, setCanonicalTags, selectedTagIds, setSelectedTagIds, tagSearchQuery, setTagSearchQuery, newTagInput, setNewTagInput, associatedProjectIds, setAssociatedProjectIds, relatedEntryIds, setRelatedEntryIds, isDevelopingWork, setIsDevelopingWork, unlisted, setUnlisted, notesForArtist, setNotesForArtist, isSaving, setIsSaving, saveSuccessMsg, setSaveSuccessMsg, validationError, setValidationError, filterPickerQuery, setFilterPickerQuery, handleAddCredit, handleUpdateCredit, handleRemoveCredit, handleMoveCredit, handleAddPresentation, handleUpdatePresentation, handleRemovePresentation, handleMovePresentation, handleModalDelete, incomingLinks, handleTitleChange, handleAddBlock, handleUpdateBlock, handleMoveBlock, handleRemoveBlock, toggleSSCollection, toggleTagId, handleAddNewTag, toggleAssociatedProjectId, availableProjects, toggleRelatedEntry, availableEntriesForPicker, filteredCanonicalTags, buildCurrentEntry, exportUnsavedEntry, handleFormSubmit, confirmDiscard, requestClose, dialogRef, isOpen, entryToEdit, allEntries, propTags, onClose, onOpenEntry, onSave, onDelete };
 }
 export type EntryEditorModel = ReturnType<typeof useEntryEditor>;
