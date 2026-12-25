@@ -17,3 +17,8 @@ private-studio-changes*.json
 consignment-list*.csv
 private-*.csv
 unsigned-certificate-draft*.pdf
+
+# Generated at build: Chinese fonts trimmed to the site's characters (scripts/cjk_fonts.py)
+public/fonts/cjk/
+public/fonts/cjk.css
+.cache/

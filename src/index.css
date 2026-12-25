@@ -103,14 +103,16 @@
     --page-muted: #595959;
     --page-control-text: #3D3D3D;
 
-    --font-display-serif: "Source Serif 4", "Noto Serif SC", "Noto Serif TC", serif;
-    --font-serif: "Source Serif 4", "Noto Serif SC", "Noto Serif TC", serif;
-    --font-sans: "Chakra Petch", "Noto Sans SC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono: "Chakra Petch", "Noto Sans SC", "Noto Sans TC", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-display-serif: "Source Serif 4", "HSY Display CJK", "Smiley Sans", "Noto Sans SC", serif;
+    --font-serif: "Source Serif 4", "HSY Display CJK", "Smiley Sans", "Noto Sans SC", serif;
+    --font-sans: "Chakra Petch", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "Chakra Petch", "Noto Sans SC", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-zh-sans: "Noto Sans SC", "Chakra Petch", sans-serif;
+    --font-zh-title: "HSY Display CJK", "Smiley Sans", "Noto Sans SC", "Source Serif 4", serif;
 
     /* Typography combination fonts (A and C) */
-    --font-combo-a: "Source Serif 4", "Noto Serif SC", "Noto Serif TC", serif;
-    --font-combo-c: "Chakra Petch", "Noto Sans SC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-combo-a: "Source Serif 4", "HSY Display CJK", "Smiley Sans", "Noto Sans SC", serif;
+    --font-combo-c: "Chakra Petch", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   body {
@@ -199,8 +201,9 @@
 .entry-reading-column .html-content :is(p, li, blockquote) { max-width:68ch; }
 .gallery-caption { text-wrap: pretty; overflow-wrap: break-word; }
 
-/* Explicit Chinese title runs follow the independently selected CJK family. */
-[lang^="zh"] { font-family: var(--font-chinese, "Noto Sans SC"), sans-serif; }
+/* Chinese runs (and the punctuation inside them) use the Chinese font first; in titles, the Chinese title font. */
+[lang^="zh"] { font-family: var(--font-zh-sans); }
+:is(.font-editorial, .title-style)[lang^="zh"], :is(.font-editorial, .title-style) [lang^="zh"] { font-family: var(--font-zh-title); }
 
 [data-custom-fonts="true"] header nav { font-family: var(--font-mono); }
 [data-custom-fonts="true"] header nav a { font-family: inherit; }
@@ -709,8 +712,6 @@
 
 /* Shared chrome and script-aware font stacks. */
 .site-container { width:100%; max-width:1280px; margin-inline:auto; padding-inline:20px; }
-[lang="zh-Hant"] { font-family:var(--font-sans-hant,"Chakra Petch","Noto Sans TC",sans-serif); }
-.font-editorial[lang="zh-Hant"],.font-editorial [lang="zh-Hant"] { font-family:var(--font-serif-hant,"Source Serif 4","Noto Serif TC",serif); }
 .font-editorial { font-weight:400; }
 .site-header { position:relative; z-index:30; background:var(--page-background); }
 .site-header-row { display:flex; flex-direction:column; align-items:flex-start; padding-top:16px; }
@@ -790,8 +791,6 @@
 @media(prefers-reduced-motion:reduce) { .connection-card { transition-duration:0s; } }
 .tag-entry-link::after { content:''; position:absolute; inset:0; }
 .tag-entry-subjects .subject-tag { position:relative; z-index:1; }
-[lang="zh-Hans"] { font-family:var(--font-sans); }
-.font-editorial[lang="zh-Hans"],.font-editorial [lang="zh-Hans"] { font-family:var(--font-display-serif); }
 @media(min-width:860px) {
  .site-navigation > a { min-height:32px; padding-bottom:4px; }
 }
@@ -814,9 +813,6 @@
 /* Public typography and motion refinements. */
 [data-public-site] { font-synthesis:none; }
 [data-public-site] :is(h1,h2,h3,.index-entry-link,.connection-title) { text-spacing-trim:trim-start; font-feature-settings:"halt"; }
-[data-public-site] [lang="zh-Hant"] { font-family:var(--font-sans-hant, "Noto Sans TC", "Noto Sans SC", sans-serif); }
-[data-public-site] .font-editorial[lang="zh-Hant"], [data-public-site] .font-editorial [lang="zh-Hant"], [data-public-site] .title-style [lang="zh-Hant"] { font-family:var(--font-serif-hant, "Noto Serif TC", "Noto Serif SC", serif); }
-[data-public-site] .title-style [lang="zh-Hans"] { font-family:var(--font-display-serif); }
 .public-note-text .note-text-main p,.public-note-lead .note-text-main p,.about-prose p { max-width:68ch; }
 .index-directory-row,.index-mobile-directory li { transition:background-color .15s ease; }
 .index-refinement .index-entry-link { text-decoration-line:underline; text-decoration-style:dotted; text-decoration-color:transparent; transition:text-decoration-color .15s ease; }

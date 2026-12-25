@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=127.0.0.1",
-    "build": "tsx scripts/content_published.ts && python3 scripts/optimize_images.py && vite build && tsx scripts/generate_pages.tsx",
+    "build": "tsx scripts/content_published.ts && python3 scripts/optimize_images.py && python3 scripts/cjk_fonts.py && vite build && tsx scripts/generate_pages.tsx",
     "preview": "vite preview",
     "clean": "rm -rf dist public/derived-media",
     "lint": "tsc --noEmit",
@@ -25,6 +25,7 @@
     "vite": "^8.4.6"
   },
   "devDependencies": {
+    "@fontsource/smiley-sans": "5.2.2",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

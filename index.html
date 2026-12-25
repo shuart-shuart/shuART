@@ -10,13 +10,11 @@
     <meta property="og:description" content="An evolving index and archive of Hong Shu-ying 方舒颖's practice, works, projects, and 述书 / SS: between books & libraries." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="/fonts/fonts.css" />
     <link rel="preload" href="/fonts/source-serif-4-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/chakra-petch-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- Chinese fonts are unicode-subsetted by Google Fonts; only needed glyph ranges load. -->
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400&amp;family=Noto+Serif+TC:wght@400&amp;family=Noto+Sans+SC:wght@400;500&amp;family=Noto+Sans+TC:wght@400;500&amp;display=swap" rel="stylesheet" />
+    <!-- Chinese fonts trimmed to the site's characters at build time (scripts/cjk_fonts.py). -->
+    <link rel="stylesheet" href="/fonts/cjk.css" />
   </head>
   <body>
     <div id="root"></div>

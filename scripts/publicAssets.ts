@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join, parse } from 'node:path';
 
 // Copy only media referenced by the publication-checked archive. Never copy
@@ -12,6 +12,8 @@ export function copyPublicAssets(out: string) {
   }
   for (const file of ['favicon.png', 'pdf.worker.min.mjs', 'og-home.jpg']) copy('', file);
   for (const file of readdirSync('public/fonts')) if (/\.(woff2|css|txt)$/.test(file)) copy('fonts', file);
+  // Chinese fonts trimmed at build time (scripts/cjk_fonts.py), with their licences.
+  if (existsSync('public/fonts/cjk')) for (const file of readdirSync('public/fonts/cjk')) if (/\.(woff2|txt)$/.test(file)) copy('fonts/cjk', file);
   for (const file of readdirSync('public/media')) {
     if (!archive.includes('/media/' + file)) continue;
     stems.add(parse(file).name);
