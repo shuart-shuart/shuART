@@ -112,7 +112,7 @@ export function GalleryBlockEditor({ block, entryId, allEntries, onUpdateBlock, 
             onChange={(e) =>
               onUpdateBlock({
                 ...block,
-                layout: e.target.value as 'stacked' | 'grid' | 'carousel',
+                layout: e.target.value as ImageGalleryBlock['layout'],
                 autoPlay: e.target.value === 'carousel' ? ((block as ImageGalleryBlock).autoPlay ?? true) : (block as ImageGalleryBlock).autoPlay,
               } as ImageGalleryBlock)
             }
@@ -120,6 +120,7 @@ export function GalleryBlockEditor({ block, entryId, allEntries, onUpdateBlock, 
           >
             <option value="stacked">Stacked (Single-column vertical)</option>
             <option value="grid">Grid (Two-column layout)</option>
+            <option value="grid-3">Grid (Three columns; two on tablet, one on mobile)</option>
             <option value="carousel">Slideshow (One image at a time)</option>
           </select>
         </div>
@@ -223,3 +224,4 @@ export function GalleryBlockEditor({ block, entryId, allEntries, onUpdateBlock, 
     </div>
   );
 }
+

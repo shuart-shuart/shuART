@@ -179,7 +179,7 @@ export default function App() {
   useEffect(() => {
     const handleHash = () => {
       const hash = currentRoute();
-      if(window.location.hash && hash!=='editor' && hash!=='wander' && hash!=='ss') window.history.replaceState(null,'',routePath(hash));
+      if(window.location.hash && window.location.hash!=='#colophon' && hash!=='editor' && hash!=='wander' && hash!=='ss') window.history.replaceState(null,'',routePath(hash));
       if (!hash || hash === 'index') {
         setCurrentView('index');
         setSelectedEntrySlug(null);
@@ -593,3 +593,4 @@ export default function App() {
     </div>
   );
 }
+

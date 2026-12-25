@@ -13,6 +13,14 @@ interface AboutViewProps { siteSettings: SiteSettings; allEntries?: Entry[]; onN
 export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries = [],tags=[],onGlossaryMatch,initialBioExpanded=false }) => {
   const content = siteSettings.about ?? DEFAULT_ABOUT;
   const [expanded, setExpanded] = useState(initialBioExpanded);
+  useEffect(() => {
+    let active = true;
+    const reveal = () => { if (active && window.location.hash === '#colophon') document.getElementById('colophon')?.scrollIntoView({ block: 'start' }); };
+    const frame = requestAnimationFrame(reveal);
+    document.fonts?.ready.then(reveal);
+    window.addEventListener('hashchange', reveal);
+    return () => { active = false; cancelAnimationFrame(frame); window.removeEventListener('hashchange', reveal); };
+  }, []);
   const sidebarRef=useRef<HTMLElement>(null);
   const [sidebarFits,setSidebarFits]=useState(false);
   useEffect(()=>{
@@ -88,7 +96,12 @@ export const AboutView: React.FC<AboutViewProps> = ({ siteSettings, allEntries =
             </div>)}
           </div>
         </section>)}
+        <section id="colophon" className="site-colophon" aria-labelledby="colophon-heading">
+          <h2 id="colophon-heading" className="about-label">Colophon</h2>
+          <p>Typography: <a href="https://fonts.google.com/specimen/Chakra+Petch" target="_blank" rel="noopener noreferrer">Chakra Petch</a> by Cadson Demak, <a href="https://fonts.google.com/specimen/Source+Serif+4" target="_blank" rel="noopener noreferrer">Source Serif 4</a> by Adobe, and <a href="https://github.com/notofonts/noto-cjk" target="_blank" rel="noopener noreferrer">Noto Sans / Serif CJK</a> by Google and Adobe. Fonts used under the <a href="https://openfontlicense.org/open-font-license-official-text/" target="_blank" rel="noopener noreferrer">SIL Open Font License</a>.</p>
+        </section>
       </div>
     </article>
   </div>;
 };
+

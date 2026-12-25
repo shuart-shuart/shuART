@@ -830,3 +830,19 @@
 
 /* Work titles are upright in entry prose; About and provenance retain editorial italics. */
 [data-public-site] :is(.entry-reading-column,.note-text-main) .title-style { font-style:normal; }
+
+
+/* Work/project annotations use the expandable mobile convention at every width. */
+.inline-annotation-entry .public-annotation-mobile { display: block; }
+.inline-annotation-entry[data-notes-hidden] .public-annotation-mobile { display: none; }
+.inline-annotations-editor .note-annotation-columns { grid-template-columns: minmax(0, 1fr); }
+.entry-annotation-footer { font: 13px/1.5 var(--font-sans); }
+.annotation-footer-controls { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--page-rule); }
+.annotation-footer-controls .note-annotation-selection { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.annotation-footer-controls .note-annotation-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.annotation-footer-controls button { padding: 8px 12px; border: 1px solid #b7b7b0; }
+.annotation-footer-controls button:disabled, .note-editor-tabs button:disabled { opacity: .45; cursor: default; }
+.note-annotation-composer { margin-top: 28px; scroll-margin-block: 24px; }
+.site-colophon { border-top: 1px solid var(--page-rule); padding-top: 24px; margin-top: 40px; font: 14px/1.65 var(--font-sans); color: var(--page-muted); scroll-margin-top: 110px; }
+.site-colophon h2 { margin-bottom: 12px; }
+.site-colophon a { text-decoration: underline; text-underline-offset: 3px; }

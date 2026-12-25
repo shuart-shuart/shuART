@@ -2,6 +2,8 @@ import type { AnnotationAnchor, ContentBlock, Entry, NoteAnnotation } from '../t
 import { formattedBodyToHtml } from './bodyHtml';
 import { htmlContentToText, sanitizeContentHtml } from './htmlContent';
 
+export const supportsAnnotations = (type: Entry['type']) => type === 'note' || type === 'work' || type === 'project';
+
 export const normalizeAnnotationText = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 /** Keep stored ISO dates machine-readable; use day–month order in labels. */
@@ -75,5 +77,6 @@ export function annotationValidationError(notes: NoteAnnotation[]): string | nul
 export function localCalendarDate(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
+
 
 

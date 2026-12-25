@@ -113,7 +113,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
   const renderNoteTree = (node: React.ReactNode) => chineseText(glossary.link(node));
 
   return (
-    <article onClick={followAnnotation} data-notes-hidden={notesHidden || undefined} className={`max-w-4xl mx-auto px-5 sm:px-8 py-5 sm:py-7 animate-fadeIn${hasAnnotations ? ' annotated-note-entry' : ''}${annotationModel.margins.length ? ' has-note-margins' : ''}`}>
+    <article onClick={followAnnotation} data-notes-hidden={notesHidden || undefined} className={`max-w-4xl mx-auto px-5 sm:px-8 py-5 sm:py-7 animate-fadeIn${hasAnnotations ? ' annotated-note-entry' : ''}${hasAnnotations && entry.type !== 'note' ? ' inline-annotation-entry' : ''}${annotationModel.margins.length && entry.type === 'note' ? ' has-note-margins' : ''}`}>
       {/* Top Back / Action bar */}
       <div className="entry-back bg-white py-3 flex flex-wrap justify-between items-center gap-3 mb-6 text-sm font-mono-quiet text-black/65">
         <button
@@ -253,7 +253,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
                   </h4>
                 )}
                 {block.layout === 'carousel' ? <GallerySlideshow block={block} entryTitle={entry.title} onOpen={setActiveLightboxImage} isLightboxOpen={!!activeLightboxImage} /> : (
-                <div className={block.layout === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 gap-6' : 'space-y-8'}>
+                <div className={block.layout === 'grid-3' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6' : block.layout === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 gap-6' : 'space-y-8'}>
                   {block.images.map((img, idx) => (
                     <figure key={img.id || idx} className="space-y-2">
                       <button
@@ -394,6 +394,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
     </article>
   );
 };
+
 
 
 
