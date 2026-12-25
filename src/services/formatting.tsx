@@ -2,7 +2,7 @@ import {routePath} from './routes';
 import { entryMatches } from './entryIdentity';
 import React from 'react';
 import { Entry } from '../types';
-import { onPaperText } from './onPaperTitle';
+import { onPaperSpoken, onPaperText } from './onPaperTitle';
 
 /**
  * Text formatting specification:
@@ -380,4 +380,9 @@ export function formattedTextToPlainText(text: string | undefined | null): strin
   return (text || '').replace(/\[\/?(?:title|bold|italic|underline|strike|code)\]/g, '')
     .replace(/\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)/g, '$1')
     .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_match, target, label) => label || target);
+}
+
+/** Plain text for things that are read aloud or shown as text (image descriptions, labels, page titles): "|      | on paper" becomes "on paper". */
+export function formattedTextToSpokenText(text: string | undefined | null): string {
+  return onPaperSpoken(formattedTextToPlainText(text));
 }

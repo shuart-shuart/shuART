@@ -16,7 +16,7 @@ function inlineHtml(node:React.ReactNode):string {
  let attributes='';
  for(const name of ['href','target','rel','title'] as const){const value=props[name];if(value&&tag==='a')attributes+=` ${name}="${escape(value)}"`;}
  if(tag==='span'&&props.className?.includes('font-editorial'))attributes+=' class="title-style"';
- if(tag==='span'&&props.className?.includes('on-paper-mark'))attributes+=' class="on-paper-mark"';
+ if(tag==='span'&&props.className?.includes('on-paper-mark'))attributes+=' class="on-paper-mark" aria-hidden="true"';
  return `<${tag}${attributes}>${inlineHtml(props.children)}</${tag}>`;
 }
 export function formattedBodyToHtml(text:string,entries:Entry[]=[]):string {

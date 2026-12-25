@@ -6,7 +6,7 @@ const colour = /^(?:#[a-f\d]{3,8}|[a-z]+|rgba?\([\d\s.,%]+\))$/i;
 export function sanitizeContentHtml(content: string): string {
   return sanitizeHtml(content, {
     allowedTags: ['nav','div','section','p','br','hr','h2','h3','h4','h5','h6','strong','b','em','i','u','s','del','ins','span','small','sup','sub','blockquote','ul','ol','li','dl','dt','dd','a','img','figure','figcaption','table','thead','tbody','tfoot','tr','th','td','caption','pre','code','details','summary'],
-    allowedAttributes: {'*':['style'],span:['class'], a:['href','title','target','rel'], img:['src','alt','width','height','loading'], th:['colspan','rowspan','scope'], td:['colspan','rowspan'], ol:['start'], details:['open']},
+    allowedAttributes: {'*':['style'],span:['class','aria-hidden'], a:['href','title','target','rel'], img:['src','alt','width','height','loading'], th:['colspan','rowspan','scope'], td:['colspan','rowspan'], ol:['start'], details:['open']},
     allowedClasses:{span:['title-style','on-paper-mark']},
     allowedSchemes: ['http','https','mailto','tel'],
     allowProtocolRelative: false,
@@ -19,7 +19,8 @@ export function sanitizeContentHtml(content: string): string {
       width:[length], 'max-width':[length], height:[length], 'max-height':[length],
       margin:[spacing], padding:[spacing], 'margin-top':[length], 'margin-bottom':[length],
     }},
-    transformTags: {h1: 'h2', a: (tagName, attribs) => ({tagName, attribs:{...attribs, ...(attribs.target === '_blank' ? {rel:'noopener noreferrer'} : {})}})},
+    // span: the bars in "|      | on paper" are decoration, so screen readers just say "on paper".
+    transformTags: {h1: 'h2', span:(tagName,attribs)=>({tagName,attribs:/\bon-paper-mark\b/.test(attribs.class||'')?{...attribs,'aria-hidden':'true'}:(({'aria-hidden':_,...rest})=>rest)(attribs)}), a: (tagName, attribs) => ({tagName, attribs:{...attribs, ...(attribs.target === '_blank' ? {rel:'noopener noreferrer'} : {})}})},
   });
 }
 export function htmlContentToText(content: string): string {
