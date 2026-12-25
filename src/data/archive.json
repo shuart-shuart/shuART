@@ -7264,7 +7264,7 @@
       "datePlaceholder": false,
       "medium": "Archival inkjet print",
       "dimensions": "4 × 5 cm per image; dimensions variable",
-      "shortDescription": "云中云 they drew the network as a cloud gathers sky fragments captured by Google Street View’s roving cameras—skies recorded incidentally while mapping the streets. These loose plates invite readers to sit a little longer with images that remain unseen till users of the online map wander off-track and decide to “look up”.",
+      "shortDescription": "云中云 they drew the network as a cloud gathers sky fragments captured by Google Street View’s roving cameras—skies recorded incidentally while mapping the streets.",
       "credits": [],
       "presentationHistory": [
         {
@@ -7324,7 +7324,7 @@
         {
           "id": "yunzhongyun-text",
           "type": "text",
-          "content": "The rephotographing of these stitched and rendered skies highlights the glitches in automated photography. Yet, these poor images are quietly enduring, outlasting the fleeting skies and weather they were made under. They are a contemporary abstraction of clouds through a machine’s lens.\n\nThe Chinese title “云中云” (yún zhōng yún) literally means “clouds within clouds.” It is a pun on clouds stored in “the cloud,” and extends the logic of recursion found in phrases such as 人上人 (“people above people”) to mean the most clouds of all clouds."
+          "content": "The rephotographing of these stitched and rendered skies highlights the glitches in automated photography. Yet, these poor images are quietly enduring, outlasting the fleeting skies and weather they were made under. They are a contemporary abstraction of clouds through a machine’s lens.\n\nThe Chinese title “云中云” (yún zhōng yún) literally means “clouds within clouds.” It is a pun on clouds stored in “the cloud,” and extends the logic of recursion found in phrases such as 人上人 (“people above people”) to mean the most clouds of all clouds.\n\nThese loose plates invite readers to sit a little longer with images that remain unseen till users of the online map wander off-track and decide to “look up”."
         },
         {
           "id": "yunzhongyun-details",
@@ -7371,7 +7371,7 @@
       ],
       "subjects": [
         "copying and copies",
-        "archives and records"
+        "libraries, shared learnings and archives"
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
@@ -7394,7 +7394,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-12-25T05:15:20.666Z",
-      "updatedAt": "2026-12-25T05:58:14.631Z"
+      "updatedAt": "2026-12-25T06:30:52.679Z"
     }
   ],
   "tags": [
