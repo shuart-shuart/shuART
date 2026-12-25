@@ -12,7 +12,7 @@ export const FONT_CHOICES: Record<FontRole, string[]> = {
 /** Chinese families the build trims and hosts on the site (scripts/cjk_fonts.py); the public site never asks Google for these. */
 export const SELF_HOSTED_CHINESE = ['Noto Sans SC', 'Noto Serif SC', 'Smiley Sans'];
 /** Trimmed copies served under another name, as the font's licence requires (see scripts/cjk_fonts.py). */
-export const SELF_HOSTED_ALIAS: Record<string, string> = { 'Smiley Sans': 'HSY Display CJK' };
+export const SELF_HOSTED_ALIAS: Record<string, string> = { 'Smiley Sans': 'HSY Display CJK', 'Noto Sans SC': 'HSY Text CJK', 'Noto Serif SC': 'HSY Serif CJK' };
 const withAlias = (names: string[]) => names.flatMap(name => SELF_HOSTED_ALIAS[name] ? [SELF_HOSTED_ALIAS[name], name] : [name]);
 /** Latin families served from /fonts/fonts.css. */
 const SELF_HOSTED_LATIN = ['Chakra Petch', 'Source Serif 4', 'DM Sans'];

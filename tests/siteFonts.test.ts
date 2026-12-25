@@ -14,7 +14,7 @@ test('font settings use the approved defaults, validate family names and use onl
   assert.throws(()=>googleFontUrl('Bad&family=Other'));
   assert.equal(resolveFonts({body:'Inter',chinese:'Bad;'}).chinese,'Noto Sans SC');
   const vars=fontVariables({body:'Inter',chinese:'Noto Serif SC'}) as Record<string,string>;
-  assert.match(vars['--font-sans'],/^"Inter", "Chakra Petch", "Noto Serif SC"/);
+  assert.match(vars['--font-sans'],/^"Inter", "Chakra Petch", "HSY Serif CJK", "Noto Serif SC"/);
   assert.ok(!('fontSize' in vars));
 });
 test('typography settings offer curated and custom choices for all five roles with a scoped preview', () => {
@@ -48,9 +48,9 @@ test('font choices survive public archive preparation and JSON round-tripping', 
 
 test('Chinese runs put the Chinese font first; titles use the Chinese title font', () => {
   const vars=fontVariables(DEFAULT_FONTS) as Record<string,string>;
-  assert.match(vars['--font-zh-sans'],/^"Noto Sans SC", "Chakra Petch"/);
-  assert.match(vars['--font-zh-title'],/^"HSY Display CJK", "Smiley Sans", "Noto Sans SC", "Source Serif 4"/);
-  assert.match(vars['--font-display-serif'],/^"Source Serif 4", "HSY Display CJK", "Smiley Sans", "Noto Sans SC"/);
+  assert.match(vars['--font-zh-sans'],/^"HSY Text CJK", "Noto Sans SC", "Chakra Petch"/);
+  assert.match(vars['--font-zh-title'],/^"HSY Display CJK", "Smiley Sans", "HSY Text CJK", "Noto Sans SC", "Source Serif 4"/);
+  assert.match(vars['--font-display-serif'],/^"Source Serif 4", "HSY Display CJK", "Smiley Sans", "HSY Text CJK", "Noto Sans SC"/);
 });
 test('the public site does not ask Google for self-hosted Chinese fonts; the editor does', async () => {
   const root=globalThis as unknown as {window?:unknown;document?:unknown};const previous={window:root.window,document:root.document};

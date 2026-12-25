@@ -103,16 +103,16 @@
     --page-muted: #595959;
     --page-control-text: #3D3D3D;
 
-    --font-display-serif: "Source Serif 4", "HSY Display CJK", "Smiley Sans", "Noto Sans SC", serif;
-    --font-serif: "Source Serif 4", "HSY Display CJK", "Smiley Sans", "Noto Sans SC", serif;
-    --font-sans: "Chakra Petch", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono: "Chakra Petch", "Noto Sans SC", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --font-zh-sans: "Noto Sans SC", "Chakra Petch", sans-serif;
-    --font-zh-title: "HSY Display CJK", "Smiley Sans", "Noto Sans SC", "Source Serif 4", serif;
+    --font-display-serif: "Source Serif 4", "HSY Display CJK", "Smiley Sans", "HSY Text CJK", "Noto Sans SC", serif;
+    --font-serif: "Source Serif 4", "HSY Display CJK", "Smiley Sans", "HSY Text CJK", "Noto Sans SC", serif;
+    --font-sans: "Chakra Petch", "HSY Text CJK", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "Chakra Petch", "HSY Text CJK", "Noto Sans SC", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-zh-sans: "HSY Text CJK", "Noto Sans SC", "Chakra Petch", sans-serif;
+    --font-zh-title: "HSY Display CJK", "Smiley Sans", "HSY Text CJK", "Noto Sans SC", "Source Serif 4", serif;
 
     /* Typography combination fonts (A and C) */
-    --font-combo-a: "Source Serif 4", "HSY Display CJK", "Smiley Sans", "Noto Sans SC", serif;
-    --font-combo-c: "Chakra Petch", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-combo-a: "Source Serif 4", "HSY Display CJK", "Smiley Sans", "HSY Text CJK", "Noto Sans SC", serif;
+    --font-combo-c: "Chakra Petch", "HSY Text CJK", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   body {
@@ -148,7 +148,7 @@
 }
 
 .font-chinese-noto {
-  font-family: var(--font-chinese, "Noto Sans SC"), sans-serif;
+  font-family: var(--font-chinese, "HSY Text CJK", "Noto Sans SC"), sans-serif;
 }
 
 .html-content p, .html-content ul, .html-content ol, .html-content blockquote, .html-content figure, .html-content pre, .html-content table { margin-block: 1em; }
