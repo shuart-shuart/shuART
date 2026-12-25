@@ -911,7 +911,7 @@
       "datePlaceholder": false,
       "medium": "Artist residency",
       "dimensions": "dblspce, Singapore · November 2024",
-      "shortDescription": "A month at dblspce with 错别字, miswritten and evolved characters, and how these become familiar within a group.",
+      "shortDescription": "A month at dblspce with 错别字 (cuòbiézì), miswritten and evolved characters, and how these become familiar within a group.",
       "credits": [
         {
           "id": "credit-mv46n3kz-zns5",
@@ -924,9 +924,24 @@
       "presentationHistory": [],
       "blocks": [
         {
+          "id": "block-my2fyxq2-gnts",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "ea91ece5-7850-48d7-bf69-4e2921f8d5c0",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/bd4cc7ac9940ddac2778ed1c18043dfdc347be063acdeaaad86b7bc3e62758dd.jpg",
+              "caption": "",
+              "alt": "Open studio invite.",
+              "credit": ""
+            }
+          ],
+          "layout": "stacked"
+        },
+        {
           "id": "text-1791744827829-1",
           "type": "text",
-          "content": "During a month at dblspce in November 2024, I took a break from looking at jianpu annotations and spent time with 错别字 (cuòbiézì), characters that are written incorrectly or used in unexpected contexts. I was curious about how a usage that starts as a mistake can become familiar within a group. I used Post-its and a mini library to give open-studio visitors ways into the research, and tried annotating video to translate and narrate what was happening. I also got into the habit of listening to the mall after hours, an observation I later carried into [[title]on telling time in the mall[/title]](/entry/on-telling-time-in-the-mall/).\n\n[more info to come]"
+          "content": "During a month at dblspce in November 2024, I took a break from looking at jianpu annotations and spent time with 错别字, characters that are written incorrectly or used in unexpected contexts. I was curious about how a usage that starts as a mistake can become familiar within a group. I used Post-its and a mini library to give open-studio visitors ways into the research, and tried annotating video to translate and narrate what was happening. I also got into the habit of listening to [the mall](https://www.instagram.com/p/DLnLfkWhS1I/?utm_source=ig_web_copy_link&jplx=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==) after hours, an observation I later carried into [[title]on telling time in the mall[/title]](/entry/on-telling-time-in-the-mall/)."
         }
       ],
       "tagIds": [
@@ -943,12 +958,13 @@
       ],
       "associatedProjectIds": [],
       "relatedEntryIds": [
-        "biji"
+        "biji",
+        "wrong-characters-and-handwriting"
       ],
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-10-11T18:55:29.276Z",
-      "updatedAt": "2026-12-16T07:16:32.400Z"
+      "updatedAt": "2026-12-25T03:41:44.186Z"
     },
     {
       "id": "klj",
@@ -6427,7 +6443,7 @@
       "type": "note",
       "date": "2024",
       "datePlaceholder": false,
-      "shortDescription": "Three Instagram captions from my dblspce residency, revisited through annotations written in December 2026.",
+      "shortDescription": "An archive of the 3 Instagram posts I made following my dblspce residency in Nov 2024, revisited through annotations written in December 2026.",
       "credits": [
         {
           "id": "wrong-characters-film-source",
@@ -6439,11 +6455,6 @@
       ],
       "presentationHistory": [],
       "blocks": [
-        {
-          "id": "wrong-characters-returning",
-          "type": "text",
-          "content": "I’m returning to these three Instagram posts about my residency at dblspce. The captions and slides stay in their original order; the dated annotations are a new layer, written as I revisit the residency."
-        },
         {
           "id": "block-mxw6ml4t-y848",
           "type": "image_gallery",
@@ -6470,7 +6481,7 @@
         {
           "id": "block-mxw6pejk-f2wc",
           "type": "text",
-          "content": "[Original post: Nov 2024](https://www.instagram.com/p/DDlqOZGS_vl/?img_index=1)"
+          "content": "[Original post: 15 Dec 2024](https://www.instagram.com/p/DDlqOZGS_vl/?img_index=1)"
         },
         {
           "id": "wrong-characters-gallery-1",
@@ -6526,7 +6537,7 @@
         {
           "id": "wrong-characters-caption-1",
           "type": "text",
-          "content": "[Original post: 31 Dec 2024](https://www.instagram.com/p/DEPHQlLydBT/)\n\nSince my solo at Taichung, I’ve began experimenting with using videos as an introductory blurb to a series of works or a showcase. This time, I annotated an animation I watched as a child. The whole open studio was filled with annotations–both as a way to manage the conversations I will be having and as an ode to the handwritten and these additional layers of meaning making I’m looking at as part of my ongoing research.\n\nThe intention for looking at 错别字 (“mis-written” characters) was to take a step back/away from handwritten scores and annotations to something bigger but still adjacent. I was interested in the characters (or combinations of them) that arise from writing something like Chinese, a language which script was like little pictures, each squarish character a tiny comic in itself. \n\nHere are some thoughts I had while considering these 错别字 (“mis-written” characters) or just the gesture of writing words. They spread across the early and later days of the residency.\n\nOriginal video: 三十六個字 (1984), 上海美术电影制片厂 36 Characters (1984), Shanghai Animation Film Studio"
+          "content": "[Original post: 31 Dec 2024](https://www.instagram.com/p/DEPHQlLydBT/)\n\nSince my [solo at Taichung](#entry/bichu), I’ve began experimenting with using videos as an introductory blurb to a series of works or a showcase. This time, I annotated an animation I watched as a child. The whole open studio was filled with annotations–both as a way to manage the conversations I will be having and as an ode to the handwritten and these additional layers of meaning making I’m looking at as part of my ongoing research.\n\nThe intention for looking at 错别字 (“mis-written” characters) was to take a step back/away from handwritten scores and annotations to something bigger but still adjacent. I was interested in the characters (or combinations of them) that arise from writing something like Chinese, a language which script was like little pictures, each squarish character a tiny comic in itself. \n\nHere are some thoughts I had while considering these 错别字 (“mis-written” characters) or just the gesture of writing words. They spread across the early and later days of the residency.\n\nOriginal video: [三十六個字 (1984), 上海美术电影制片厂 36 Characters (1984), Shanghai Animation Film Studio](https://www.youtube.com/watch?v=Lcs778IrWHg)"
         },
         {
           "id": "wrong-characters-gallery-2",
@@ -6653,7 +6664,7 @@
           "id": "wrong-characters-reflection-1",
           "date": "2026-12-20",
           "placement": "margin",
-          "text": "I’m interested in this phrasing now. The annotations were doing some of the work of hosting: offering starting points and giving visitors something to follow. Looking back at the studio photograph, I wonder what the notes made easier to talk about, and what they might have steered the conversation past.",
+          "text": "It's interesting how this little \"hack\" I devised became something that was also adopted by other friends during their open studio. For me, this process of seeding captions becomes a warm up exercise of filtering which conversations I thought were important to have \"in real life\", and what information was critical to provide points of entries. The annotations I made helped to host during an open studio too.",
           "images": [],
           "anchor": {
             "blockId": "wrong-characters-caption-1",
@@ -6667,7 +6678,7 @@
           "id": "wrong-characters-reflection-2",
           "date": "2026-12-20",
           "placement": "margin",
-          "text": "Looking back, I’m not sure this was a step away from the scores. The notes keep bringing me back to how people learn to read a mark, and how a variation becomes familiar. The change seems to have been in what I allowed myself to look at.",
+          "text": "If I wrote this caption again today, I'm not sure if I would use the word \"bigger\". I think what has shifted in how I think about the handwritten and scores is that they share a lineage rather than looking at their relationship as Venn diagrams. \"adjacent\" remains a very malleable shorthand to describe a lot of the relationships I still think of today.",
           "images": [],
           "anchor": {
             "blockId": "wrong-characters-caption-1",
@@ -6695,7 +6706,7 @@
           "id": "wrong-characters-reflection-4",
           "date": "2026-12-20",
           "placement": "margin",
-          "text": "The slides list ways that handwriting is presented: neatness, advice for children, ASMR, speed, personality, a promise of improvement. I’d like to look again at what each kind of video asks its viewer to do—copy a movement, judge a result, listen, or simply keep watching.",
+          "text": "This idea of looking at \"instructional/teaching troupes\" came up again during SAMres (more documentation to come). May it grow into something in future.",
           "images": [],
           "anchor": {
             "blockId": "wrong-characters-caption-2",
@@ -6709,7 +6720,7 @@
           "id": "wrong-characters-reflection-5",
           "date": "2026-12-20",
           "placement": "margin",
-          "text": "I keep returning to this question. Spending time with handwriting was easily read as practising it. The sheets of 正 make that assumption harder to untangle: I was writing, repeating and keeping time, even while thinking I was looking at writing. What would “improvement” mean for this research?",
+          "text": "What would “improvement” mean for this research? I remember writing a note along the lines of how a functional/good/effective handwriting and character was: is it how pretty it looks? how fast it is? how many people can understand it?",
           "images": [],
           "anchor": {
             "blockId": "wrong-characters-caption-2",
@@ -6723,7 +6734,7 @@
           "id": "wrong-characters-reflection-6",
           "date": "2026-12-20",
           "placement": "margin",
-          "text": "The sheets of 0s and 1s reduce the handwriting to very small marks, but the differences remain. I wanted to recognise the hands behind the scores. Now I also want to ask which differences repeat, and which might depend on the pen, the surface, the speed, or the particular moment of writing.",
+          "text": "In [[title]biji[/title]](#entry/biji), I did an audit of the handwritings in my scores as a very [italic]goyak (makeshift/rogue)[/italic] attempt to acknowledge the hands behind the scores. But now I'm curious does it make a difference if I was actually able to get a more \"accurate\" identification of the hands.",
           "images": [],
           "anchor": {
             "blockId": "wrong-characters-source-3",
@@ -6734,25 +6745,39 @@
           }
         },
         {
-          "id": "wrong-characters-reflection-7",
-          "date": "2026-12-20",
-          "placement": "margin",
-          "text": "I’d like to be more precise about “captures”. A mark can prompt a story, but it doesn’t give me direct access to the person who made it. Looking at these pages again, I want to leave room for what I can recognise, what I’m imagining, and what I cannot know.",
-          "images": [],
-          "anchor": {
-            "blockId": "wrong-characters-source-3",
-            "exact": "captures emotions and stories",
-            "prefix": "ty might have first started. // The handwritten ",
-            "suffix": ", both in how and what is written.",
-            "start": 361
-          }
-        },
-        {
           "id": "wrong-characters-returning-addition",
           "date": "2026-12-20",
           "placement": "addition",
-          "text": "Returning to these notes, I notice how often “practice” means two things: practising an instrument or a character, and the way I work as an artist. The tally sheets make the two difficult to separate. I want to keep looking at what repetition makes visible—especially the places where an exercise meant to produce the same mark begins to produce differences.\n\nFor a next pass, I’d like to follow one small mark across these materials: a numeral, a stroke, or 正. What stays recognisable as it moves between a score, a writing exercise and a count?",
+          "text": "Returning to these notes, I notice how often “practice” refers to two things: practising an instrument or inhabiting a character, and my way of working as an artist. I’m also struck by how many ideas recur. Perhaps that’s why I remember this residency so fondly: it was the one that “taught me” how to be an artist in residence and planted many seeds.",
           "images": []
+        },
+        {
+          "id": "0711e01d-94a2-45f5-b631-6552aa01dbbd",
+          "date": "2026-12-20",
+          "text": "Maybe \"'mis-written' characters\" isn't the best translation. When I think of 错别字 now, I still think of 错 less as 'wrong', and more about how it's 错开 (differentiated/separated... tangentially alternate..?). And of course, 别 in itself is [italic]other[/italic], or special, alternate. It then opens the question of wrong on what terms? (I thought my poster design striking out 错 to become 别字 tried to tease at that idea.",
+          "images": [],
+          "placement": "margin",
+          "anchor": {
+            "blockId": "wrong-characters-caption-1",
+            "exact": "错别字 (“mis-written” characters)",
+            "prefix": " ongoing research. The intention for looking at ",
+            "suffix": " was to take a step back/away from handwritten s",
+            "start": 480
+          }
+        },
+        {
+          "id": "c8621eed-6ea6-4751-a9df-b9d3f79b0a10",
+          "date": "2026-12-20",
+          "text": "I would love to make more of these grid collages again :)",
+          "images": [],
+          "placement": "margin",
+          "anchor": {
+            "blockId": "wrong-characters-caption-1",
+            "exact": "Original post: 31 Dec 2024",
+            "prefix": "",
+            "suffix": " Since my solo at Taichung, I’ve began experimen",
+            "start": 0
+          }
         }
       ],
       "tagIds": [
@@ -6780,7 +6805,7 @@
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-12-20T13:38:33.855Z",
-      "updatedAt": "2026-12-20T18:37:02.413Z"
+      "updatedAt": "2026-12-25T04:04:19.824Z"
     },
     {
       "id": "beyond-the-image",
