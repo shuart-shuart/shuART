@@ -6,7 +6,7 @@ import type {GlossaryRecord} from '../types';
 import {routePath} from '../services/routes';
 import { ConnectionThumbnail } from './ConnectionThumbnail';
 import { resolveConnectionThumbnail } from '../services/connectionThumbnail';
-import { ArtworkImage } from './ArtworkImage';
+import { GalleryArtwork, galleryImageRatio } from './GalleryArtwork';
 import { HtmlContent } from './HtmlContent';
 import { WebsiteEmbed } from './WebsiteEmbed';
 import { GallerySlideshow } from './GallerySlideshow';
@@ -245,6 +245,8 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
           if (block.type === 'image_gallery') {
             const hasImages = block.images && block.images.length > 0;
             if (!hasImages) return null;
+            const uniformRatio = block.equalImageHeights && (block.layout === 'grid' || block.layout === 'grid-3')
+              ? Math.max(1.6, ...block.images.map(galleryImageRatio)) : undefined;
             return (
               <section key={block.id} className="space-y-6">
                 {block.title && (
@@ -262,11 +264,11 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
                         className="block w-full overflow-hidden cursor-zoom-in"
                         onClick={() => setActiveLightboxImage(img)}
                       >
-                        <ArtworkImage
-                          src={img.url}
+                        <GalleryArtwork
+                          image={img}
                           alt={formattedTextToSpokenText(img.alt || img.caption || entry.title)}
-                          className={`mx-auto w-auto max-w-full h-auto object-contain max-h-[70vh] hover:opacity-95${block.showOutline ? ' border border-black/20' : ''}`}
-                          loading="lazy"
+                          uniformRatio={uniformRatio}
+                          outline={block.showOutline}
                         />
                       </button>
                       {(img.caption || img.credit) && (
