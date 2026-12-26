@@ -187,6 +187,10 @@ export function GalleryBlockEditor({ block, entryId, allEntries, onUpdateBlock, 
                 </div>
               </div>
               {open && <div className="px-3 pb-3 space-y-2">
+                {img.crop && <button type="button" className="text-[11px] underline decoration-dotted"
+                  onClick={() => onUpdateBlock({ ...block, images: block.images.map((image, index) => index === imgIdx ? { ...image, crop: null } : image) })}>
+                  Reset crop to original scan
+                </button>}
                 <FormattedField
                   label="Caption"
                   placeholder="Caption (select text for Title Style or Hyperlink)…"
