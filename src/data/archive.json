@@ -2,6 +2,44 @@
   "version": 3,
   "entries": [
     {
+      "id": "passing-registers",
+      "slug": "passing-registers",
+      "title": "passing registers",
+      "titleZh": "页行",
+      "type": "project",
+      "date": "2026–",
+      "datePlaceholder": false,
+      "medium": "annotated video player · prototype",
+      "shortDescription": "A screen walk through this website, annotated by successive readers.",
+      "credits": [],
+      "presentationHistory": [],
+      "blocks": [
+        {
+          "id": "passing-registers-intro",
+          "type": "text",
+          "content": "A work in progress at SAM Residencies, Singapore Art Museum. Each visitor encounters an annotated screen walk through this website. Notes left during one session may be carried into the next edition."
+        },
+        {
+          "id": "passing-registers-demo",
+          "type": "website",
+          "url": "/passing-registers/",
+          "title": "",
+          "caption": "Interactive proof of concept. Stills stand in for the narrated recording. The sample annotations are fictional. Test notes stay on your device and disappear when you reload the embedded player.",
+          "height": 640,
+          "clickToLoad": false
+        }
+      ],
+      "tagIds": [],
+      "subjects": [],
+      "associatedProjectIds": [],
+      "relatedEntryIds": [],
+      "status": "published",
+      "unlisted": true,
+      "isDevelopingWork": true,
+      "createdAt": "2026-12-26T13:49:44Z",
+      "updatedAt": "2026-12-26T13:49:44Z"
+    },
+    {
       "id": "thinking-abt-img",
       "slug": "thinking-abt-img",
       "title": "I’ve been thinking about images: occurrences and appearances",
