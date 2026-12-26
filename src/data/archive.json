@@ -3707,6 +3707,7 @@
       "type": "project",
       "date": "2027–",
       "datePlaceholder": false,
+      "medium": "project in development",
       "shortDescription": "Thinking and doing books and bookish things.",
       "credits": [],
       "presentationHistory": [],
@@ -3761,9 +3762,9 @@
       },
       "status": "published",
       "isDevelopingWork": true,
+      "unlisted": true,
       "createdAt": "2026-01-01T08:00:00Z",
-      "updatedAt": "2026-12-25T05:58:14.631Z",
-      "medium": "project in development"
+      "updatedAt": "2026-12-26T15:00:56.498Z"
     },
     {
       "id": "chen-dian-found-on-paper",
