@@ -6927,7 +6927,7 @@
         {
           "id": "text-39bbd059",
           "type": "text",
-          "content": "[bold]1. a mistranslation?[/bold]\n\nI first learnt about Songkran from my primary school Chinese textbook, as 泼水节 (pō shuǐ jié), literally “water-splashing festival”.\n\nQuite a bit is already lost in this translation. And for many years, that was my impression of the festival."
+          "content": "[bold]1. a mistranslation?[/bold]"
         },
         {
           "id": "beyond-songkran-postcard-pair",
@@ -6950,6 +6950,11 @@
               "credit": ""
             }
           ]
+        },
+        {
+          "id": "block-my41amao-bnrf",
+          "type": "text",
+          "content": "I first learnt about Songkran from my primary school Chinese textbook, as 泼水节 (pō shuǐ jié), literally “water-splashing festival”.\n\nQuite a bit is already lost in this translation. And for many years, that was my impression of the festival."
         },
         {
           "id": "text-b8e5108d",
@@ -7102,7 +7107,27 @@
         {
           "id": "text-8f7dff39",
           "type": "text",
-          "content": "[bold]5. little pictures[/bold]\n\nOn a 50-satang stamp, Loy Krathong takes the form of two women kneeling at the water’s edge, a krathong between them.\n\nA first-day cover postmarked 18 September 1987, for Visit Thailand Year, carries a 7-baht stamp titled “Loi Krathong, Sukhothai”, situating the festival in its purported birthplace.\n\nI find it interesting to look at these pictures alongside the postcards – another set of imageries printed to circulate, small enough to stick onto a letter and send elsewhere."
+          "content": "[bold]5. little pictures[/bold]"
+        },
+        {
+          "id": "beyond-loi-krathong-postcard-pair",
+          "type": "image_gallery",
+          "title": "",
+          "layout": "stacked",
+          "images": [
+            {
+              "id": "beyond-loi-krathong-postcard-reverse",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/166e68ca52c0efc72b10b51486692465d19686d72f66a23847ab99b737e69c6e.jpg",
+              "caption": "Reverse of the Loi Krathong prepaid postcard, Thailand Post, “2015 Discover Thainess”",
+              "alt": "Reverse of a Thailand Post prepaid postcard with a 15-baht Loi Krathong image, address lines and 2015 Discover Thainess branding",
+              "credit": ""
+            }
+          ]
+        },
+        {
+          "id": "block-my41bv6o-o6hf",
+          "type": "text",
+          "content": "On a 50-satang stamp, Loy Krathong takes the form of two women kneeling at the water’s edge, a krathong between them.\n\nA first-day cover postmarked 18 September 1987, for Visit Thailand Year, carries a 7-baht stamp titled “Loi Krathong, Sukhothai”, situating the festival in its purported birthplace.\n\nI find it interesting to look at these pictures alongside the postcards – another set of imageries printed to circulate, small enough to stick onto a letter and send elsewhere."
         },
         {
           "id": "block-3c82bb44",
@@ -7139,28 +7164,6 @@
             }
           ],
           "layout": "grid"
-        },
-        {
-          "id": "beyond-loi-krathong-postcard-pair",
-          "type": "image_gallery",
-          "title": "",
-          "layout": "grid",
-          "images": [
-            {
-              "id": "beyond-loi-krathong-postcard-front",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/554beed4c32d7e83d320b25d298a6ec9ce98abed7217ec5c5dc038955c7be9ce-original.jpg",
-              "caption": "Loi Krathong prepaid postcard, Thailand Post, “2015 Discover Thainess”",
-              "alt": "Postcard front showing two women in Thai dress holding krathongs beside golden water",
-              "credit": ""
-            },
-            {
-              "id": "beyond-loi-krathong-postcard-reverse",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/166e68ca52c0efc72b10b51486692465d19686d72f66a23847ab99b737e69c6e.jpg",
-              "caption": "Reverse of the Loi Krathong prepaid postcard, Thailand Post, “2015 Discover Thainess”",
-              "alt": "Reverse of a Thailand Post prepaid postcard with a 15-baht Loi Krathong image, address lines and 2015 Discover Thainess branding",
-              "credit": ""
-            }
-          ]
         },
         {
           "id": "text-3386d60b",
@@ -7209,20 +7212,6 @@
               "caption": "Postcard, publisher and year unknown",
               "alt": "Postcard from Chiangmai showing a large glowing lantern above a crowd and temple roof",
               "credit": ""
-            },
-            {
-              "id": "0479795a-e831-451d-ae17-442f978510c1",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/8fed246e714c99ffd06856397f196aaef2d3f8dea8f303c2f8b90aa46fa41b12.jpg",
-              "caption": "Postcard, publisher and year unknown",
-              "alt": "Postcard: a dense field of sky lanterns at night",
-              "credit": ""
-            },
-            {
-              "id": "0010e4c4-491c-42c3-83b4-2905e719d40b",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/dfe8ebd873d3e1e3070af6356b024dcf6415afcdacf37c7e65a39a9a8de6655f-original.jpg",
-              "caption": "Postcard, 1980s",
-              "alt": "Postcard showing two women in yellow and red Thai dress splashing water, with a 20-baht price sticker",
-              "credit": "Phronthip Phatana"
             }
           ],
           "layout": "grid"
@@ -7230,7 +7219,27 @@
         {
           "id": "text-eca4ae13",
           "type": "text",
-          "content": "[bold]7. 13 April[/bold]\n\nThe Songkran I couldn't be around for.\n\nHaving left Chiang Mai before April, I wondered what else I could look at to get to know the festival beyond the images I was already familiar with. I thought of political cartoons often found on the news:\n\nI came across a series of Songkran cartoons published by the Thai newspaper [italic]Daily News[/italic] on 13 April over the years. Seen together, the iconic elements of Songkran are spoofed to highlight what the country was going through at the time: masks and a “New Normal” in 2021; a ballot box in the middle of the water fight in 2023; a casino and an “entertainment complex” behind the splashing in 2025."
+          "content": "[bold]7. 13 April[/bold]"
+        },
+        {
+          "id": "block-my41dmle-af4m",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "d5392429-27d5-45c5-9cbe-424a1cbd39b9",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/c4efc09f90d3dd71c19e1d8c69f7315fce885478eef796f32b6f1105a4e9e69e.jpg",
+              "caption": "Postcard, 1980s",
+              "alt": "",
+              "credit": "Phronthip Phatana"
+            }
+          ],
+          "layout": "stacked"
+        },
+        {
+          "id": "block-my41d3el-69t4",
+          "type": "text",
+          "content": "The Songkran I couldn't be around for.\n\nHaving left Chiang Mai before April, I wondered what else I could look at to get to know the festival beyond the images I was already familiar with. I thought of political cartoons often found on the news:\n\nI came across a series of Songkran cartoons published by the Thai newspaper [italic]Daily News[/italic] on 13 April over the years. Seen together, the iconic elements of Songkran are spoofed to highlight what the country was going through at the time: masks and a “New Normal” in 2021; a ballot box in the middle of the water fight in 2023; a casino and an “entertainment complex” behind the splashing in 2025."
         },
         {
           "id": "block-e3eee316",
@@ -7307,14 +7316,14 @@
           "title": "",
           "images": [
             {
-              "id": "5a853273-862f-4b83-b242-8aafca1c4d25",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/081c7a52a4cbe4b264f3bfa2e99770f7389f16a34e945eb23e8b8218e148cecf.jpg",
-              "caption": "Postcard, publisher and year unknown",
-              "alt": "Postcard: monks in orange robes beneath trees strung with lanterns",
+              "id": "88f328be-87af-4364-9caf-d16b36cd4277",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/4b4707186cc31787173ee9270d325f7dc8da1ce6a24fe42d40380ba78ea91b29.jpg",
+              "caption": "CM postcards 7",
+              "alt": "",
               "credit": ""
             }
           ],
-          "layout": "stacked"
+          "layout": "grid"
         },
         {
           "id": "text-merit-making-continuation",
@@ -7349,7 +7358,34 @@
         {
           "id": "text-48483674",
           "type": "text",
-          "content": "[bold]10. after the spectacle[/bold]\n\nAfter Loy Krathong, the moat is a carpet of krathongs, and workers in reflective vests scoop them into baskets.\n\nSpent lantern shells pile up in fields and drift onto roadsides. At the airport, [flights are cancelled](https://www.khaosodenglish.com/news/2026/11/03/200000-lanterns-chiang-mai-cancels-108-flights-for-yi-peng-lantern-festival/).\n\nI’ve been thinking about the generosity of sharing water during Songkran, and the gesture of asking for forgiveness from the water during Loy Krathong.\n\nLike all human activities, customs and traditions generate waste, but not all activities happen at this scale.\n\nWhat does it look like after the spectacle?"
+          "content": "[bold]10. after the spectacle[/bold]"
+        },
+        {
+          "id": "block-my41fx6o-1rbr",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "ecaeadd1-a4a5-4d80-9268-84e323d512e9",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/554beed4c32d7e83d320b25d298a6ec9ce98abed7217ec5c5dc038955c7be9ce.jpg",
+              "caption": "CM postcards 1",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "b894bbf6-527e-4dd7-8543-e661cd38cc6e",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/be30eeade13356c8bc749a9ffd4cf9c3fa3db5c0ac85815be3488b2653295c2f.jpg",
+              "caption": "CM postcards",
+              "alt": "",
+              "credit": ""
+            }
+          ],
+          "layout": "grid"
+        },
+        {
+          "id": "block-my41g7f3-stnu",
+          "type": "text",
+          "content": "After Loy Krathong, the moat is a carpet of krathongs, and workers in reflective vests scoop them into baskets.\n\nSpent lantern shells pile up in fields and drift onto roadsides. At the airport, [flights are cancelled](https://www.khaosodenglish.com/news/2026/11/03/200000-lanterns-chiang-mai-cancels-108-flights-for-yi-peng-lantern-festival/).\n\nI’ve been thinking about the generosity of sharing water during Songkran, and the gesture of asking for forgiveness from the water during Loy Krathong.\n\nLike all human activities, customs and traditions generate waste, but not all activities happen at this scale.\n\nWhat does it look like after the spectacle?"
         },
         {
           "id": "text-3b8b377d",
@@ -7391,10 +7427,18 @@
         "who-is-abing",
         "shifting-springs"
       ],
+      "connectionThumbnail": {
+        "imageId": "beyond-songkran-postcard-reverse",
+        "crop": {
+          "zoom": 1.4,
+          "x": 93,
+          "y": 4
+        }
+      },
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-12-20T20:28:19.929Z",
-      "updatedAt": "2026-12-26T05:56:00.535Z"
+      "updatedAt": "2026-12-26T06:29:22.807Z"
     },
     {
       "id": "yunzhongyun",
