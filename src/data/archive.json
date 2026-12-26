@@ -8118,7 +8118,7 @@
             {
               "id": "d377b39a-870a-491e-9289-732cb3b24bad",
               "title": "Learning rarely took place through pristine scores.",
-              "text": "Techniques were acquired by watching, listening and imitating, and even the notation adapted. In the orchestras I grew up in, we knew a pair of annotation symbols as turtle and dollar sign rather than by their original [Italian] names, because the old names made less sense to a roomful of children learning from borrowed conventions. The symbols stayed useful because the people using them adapted them."
+              "text": "Techniques were acquired by watching, listening and imitating, and even the notation adapted. In the orchestras I grew up in, we knew a pair of annotation symbols as turtle and dollar sign rather than by their original Italian names, because the old names made less sense to a roomful of children learning from borrowed conventions. The symbols stayed useful because the people using them adapted them."
             },
             {
               "id": "acb80d3e-909b-4b56-a94b-03495e21c6f6",
@@ -8166,7 +8166,7 @@
         "visible": true
       }
     ],
-    "updatedAt": "2026-12-25T06:21:16.282Z",
+    "updatedAt": "2026-12-26T04:56:18.778Z",
     "updatedBy": "work@anotherunit.xyz",
     "index": {
       "title": "An evolving index",
@@ -8176,7 +8176,8 @@
       "body": "Chakra Petch",
       "title": "Source Serif 4",
       "label": "Chakra Petch",
-      "chinese": "Noto Sans SC"
+      "chinese": "Noto Sans SC",
+      "chineseTitle": "Smiley Sans"
     },
     "glossary": [
       {
