@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { ContentBlock, Entry, EntryImage, ImageGalleryBlock } from '../../../types';
 import { uploadEntryImageToStorage } from '../../../services/mediaUploads';
+import { usesConsistentImageHeights } from '../../../services/galleryFraming';
 import { FormattedField } from '../FormattedField';
 import type { BlockUploadState } from './uploadState';
 
@@ -131,10 +132,10 @@ export function GalleryBlockEditor({ block, entryId, allEntries, onUpdateBlock, 
 
       </div>
 
-      <label className="flex items-center gap-2 text-xs">
-        <input type="checkbox" checked={!!block.equalImageHeights} onChange={event => onUpdateBlock({ ...block, equalImageHeights: event.target.checked })} />
+      {(block.layout === 'grid' || block.layout === 'grid-3') && <label className="flex items-center gap-2 text-xs">
+        <input type="checkbox" checked={usesConsistentImageHeights(block)} onChange={event => onUpdateBlock({ ...block, equalImageHeights: event.target.checked })} />
         Consistent image heights in grids
-      </label>
+      </label>}
 
       <label className="flex items-center gap-2 text-xs">
         <input type="checkbox" checked={!!(block as ImageGalleryBlock).showOutline} onChange={event => onUpdateBlock({ ...block, showOutline: event.target.checked } as ImageGalleryBlock)} />

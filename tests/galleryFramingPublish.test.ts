@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { ArchiveBundle } from '../src/services/githubPublishing';
 import { prepareArchiveMedia } from '../src/services/githubPublishing';
-import { preserveGalleryFraming } from '../src/services/galleryFraming';
+import { preserveGalleryFraming, usesConsistentImageHeights } from '../src/services/galleryFraming';
 import { mergeArchive } from '../src/services/archiveMerge';
 
 const fixture = (): ArchiveBundle => ({ version: 3, tags: [], settings: {} as any, entries: [{
@@ -21,6 +21,18 @@ const saved = () => {
   gallery.images[1].crop={ratio:1.5,zoom:1.02,x:60,y:50};
   return archive;
 };
+
+test('grid styling defaults to consistent heights while retaining explicit opt-outs and non-grid layouts', () => {
+  for (const layout of ['grid', 'grid-3'] as const) {
+    assert.equal(usesConsistentImageHeights({ layout }), true);
+    assert.equal(usesConsistentImageHeights({ layout, equalImageHeights: true }), true);
+    assert.equal(usesConsistentImageHeights({ layout, equalImageHeights: false }), false);
+  }
+  for (const layout of ['stacked', 'carousel'] as const) {
+    assert.equal(usesConsistentImageHeights({ layout }), false);
+    assert.equal(usesConsistentImageHeights({ layout, equalImageHeights: true }), false);
+  }
+});
 
 test('a reordered older draft preserves framing by image ID without restoring a deleted detail', async () => {
   const base=fixture(), local=fixture(), remote=saved();
