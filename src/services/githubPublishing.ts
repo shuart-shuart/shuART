@@ -4,6 +4,7 @@ import { canonicalizeEntryIds } from './entryIdentity';
 import legacyMediaUrls from '../data/legacyMediaUrls.json';
 import { summarizePublication } from './publishSummary';
 import { mergeArchive, type ConflictResolutions } from './archiveMerge';
+import { preserveGalleryFraming } from './galleryFraming';
 import { isPubliclyVisible } from './visibility';
 import { heldForRelease, publicSelection, checkPublicReferences } from './publicationSelection';
 import { canShrink, shrinkImageToLimit } from './imageShrink';
@@ -118,7 +119,7 @@ export async function stageMediaFile(file: File): Promise<string> {
 
 export async function prepareArchiveMedia(bundle: ArchiveBundle, current?: ArchiveBundle): Promise<{ bundle: ArchiveBundle; media: {path: string; base64: string}[] }> {
   validateArchive(bundle);
-  bundle = canonicalizeEntryIds(bundle);
+  bundle = preserveGalleryFraming(canonicalizeEntryIds(bundle), current);
   // A remote archive already containing private records needs human review.
   // Never mistake a future record for a safe fallback or silently drop it.
   if (current?.entries.some(entry => !isPubliclyVisible(entry))) {
@@ -171,10 +172,10 @@ export async function publishArchive(bundle: ArchiveBundle, expectedContentSha: 
     const head = await request('/git/ref/heads/main');
     const parentSha = head.object.sha;
     const current = await readRepositoryArchive(parentSha);
-    let draft = canonicalizeEntryIds(bundle);
+    let draft = preserveGalleryFraming(canonicalizeEntryIds(bundle), current.bundle);
     if (current.sha !== expectedContentSha) {
-      const base = await readArchiveBlob(expectedContentSha);
-      draft = mergeArchive(base, bundle, current.bundle, resolutions);
+      const base = preserveGalleryFraming(await readArchiveBlob(expectedContentSha), current.bundle);
+      draft = mergeArchive(base, draft, current.bundle, resolutions);
     }
     onProgress('Preparing content and media…');
     const prepared = await prepareArchiveMedia(draft, current.bundle);
