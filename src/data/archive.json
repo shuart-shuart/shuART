@@ -6922,7 +6922,7 @@
         {
           "id": "text-f460580c",
           "type": "text",
-          "content": "I came into this residency with quite different ideas of what I wanted to look at. After a while, I found myself returning to the images and impressions that have long tinted my encounters with Thailand – postcards, vlogs, promotional visuals and other images that travel quite easily.\n\nHow much of what I know of a place comes from having looked at pictures of it?\n\nIn Chiang Mai, I started collecting some of these pictures."
+          "content": "I came into this residency with quite different ideas of what I wanted to look at. After a while, I found myself returning to the images and impressions that have long tinted my encounters with Thailand – postcards, vlogs, promotional visuals and other images that travel quite easily.\n\nHow much of what I know of a place comes from having looked at pictures of it?"
         },
         {
           "id": "text-39bbd059",
@@ -6938,31 +6938,18 @@
             {
               "id": "beyond-songkran-postcard-front",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/27f38529f0efcdca6ff35bacc4dc120cd5ee5383794d1d0d81b69bbeb4f91f0a-original.jpg",
-              "caption": "Taken from found postcard; Thailand Post, “2015 Discover Thainess” (year unknown)\n\n[“2015 Discover Thainess”](https://www.tatnews.org/2015/01/thailand-invites-international-travellers-to-discover-thainess-with-year-round-activities/) was a tourism campaign launched by the Tourism Authority of Thailand in January 2015. It promoted Thai culture, festivals and ways of life as tourism experiences, and incorporated the Thai government’s 12 national core values",
+              "caption": "Taken from found postcard; Thailand Post, “2015 Discover Thainess”",
               "alt": "Postcard front showing people in Thai dress pouring and splashing water outside a temple",
-              "credit": "",
-              "crop": {
-                "ratio": 1.3432835820895523,
-                "zoom": 1.037313432835821,
-                "x": 50,
-                "y": 50
-              }
+              "credit": ""
             },
             {
               "id": "beyond-songkran-postcard-reverse",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/3257364df421d0a44e96def039d3448dcfe0470cdeda71c9a68a674fac5c5da4.jpg",
-              "caption": "Reverse of found postcard; Thailand Post, “2015 Discover Thainess” (year unknown)",
+              "caption": "Reverse of found postcard; Thailand Post, “2015 Discover Thainess”",
               "alt": "Reverse of a Thailand Post prepaid postcard with a 15-baht Songkran image, address lines and 2015 Discover Thainess branding",
-              "credit": "",
-              "crop": {
-                "ratio": 1.3971291866028708,
-                "zoom": 1.0273972602739727,
-                "x": 50,
-                "y": 46.875
-              }
+              "credit": ""
             }
-          ],
-          "equalImageHeights": true
+          ]
         },
         {
           "id": "block-my41amao-bnrf",
@@ -7029,39 +7016,21 @@
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/8d612b2729d75683fbde5969ad6a01f431e6ef4861599beb84dfcf9aad0b210b-original.jpg",
               "caption": "Taken from found postcard; a journey in postcards, c. 2020s",
               "alt": "Illustrated postcard titled CHIANGMAI LOY KRATONG: a white balustrade and golden chedi beneath a blue night sky with lanterns",
-              "credit": "",
-              "crop": {
-                "ratio": 0.69950389794472,
-                "zoom": 1.0630758327427356,
-                "x": 55.294117647058826,
-                "y": 48.31460674157304
-              }
+              "credit": ""
             },
             {
               "id": "d537ac52-2282-4183-9bd7-516caaaa72f6",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/0fd3d609ebb3459b6f3000bd8508190821406d520141a35d201fd8d1d6e74337-original.jpg",
               "caption": "Taken from found postcard; Baibua (year unknown)",
               "alt": "Illustrated postcard titled LOYKRATONG FESTIVAL, THAILAND CHIANGMAI: glowing krathongs floating along a canal",
-              "credit": "",
-              "crop": {
-                "ratio": 0.665068493150685,
-                "zoom": 1.0273972602739727,
-                "x": 87.6923076923077,
-                "y": 75
-              }
+              "credit": ""
             },
             {
               "id": "c74058f3-30fb-4694-abd2-4628b2d6e8fb",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/d00bd17aeb878e7fb0610d59be40aabca9cef549184a2fb55b2cc75f97cbf44f-original.jpg",
               "caption": "Taken from found postcard; Bank Boom Card (year unknown) · Credit: Bundit",
               "alt": "Postcard collage of glowing lanterns around a circular inset of a woman with a krathong, titled Yi Peng – Loy Krathong Chiangmai, Thailand",
-              "credit": "",
-              "crop": {
-                "ratio": 1.5208333333333333,
-                "zoom": 1.0273972602739727,
-                "x": 50,
-                "y": 51.724137931034484
-              }
+              "credit": ""
             },
             {
               "id": "65e87c29-b636-4bfe-963a-ecaa26f36cd5",
@@ -7075,13 +7044,7 @@
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/3fce78555d76270605ccb11cf13c0ac8c8c1534f4fc19b471a9de05a60fecfa4-original.jpg",
               "caption": "Taken from found postcard; Baibua (year unknown)",
               "alt": "Illustrated postcard of a golden chedi and people beneath yellow sky lanterns, titled CHIANGMAI THAILAND",
-              "credit": "",
-              "crop": {
-                "ratio": 1.503157894736842,
-                "zoom": 1.050420168067227,
-                "x": 34.72222222222222,
-                "y": 82.92682926829268
-              }
+              "credit": ""
             },
             {
               "id": "a8efcb19-687d-4fbf-8669-b6760780aad2",
@@ -7098,8 +7061,7 @@
               "credit": ""
             }
           ],
-          "layout": "grid",
-          "equalImageHeights": true
+          "layout": "grid"
         },
         {
           "id": "text-128b0672",
@@ -7158,13 +7120,7 @@
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/166e68ca52c0efc72b10b51486692465d19686d72f66a23847ab99b737e69c6e.jpg",
               "caption": "Reverse of found postcard; Thailand Post, “2015 Discover Thainess” (year unknown)",
               "alt": "Reverse of a Thailand Post prepaid postcard with a 15-baht Loi Krathong image, address lines and 2015 Discover Thainess branding",
-              "credit": "",
-              "crop": {
-                "ratio": 1.4106280193236715,
-                "zoom": 1.0222222222222221,
-                "x": 50,
-                "y": 43.47826086956522
-              }
+              "credit": ""
             }
           ]
         },
@@ -7234,56 +7190,31 @@
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/27a227ff2c286e931c9dfd66085662b673feb691305778aa7eccf91ecf21fa13-original.jpg",
               "caption": "Taken from found postcard; Baibua (year unknown)",
               "alt": "Illustrated postcard of a Chiang Mai temple, elephants, parasols and a red vehicle beneath lanterns",
-              "credit": "",
-              "crop": {
-                "ratio": 0.6631578947368421,
-                "zoom": 1.0526315789473684,
-                "x": 48.275862068965516,
-                "y": 40
-              }
+              "credit": ""
             },
             {
               "id": "beyond-postcard-illustration-trishaw",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/809291a75a02b9a6c296c7cfd68eae7b54132de34c38344b41bfcbe8003c6242-original.jpg",
               "caption": "Taken from found postcard; Baibua (year unknown)",
               "alt": "Illustrated postcard of Chiang Mai temples and a trishaw beneath floating lanterns",
-              "credit": "",
-              "crop": {
-                "ratio": 0.6877192982456141,
-                "zoom": 1.0526315789473684,
-                "x": 41.42857142857143,
-                "y": 73.33333333333333
-              }
+              "credit": ""
             },
             {
               "id": "f8349ddf-7543-4773-88da-7e9a275dbf12",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/bf53614ef03f9a9fc92a8b66d22a33d2341e6a65005b06a5dcffa3c69b6b58a3-original.jpg",
               "caption": "Taken from found postcard (year unknown)",
               "alt": "Postcard from Chiangmai with three photographs: an elephant in a field, glowing lanterns, and a golden chedi",
-              "credit": "",
-              "crop": {
-                "ratio": 0.6840277777777778,
-                "zoom": 1.0416666666666667,
-                "x": 64.28571428571429,
-                "y": 66.66666666666667
-              }
+              "credit": ""
             },
             {
               "id": "beyond-postcard-lantern-release",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/c8361821714a57c00e8ae5df7be185dbd7f1a051e42adca61a0637b15d88bf80-original.jpg",
               "caption": "Taken from found postcard (year unknown)",
               "alt": "Postcard from Chiangmai showing a large glowing lantern above a crowd and temple roof",
-              "credit": "",
-              "crop": {
-                "ratio": 0.6632302405498282,
-                "zoom": 1.0309278350515463,
-                "x": 57.69230769230769,
-                "y": 55.55555555555556
-              }
+              "credit": ""
             }
           ],
-          "layout": "grid",
-          "equalImageHeights": true
+          "layout": "grid"
         },
         {
           "id": "text-eca4ae13",
@@ -7300,13 +7231,7 @@
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/c4efc09f90d3dd71c19e1d8c69f7315fce885478eef796f32b6f1105a4e9e69e.jpg",
               "caption": "Taken from found postcard; Phronthip Phatana, c. 1980s",
               "alt": "",
-              "credit": "",
-              "crop": {
-                "ratio": 1.4820359281437125,
-                "zoom": 1.0101010101010102,
-                "x": 60,
-                "y": 42.857142857142854
-              }
+              "credit": ""
             }
           ],
           "layout": "stacked"
@@ -7395,17 +7320,10 @@
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/4b4707186cc31787173ee9270d325f7dc8da1ce6a24fe42d40380ba78ea91b29.jpg",
               "caption": "Taken from found postcard (year unknown)",
               "alt": "",
-              "credit": "",
-              "crop": {
-                "ratio": 1.4187192118226601,
-                "zoom": 1.0394088669950738,
-                "x": 50,
-                "y": 45
-              }
+              "credit": ""
             }
           ],
-          "layout": "grid",
-          "equalImageHeights": true
+          "layout": "grid"
         },
         {
           "id": "text-merit-making-continuation",
@@ -7452,30 +7370,17 @@
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/554beed4c32d7e83d320b25d298a6ec9ce98abed7217ec5c5dc038955c7be9ce.jpg",
               "caption": "Taken from found postcard; Thailand Post, “2015 Discover Thainess” (year unknown)",
               "alt": "",
-              "credit": "",
-              "crop": {
-                "ratio": 1.3944603629417383,
-                "zoom": 1.0273972602739727,
-                "x": 50,
-                "y": 51.42857142857143
-              }
+              "credit": ""
             },
             {
               "id": "b894bbf6-527e-4dd7-8543-e661cd38cc6e",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/be30eeade13356c8bc749a9ffd4cf9c3fa3db5c0ac85815be3488b2653295c2f.jpg",
               "caption": "Taken from found postcard (year unknown)",
               "alt": "",
-              "credit": "",
-              "crop": {
-                "ratio": 1.401151631477927,
-                "zoom": 1.0273972602739727,
-                "x": 50,
-                "y": 50
-              }
+              "credit": ""
             }
           ],
-          "layout": "grid",
-          "equalImageHeights": true
+          "layout": "grid"
         },
         {
           "id": "block-my41g7f3-stnu",
@@ -7501,6 +7406,20 @@
             "prefix": "On a ",
             "suffix": ", Loy Krathong takes the form of two women kneel",
             "start": 5
+          }
+        },
+        {
+          "id": "57ee8d6a-8a5c-418f-bda3-d203b30aea74",
+          "date": "2026-12-25",
+          "text": "[“2015 Discover Thainess”](https://www.tatnews.org/2015/01/thailand-invites-international-travellers-to-discover-thainess-with-year-round-activities/) was a tourism campaign launched by the Tourism Authority of Thailand in January 2015. It promoted Thai culture, festivals and ways of life as tourism experiences, and incorporated the Thai government’s 12 national core values.",
+          "images": [],
+          "placement": "margin",
+          "anchor": {
+            "blockId": "block-my41amao-bnrf",
+            "exact": "my impression",
+            "prefix": " this translation. And for many years, that was ",
+            "suffix": " of the festival.",
+            "start": 209
           }
         }
       ],
@@ -7533,7 +7452,7 @@
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-12-20T20:28:19.929Z",
-      "updatedAt": "2026-12-26T10:13:33.577Z"
+      "updatedAt": "2026-12-26T10:29:36.962Z"
     },
     {
       "id": "yunzhongyun",
