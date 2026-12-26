@@ -34,9 +34,9 @@ export class MergeConflictError extends Error {
   }
 }
 
-// Only reconcile independent edits. Arrays inside an entry remain atomic so
-// competing gallery/text edits or reorderings cannot silently replace each other;
-// they are reported as conflicts unless `resolutions` says which side to keep.
+// Reconcile independent fields in blocks/images when their IDs and order match.
+// Additions, deletions and reorderings remain atomic and require a choice when
+// both sides changed, as do competing edits to the same field.
 export function mergeArchive(base: ArchiveBundle, local: ArchiveBundle, remote: ArchiveBundle, resolutions: ConflictResolutions = {}): ArchiveBundle {
   base = canonicalizeEntryIds(base);
   local = canonicalizeEntryIds(local);
@@ -47,6 +47,17 @@ export function mergeArchive(base: ArchiveBundle, local: ArchiveBundle, remote: 
     if (equalArchiveValue(draft, old)) return latest;
     if (equalArchiveValue(latest, old)) return draft;
     if (key.endsWith('.updatedAt')) return [draft, latest].filter(value => typeof value === 'string').sort().at(-1);
+    if (/\.(?:blocks|images)$/.test(key) && Array.isArray(old) && Array.isArray(draft) && Array.isArray(latest)) {
+      const ids = (values: any[]) => values.map(value => object(value) && typeof value.id === 'string' ? value.id : null);
+      const originalIds = ids(old);
+      const unchangedOrder = originalIds.every(Boolean) && new Set(originalIds).size === originalIds.length
+        && equalArchiveValue(originalIds, ids(draft)) && equalArchiveValue(originalIds, ids(latest));
+      if (unchangedOrder) {
+        if (resolutions[key] === 'mine') return draft;
+        if (resolutions[key] === 'github') return latest;
+        return old.map((value, index) => merge(value, draft[index], latest[index], `${key}[${value.id}]`, `${label}[${value.id}]`));
+      }
+    }
     if (object(old) && object(draft) && object(latest)) {
       const result: Record<string, any> = {};
       for (const child of new Set([...Object.keys(old), ...Object.keys(draft), ...Object.keys(latest)])) {
