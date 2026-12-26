@@ -84,7 +84,10 @@ main{display:block;margin-top:18px}aside{margin-top:28px}#notes{height:65vh;flex
 @media(max-width:380px){nav b,#at{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(min-width:801px){aside{contain:size}}
-#still[data-frame=index]{object-fit:contain;background:white}
+.still[data-frame=index]{object-fit:contain;background:white}
+/* Two stacked stills: the next one loads behind and fades in only once it is ready, so the screen never goes dark. */
+.still{transition:opacity .7s ease;will-change:opacity}
+.still.back{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
  .current .copy{animation:ink .5s ease-out}
  @keyframes ink{from{opacity:.5}to{opacity:1}}
@@ -161,7 +164,7 @@ summary small{margin-left:auto;color:var(--muted)}
 .below #left{background:#191b1e;padding:0;container-type:size}
 .below #player:not(:fullscreen){height:100%;display:flex;flex-direction:column;max-width:none}
 .below #screen{flex:1;min-height:0;width:100%;background:transparent}
-.below #still{width:min(100%,calc((100cqh - 76px)*1.777));margin:auto}
+.below .still{width:min(100%,calc((100cqh - 76px)*1.777));margin:auto}
 .below #controls{padding:0 24px 6px;color:#f3f4f6;--grey:#bbc2cb;--ink:#fff;--blue:#96bcff;background:#191b1e}
 .below #caption{display:none}
 .below #timeline{margin-top:0;height:38px}
@@ -179,7 +182,7 @@ h1{font-size:21px}#edition{display:none}nav{margin-left:auto}nav button{font-siz
 main,.below main{grid-template-columns:100%;grid-template-rows:auto 0 minmax(0,1fr)}
 #left,.below #left{padding:0;container-type:normal}
 #player,.below #player:not(:fullscreen){max-width:none;height:auto;display:block}
-.below #still{width:100%}
+.below .still{width:100%}
 #caption,#split{display:none}
 #controls,.below #controls{padding:0 15px 5px}
 #timeline{height:38px;margin-top:0}
@@ -232,7 +235,6 @@ header #edition{margin-left:auto}
 #feedback:not(:empty){position:absolute;top:10px;background:#202124;color:white;padding:6px;z-index:3}
 #notes:empty:before{content:'Loading annotations…';display:block;color:#bbb;padding:12px}
 @media(max-width:600px){#controls .row{gap:10px;flex-wrap:wrap}#cue{order:6;width:100%;text-align:center}#sound{display:none}}
-@media(prefers-reduced-motion:no-preference){.playing #still{animation:appear .35s ease-out}@keyframes appear{from{opacity:.85}}}
 </style>
 <body class="below"><header>
  <h1><span lang="zh">页行</span> <i>passing registers</i></h1>
@@ -244,7 +246,8 @@ header #edition{margin-left:auto}
 <section id="left" aria-label="Player">
  <div id="player">
   <div id="screen">
-   <img id="still" src="7.webp" fetchpriority="high" alt="Detail of a printed score">
+   <img id="still" class="still" src="7.webp" fetchpriority="high" alt="Detail of a printed score" data-frame="7">
+   <img class="still back" alt="" aria-hidden="true">
    <video playsinline hidden></video>
    <button id="center" aria-label="Play"><span data-icon="play"></span></button>
   </div>
@@ -404,9 +407,11 @@ function rebuild(){
  }
  sync(true)
 }
+const calm=matchMedia('(prefers-reduced-motion: reduce)')
 function reveal(el){
+ if(!el)return
  const y=el.getBoundingClientRect().top-notes.getBoundingClientRect().top
- if(y<0||y+el.offsetHeight>notes.clientHeight)notes.scrollTop+=y-12
+ if(y<0||y+el.offsetHeight>notes.clientHeight)notes.scrollTo({top:notes.scrollTop+y-12,behavior:calm.matches?'auto':'smooth'})
 }
 function sync(force=false){
  const active=roots.filter(recent).map(n=>n.id)
@@ -431,37 +436,65 @@ function resize(x,y){
  document.body.style.setProperty(below?'--height':'--width',Math.max(30,Math.min(68,100*(below?(rect.bottom-y)/rect.height:(rect.right-x)/rect.width)))+'%')
 }
 split.onpointerdown=e=>split.setPointerCapture(e.pointerId)
-split.onpointermove=e=>{if(split.hasPointerCapture(e.pointerId))resize(e.clientX,e.clientY)}
+let dragging=0
+split.onpointermove=e=>{
+ if(!split.hasPointerCapture(e.pointerId))return
+ const {clientX:x,clientY:y}=e
+ cancelAnimationFrame(dragging);dragging=requestAnimationFrame(()=>resize(x,y))
+}
 split.onkeydown=e=>{
  if(!e.key.startsWith('Arrow'))return
  e.stopPropagation();e.preventDefault()
  const rect=split.getBoundingClientRect()
  resize(rect.left+(e.key==='ArrowLeft'?-30:e.key==='ArrowRight'?30:0),rect.top+(e.key==='ArrowUp'?-30:e.key==='ArrowDown'?30:0))
 }
+const text=(el,value)=>{if(el.textContent!==value)el.textContent=value}
+let shownClock=''
 function paint(){
  range.value=pos
  range.style.setProperty('--pos',pos/duration*100+'%')
- range.setAttribute('aria-valuetext',clock(pos))
- $('#now').textContent=clock(pos)
- $('#at').textContent='at '+clock(pos)
+ const now=clock(pos)
+ if(now!==shownClock){
+  shownClock=now
+  range.setAttribute('aria-valuetext',now)
+  text($('#now'),now)
+  text($('#at'),'at '+now)
+ }
  if(!real()){
   const next=slides.findIndex(s=>s[0]>pos)
   const [,id,alt]=slides[next<0?slides.length-1:next-1]
   const hint='Silent demo · '+(next<0?'Final still':'Next still in '+Math.ceil(slides[next][0]-pos)+'s')
-  if($('#cue').textContent!==hint)$('#cue').textContent=hint
-  const image=$('#still')
-  if(image.alt!==alt || image.dataset.frame!=id){
-   image.src=id+(id==='index'?'.png':'.webp')
-   image.alt=alt
-   image.dataset.frame=id
-   if(next>0){
-    const preload=new Image()
-    preload.src=slides[next][1]+(slides[next][1]==='index'?'.png':'.webp')
-   }
-  }
+  text($('#cue'),hint)
+  if(wanted!==String(id))show(id,alt)
  }
  sync()
 }
+// Stills: show() loads the next one into the hidden layer, waits until it is decoded, then crossfades.
+const stills=[...document.querySelectorAll('.still')], still=id=>id+(id==='index'?'.png':'.webp')
+let wanted=stills[0].dataset.frame, showing=0
+async function show(id,alt){
+ wanted=String(id)
+ const front=stills.find(i=>!i.classList.contains('back')), back=stills.find(i=>i!==front)
+ if(front.dataset.frame===wanted)return
+ const ticket=++showing
+ back.src=still(id)
+ try{await back.decode()}catch{}
+ if(ticket!==showing)return
+ back.alt=alt;back.dataset.frame=wanted;back.removeAttribute('aria-hidden')
+ front.alt='';front.setAttribute('aria-hidden','true')
+ back.classList.remove('back');front.classList.add('back')
+}
+// Fetch the remaining stills in playback order once the page is idle, so later changes are instant.
+const kept=[]
+async function preloadStills(){
+ const order=[...new Set(slides.map(s=>s[1]))]
+ const from=Math.max(0,order.indexOf(slides.filter(s=>s[0]<=pos).at(-1)?.[1]))
+ for(const id of [...order.slice(from),...order.slice(0,from)]){
+  const img=new Image();img.decoding='async';img.src=still(id);kept.push(img)
+  try{await img.decode()}catch{}
+ }
+}
+addEventListener('load',()=>(window.requestIdleCallback||setTimeout)(preloadStills))
 function seek(t){
  pos=Math.min(duration,Math.max(0,t))
  if(real())video.currentTime=pos
@@ -537,14 +570,14 @@ function setMedia(url,name){
   range.max=duration
   $('#length').textContent=clock(duration)
   video.hidden=false
-  $('#still').hidden=true
+  stills.forEach(i=>i.hidden=true)
   $('#sound').disabled=false
   $("#source").hidden=true;$("#description").hidden=true
   video.playbackRate=rate
   pos=0;follow=true;rebuild();paint()
  }
  video.onerror=()=>{
-  pause();video.hidden=true;$('#still').hidden=false
+  pause();video.hidden=true;stills.forEach(i=>i.hidden=false)
   $('#sound').disabled=true
   $('#source').textContent='Unable to play this file. Silent simulation · Fictional annotations'
   range.max=duration=408;$('#length').textContent=clock(duration)
