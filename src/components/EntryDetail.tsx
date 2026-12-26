@@ -7,6 +7,7 @@ import {routePath} from '../services/routes';
 import { ConnectionThumbnail } from './ConnectionThumbnail';
 import { resolveConnectionThumbnail } from '../services/connectionThumbnail';
 import { GalleryArtwork, galleryImageRatio } from './GalleryArtwork';
+import { usesConsistentImageHeights } from '../services/galleryFraming';
 import { HtmlContent } from './HtmlContent';
 import { WebsiteEmbed } from './WebsiteEmbed';
 import { GallerySlideshow } from './GallerySlideshow';
@@ -245,7 +246,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
           if (block.type === 'image_gallery') {
             const hasImages = block.images && block.images.length > 0;
             if (!hasImages) return null;
-            const uniformRatio = block.equalImageHeights && (block.layout === 'grid' || block.layout === 'grid-3')
+            const uniformRatio = usesConsistentImageHeights(block)
               ? Math.max(1.6, ...block.images.map(galleryImageRatio)) : undefined;
             return (
               <section key={block.id} className="space-y-6">

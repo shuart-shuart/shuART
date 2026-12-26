@@ -1,4 +1,10 @@
 import type { ArchiveBundle } from './githubPublishing';
+import type { ImageGalleryBlock } from '../types';
+
+/** Grids use consistent image heights unless a gallery explicitly opts out. */
+export function usesConsistentImageHeights(block: Pick<ImageGalleryBlock, 'layout' | 'equalImageHeights'>): boolean {
+  return (block.layout === 'grid' || block.layout === 'grid-3') && block.equalImageHeights !== false;
+}
 
 /** Missing framing in an older draft is not a request to erase saved framing. */
 export function preserveGalleryFraming(draft: ArchiveBundle, current?: ArchiveBundle): ArchiveBundle {
