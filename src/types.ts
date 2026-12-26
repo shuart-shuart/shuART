@@ -60,6 +60,7 @@ export interface ImageGalleryBlock {
   autoPlay?: boolean;
   intervalSeconds?: number;
   showOutline?: boolean;
+  equalImageHeights?: boolean;
 }
 
 export type DocumentSourceType = 'pdf' | 'page_images';

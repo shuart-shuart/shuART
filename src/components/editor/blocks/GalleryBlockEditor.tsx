@@ -132,6 +132,11 @@ export function GalleryBlockEditor({ block, entryId, allEntries, onUpdateBlock, 
       </div>
 
       <label className="flex items-center gap-2 text-xs">
+        <input type="checkbox" checked={!!block.equalImageHeights} onChange={event => onUpdateBlock({ ...block, equalImageHeights: event.target.checked })} />
+        Consistent image heights in grids
+      </label>
+
+      <label className="flex items-center gap-2 text-xs">
         <input type="checkbox" checked={!!(block as ImageGalleryBlock).showOutline} onChange={event => onUpdateBlock({ ...block, showOutline: event.target.checked } as ImageGalleryBlock)} />
         Grey outlines around images
       </label>
