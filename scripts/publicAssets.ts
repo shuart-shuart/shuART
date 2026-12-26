@@ -10,7 +10,7 @@ export function copyPublicAssets(out: string) {
     mkdirSync(join(out, folder), { recursive: true });
     copyFileSync(join('public', folder, name), join(out, folder, name));
   }
-  copy('passing-registers', 'index.html');
+  for (const file of ['17.webp', '19.webp', '35.webp', '38.webp', '39.webp', '41.webp', '43.webp', '6.webp', '7.webp', '8.webp', 'index.html', 'index.png']) copy('passing-registers', file);
   for (const file of ['favicon.png', 'pdf.worker.min.mjs', 'og-home.jpg']) copy('', file);
   for (const file of readdirSync('public/fonts')) if (/\.(woff2|css|txt)$/.test(file)) copy('fonts', file);
   // Chinese fonts trimmed at build time (scripts/cjk_fonts.py), with their licences.
