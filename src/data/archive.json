@@ -7133,7 +7133,8 @@
               "credit": ""
             }
           ],
-          "layout": "grid"
+          "layout": "grid",
+          "equalImageHeights": true
         },
         {
           "id": "text-8f7dff39",
@@ -7200,7 +7201,8 @@
               "credit": ""
             }
           ],
-          "layout": "grid"
+          "layout": "grid",
+          "equalImageHeights": true
         },
         {
           "id": "text-3386d60b",
@@ -7371,7 +7373,8 @@
               "credit": ""
             }
           ],
-          "layout": "grid"
+          "layout": "grid",
+          "equalImageHeights": true
         },
         {
           "id": "text-ec16bc0d",
@@ -7539,7 +7542,7 @@
       "status": "published",
       "isDevelopingWork": true,
       "createdAt": "2026-12-20T20:28:19.929Z",
-      "updatedAt": "2026-12-26T11:10:44.687Z"
+      "updatedAt": "2026-12-26T13:46:22.339Z"
     },
     {
       "id": "yunzhongyun",
@@ -8376,7 +8379,7 @@
         "visible": true
       }
     ],
-    "updatedAt": "2026-12-26T11:10:44.687Z",
+    "updatedAt": "2026-12-26T13:46:22.339Z",
     "updatedBy": "work@anotherunit.xyz",
     "index": {
       "title": "An evolving index",
