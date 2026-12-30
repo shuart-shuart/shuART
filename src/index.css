@@ -240,7 +240,8 @@
   }
 }
 
-/* Native crosshair on the public site; editing and image zoom retain their cues. */
+/* Native crosshair on the public site wherever the trailing cursor below is off;
+   editing and image zoom retain their cues. */
 @media (hover: hover) and (pointer: fine) {
   [data-public-site="true"],
   [data-public-site="true"] :is(a, button, [role="button"], .cursor-pointer) { cursor: crosshair; }
@@ -248,6 +249,27 @@
   [data-public-site="true"] .cursor-zoom-in { cursor: zoom-in; }
   [data-public-site="true"] .cursor-zoom-out { cursor: zoom-out; }
   [data-public-site="true"] :disabled { cursor: not-allowed; }
+}
+
+/* Trailing cursor (src/services/cursor.ts). The script adds .has-site-cursor only for
+   a mouse or trackpad, and removes it wherever the system cursor should show. */
+.site-cursor { display: none; color: var(--page-text); transition: color .4s; }
+@media screen {
+  .has-site-cursor, .has-site-cursor * { cursor: none !important; }
+  .has-site-cursor .site-cursor { display: block; }
+}
+.site-cursor span { position: fixed; z-index: 9999; top: 0; left: 0; width: 0; height: 0; pointer-events: none; will-change: transform; }
+/* The page-coloured edge vanishes on the page and keeps both shapes visible on dark images. */
+.site-cursor span::before { content: ''; position: absolute; border-radius: 50%; box-shadow: 0 0 0 1px var(--page-background); }
+.site-cursor-dot::before { inset: -2.5px; background: currentColor; }
+.site-cursor-ring::before { inset: -14px; border: 1px solid; opacity: .45; transition: inset .4s cubic-bezier(.22,.61,.36,1), opacity .4s; }
+.site-cursor.is-over { color: #856018; }
+.site-cursor.is-over .site-cursor-ring::before { inset: -24px; opacity: 1; }
+/* Images that open larger turn the dot into a plus. */
+.site-cursor.is-zoom .site-cursor-dot::before {
+  inset: -6px; border-radius: 0; box-shadow: none;
+  background: linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat, linear-gradient(currentColor 0 0) center / 1.5px 100% no-repeat;
+  filter: drop-shadow(0 0 1px var(--page-background)) drop-shadow(0 0 1px var(--page-background));
 }
 
 /* Natural-height tiles pack into equal-width columns without changing DOM order. */

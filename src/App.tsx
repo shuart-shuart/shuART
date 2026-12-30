@@ -1,6 +1,7 @@
 import { isPubliclyVisible, isListed } from './services/visibility';
 import {pageMetadata,updatePageMetadata} from './services/seo';
 import {currentRoute, navigateRoute, routePath, installRouteScrollMemory, restoreRouteScroll} from './services/routes';
+import { installCursor } from './services/cursor';
 import { fontVariables, loadGoogleFont, resolveFonts } from './services/siteFonts';
 import { entryMatches } from './services/entryIdentity';
 import { ArchiveBundle } from './services/githubPublishing';
@@ -428,6 +429,7 @@ export default function App() {
   }, [currentActiveTag, listedEntries]);
 
   useEffect(()=>installRouteScrollMemory(),[]);
+  useEffect(()=>installCursor(),[]);
   useLayoutEffect(()=>{
     if(!isLoading&&currentView!=='index'){
       restoreRouteScroll();
