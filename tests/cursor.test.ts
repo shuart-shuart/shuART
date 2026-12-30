@@ -12,7 +12,7 @@ test('the trailing cursor yields to the system cursor where that says more, and 
   const values: Record<string, unknown> = { window, document, Element: window.Element, requestAnimationFrame: () => 1, cancelAnimationFrame: () => {} };
   for (const name of names) Object.defineProperty(globalThis, name, { value: values[name], configurable: true, writable: true });
   try {
-    document.body.innerHTML = '<div data-public-site="true"><p>Text</p><a href="/about"><b>About</b></a><input type="search"><button disabled>Next</button><iframe></iframe><div class="cursor-zoom-out"><img class="cursor-default"></div></div><section>Editor</section>';
+    document.body.innerHTML = '<div data-public-site="true"><p>Text</p><a href="/about"><b>About</b></a><input type="search"><button disabled>Next</button><iframe></iframe><button class="cursor-zoom-in"><i></i></button><div class="cursor-zoom-out"><img class="cursor-default"></div></div><section>Editor</section>';
     const root = document.documentElement;
     const move = (selector: string, pointerType = 'mouse') => {
       document.querySelector(selector)!.dispatchEvent(new window.PointerEvent('pointermove', { bubbles: true, clientX: 40, clientY: 50, pointerType }));
@@ -21,9 +21,13 @@ test('the trailing cursor yields to the system cursor where that says more, and 
     const uninstall = installCursor();
     assert.deepEqual(move('p'), [true, false]);
     assert.deepEqual(move('a b'), [true, true]);
+    assert.equal(document.querySelector('.site-cursor.is-zoom'), null);
+    assert.deepEqual(move('i'), [true, true]);
+    assert.ok(document.querySelector('.site-cursor.is-zoom'));
     assert.deepEqual(move('.cursor-zoom-out'), [true, true]);
+    assert.equal(document.querySelector('.site-cursor.is-zoom'), null);
     assert.deepEqual(move('img'), [true, false]);
-    for (const selector of ['input', 'button', 'iframe', 'section']) assert.equal(move(selector)[0], false, selector);
+    for (const selector of ['input', 'button[disabled]', 'iframe', 'section']) assert.equal(move(selector)[0], false, selector);
     assert.equal(move('p', 'touch')[0], false);
     move('p');
     uninstall();

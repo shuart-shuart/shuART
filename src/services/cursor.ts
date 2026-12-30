@@ -1,5 +1,6 @@
 // A dot sits on the pointer; a ring closes part of the gap to it on every frame.
-// Over anything clickable the ring opens and both take the site's ochre.
+// Over anything clickable the ring opens and both take the site's ochre;
+// over images that open larger the dot becomes a plus.
 // Styles: "Trailing cursor" in src/index.css.
 const EASE = 0.1; // share of the gap closed per 60Hz frame: lower floats, higher snaps
 const MEDIA = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)';
@@ -54,6 +55,7 @@ export function installCursor(): () => void {
     // An enlarged image sits on a click-to-close backdrop but isn't clickable itself.
     const nearest = target.closest(`${CLICKABLE}, .cursor-default`);
     cursor.classList.toggle('is-over', Boolean(nearest?.matches(CLICKABLE)));
+    cursor.classList.toggle('is-zoom', Boolean(nearest?.matches('.cursor-zoom-in')));
     if (!root.classList.contains('has-site-cursor')) {
       // Start under the pointer rather than sliding in from where it was last seen.
       ringX = x;

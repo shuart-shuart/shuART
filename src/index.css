@@ -265,6 +265,12 @@
 .site-cursor-ring::before { inset: -14px; border: 1px solid; opacity: .45; transition: inset .4s cubic-bezier(.22,.61,.36,1), opacity .4s; }
 .site-cursor.is-over { color: #856018; }
 .site-cursor.is-over .site-cursor-ring::before { inset: -24px; opacity: 1; }
+/* Images that open larger turn the dot into a plus. */
+.site-cursor.is-zoom .site-cursor-dot::before {
+  inset: -6px; border-radius: 0; box-shadow: none;
+  background: linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat, linear-gradient(currentColor 0 0) center / 1.5px 100% no-repeat;
+  filter: drop-shadow(0 0 1px var(--page-background)) drop-shadow(0 0 1px var(--page-background));
+}
 
 /* Natural-height tiles pack into equal-width columns without changing DOM order. */
 .index-masonry {
