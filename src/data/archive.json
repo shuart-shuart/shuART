@@ -5179,7 +5179,7 @@
               "credit": ""
             }
           ],
-          "layout": "grid"
+          "layout": "stacked"
         }
       ],
       "tagIds": [
@@ -5209,7 +5209,7 @@
       "status": "published",
       "isDevelopingWork": false,
       "createdAt": "2026-10-04T21:20:44Z",
-      "updatedAt": "2026-12-25T06:21:16.282Z"
+      "updatedAt": "2027-01-01T14:46:15.780Z"
     },
     {
       "id": "national-flower-ed2",
@@ -8235,6 +8235,309 @@
       "unlisted": true,
       "createdAt": "2026-12-25T07:40:10.530Z",
       "updatedAt": "2026-12-25T08:38:00.531Z"
+    },
+    {
+      "id": "spring-reprise-i-workshop",
+      "slug": "spring-reprise-i-workshop",
+      "title": "Spring Reprise I",
+      "titleZh": "大地回春 · 春风吹又声",
+      "titleZhLang": "zh-Hans",
+      "type": "note",
+      "date": "2026",
+      "datePlaceholder": false,
+      "medium": "workshop documentation",
+      "shortDescription": "Below is a partially reconstructed transcript of Spring Reprise I 大地回春 · 春风吹又声 (dàdì huíchūn · chūnfēng chuī yòu shēng), a workshop held on 1 October 2026 at Singapore Art Museum.",
+      "credits": [],
+      "presentationHistory": [],
+      "blocks": [
+        {
+          "id": "block-myd2nicg-cnl2",
+          "type": "text",
+          "content": "Pieced together from an audio recording, its transcription and my own recollections, the dialogue is at times edited, imagined and rearranged. Interspersed are seven short improvisations recorded during the workshop."
+        },
+        {
+          "id": "block-myd3mbr4-qx6b",
+          "type": "html",
+          "content": "<h2 style=\"font-size:1em;font-weight:700;margin:2rem 0 0.8rem;text-align:left;\">INT. SAM — OPEN DECK</h2>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">Alongside another show opening, people are streaming in. There is some liangteh (‘cooling tea’, or Chinese herbal tea) for everyone. This came out of the curators’ tender loving care, and was a cheeky throwback to buying liangteh for each other during rehearsals.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">The workshop starts a little later than planned. Around the room are some of SHU’s books, a box of scores collected over the years, and a series of experiments made with a photocopier. There is also a loupe for looking closely at the marks on the pages.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">SHU and the curators sit near the pantry to sharpen the pencils for the workshop.</p>\n<h2 style=\"font-size:1em;font-weight:700;margin:2rem 0 0.8rem;text-align:left;\">INT. SAM — IDEAS LAB</h2>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">SELINE herds the potential participants into the more intimate space and makes a brief introduction. SHU begins with a short introduction and hands out the workshop pack.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">An A5 pocket folder and a pencil are passed to each participant. Inside are a cover page, enlarged and reprinted fragments of 大地回春 (dàdì huíchūn), and two kinds of paper.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">SHU is seated too, holding her 二胡 (èrhú) as she would when making a pre-rehearsal announcement.</p>"
+        },
+        {
+          "id": "block-myd3mk7m-wffh",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "849c4d52-b8f5-419e-8369-f50a7d0b2bfa",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/66ae9b632858e841afa2c367954b9c62902921eaa03a645c177b2a2c2956d18c.jpg",
+              "caption": "",
+              "alt": "",
+              "credit": ""
+            }
+          ],
+          "layout": "stacked",
+          "showOutline": true
+        },
+        {
+          "id": "block-myd3rvn4-39tf",
+          "type": "html",
+          "content": "<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So usually when we get a score, it needs to be prepped before the orchestra can use it for rehearsals. We make copies from the master copy.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">The score that I've prepared for you guys today comes from 大地回春 (dàdì huíchūn), which is one of those familiar pieces we play at Chinese Orchestra gigs.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Each individual part is then read and played by someone. So later, I'll try to read the scores that you guys have copied through a short improvisation.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(holds up the workshop pack)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Inside the pack are some scores, a sheet of tracing paper and a sheet of plain paper. Both sheets can be used for copying, and I think they're quite nice material metaphors for 临摹 (línmó), a way of learning through copying.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">With the tracing paper, you can 摹 (mó), which is to trace. You can place it directly over the image and follow the forms. You learn a little about the form through the movements of your hand.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">With the plain paper, you can 临 (lín), which is to copy with the original as a reference. You might look at the image, try to understand or internalise what you've seen, and then recreate it on your own sheet of paper. Somewhere in between looking and copying, you're already doing a little bit of interpretation.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(holds up some of the pages)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">You don't necessarily have to copy the entire page. Maybe there's a shape that you're particularly curious about, or something that reminds you of something else. You can start from there.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">There are about twenty people in the room, though this number fluctuates as people drift in and out from the opening next door. Some settle down with their workshop packs, while others stop for a little while to see what's happening.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">For a while, the room moves to its own rhythm. The rustling of paper, the occasional conversation, people looking over at each other's drawings. Some trace directly over the pages, while others glance back and forth between the reproductions and their own sheets of paper.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">The master copies are being copied, each copy in a different manner.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">Eventually, SHU invites those who would like to share their scores to do so.</p>"
+        },
+        {
+          "id": "block-myd3qxpv-6zgv",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "0b95f9eb-729e-49fc-983d-b2b08caaa4bc",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/af752b001e9550ccbac50249d8e5814b3538e869bfc7e92bd5ef6dec75fbe35a.jpg",
+              "caption": "",
+              "alt": "",
+              "credit": ""
+            }
+          ],
+          "layout": "stacked",
+          "showOutline": true
+        },
+        {
+          "id": "spring-reprise-i-workshop-block-01",
+          "type": "html",
+          "content": "<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So maybe, would anyone like to start by sharing their score?</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 1</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(looks around and takes a deep breath)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Maybe I can start. Mine had these small specks.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(holds up score, glancing between it and the audience)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">It looks like spots of growth. So that's what I started drawing. I'm starting with the first spots of growth. And I started to get the shapes that look like plants, or something else. That was the inspiration for me.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Ah, I see, thank you.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So usually for improv(isation), we will set some parameters before we begin and use that as a guide for what we will play. What I did was to prepare two different sets of notes, and depending on whether the composition is more sparse or dense, I will use either as a start. And then, taking into account what you've shared about what you were thinking of when you made this, I'll try to incorporate that into the response.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 1</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(a beat, thinks)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So actually, this was also the shape that kind of jumped out.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(refers to the score)</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Okay, so I'll take a closer look.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(takes score from PARTICIPANT 1)</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(a beat too long)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">…and then let's do a short response.</p>\n</div>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-block-02",
+          "type": "html",
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"margin:1.6rem 0 0.5rem;color:#396f9d;font-weight:600;font-style:italic;padding:0.65rem 0;text-align:center;\">Play improvisation fragment 1.</p>\n</div>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-block-03",
+          "type": "html",
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(Applause. The conversation moves to the next score.)</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 2</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Interesting. I realised there were two forms that were very similar, but one was smaller and then one was lighter. […] And then there were similar forms that kind of shifted. So then … I thought this one looks like a cake. And the other one is a mountain.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">It's like a pastry.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">And you added a lot of textures also in the cake…</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(laughs)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">…and the mountain.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 2</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yes.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(pauses)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">The flower and the snow, you know, they look the same. Change the perspective.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Okay, so you can take a look.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(passes score to SHU)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Is it showing?</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Ah, yeah.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">Members of the audience also crane their necks for a better look at the score.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So then, your composition is a bit denser, or at least I find it a bit denser. So I'll use a different tenor, and let’s see how that goes.</p>\n</div>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-block-04",
+          "type": "html",
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"margin:1.6rem 0 0.5rem;color:#396f9d;font-weight:600;font-style:italic;padding:0.65rem 0;text-align:center;\">Play improvisation fragment 2.</p>\n</div>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-block-05",
+          "type": "html",
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">The applause dies down. SHU passes the score back, and people look around to see who might go next.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Thank you. Would anyone else like to share their scores and what they were thinking of when they copied it?</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 3</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">I don’t mind. I named my piece 大陆回平 (dàlù huípíng).</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">I was thinking of massive continents coming back to form Pangaea. The sense of time is also a lot more extensive, because the title itself is 大地回春 (dàdì huíchūn). It's like the land coming back together. […]</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">A brief exchange about the title follows, translating it for non-Chinese speakers again: 大地 (dàdì), the land; 回 (huí), returns; 春 (chūn), spring, or the idea of seasonal cycles.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">This is interesting. This looks like maps in some ways. You know what you described? It reminded me of the tectonic plates.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 3</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yeah.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">All the larger movements across land and sea. Even what we don't see, like underwater volcanoes.</p>\n</div>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-block-06",
+          "type": "html",
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"margin:1.6rem 0 0.5rem;color:#396f9d;font-weight:600;font-style:italic;padding:0.65rem 0;text-align:center;\">Play improvisation fragment 3.</p>\n</div>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-block-07",
+          "type": "html",
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So what you guys just heard, the sounds are a bit more raspy, right?</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">Someone in the audience mentions it reminds them almost of the weight of the plates. Smaller conversations sprout.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Usually with erhu (二胡, èrhú)…</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(picks up the erhu and holds it up so people can see)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So this is a fun fact about erhu.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">You see, the bow is actually kind of… locked in between the strings. One of the stories of why this happened was that it used to be played on horseback, and the bow would fly off. So they needed a practical solution to it.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Unlike the violin, where the bow and the main body are two separate things, they've kind of put them together. But because of that, you can't conventionally play both strings at the same time, or play chords on the erhu.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">What you heard just now, the sounds that were more raspy, I was trying to imagine what it's like when the plates clash with each other.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(points to the bow)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">I have one part touching the inner string and another part scratching it. And yeah, it creates this kind of deeper sound.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">A few people lean in for a closer look at the bow. Someone asks about the rosin.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">You apply rosin here, but not so much to this other part. Rosin is applied to the bow hair to create more friction.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">More conversations pop up here and there. Eventually, the audience settles again. Someone peeks over PARTICIPANT 4’s score and asks if it’s a 山水画 (shānshuǐhuà).</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 4</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Huh, what’s that?</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So 山水画 (shānshuǐhuà) literally translates into mountain and water painting. It's from the Chinese landscape painting tradition. But would you like to share what you were thinking of?</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 4</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Because, um… this was the reference. So I saw there was a woman on a tree, type of thing. So yeah, that’s about it.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Woman on a tree? What's happening there then?</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 4</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Nothing, that's about it.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Just a woman on a tree?</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 4</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Just a woman on a tree.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Ah, I see. Is she sitting or is she hanging on the tree?</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 4</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Uh, sitting, floating… floating.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">There's some shading here. I don't know whether it's visible to those of you at the back.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(points)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">This is also a relatively denser composition, so… let’s see…</p>\n</div>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-block-08",
+          "type": "html",
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"margin:1.6rem 0 0.5rem;color:#396f9d;font-weight:600;font-style:italic;padding:0.65rem 0;text-align:center;\">Play improvisation fragment 4.</p>\n</div>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-block-09",
+          "type": "html",
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Haha, I thought that this girl was young, and she was exploring, looking at different things. Because you're on the tree, you can see things on the ground.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 4</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yeah, the sky and also between the leaves.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yes, so I thought it's a bit more dynamic and playful.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Okay, maybe we'll do two to three more. So next is… PARTICIPANT 5. So this is your score, right?</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 5</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yes, I call this 泥雨 (níyǔ).</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">泥雨 (níyǔ)? Okay, like mud rain?</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 5</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yeah, mud rain.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(turns to face the rest of the room)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Because I lived in Beijing during the terrible times, when it literally dropped brown drops on your clothes because it was raining down the pollution. So in China they call it 泥雨 (níyǔ).</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">When I was copying this, I was just trying to copy the marks. But it reminded me of the spots, the spots of the raindrops back when I was in Beijing. The rain was muddy!</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">SHU, the audience and PARTICIPANT 5 engage in a brief exchange about Beijing.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 5</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">But Beijing is a lot cleaner now, though back then…</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(laughs somewhat defeatedly but amused)</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Wow, I know of the pollution, but I've never experienced this rain before.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 5</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">And especially when you wear a white T-shirt, then you just see all these brown spots.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Can you wash it off?</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 5</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Maybe you wash it off a little bit.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">The conversation drifts a little further into memories of Beijing. SHU takes another look at the score.</p>\n</div>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-block-10",
+          "type": "html",
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"margin:1.6rem 0 0.5rem;color:#396f9d;font-weight:600;font-style:italic;padding:0.65rem 0;text-align:center;\">Play improvisation fragment 5.</p>\n</div>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-block-11",
+          "type": "html",
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">I was also thinking about the rain and the air. […]</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yeah. Okay, maybe just two more.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 6</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">I think I misunderstood the form.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Oh, don’t worry…</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 6</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yes, but I like the bigger forms of some of my pictures. Because I kept thinking that it has to be part of something bigger. I just can't tell what it is. So I tried to combine some of them, maybe a more complete picture.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Ah, okay. So you were kind of going through the pages trying to piece them together.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 6</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yeah, yeah.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Do you have a guess as to what they might be?</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 6</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">I just thought that maybe they were some parts of a larger Chinese character. I just didn't know which one.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Haha, your guess is not far off.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 6</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Okay. Nice.</p>\n</div>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-block-12",
+          "type": "html",
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"margin:1.6rem 0 0.5rem;color:#396f9d;font-weight:600;font-style:italic;padding:0.65rem 0;text-align:center;\">Play improvisation fragment 6.</p>\n</div>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-block-13",
+          "type": "html",
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">A little pause after the applause. Some are still looking at their copies. SHU looks around the room for one last sharing.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">I'll share more of my works from the residency later. Would anyone like to share their thoughts?</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 7</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">I think I took a very abstract approach. I really like the bits where the scans break up into little dots. And then you were talking about how the more you scan, the more you see shapes inside something. I guess I went the opposite direction. Instead of looking for bigger shapes, I was looking for the smaller shapes that I could copy. It was just very meditative, so I just sort of got absorbed in doing this.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So you drew from a single page, or both?</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 7</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So I drew from just the pages on this side because it was easier to hold. That was the real reason.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(laughs)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">But also the pages where the shapes were more obvious. Like, there were very big shapes, but those were not the ones that were interesting. These little islands, I guess, were the ones that were more interesting. Yeah. But then I think I was also kind of trying to figure out… making sure that they don't overlap too much, and that if you were playing it, you could actually read it, versus them being…</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(gestures)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">…on top of each other.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So in a way you were doing almost the opposite — you’re looking for the smaller forms?</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">PARTICIPANT 7</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(ponders, and nods)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Oh, sorry, one last thing. I think there are a lot of small annotations that I couldn't quite tell if they were annotations or if they were the scans giving out halfway. So I think that the process of deciding what is a mark worth capturing was quite interesting also. These really small ones.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(smiles)</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Actually, now that you mention this, the animation — not animation, but this slideshow that everyone has been looking at — the master copies, the scores that you have been copying from today — they came from the pages here. So you might see recurring forms. So just kind of like what you experienced, or what you tried to extract from them.</p>\n</div>"
+        },
+        {
+          "id": "block-myd5kkcm-f1hq",
+          "type": "html",
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">I think what you said kind of reminded me of being on a boat, right? Because it's like you'll see little pieces of light caught on the surface of the water, pieces of the reflection. But then there's also the bobbing motion that kind of breaks up that form, and then you come back together again with the impression of the image. So that was kind of the vibes that I was trying to create.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So thank you very much, everyone.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(applause)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">I hope this little workshop kind of gave you a new curiosity towards form and also copies.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So I think for myself, what I really realised in this residency was that I was very fascinated by how we learn. And I realised we learn a lot by copying and emulating things. But actually, not all copies are alike. It's usually the copies that come with a bit of adaptation or a bit of imperfection… Then you have that space and that elasticity to put in something of your own.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">And then those become quite interesting.</p>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-block-14",
+          "type": "html",
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"margin:1.6rem 0 0.5rem;color:#396f9d;font-weight:600;font-style:italic;padding:0.65rem 0;text-align:center;\">Play improvisation fragment 7.</p>\n</div>"
+        },
+        {
+          "id": "block-myd5jomy-tes2",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "6fd15fb7-8e00-4749-9bd1-9721b2fd850d",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/979cd551991112868de641b548c523861b8e4f90db3f10fbcbf7a7d082ce416f.jpg",
+              "caption": "participant scores 15",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "ff336126-9d61-4635-9ae7-8af422838924",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/1f7c1990a81bf441f31198e3486d61b7f3ac789c5a51bd4e0bdb97b79f999db4.jpg",
+              "caption": "participant scores 14",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "1a9265c1-928c-450b-a6ff-09be9fef7b8d",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/c4e50ec4d24346249bf15b8db1dddcb0d7a6640cda6e8e939119ccebc9ed80e3.jpg",
+              "caption": "participant scores 13",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "27fc5133-7ed3-42de-96ce-c7d15e595405",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/117bd6d939e728b991bf40559f1a0f62d0d92214f0084dc1273662d413943509.jpg",
+              "caption": "participant scores 12",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "f80fd8ca-a0b4-437c-a519-cd87af6fd17f",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/7a1ff8fb154ea16317126aaf9428ed4bde14053e60569a6722272d3a3c482756.jpg",
+              "caption": "participant scores 11",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "29fcac9d-3786-42b3-bd43-6d6effe13677",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/e4760d8ab156f3b0522d9bd9c19ba4f4c0345cece4711867e3e1896e79306791.jpg",
+              "caption": "participant scores 10",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "3cbe8706-2b84-41a7-b864-b8acde835e73",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/3dc6e1b37166ad44f36c0d3fbe20f30f7b0f3328d5eccd6f787948e1fe2665af.jpg",
+              "caption": "participant scores 9",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "85358f9b-0ec4-45bc-8c80-808c2e14bdc6",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/6af25104e78e3b56e8c707d8cf31d5f9127b908cf25b310ba09474f1df454a64.jpg",
+              "caption": "participant scores 8",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "810feb38-9e6f-4fab-98b0-35af69f585fa",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/716fceb6d327b403188334d6647d5fdc40e9fb0cbd47ce2f51fea16856017346.jpg",
+              "caption": "participant scores 7",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "44649ddf-fbec-476e-8037-011df3057931",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/6e4e4fe34aecdd93275a02b17515ff34dc650dfc231add5e4e6a1c33f305288c.jpg",
+              "caption": "participant scores 6",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "ba7f9fae-31b5-4926-8550-8529d9362950",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/c825ee9dfbe0837ed5dace71a22c65e48a6343cd06fc7901317ee18e6474035a.jpg",
+              "caption": "participant scores 5",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "9036e16c-ef78-42ed-a853-265e6ae54f59",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/dbe155389d06e82d54fab90ba7cee52a0e172f765576d2d2fa9e506f5ed4ad57.jpg",
+              "caption": "participant scores 4",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "1896c088-69ae-48ea-9b88-f2e6e13cbfa6",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/68d573a97fc883505302b109fb1af2fc9a4a1aa93814d390ef72d9449448b000.jpg",
+              "caption": "participant scores 3",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "7e681254-6cf6-439e-8724-ce11502c7228",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/e1798d2a476f39c1fc924034578a03f5e2019a3a4651146666f2d3e661fca2eb.jpg",
+              "caption": "participant scores 2",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "6d6347f6-6588-4545-b756-a58354f1e723",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/4e4af1cf64441d1733312b73744272a37b5e706b6d0e383589adde6e132a5511.jpg",
+              "caption": "participant scores 1",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "45d25d03-c202-46ac-af12-867c21fd57fc",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/108899522bf0055351d8954cda91a3a55beb510881fd48b64629143fb574695c.jpg",
+              "caption": "participant scores 18",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "f4be93ee-e972-48b5-9a6d-b86b7e1bb4ce",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/d0548e3b0476d82acfb5885747914780e92e58e9e16d9c4ab370dece23e81de7.jpg",
+              "caption": "participant scores 16",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "8a89693e-0e51-419f-839f-dde09628338f",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/8738de94c0233a9ca0615da2a90bf3ed3c7c03689c53fa1e0817f51ea2f7485e.jpg",
+              "caption": "participant scores 17",
+              "alt": "",
+              "credit": ""
+            }
+          ],
+          "layout": "grid-3",
+          "showOutline": true,
+          "equalImageHeights": false
+        },
+        {
+          "id": "spring-reprise-i-workshop-block-15",
+          "type": "html",
+          "content": "<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So the little exercise that we had today, the master copies that have been given, they have gone through printing and reprinting, which is how we create copies to spread the knowledge. And then they have been enlarged, which is really what we do with our conductors' scores, to make them more legible. But they have been done in a way that kind of makes them not conventionally legible.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So then everyone could, you know, see the things that you would be curious about. Things that might bring up memories. And then from there, you pick up certain forms.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">And then, hearing what you have to share, and drawing on my own experience with my instrument, I came up with these short snippets of sounds, and maybe even music fragments?</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So that process of co-creation and creating new things is very interesting. And I'm always curious how that continues to happen.</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So if you want to hang around, I'll be around. Feel free to take a look at some of the stuff I've worked on over the last six months. That box over there actually holds a lot of the scores I've gathered over eighteen years or so as an orchestra player.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yeah, so thank you.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">The workshop comes to an end, and the crowd disperses towards the set-up.</p>\n</div>"
+        }
+      ],
+      "tagIds": [
+        "tag-score",
+        "tag-copy",
+        "tag-learning"
+      ],
+      "subjects": [
+        "scores and notations",
+        "copying and copies",
+        "learning? pedagogy?"
+      ],
+      "associatedProjectIds": [],
+      "relatedEntryIds": [
+        "spring-reprise",
+        "passing-registers",
+        "after-notation",
+        "bichu",
+        "141-percent",
+        "128-views"
+      ],
+      "status": "published",
+      "isDevelopingWork": false,
+      "unlisted": true,
+      "createdAt": "2027-01-01T00:00:00+08:00",
+      "updatedAt": "2027-01-01T15:35:07.704Z"
     }
   ],
   "tags": [
