@@ -59,6 +59,9 @@ export function entryBodyText(entry: Entry): string {
       if (block.title) textParts.push(block.title);
       if (block.caption) textParts.push(block.caption);
       if (block.credit) textParts.push(block.credit);
+    } else if (block.type === 'bandcamp') {
+      if (block.label) textParts.push(block.label);
+      if (block.title) textParts.push(block.title);
     }
   });
   return textParts.join('\n\n');
@@ -87,6 +90,7 @@ export function createBlock(type: ContentBlock['type']): ContentBlock {
     case 'image_gallery': return { id, type: 'image_gallery', title: '', images: [], layout: 'stacked' };
     case 'document_reader': return { id, type: 'document_reader', title: 'New Document Reader', sourceType: 'pdf', pageType: 'individual_pages', pages: [] };
     case 'video': return { id, type: 'video', provider: 'youtube', originalUrl: '', embedUrl: '', title: '' };
+    case 'bandcamp': return { id, type: 'bandcamp', embed: '', label: '', title: '' };
   }
 }
 

@@ -14,6 +14,7 @@ export function blockMarkerLabel(block: ContentBlock): string {
     case 'image_gallery': return `Gallery · ${block.images?.length || 0} image${block.images?.length === 1 ? '' : 's'}${block.title ? ` · ${block.title}` : ''}`;
     case 'document_reader': return `Document · ${block.originalFileName || block.pdfFileName || block.title || 'PDF'}`;
     case 'video': return `Video · ${block.originalUrl || 'no link yet'}`;
+    case 'bandcamp': return `Bandcamp · ${block.title || block.label || 'no player yet'}`;
     case 'website': return `Website · ${block.url || 'no address yet'}`;
     case 'html': { const text = htmlContentToText(block.content).replace(/\s+/g, ' ').trim(); return `HTML · ${text ? text.slice(0, 40) + (text.length > 40 ? '…' : '') : 'empty'}`; }
     case 'text': return 'Text';

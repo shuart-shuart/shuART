@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-export type InsertKind = 'video' | 'website' | 'html' | 'text';
+export type InsertKind = 'video' | 'bandcamp' | 'website' | 'html' | 'text';
 
 const OPTIONS = [
   { id: 'images', label: 'Images…', hint: 'Choose files; they become a gallery' },
   { id: 'video', label: 'Video', hint: 'YouTube, Vimeo or Google Drive link' },
+  { id: 'bandcamp', label: 'Bandcamp', hint: 'Slim player for one track or album' },
   { id: 'pdf', label: 'Document (PDF)…', hint: 'Choose a PDF; it becomes a reader' },
   { id: 'website', label: 'Website', hint: 'Embedded page with an open link' },
   { id: 'html', label: 'HTML', hint: 'Your own HTML (tables, layouts)' },

@@ -10,6 +10,7 @@ import { GalleryArtwork, galleryImageRatio } from './GalleryArtwork';
 import { usesConsistentImageHeights } from '../services/galleryFraming';
 import { HtmlContent } from './HtmlContent';
 import { WebsiteEmbed } from './WebsiteEmbed';
+import { BandcampPlayer } from './BandcampPlayer';
 import { GallerySlideshow } from './GallerySlideshow';
 import { entryTags as canonicalEntryTags } from '../services/canonicalTags';
 import { EntryTitle } from './EntryTitle';
@@ -241,6 +242,7 @@ export const EntryDetail: React.FC<EntryDetailProps> = ({
           }
 
           if (block.type === 'html') return <section key={block.id} className="entry-reading-column"><div className="html-content font-sans body-copy leading-[1.6] text-black/90 break-words">{chineseText(glossary.link(parsedHtml(block.content)))}</div></section>;
+          if (block.type === 'bandcamp') return <section key={block.id}><BandcampPlayer block={block} /></section>;
           if (block.type === 'website') return <section key={block.id}><WebsiteEmbed block={block} /></section>;
 
           if (block.type === 'image_gallery') {

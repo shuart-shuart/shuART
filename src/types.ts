@@ -27,7 +27,7 @@ export interface EntryImage {
 }
 
 // ---------------- Content Block Definitions ----------------
-export type ContentBlockType = 'text' | 'html' | 'website' | 'image_gallery' | 'document_reader' | 'video';
+export type ContentBlockType = 'text' | 'html' | 'website' | 'image_gallery' | 'document_reader' | 'video' | 'bandcamp';
 
 export interface WebsiteBlock {
   id: string;
@@ -110,13 +110,25 @@ export interface VideoBlock {
   credit?: string;
 }
 
+export interface BandcampBlock {
+  id: string;
+  type: 'bandcamp';
+  /** Bandcamp's embed code, or the player address inside it. */
+  embed: string;
+  /** Shown above the player. */
+  label?: string;
+  /** The track's name, for search and screen readers; the player shows it itself. */
+  title?: string;
+}
+
 export type ContentBlock =
   | WebsiteBlock
   | HtmlBlock
   | TextBlock
   | ImageGalleryBlock
   | DocumentReaderBlock
-  | VideoBlock;
+  | VideoBlock
+  | BandcampBlock;
 
 export type CreditRole =
   | 'publisher'

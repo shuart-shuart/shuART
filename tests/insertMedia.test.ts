@@ -29,7 +29,7 @@ test('removing media between two texts joins them; other neighbours are untouche
   const joined = mergeAdjacentTextBlocks([text('a', 'One'), text('b', 'Two'), html, text('c', 'Three')]);
   assert.deepEqual(joined.map(b => b.type), ['text', 'html', 'text']);
   assert.equal((joined[0] as any).content, 'One\n\nTwo');
-  for (const type of ['text', 'html', 'website', 'image_gallery', 'document_reader', 'video'] as const) assert.equal(createBlock(type).type, type);
+  for (const type of ['text', 'html', 'website', 'image_gallery', 'document_reader', 'video', 'bandcamp'] as const) assert.equal(createBlock(type).type, type);
 });
 
 test('new uploads get a readable caption from the file name', async () => {

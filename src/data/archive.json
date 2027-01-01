@@ -8379,8 +8379,10 @@
         },
         {
           "id": "spring-reprise-i-workshop-block-02",
-          "type": "html",
-          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"margin:1.6rem 0 0.5rem;color:#396f9d;font-weight:600;font-style:italic;padding:0.65rem 0;text-align:center;\">Play improvisation fragment 1.</p>\n</div>"
+          "type": "bandcamp",
+          "embed": "https://bandcamp.com/EmbeddedPlayer/track=2072902218/",
+          "label": "Improvisation fragment 1",
+          "title": "sprouting and growth"
         },
         {
           "id": "spring-reprise-i-workshop-block-03",
@@ -8405,8 +8407,10 @@
         },
         {
           "id": "spring-reprise-i-workshop-block-04",
-          "type": "html",
-          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"margin:1.6rem 0 0.5rem;color:#396f9d;font-weight:600;font-style:italic;padding:0.65rem 0;text-align:center;\">Play improvisation fragment 2.</p>\n</div>"
+          "type": "bandcamp",
+          "embed": "https://bandcamp.com/EmbeddedPlayer/track=4205671323/",
+          "label": "Improvisation fragment 2",
+          "title": "cakey mountains"
         },
         {
           "id": "spring-reprise-i-workshop-block-05",
@@ -8439,8 +8443,10 @@
         },
         {
           "id": "spring-reprise-i-workshop-block-06",
-          "type": "html",
-          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"margin:1.6rem 0 0.5rem;color:#396f9d;font-weight:600;font-style:italic;padding:0.65rem 0;text-align:center;\">Play improvisation fragment 3.</p>\n</div>"
+          "type": "bandcamp",
+          "embed": "https://bandcamp.com/EmbeddedPlayer/track=2527671399/",
+          "label": "Improvisation fragment 3",
+          "title": "多陆回平 returning plates"
         },
         {
           "id": "spring-reprise-i-workshop-block-07",
@@ -8465,8 +8471,10 @@
         },
         {
           "id": "spring-reprise-i-workshop-block-08",
-          "type": "html",
-          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"margin:1.6rem 0 0.5rem;color:#396f9d;font-weight:600;font-style:italic;padding:0.65rem 0;text-align:center;\">Play improvisation fragment 4.</p>\n</div>"
+          "type": "bandcamp",
+          "embed": "https://bandcamp.com/EmbeddedPlayer/track=2135128922/",
+          "label": "Improvisation fragment 4",
+          "title": "山水画 just a girl on a tree"
         },
         {
           "id": "spring-reprise-i-workshop-block-09",
@@ -8499,8 +8507,10 @@
         },
         {
           "id": "spring-reprise-i-workshop-block-10",
-          "type": "html",
-          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"margin:1.6rem 0 0.5rem;color:#396f9d;font-weight:600;font-style:italic;padding:0.65rem 0;text-align:center;\">Play improvisation fragment 5.</p>\n</div>"
+          "type": "bandcamp",
+          "embed": "https://bandcamp.com/EmbeddedPlayer/track=2064074005/",
+          "label": "Improvisation fragment 5",
+          "title": "泥雨 muddy raindrops of Beijing"
         },
         {
           "id": "spring-reprise-i-workshop-block-11",
@@ -8540,8 +8550,10 @@
         },
         {
           "id": "spring-reprise-i-workshop-block-12",
-          "type": "html",
-          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"margin:1.6rem 0 0.5rem;color:#396f9d;font-weight:600;font-style:italic;padding:0.65rem 0;text-align:center;\">Play improvisation fragment 6.</p>\n</div>"
+          "type": "bandcamp",
+          "embed": "https://bandcamp.com/EmbeddedPlayer/track=2623124496/",
+          "label": "Improvisation fragment 6",
+          "title": "connecting the large fragments only"
         },
         {
           "id": "spring-reprise-i-workshop-block-13",
@@ -8579,8 +8591,10 @@
         },
         {
           "id": "spring-reprise-i-workshop-block-14",
-          "type": "html",
-          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"margin:1.6rem 0 0.5rem;color:#396f9d;font-weight:600;font-style:italic;padding:0.65rem 0;text-align:center;\">Play improvisation fragment 7.</p>\n</div>"
+          "type": "bandcamp",
+          "embed": "https://bandcamp.com/EmbeddedPlayer/track=1716306327/",
+          "label": "Improvisation fragment 7",
+          "title": "and following the small fragments only"
         },
         {
           "id": "spring-reprise-i-workshop-block-15",
@@ -8622,6 +8636,11 @@
           "id": "block-myd8rzaf-jokr",
           "type": "html",
           "content": "<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So today, you guys performed the labour of copying and sharing. And I drew on my own experience with my instrument to come up with these short snippets of sounds, and maybe even music fragments?</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">This process of co-creation and creating new things is very interesting. And I'm always curious how that continues to happen.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Feel free to take a look at some of the stuff I've worked on over the last six months. That box over there actually holds a lot of the scores I've gathered over eighteen years or so as an orchestra player.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yeah, so thank you.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">The workshop comes to an end, and the crowd disperses.</p>\n</div>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-album",
+          "type": "html",
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"text-align:center;margin:1.6rem 0 0.5rem;\">Listen to all seven improvisations on <a href=\"https://shu0shushu.bandcamp.com/album/spring-reprise-i\" target=\"_blank\" rel=\"noopener noreferrer\">Bandcamp</a>.</p>\n</div>"
         }
       ],
       "tagIds": [
@@ -8647,7 +8666,7 @@
       "isDevelopingWork": false,
       "unlisted": true,
       "createdAt": "2027-01-01T00:00:00+08:00",
-      "updatedAt": "2027-01-01T17:21:43.000Z"
+      "updatedAt": "2027-01-01T17:46:57.000Z"
     }
   ],
   "tags": [

@@ -2,6 +2,7 @@ import {SubjectTag} from './SubjectTag';
 import {routePath} from '../services/routes';
 import { HtmlContent } from './HtmlContent';
 import { WebsiteEmbed } from './WebsiteEmbed';
+import { BandcampPlayer } from './BandcampPlayer';
 import { entryTags } from '../services/canonicalTags';
 import { EntryTitle } from './EntryTitle';
 import { renderFormattedText } from '../services/formatting';
@@ -113,6 +114,7 @@ export const TagView: React.FC<TagViewProps> = ({
                   );
                 }
                 if (block.type === 'html') return <section key={block.id}><HtmlContent content={block.content} /></section>;
+                if (block.type === 'bandcamp') return <section key={block.id}><BandcampPlayer block={block} /></section>;
                 if (block.type === 'website') return <section key={block.id}><WebsiteEmbed block={block} /></section>;
                 if (block.type === 'text') {
                   return (

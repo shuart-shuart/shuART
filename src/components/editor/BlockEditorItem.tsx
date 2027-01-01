@@ -1,5 +1,7 @@
 import { BodyTextEditor } from './BodyTextEditor';
 import { WebsiteEmbed } from '../WebsiteEmbed';
+import { BandcampPlayer } from '../BandcampPlayer';
+import { bandcampEmbedUrl } from '../../services/bandcampEmbed';
 import { websiteEmbedUrl } from '../../services/websiteEmbed';
 import React, { useState } from 'react';
 import {
@@ -122,6 +124,16 @@ export const BlockEditorItem: React.FC<BlockEditorItemProps> = ({
         </div>
         <p className="text-xs text-black/60">Use the published website or Wayback capture URL. Some sites block embedding; an “open here” link stays visible. Sound starts after interacting with the embedded page.</p>
         <details><summary className="cursor-pointer text-xs">Preview website</summary><div className="mt-3"><WebsiteEmbed block={block} /></div></details>
+      </div>}
+
+      {block.type === 'bandcamp' && <div className="space-y-4">
+        <FormattedField label="Label above the player" value={block.label || ''} onChange={label => onUpdateBlock({ ...block, label })} allEntries={allEntries} />
+        <FormattedField label="Track title (for search and screen readers)" value={block.title || ''} onChange={title => onUpdateBlock({ ...block, title })} allEntries={allEntries} />
+        <label className="block text-xs space-y-2">Bandcamp embed code
+          <textarea rows={3} value={block.embed} onChange={event => onUpdateBlock({ ...block, embed: event.target.value })} className="w-full border border-black/25 p-2 text-sm" placeholder="On Bandcamp: Share / Embed → Embed this track → copy the code" aria-invalid={!!block.embed.trim() && !bandcampEmbedUrl(block.embed)} />
+        </label>
+        {block.embed.trim() && !bandcampEmbedUrl(block.embed) && <p role="alert" className="text-xs text-red-700">Paste the code from Share / Embed on Bandcamp. The page address on its own does not contain the player.</p>}
+        {bandcampEmbedUrl(block.embed) && <BandcampPlayer block={block} />}
       </div>}
 
       {/* ---------------- 2. IMAGE GALLERY BLOCK EDITOR ---------------- */}
