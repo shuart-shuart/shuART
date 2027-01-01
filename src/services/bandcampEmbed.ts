@@ -14,5 +14,5 @@ export function bandcampEmbedUrl(value: string): string | null {
   const track = id('track');
   const album = id('album');
   if (!track && !album) return null;
-  return `https://bandcamp.com/EmbeddedPlayer/${track ? `track=${track}` : `album=${album}`}/size=small/bgcol=ffffff/linkcol=333333/artwork=none/transparent=true/`;
+  return `https://bandcamp.com/EmbeddedPlayer/${track ? `track=${track}` : `album=${album}`}/size=small/bgcol=ffffff/linkcol=396f9d/artwork=none/transparent=true/`;
 }

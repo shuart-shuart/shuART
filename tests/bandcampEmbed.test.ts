@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { BandcampPlayer } from '../src/components/BandcampPlayer';
 import { bandcampEmbedUrl } from '../src/services/bandcampEmbed';
 
-const slim = (id: string) => `https://bandcamp.com/EmbeddedPlayer/${id}/size=small/bgcol=ffffff/linkcol=333333/artwork=none/transparent=true/`;
+const slim = (id: string) => `https://bandcamp.com/EmbeddedPlayer/${id}/size=small/bgcol=ffffff/linkcol=396f9d/artwork=none/transparent=true/`;
 
 test('Bandcamp embed code becomes the slim player, preferring the track over its album', () => {
   assert.equal(bandcampEmbedUrl('<iframe style="border: 0; width: 350px; height: 470px;" src="https://bandcamp.com/EmbeddedPlayer/album=40/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/track=207/transparent=true/" seamless><a href="https://a.bandcamp.com/track/x">x</a></iframe>'), slim('track=207'));
