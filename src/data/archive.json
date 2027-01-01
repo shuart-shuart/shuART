@@ -8258,7 +8258,7 @@
         {
           "id": "block-myd3mbr4-qx6b",
           "type": "html",
-          "content": "<h2 style=\"font-size:1em;font-weight:700;margin:2rem 0 0.8rem;text-align:left;\">INT. SAM — OPEN DECK</h2>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">Alongside another show opening, people are streaming in. There is some liangteh (‘cooling tea’, or Chinese herbal tea) for everyone, the curators’ cheeky throwback to buying it for each other during rehearsals.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">Around the room are some of SHU’s books, a box of scores collected over the years, a series of experiments made with a photocopier, and a loupe for looking closely at the marks on the pages.</p>\n<h2 style=\"font-size:1em;font-weight:700;margin:2rem 0 0.8rem;text-align:left;\">INT. SAM — IDEAS LAB</h2>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">SELINE herds the potential participants into the more intimate space and makes a brief introduction. An A5 pocket folder and a pencil are passed to each participant.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">SHU is seated too, holding her 二胡 (èrhú) as she would when making a pre-rehearsal announcement.</p>"
+          "content": "<h2 style=\"font-size:1em;font-weight:700;margin:2rem 0 0.8rem;text-align:left;\">INT. SAM — OPEN DECK</h2>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">Alongside another show opening, people are streaming in. There is some liangteh (‘cooling tea’, or Chinese herbal tea) for everyone, in part thanks to the curators’ tender loving care, and SHU's cheeky throwback to buying the same drink during rehearsals in the past.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">Around the room are some of SHU’s books, a box of scores collected over the years, a series of experiments made with a photocopier, and a loupe for looking closely at the marks on the pages.</p>\n<h2 style=\"font-size:1em;font-weight:700;margin:2rem 0 0.8rem;text-align:left;\">INT. SAM — IDEAS LAB</h2>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">SELINE herds the potential participants into the more intimate space and makes a brief introduction. An A5 pocket folder and a pencil are passed to each participant.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">SHU is seated too, holding her 二胡 (èrhú) as she would when making a pre-rehearsal announcement.</p>"
         },
         {
           "id": "block-myd3mk7m-wffh",
@@ -8308,14 +8308,28 @@
           "title": "",
           "images": [
             {
-              "id": "1a9265c1-928c-450b-a6ff-09be9fef7b8d",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/c4e50ec4d24346249bf15b8db1dddcb0d7a6640cda6e8e939119ccebc9ed80e3.jpg",
-              "caption": "participant scores 13",
+              "id": "34efb662-5d09-44a5-b0ca-6d6a5718ac1f",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/716fceb6d327b403188334d6647d5fdc40e9fb0cbd47ce2f51fea16856017346.jpg",
+              "caption": "participant scores 7",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "16a3d721-a6f4-4f85-94f4-6f3e57169330",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/e4760d8ab156f3b0522d9bd9c19ba4f4c0345cece4711867e3e1896e79306791.jpg",
+              "caption": "participant scores 10",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "668c41c7-f2a5-46f8-a1c5-39123acabbe2",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/117bd6d939e728b991bf40559f1a0f62d0d92214f0084dc1273662d413943509.jpg",
+              "caption": "participant scores 12",
               "alt": "",
               "credit": ""
             }
           ],
-          "layout": "stacked",
+          "layout": "grid-3",
           "showOutline": true
         },
         {
@@ -8360,16 +8374,16 @@
           "title": "",
           "images": [
             {
-              "id": "f4be93ee-e972-48b5-9a6d-b86b7e1bb4ce",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/d0548e3b0476d82acfb5885747914780e92e58e9e16d9c4ab370dece23e81de7.jpg",
-              "caption": "participant scores 16",
+              "id": "8a89693e-0e51-419f-839f-dde09628338f",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/8738de94c0233a9ca0615da2a90bf3ed3c7c03689c53fa1e0817f51ea2f7485e.jpg",
+              "caption": "participant scores 17",
               "alt": "",
               "credit": ""
             },
             {
-              "id": "8a89693e-0e51-419f-839f-dde09628338f",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/8738de94c0233a9ca0615da2a90bf3ed3c7c03689c53fa1e0817f51ea2f7485e.jpg",
-              "caption": "participant scores 17",
+              "id": "f4be93ee-e972-48b5-9a6d-b86b7e1bb4ce",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/d0548e3b0476d82acfb5885747914780e92e58e9e16d9c4ab370dece23e81de7.jpg",
+              "caption": "participant scores 16",
               "alt": "",
               "credit": ""
             }
@@ -8420,9 +8434,9 @@
           "title": "",
           "images": [
             {
-              "id": "6fd15fb7-8e00-4749-9bd1-9721b2fd850d",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/979cd551991112868de641b548c523861b8e4f90db3f10fbcbf7a7d082ce416f.jpg",
-              "caption": "participant scores 15",
+              "id": "7505d735-83da-478f-9d48-a98f0d9ee531",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/d8b77fd4f4d876cfe5e9d348dd0d7185e81069bd7dc6104ce12216adb4b30d2a.jpg",
+              "caption": "participant scores 8",
               "alt": "",
               "credit": ""
             }
@@ -8446,14 +8460,35 @@
           "title": "",
           "images": [
             {
-              "id": "810feb38-9e6f-4fab-98b0-35af69f585fa",
+              "id": "da9b4e8b-b9ba-4822-9e72-ddf2b7df72fb",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/7a1ff8fb154ea16317126aaf9428ed4bde14053e60569a6722272d3a3c482756.jpg",
+              "caption": "participant scores 11",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "0331b513-0ac5-4e2f-9d1a-793dfeec3052",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/6e4e4fe34aecdd93275a02b17515ff34dc650dfc231add5e4e6a1c33f305288c.jpg",
+              "caption": "participant scores 6",
+              "alt": "",
+              "credit": ""
+            },
+            {
+              "id": "08761ca3-0d27-446d-b637-939f6150672f",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/716fceb6d327b403188334d6647d5fdc40e9fb0cbd47ce2f51fea16856017346.jpg",
               "caption": "participant scores 7",
               "alt": "",
               "credit": ""
+            },
+            {
+              "id": "dfc899ba-4102-4669-840f-ac6a64d37ae0",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/c4e50ec4d24346249bf15b8db1dddcb0d7a6640cda6e8e939119ccebc9ed80e3.jpg",
+              "caption": "participant scores 13",
+              "alt": "",
+              "credit": ""
             }
           ],
-          "layout": "stacked",
+          "layout": "grid-3",
           "showOutline": true
         },
         {
@@ -8482,6 +8517,13 @@
               "caption": "participant scores 14",
               "alt": "",
               "credit": ""
+            },
+            {
+              "id": "3e4b0439-dbb6-4f56-bb6f-f00b82ac2e10",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/979cd551991112868de641b548c523861b8e4f90db3f10fbcbf7a7d082ce416f.jpg",
+              "caption": "participant scores 15",
+              "alt": "",
+              "credit": ""
             }
           ],
           "layout": "stacked",
@@ -8495,7 +8537,7 @@
         {
           "id": "spring-reprise-i-workshop-block-15",
           "type": "html",
-          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(applause)</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">I hope this little workshop kind of gave you a new curiosity towards form and also copies.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So I think for myself, what I really realised in this residency was that I was very fascinated by how we learn. And I realised we learn a lot by copying and emulating things. But actually, not all copies are alike. It's usually the copies that come with a bit of adaptation or a bit of imperfection… Then you have that space and that elasticity to put in something of your own.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So the little exercise that we had today, the master copies that have been given, they have gone through printing and reprinting, which is how we create copies to spread the knowledge. And then they have been enlarged, which is really what we do with our conductors' scores, to make them more legible. But they have been done in a way that kind of makes them not conventionally legible.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So then everyone could pick up the forms that they were curious about, things that might bring up memories. And then, hearing what you shared, and drawing on my own experience with my instrument, I came up with these short snippets of sounds, and maybe even music fragments?</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So that process of co-creation and creating new things is very interesting. And I'm always curious how that continues to happen.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So if you want to hang around, I'll be around. Feel free to take a look at some of the stuff I've worked on over the last six months. That box over there actually holds a lot of the scores I've gathered over eighteen years or so as an orchestra player.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yeah, so thank you.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">The workshop comes to an end, and the crowd disperses towards the set-up.</p>\n</div>"
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(applause)</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">I hope this little workshop kind of gave you a new curiosity towards form and also copies.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So I think for myself, what I really realised in this residency was that I was very fascinated by how we learn. And I realised we learn a lot by copying and emulating things. But actually, not all copies are alike. It's usually the copies that come with a bit of adaptation or a bit of imperfection… Then you have that space and that elasticity to put in something of your own.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So the little exercise that we had today, the master copies that have been given, they have gone through printing and reprinting, which is how we create copies to spread the knowledge. And then they have been enlarged, which is really what we do with our conductors' scores, to make them more legible. But they have been done in a way that kind of makes them not conventionally legible.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So today, you guys performed the labour of copying and sharing. And I drew on my own experience with my instrument to come up with these short snippets of sounds, and maybe even music fragments?</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">This process of co-creation and creating new things is very interesting. And I'm always curious how that continues to happen.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Thank you again for your time. Feel free to take a look at some of the stuff I've worked on over the last six months. That box over there actually holds a lot of the scores I've gathered over eighteen years or so as an orchestra player.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yeah, so thank you.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">The workshop comes to an end, and the crowd disperses.</p>\n</div>"
         },
         {
           "id": "block-myd5jomy-tes2",
@@ -8527,13 +8569,6 @@
               "id": "44649ddf-fbec-476e-8037-011df3057931",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/6e4e4fe34aecdd93275a02b17515ff34dc650dfc231add5e4e6a1c33f305288c.jpg",
               "caption": "participant scores 6",
-              "alt": "",
-              "credit": ""
-            },
-            {
-              "id": "85358f9b-0ec4-45bc-8c80-808c2e14bdc6",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/6af25104e78e3b56e8c707d8cf31d5f9127b908cf25b310ba09474f1df454a64.jpg",
-              "caption": "participant scores 8",
               "alt": "",
               "credit": ""
             },
@@ -8601,7 +8636,7 @@
       "isDevelopingWork": false,
       "unlisted": true,
       "createdAt": "2027-01-01T00:00:00+08:00",
-      "updatedAt": "2027-01-01T16:07:41.000Z"
+      "updatedAt": "2027-01-01T16:44:34.328Z"
     }
   ],
   "tags": [
