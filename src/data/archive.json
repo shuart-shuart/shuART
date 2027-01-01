@@ -8266,15 +8266,16 @@
           "title": "",
           "images": [
             {
-              "id": "849c4d52-b8f5-419e-8369-f50a7d0b2bfa",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/66ae9b632858e841afa2c367954b9c62902921eaa03a645c177b2a2c2956d18c.jpg",
+              "id": "4ded7ed1-632b-421a-a277-63a750a9e17e",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/a44509cdcd2dbe58870e1efe90c40c4d1a05015e1b9e701363e93dedf874624b.jpg",
               "caption": "",
               "alt": "",
               "credit": ""
             }
           ],
           "layout": "stacked",
-          "showOutline": true
+          "showOutline": false,
+          "equalImageHeights": false
         },
         {
           "id": "block-myd3rvn4-39tf",
@@ -8282,41 +8283,24 @@
           "content": "<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So usually when we get a score, it needs to be prepped before the orchestra can use it for rehearsals. We make copies from the master copy.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">The score that I've prepared for you guys today comes from 大地回春, which is one of those familiar pieces we play at Chinese Orchestra gigs. Later, I'll try to read the scores that you've copied through a short improvisation.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(holds up the workshop pack)</p>"
         },
         {
-          "id": "spring-reprise-i-workshop-photo-pack",
+          "id": "block-myd8yp0j-9hh0",
           "type": "image_gallery",
           "title": "",
           "images": [
             {
-              "id": "spring-reprise-i-workshop-photo-pack-img",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/75f1960c858ecb15ec8da0f3ad9d9623e646136a49b3fd3cd1a403a5bbbb1464.jpg",
+              "id": "d16603b7-1a5c-4ac5-9487-a6adf518ff88",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/0163cef73ebd92f9f46d42eb8d02ad71681db706f853442b1074d04b2d87507c.jpg",
               "caption": "",
-              "alt": "A hand holding stapled workshop packs with a printed cover image, above a pencil and a handwritten orchestral score.",
+              "alt": "",
               "credit": ""
             }
           ],
-          "layout": "stacked",
-          "showOutline": false
+          "layout": "stacked"
         },
         {
           "id": "spring-reprise-i-workshop-briefing-2",
           "type": "html",
           "content": "<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Inside the pack are some scores, a sheet of tracing paper and a sheet of plain paper. I think they're quite nice material metaphors for 临摹 (línmó), a way of learning through copying.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">With the tracing paper, you can 摹 (mó), which is to trace. You place it over the image and follow the forms, and you learn a little about them through the movements of your hand.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">With the plain paper, you can 临 (lín), which is to copy with the original as a reference. You look at the image, try to internalise what you've seen, and then recreate it on your own sheet. Somewhere in between looking and copying, you're already doing a little bit of interpretation.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">You don't have to copy the entire page. Maybe there's a shape that you're particularly curious about, or something that reminds you of something else. You can start from there.</p>"
-        },
-        {
-          "id": "spring-reprise-i-workshop-photo-room",
-          "type": "image_gallery",
-          "title": "",
-          "images": [
-            {
-              "id": "spring-reprise-i-workshop-photo-room-img",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/c0717d7a409d77c8e984550715b3fc09c8364a42f23117a51335fbbb734347c7.jpg",
-              "caption": "",
-              "alt": "Workshop participants seated around low tables, tracing and copying from their packs in pencil.",
-              "credit": ""
-            }
-          ],
-          "layout": "stacked",
-          "showOutline": false
         },
         {
           "id": "spring-reprise-i-workshop-briefing-3",
@@ -8334,10 +8318,18 @@
               "caption": "",
               "alt": "",
               "credit": ""
+            },
+            {
+              "id": "869529f5-72a3-4ce3-9c00-25daa83f7333",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/1de60deb56ddce95f55d97698c4934a58466c205661b131420893e24698174c5.jpg",
+              "caption": "",
+              "alt": "",
+              "credit": ""
             }
           ],
-          "layout": "stacked",
-          "showOutline": true
+          "layout": "grid",
+          "showOutline": true,
+          "equalImageHeights": false
         },
         {
           "id": "spring-reprise-i-workshop-block-01",
@@ -8482,10 +8474,18 @@
               "caption": "participant scores 8",
               "alt": "",
               "credit": ""
+            },
+            {
+              "id": "0523780e-b285-48d6-bc20-152d7fadfee1",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/c825ee9dfbe0837ed5dace71a22c65e48a6343cd06fc7901317ee18e6474035a.jpg",
+              "caption": "participant scores 5",
+              "alt": "",
+              "credit": ""
             }
           ],
-          "layout": "stacked",
-          "showOutline": true
+          "layout": "grid",
+          "showOutline": true,
+          "equalImageHeights": false
         },
         {
           "id": "spring-reprise-i-workshop-block-10",
@@ -8563,8 +8563,9 @@
               "credit": ""
             }
           ],
-          "layout": "stacked",
-          "showOutline": true
+          "layout": "grid",
+          "showOutline": true,
+          "equalImageHeights": false
         },
         {
           "id": "spring-reprise-i-workshop-block-14",
@@ -8574,20 +8575,13 @@
         {
           "id": "spring-reprise-i-workshop-block-15",
           "type": "html",
-          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(applause)</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">I hope this little workshop kind of gave you a new curiosity towards form and also copies.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So I think for myself, what I really realised in this residency was that I was very fascinated by how we learn. And I realised we learn a lot by copying and emulating things. But actually, not all copies are alike. It's usually the copies that come with a bit of adaptation or a bit of imperfection… Then you have that space and that elasticity to put in something of your own.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So the little exercise that we had today, the master copies that have been given, they have gone through printing and reprinting, which is how we create copies to spread the knowledge. And then they have been enlarged, which is really what we do with our conductors' scores, to make them more legible. But they have been done in a way that kind of makes them not conventionally legible.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So today, you guys performed the labour of copying and sharing. And I drew on my own experience with my instrument to come up with these short snippets of sounds, and maybe even music fragments?</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">This process of co-creation and creating new things is very interesting. And I'm always curious how that continues to happen.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Thank you again for your time. Feel free to take a look at some of the stuff I've worked on over the last six months. That box over there actually holds a lot of the scores I've gathered over eighteen years or so as an orchestra player.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yeah, so thank you.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">The workshop comes to an end, and the crowd disperses.</p>\n</div>"
+          "content": "<div style=\"max-width:42rem;margin:0 auto;line-height:1.65;\">\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(applause)</p>\n<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">I hope this little workshop kind of gave you a new curiosity towards form and also copies.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So I think for myself, what I really realised in this residency was that I was very fascinated by how we learn. And I realised we learn a lot by copying and emulating things. But actually, not all copies are alike. It's usually the copies that come with a bit of adaptation or a bit of imperfection… Then you have that space and that elasticity to put in something of your own.</p>"
         },
         {
           "id": "block-myd5jomy-tes2",
           "type": "image_gallery",
           "title": "Other scores from the workshop",
           "images": [
-            {
-              "id": "7e681254-6cf6-439e-8724-ce11502c7228",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/e1798d2a476f39c1fc924034578a03f5e2019a3a4651146666f2d3e661fca2eb.jpg",
-              "caption": "participant scores 2",
-              "alt": "",
-              "credit": ""
-            },
             {
               "id": "1896c088-69ae-48ea-9b88-f2e6e13cbfa6",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/78bbd1febc9a35ea7c0a328e866336eadb6e85c034f6592796867071ff1d0ada.jpg",
@@ -8596,9 +8590,9 @@
               "credit": ""
             },
             {
-              "id": "ba7f9fae-31b5-4926-8550-8529d9362950",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/c825ee9dfbe0837ed5dace71a22c65e48a6343cd06fc7901317ee18e6474035a.jpg",
-              "caption": "participant scores 5",
+              "id": "7e681254-6cf6-439e-8724-ce11502c7228",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/e1798d2a476f39c1fc924034578a03f5e2019a3a4651146666f2d3e661fca2eb.jpg",
+              "caption": "participant scores 2",
               "alt": "",
               "credit": ""
             },
@@ -8613,6 +8607,11 @@
           "layout": "grid-3",
           "showOutline": true,
           "equalImageHeights": false
+        },
+        {
+          "id": "block-myd8rzaf-jokr",
+          "type": "html",
+          "content": "<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So the little exercise that we had today, the master copies that have been given, they have gone through printing and reprinting, which is how we create copies to spread the knowledge. And then they have been enlarged, which is really what we do with our conductors' scores, to make them more legible. But they have been done in a way that kind of makes them not conventionally legible.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So today, you guys performed the labour of copying and sharing. And I drew on my own experience with my instrument to come up with these short snippets of sounds, and maybe even music fragments?</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">This process of co-creation and creating new things is very interesting. And I'm always curious how that continues to happen.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Thank you again for your time. Feel free to take a look at some of the stuff I've worked on over the last six months. That box over there actually holds a lot of the scores I've gathered over eighteen years or so as an orchestra player.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yeah, so thank you.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">The workshop comes to an end, and the crowd disperses.</p>\n</div>"
         }
       ],
       "tagIds": [
@@ -8638,7 +8637,7 @@
       "isDevelopingWork": false,
       "unlisted": true,
       "createdAt": "2027-01-01T00:00:00+08:00",
-      "updatedAt": "2027-01-01T17:02:28.000Z"
+      "updatedAt": "2027-01-01T17:10:08.010Z"
     }
   ],
   "tags": [
