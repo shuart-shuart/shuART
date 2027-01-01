@@ -8253,7 +8253,7 @@
         {
           "id": "block-myd2nicg-cnl2",
           "type": "text",
-          "content": "Pieced together from an audio recording, its transcription and my own recollections, the dialogue is at times edited, imagined and rearranged. Interspersed are seven short improvisations recorded during the workshop."
+          "content": "Pieced together from an audio recording, its transcription and my own recollections, the dialogue is at times edited, imagined and rearranged. Interspersed are seven short improvisations recorded during the workshop. The participants’ scores appear throughout, and do not always correspond to the person speaking."
         },
         {
           "id": "block-myd3mbr4-qx6b",
@@ -8316,14 +8316,14 @@
             },
             {
               "id": "16a3d721-a6f4-4f85-94f4-6f3e57169330",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/e4760d8ab156f3b0522d9bd9c19ba4f4c0345cece4711867e3e1896e79306791.jpg",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/c4fa6fe1cc394284e020efcddc7e56a5888590301c7bf96614af837b85b89b5c.jpg",
               "caption": "participant scores 10",
               "alt": "",
               "credit": ""
             },
             {
               "id": "668c41c7-f2a5-46f8-a1c5-39123acabbe2",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/117bd6d939e728b991bf40559f1a0f62d0d92214f0084dc1273662d413943509.jpg",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/af6eb651a652f065d39cb10a0c580a31a968ac01188200bdfcffb2f0f2e02f5e.jpg",
               "caption": "participant scores 12",
               "alt": "",
               "credit": ""
@@ -8474,15 +8474,8 @@
               "credit": ""
             },
             {
-              "id": "08761ca3-0d27-446d-b637-939f6150672f",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/716fceb6d327b403188334d6647d5fdc40e9fb0cbd47ce2f51fea16856017346.jpg",
-              "caption": "participant scores 7",
-              "alt": "",
-              "credit": ""
-            },
-            {
               "id": "dfc899ba-4102-4669-840f-ac6a64d37ae0",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/c4e50ec4d24346249bf15b8db1dddcb0d7a6640cda6e8e939119ccebc9ed80e3.jpg",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/8529485c6d9f0890b8874f64000c6c27c89d2007ceebbe08bf5309f5f6328836.jpg",
               "caption": "participant scores 13",
               "alt": "",
               "credit": ""
@@ -8520,7 +8513,7 @@
             },
             {
               "id": "3e4b0439-dbb6-4f56-bb6f-f00b82ac2e10",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/979cd551991112868de641b548c523861b8e4f90db3f10fbcbf7a7d082ce416f.jpg",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/33d07adbdb81b3e57c04a7fc3c56690768c97ff19b1830278a9b7571ee0616a5.jpg",
               "caption": "participant scores 15",
               "alt": "",
               "credit": ""
@@ -8553,7 +8546,7 @@
             },
             {
               "id": "1896c088-69ae-48ea-9b88-f2e6e13cbfa6",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/68d573a97fc883505302b109fb1af2fc9a4a1aa93814d390ef72d9449448b000.jpg",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/78bbd1febc9a35ea7c0a328e866336eadb6e85c034f6592796867071ff1d0ada.jpg",
               "caption": "participant scores 3",
               "alt": "",
               "credit": ""
@@ -8566,37 +8559,9 @@
               "credit": ""
             },
             {
-              "id": "44649ddf-fbec-476e-8037-011df3057931",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/6e4e4fe34aecdd93275a02b17515ff34dc650dfc231add5e4e6a1c33f305288c.jpg",
-              "caption": "participant scores 6",
-              "alt": "",
-              "credit": ""
-            },
-            {
               "id": "3cbe8706-2b84-41a7-b864-b8acde835e73",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/3dc6e1b37166ad44f36c0d3fbe20f30f7b0f3328d5eccd6f787948e1fe2665af.jpg",
               "caption": "participant scores 9",
-              "alt": "",
-              "credit": ""
-            },
-            {
-              "id": "29fcac9d-3786-42b3-bd43-6d6effe13677",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/e4760d8ab156f3b0522d9bd9c19ba4f4c0345cece4711867e3e1896e79306791.jpg",
-              "caption": "participant scores 10",
-              "alt": "",
-              "credit": ""
-            },
-            {
-              "id": "f80fd8ca-a0b4-437c-a519-cd87af6fd17f",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/7a1ff8fb154ea16317126aaf9428ed4bde14053e60569a6722272d3a3c482756.jpg",
-              "caption": "participant scores 11",
-              "alt": "",
-              "credit": ""
-            },
-            {
-              "id": "27fc5133-7ed3-42de-96ce-c7d15e595405",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/117bd6d939e728b991bf40559f1a0f62d0d92214f0084dc1273662d413943509.jpg",
-              "caption": "participant scores 12",
               "alt": "",
               "credit": ""
             },
@@ -8636,7 +8601,7 @@
       "isDevelopingWork": false,
       "unlisted": true,
       "createdAt": "2027-01-01T00:00:00+08:00",
-      "updatedAt": "2027-01-01T16:44:34.328Z"
+      "updatedAt": "2027-01-01T16:48:26.000Z"
     }
   ],
   "tags": [
