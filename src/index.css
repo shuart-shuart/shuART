@@ -199,6 +199,11 @@
 .entry-reading-column { width: 100%; max-width: 68ch; }
 .entry-reading-column:has(.html-content) { max-width:none; }
 .entry-reading-column .html-content :is(p, li, blockquote) { max-width:68ch; }
+/* White scan backgrounds take on the page colour instead of showing as boxes. */
+.blend-artwork, .index-tile-image > img { mix-blend-mode: multiply; }
+/* Grids share one frame height; single-column phones show each image near full width. */
+.gallery-uniform-frame { aspect-ratio: var(--phone-frame-ratio); }
+@media (min-width: 640px) { .gallery-uniform-frame { aspect-ratio: var(--frame-ratio); max-height: 250px; } }
 .gallery-caption { text-wrap: pretty; overflow-wrap: break-word; }
 
 /* Chinese runs (and the punctuation inside them) use the Chinese font first; in titles, the Chinese title font. */

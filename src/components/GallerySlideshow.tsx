@@ -61,7 +61,7 @@ export function GallerySlideshow({block, entryTitle, onOpen, isLightboxOpen = fa
   return <div ref={root} className="space-y-3" aria-label="Image slideshow" aria-roledescription="carousel" onKeyDown={onKeyDown} onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={()=>setFocused(true)} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node))setFocused(false);}}>
     <figure className="space-y-2">
       <button type="button"
-        className="relative block mx-auto max-w-full bg-white cursor-zoom-in"
+        className="relative block mx-auto max-w-full cursor-zoom-in"
         style={{ aspectRatio: String(frameRatio), width: `min(100%, ${55 * frameRatio}vh)` }}
         onTouchStart={event=>{const t=event.touches[0];swipeStart.current=event.touches.length===1?{x:t.clientX,y:t.clientY}:null;swiped.current=false;}}
         onTouchEnd={event=>{const start=swipeStart.current;swipeStart.current=null;if(!start||count<2)return;const t=event.changedTouches[0];const dx=t.clientX-start.x,dy=t.clientY-start.y;
@@ -70,7 +70,7 @@ export function GallerySlideshow({block, entryTitle, onOpen, isLightboxOpen = fa
         onClick={()=>{if(swiped.current){swiped.current=false;return;}onOpen(image);}} aria-label={`Enlarge image ${index%count+1} of ${count}`}>
         <span className="absolute inset-0 flex items-center justify-center">
           <ArtworkImage loading="lazy" src={image.url} alt={formattedTextToSpokenText(image.alt || image.caption || `${entryTitle || block.title || 'Archive'} — documentation image ${index % count + 1}`)}
-            className={`w-auto h-auto max-w-full max-h-full object-contain${block.showOutline ? ' border border-black/20' : ''}`} />
+            className={`blend-artwork w-auto h-auto max-w-full max-h-full object-contain${block.showOutline ? ' border border-black/20' : ''}`} />
         </span>
       </button>
       {block.images.some(item => item.caption || item.credit) && <figcaption className="gallery-caption grid mx-auto text-center text-xs font-mono-quiet text-black">

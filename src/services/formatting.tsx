@@ -99,10 +99,11 @@ export function renderFormattedText(
 
       if (isInternal && onSelectEntry) {
         elements.push(
-          <button
+          <a
             key={`link-${keyCounter++}`}
-            type="button"
+            href={routePath(`#entry/${resolvedSlug}`)}
             onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
               e.preventDefault();
               onSelectEntry(resolvedSlug);
             }}
@@ -110,7 +111,7 @@ export function renderFormattedText(
             title={`Go to entry: ${resolvedSlug}`}
           >
             {renderFormattedText(label, { ...options, disableLinks:true, linkClassName: '' })}
-          </button>
+          </a>
         );
       } else if (isInternal) {
         elements.push(
@@ -171,10 +172,11 @@ export function renderFormattedText(
         elements.push(onPaperText(wikiLabel || found?.title || targetIdentifier));
       } else if (found && onSelectEntry) {
         elements.push(
-          <button
+          <a
             key={`wiki-${keyCounter++}`}
-            type="button"
+            href={routePath(`#entry/${found.slug}`)}
             onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
               e.preventDefault();
               onSelectEntry(found.slug);
             }}
@@ -182,7 +184,7 @@ export function renderFormattedText(
             title={`Go to entry: ${found.title}`}
           >
             {onPaperText(wikiLabel || found.title)}
-          </button>
+          </a>
         );
       } else if (found) {
         elements.push(

@@ -1,4 +1,4 @@
-import {isPubliclyVisible} from './visibility';
+import {isPubliclyVisible,isListed} from './visibility';
 import type {Entry,SiteSettings,Tag} from '../types';
 import {formattedTextToSpokenText} from './formatting';
 import {getEntryBlocks} from './blockUtils';
@@ -37,7 +37,8 @@ export function pageMetadata(route:string,entries:Entry[],tags:Tag[],settings:Si
  const description=entry?excerpt(entry.shortDescription)||`${plain(entry.title)}${entry.date?' ('+entry.date+')':''}, a ${entry.type} by ${ARTIST}.`:route==='about'?excerpt(settings.about?.shortBiography||settings.about?.biography||'')||SITE_DESCRIPTION:tag?`Explore ${plain(tag.label)} through works, publications and notes by ${ARTIST}.`:SITE_DESCRIPTION;
  const image=entry?getEntryBlocks(entry).flatMap(b=>b.type==='image_gallery'?b.images:[]).find(i=>imageUrl(i.url)):settings.about?.introImage;
  const url=SITE_ORIGIN+routePath(entry?'entry/'+entry.slug:route==='about'?'about':tag?'tag/'+tag.id:'');
- const noindex=!!route&&route!=='index'&&route!=='about'&&!entry&&!tag;
+ // Unlisted entries open from their link but stay out of search engines.
+ const noindex=!!route&&route!=='index'&&route!=='about'&&!entry&&!tag||!!entry&&!isListed(entry);
  const personName=profile.name||'Hong Shu-ying',personZh=profile.name?profile.nameZh:'方舒颖';
  const sameAs=[...new Set([...(settings.footer?.links||[]).map(l=>l.url).filter(u=>/^https:\/\//.test(u||'')),...EXTERNAL_PROFILES])];
  const bio=plain(settings.about?.biography||settings.about?.shortBiography||'');
