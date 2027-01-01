@@ -8279,7 +8279,49 @@
         {
           "id": "block-myd3rvn4-39tf",
           "type": "html",
-          "content": "<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So usually when we get a score, it needs to be prepped before the orchestra can use it for rehearsals. We make copies from the master copy.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">The score that I've prepared for you guys today comes from 大地回春, which is one of those familiar pieces we play at Chinese Orchestra gigs. Later, I'll try to read the scores that you've copied through a short improvisation.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(holds up the workshop pack)</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Inside the pack are some scores, a sheet of tracing paper and a sheet of plain paper. I think they're quite nice material metaphors for 临摹 (línmó), a way of learning through copying.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">With the tracing paper, you can 摹 (mó), which is to trace. You place it over the image and follow the forms, and you learn a little about them through the movements of your hand.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">With the plain paper, you can 临 (lín), which is to copy with the original as a reference. You look at the image, try to internalise what you've seen, and then recreate it on your own sheet. Somewhere in between looking and copying, you're already doing a little bit of interpretation.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">You don't have to copy the entire page. Maybe there's a shape that you're particularly curious about, or something that reminds you of something else. You can start from there.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">There are about twenty people in the room, though this number fluctuates as people drift in and out from the opening next door.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">For a while, the room moves to its own rhythm. The rustling of paper, the occasional conversation, people looking over at each other's drawings. Some trace directly over the pages, while others glance back and forth between the reproductions and their own sheets.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">The master copies are being copied, each copy in a different manner.</p>"
+          "content": "<p style=\"font-weight:700;font-size:0.88em;text-align:center;margin:1.5rem auto 0.25rem;\">SHU</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So usually when we get a score, it needs to be prepped before the orchestra can use it for rehearsals. We make copies from the master copy.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">The score that I've prepared for you guys today comes from 大地回春, which is one of those familiar pieces we play at Chinese Orchestra gigs. Later, I'll try to read the scores that you've copied through a short improvisation.</p>\n<p style=\"max-width:26rem;margin:0.3rem auto;font-style:italic;color:#555555;font-size:0.95em;\">(holds up the workshop pack)</p>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-photo-pack",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "spring-reprise-i-workshop-photo-pack-img",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/fc8773503ecd6d3ce0857b6c21594cb84d8172ac6bb6e808cac24311172f0fc9.jpg",
+              "caption": "",
+              "alt": "A hand holding stapled workshop packs with a printed cover image, above a pencil and a handwritten orchestral score.",
+              "credit": ""
+            }
+          ],
+          "layout": "stacked",
+          "showOutline": false
+        },
+        {
+          "id": "spring-reprise-i-workshop-briefing-2",
+          "type": "html",
+          "content": "<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Inside the pack are some scores, a sheet of tracing paper and a sheet of plain paper. I think they're quite nice material metaphors for 临摹 (línmó), a way of learning through copying.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">With the tracing paper, you can 摹 (mó), which is to trace. You place it over the image and follow the forms, and you learn a little about them through the movements of your hand.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">With the plain paper, you can 临 (lín), which is to copy with the original as a reference. You look at the image, try to internalise what you've seen, and then recreate it on your own sheet. Somewhere in between looking and copying, you're already doing a little bit of interpretation.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">You don't have to copy the entire page. Maybe there's a shape that you're particularly curious about, or something that reminds you of something else. You can start from there.</p>"
+        },
+        {
+          "id": "spring-reprise-i-workshop-photo-room",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "spring-reprise-i-workshop-photo-room-img",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/c0717d7a409d77c8e984550715b3fc09c8364a42f23117a51335fbbb734347c7.jpg",
+              "caption": "",
+              "alt": "Workshop participants seated around low tables, tracing and copying from their packs in pencil.",
+              "credit": ""
+            }
+          ],
+          "layout": "stacked",
+          "showOutline": false
+        },
+        {
+          "id": "spring-reprise-i-workshop-briefing-3",
+          "type": "html",
+          "content": "<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">There are about twenty people in the room, though this number fluctuates as people drift in and out from the opening next door.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">For a while, the room moves to its own rhythm. The rustling of paper, the occasional conversation, people looking over at each other's drawings. Some trace directly over the pages, while others glance back and forth between the reproductions and their own sheets.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">The master copies are being copied, each copy in a different manner.</p>"
         },
         {
           "id": "block-myd3qxpv-6zgv",
@@ -8330,7 +8372,8 @@
             }
           ],
           "layout": "grid-3",
-          "showOutline": true
+          "showOutline": true,
+          "equalImageHeights": false
         },
         {
           "id": "spring-reprise-i-workshop-block-02",
@@ -8482,7 +8525,8 @@
             }
           ],
           "layout": "grid-3",
-          "showOutline": true
+          "showOutline": true,
+          "equalImageHeights": false
         },
         {
           "id": "spring-reprise-i-workshop-block-12",
@@ -8559,13 +8603,6 @@
               "credit": ""
             },
             {
-              "id": "3cbe8706-2b84-41a7-b864-b8acde835e73",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/3dc6e1b37166ad44f36c0d3fbe20f30f7b0f3328d5eccd6f787948e1fe2665af.jpg",
-              "caption": "participant scores 9",
-              "alt": "",
-              "credit": ""
-            },
-            {
               "id": "45d25d03-c202-46ac-af12-867c21fd57fc",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/108899522bf0055351d8954cda91a3a55beb510881fd48b64629143fb574695c.jpg",
               "caption": "participant scores 18",
@@ -8601,7 +8638,7 @@
       "isDevelopingWork": false,
       "unlisted": true,
       "createdAt": "2027-01-01T00:00:00+08:00",
-      "updatedAt": "2027-01-01T16:48:26.000Z"
+      "updatedAt": "2027-01-01T16:54:29.000Z"
     }
   ],
   "tags": [
