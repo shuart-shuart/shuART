@@ -8289,7 +8289,7 @@
           "images": [
             {
               "id": "d16603b7-1a5c-4ac5-9487-a6adf518ff88",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/0163cef73ebd92f9f46d42eb8d02ad71681db706f853442b1074d04b2d87507c.jpg",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/cfc8c4b7fcfa4bb701bf0d4cd2d39e1fe4d7188f47a100f5da2edb89079afc82.jpg",
               "caption": "",
               "alt": "",
               "credit": ""
@@ -8303,6 +8303,23 @@
           "content": "<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Inside the pack are some scores, a sheet of tracing paper and a sheet of plain paper. I think they're quite nice material metaphors for 临摹 (línmó), a way of learning through copying.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">With the tracing paper, you can 摹 (mó), which is to trace. You place it over the image and follow the forms, and you learn a little about them through the movements of your hand.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">With the plain paper, you can 临 (lín), which is to copy with the original as a reference. You look at the image, try to internalise what you've seen, and then recreate it on your own sheet. Somewhere in between looking and copying, you're already doing a little bit of interpretation.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">You don't have to copy the entire page. Maybe there's a shape that you're particularly curious about, or something that reminds you of something else. You can start from there.</p>"
         },
         {
+          "id": "spring-reprise-i-workshop-instructions",
+          "type": "image_gallery",
+          "title": "",
+          "images": [
+            {
+              "id": "0b95f9eb-729e-49fc-983d-b2b08caaa4bc",
+              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/af752b001e9550ccbac50249d8e5814b3538e869bfc7e92bd5ef6dec75fbe35a.jpg",
+              "caption": "",
+              "alt": "",
+              "credit": ""
+            }
+          ],
+          "layout": "stacked",
+          "showOutline": true,
+          "equalImageHeights": false
+        },
+        {
           "id": "spring-reprise-i-workshop-briefing-3",
           "type": "html",
           "content": "<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">There are about twenty people in the room, though this number fluctuates as people drift in and out from the opening next door.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">For a while, the room moves to its own rhythm. The rustling of paper, the occasional conversation, people looking over at each other's drawings. Some trace directly over the pages, while others glance back and forth between the reproductions and their own sheets.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">The master copies are being copied, each copy in a different manner.</p>"
@@ -8313,13 +8330,6 @@
           "title": "",
           "images": [
             {
-              "id": "0b95f9eb-729e-49fc-983d-b2b08caaa4bc",
-              "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/af752b001e9550ccbac50249d8e5814b3538e869bfc7e92bd5ef6dec75fbe35a.jpg",
-              "caption": "",
-              "alt": "",
-              "credit": ""
-            },
-            {
               "id": "869529f5-72a3-4ce3-9c00-25daa83f7333",
               "url": "https://raw.githubusercontent.com/shuart-shuart/shuART/main/public/media/1de60deb56ddce95f55d97698c4934a58466c205661b131420893e24698174c5.jpg",
               "caption": "",
@@ -8327,7 +8337,7 @@
               "credit": ""
             }
           ],
-          "layout": "grid",
+          "layout": "stacked",
           "showOutline": true,
           "equalImageHeights": false
         },
@@ -8580,7 +8590,7 @@
         {
           "id": "block-myd5jomy-tes2",
           "type": "image_gallery",
-          "title": "Other scores from the workshop",
+          "title": "",
           "images": [
             {
               "id": "1896c088-69ae-48ea-9b88-f2e6e13cbfa6",
@@ -8611,7 +8621,7 @@
         {
           "id": "block-myd8rzaf-jokr",
           "type": "html",
-          "content": "<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So today, you guys performed the labour of copying and sharing. And I drew on my own experience with my instrument to come up with these short snippets of sounds, and maybe even music fragments?</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">This process of co-creation and creating new things is very interesting. And I'm always curious how that continues to happen.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Thank you again for your time. Feel free to take a look at some of the stuff I've worked on over the last six months. That box over there actually holds a lot of the scores I've gathered over eighteen years or so as an orchestra player.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yeah, so thank you.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">The workshop comes to an end, and the crowd disperses.</p>\n</div>"
+          "content": "<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">So today, you guys performed the labour of copying and sharing. And I drew on my own experience with my instrument to come up with these short snippets of sounds, and maybe even music fragments?</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">This process of co-creation and creating new things is very interesting. And I'm always curious how that continues to happen.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Feel free to take a look at some of the stuff I've worked on over the last six months. That box over there actually holds a lot of the scores I've gathered over eighteen years or so as an orchestra player.</p>\n<p style=\"max-width:30rem;margin:0.25rem auto 0.8rem;line-height:1.65;\">Yeah, so thank you.</p>\n<p style=\"font-style:italic;color:#555555;margin:0.75rem 0;line-height:1.65;\">The workshop comes to an end, and the crowd disperses.</p>\n</div>"
         }
       ],
       "tagIds": [
@@ -8637,7 +8647,7 @@
       "isDevelopingWork": false,
       "unlisted": true,
       "createdAt": "2027-01-01T00:00:00+08:00",
-      "updatedAt": "2027-01-01T17:13:32.000Z"
+      "updatedAt": "2027-01-01T17:21:43.000Z"
     }
   ],
   "tags": [
