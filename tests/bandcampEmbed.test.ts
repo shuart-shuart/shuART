@@ -5,12 +5,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { BandcampPlayer } from '../src/components/BandcampPlayer';
 import { bandcampEmbedUrl } from '../src/services/bandcampEmbed';
 
-const slim = (id: string) => `https://bandcamp.com/EmbeddedPlayer/${id}/size=small/bgcol=ffffff/linkcol=396f9d/artwork=none/transparent=true/`;
+const art = (id: string) => `https://bandcamp.com/EmbeddedPlayer/${id}/size=large/bgcol=ffffff/linkcol=396f9d/minimal=true/transparent=true/`;
 
-test('Bandcamp embed code becomes the slim player, preferring the track over its album', () => {
-  assert.equal(bandcampEmbedUrl('<iframe style="border: 0; width: 350px; height: 470px;" src="https://bandcamp.com/EmbeddedPlayer/album=40/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/track=207/transparent=true/" seamless><a href="https://a.bandcamp.com/track/x">x</a></iframe>'), slim('track=207'));
-  assert.equal(bandcampEmbedUrl('https://bandcamp.com/EmbeddedPlayer/v=2/track=207/size=large/'), slim('track=207'));
-  assert.equal(bandcampEmbedUrl('https://bandcamp.com/EmbeddedPlayer/album=40/'), slim('album=40'));
+test('Bandcamp embed code becomes the art player, preferring the track over its album', () => {
+  assert.equal(bandcampEmbedUrl('<iframe style="border: 0; width: 350px; height: 470px;" src="https://bandcamp.com/EmbeddedPlayer/album=40/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/track=207/transparent=true/" seamless><a href="https://a.bandcamp.com/track/x">x</a></iframe>'), art('track=207'));
+  assert.equal(bandcampEmbedUrl('https://bandcamp.com/EmbeddedPlayer/v=2/track=207/size=large/'), art('track=207'));
+  assert.equal(bandcampEmbedUrl('https://bandcamp.com/EmbeddedPlayer/album=40/'), art('album=40'));
 });
 
 test('addresses without a Bandcamp player are refused', () => {
@@ -23,7 +23,7 @@ test('the player shows its label and names the track for screen readers', () => 
   const html = renderToStaticMarkup(React.createElement(BandcampPlayer, { block }));
   assert.match(html, /<figcaption[^>]*>Improvisation fragment 1<\/figcaption>/);
   assert.match(html, /title="Improvisation fragment 1: sprouting"/);
-  assert.match(html, /height:42px/);
+  assert.match(html, /width:96px;height:96px/);
   assert.equal(renderToStaticMarkup(React.createElement(BandcampPlayer, { block: { ...block, embed: 'nope' } })), '');
 });
 

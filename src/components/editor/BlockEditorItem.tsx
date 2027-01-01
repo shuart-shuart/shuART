@@ -127,8 +127,8 @@ export const BlockEditorItem: React.FC<BlockEditorItemProps> = ({
       </div>}
 
       {block.type === 'bandcamp' && <div className="space-y-4">
-        <FormattedField label="Label above the player" value={block.label || ''} onChange={label => onUpdateBlock({ ...block, label })} allEntries={allEntries} />
-        <FormattedField label="Track title (for search and screen readers)" value={block.title || ''} onChange={title => onUpdateBlock({ ...block, title })} allEntries={allEntries} />
+        <FormattedField label="Title beside the player" value={block.label || ''} onChange={label => onUpdateBlock({ ...block, label })} allEntries={allEntries} />
+        <FormattedField label="Extra description (for search and screen readers, optional)" value={block.title || ''} onChange={title => onUpdateBlock({ ...block, title })} allEntries={allEntries} />
         <label className="block text-xs space-y-2">Bandcamp embed code
           <textarea rows={3} value={block.embed} onChange={event => onUpdateBlock({ ...block, embed: event.target.value })} className="w-full border border-black/25 p-2 text-sm" placeholder="On Bandcamp: Share / Embed → Embed this track → copy the code" aria-invalid={!!block.embed.trim() && !bandcampEmbedUrl(block.embed)} />
         </label>

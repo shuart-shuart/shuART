@@ -1,9 +1,9 @@
-/** Bandcamp's slim player is this tall at every width. */
-export const BANDCAMP_SLIM_HEIGHT = 42;
+/** Side of the square art player as shown on the page, in pixels. */
+export const BANDCAMP_ART_SIZE = 96;
 
 /**
- * Turns Bandcamp's embed code (or the player address inside it) into the slim
- * player's address. A track's numeric id wins over its album's, so a pasted
+ * Turns Bandcamp's embed code (or the player address inside it) into the
+ * address of its art-only player: the cover with a play button on it. A track's numeric id wins over its album's, so a pasted
  * track player never opens on the whole album. Ordinary album and track pages
  * carry no id, so they return null.
  */
@@ -14,5 +14,5 @@ export function bandcampEmbedUrl(value: string): string | null {
   const track = id('track');
   const album = id('album');
   if (!track && !album) return null;
-  return `https://bandcamp.com/EmbeddedPlayer/${track ? `track=${track}` : `album=${album}`}/size=small/bgcol=ffffff/linkcol=396f9d/artwork=none/transparent=true/`;
+  return `https://bandcamp.com/EmbeddedPlayer/${track ? `track=${track}` : `album=${album}`}/size=large/bgcol=ffffff/linkcol=396f9d/minimal=true/transparent=true/`;
 }
